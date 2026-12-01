@@ -3,6 +3,7 @@
 // que lorsqu'on lui PARLE (cf. regarderHeros), jamais en passant juste à côté.
 
 import { police, POLICE_NOM } from "../core/texte.js";
+import { dessinerOmbre } from "../core/ombre.js";
 
 const VITESSE = 38;        // px/s (plus lent que le héros)
 const PAUSE_BOUT = 0.8;    // pause à chaque extrémité du trajet (s)
@@ -109,6 +110,12 @@ export function regarderHeros(pnj, heros) {
 export function dessinerPnj(ctx, pnj) {
   if (!pnj.planche) return;
   const s = pnj.modele.sprite;
+
+  // L'OMBRE PORTÉE, posée avant le corps. Même fonction que pour le héros
+  // (core/ombre.js) : c'est ce qui fait que tout le monde est éclairé pareil.
+  // L'empreinte des pieds d'un PNJ vaut environ 45 % de la largeur de sa case
+  // (mesuré sur les planches : 47 px de pieds pour 104 px de case).
+  dessinerOmbre(ctx, pnj.x + s.caseL / 2, pnj.y + s.caseH - 2, s.caseL * 0.45);
 
   // Quelle image dessiner ?
   let frame;

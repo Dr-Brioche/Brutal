@@ -1,13 +1,33 @@
 // Le héros : son état (position, direction...), sa mise à jour, son dessin.
 
 import { dessinerCase } from "../core/sprites.js";
+import { dessinerOmbre } from "../core/ombre.js";
 import { piedsLibres, rectangleLibre, TUILE } from "../world/carte.js";
 import { STATS_HEROS_BASE } from "../data/heros_base.js";
 
 // Lignes de la planche images/heros/nain.png
 const LIGNE = { bas: 0, gauche: 1, droite: 2, haut: 3 };
 
-const IMAGES_PAR_SECONDE = 8; // vitesse de l'animation de marche
+// Vitesse de l'animation de marche, À LA VITESSE DE BASE. Elle est ensuite
+// proportionnelle à la vitesse réelle (bottes, talents) : sinon, avec un bonus
+// de vitesse, le héros GLISSE — les jambes battent la même mesure pendant que
+// le décor défile plus vite, et ça se voit tout de suite.
+const IMAGES_PAR_SECONDE = 8;
+
+// Où se posent les pieds du héros DANS sa case de 64×64 (mesuré sur la planche :
+// l'empreinte fait 26 px de large et touche le bas de la case). Sert à l'ombre
+// portée et à la poussière — pas aux collisions, qui ont leur propre boîte.
+const PIEDS = { cx: 32, sol: 63, largeur: 26 };
+
+// REBOND DE MARCHE : le corps se soulève d'un pixel sur les poses d'appui. Le
+// sprite seul ne bouge pas assez (les poses 0 et 2 sont IDENTIQUES sur la
+// planche) ; ce pixel suffit à donner une démarche. ⚠ L'ombre, elle, reste
+// collée au sol — c'est le décalage entre les deux qui fait le rebond.
+const REBOND = [0, -1, 0, -1];
+
+// Poussière soulevée à chaque pas : quelques points qui montent et s'effacent.
+const POUSSIERE_PAR_PAS = 3;
+const POUSSIERE_DUREE = 0.38;    // secondes de vie d'un grain
 
 export function creerHeros() {
   return {
@@ -17,6 +37,8 @@ export function creerHeros() {
     direction: "bas",
     enMarche: false,
     tempsAnimation: 0,
+    pose: 0,             // image de marche courante (0..3)
+    poussiere: [],       // grains soulevés par les pas (purement décoratif)
     plancheArmure: null, // le corps du nain : changé par le set d'armure porté
     plancheArme: null,   // l'arme tenue : dessinée par-dessus
     pvMax: STATS_HEROS_BASE.pv, // vie max — RECALCULÉE par les talents (base Excel « Héros »)
@@ -104,20 +126,70 @@ export function mettreAJourHeros(heros, clavier, dt, carte, obstacles = []) {
     if (dx < 0) heros.direction = "gauche";
 
     heros.tempsAnimation += dt;
+    // Cadence liée à la VITESSE RÉELLE : avec des bottes rapides, les jambes
+    // accélèrent au lieu de patiner.
+    const ips = IMAGES_PAR_SECONDE * (v / STATS_HEROS_BASE.vitesseMarche);
+    const pose = Math.floor(heros.tempsAnimation * ips) % 4;
+    // Nouveau pas (on entre sur une pose d'appui) → un peu de poussière.
+    if (pose !== heros.pose && (pose === 1 || pose === 3)) semerPoussiere(heros);
+    heros.pose = pose;
   } else {
     heros.tempsAnimation = 0; // à l'arrêt : retour à la pose immobile
+    heros.pose = 0;
+  }
+
+  // Les grains vieillissent même à l'arrêt, sinon le dernier pas reste figé.
+  for (const g of heros.poussiere) g.t += dt;
+  heros.poussiere = heros.poussiere.filter((g) => g.t < POUSSIERE_DUREE);
+}
+
+// Quelques grains au point de contact, qui partent légèrement en arrière.
+function semerPoussiere(heros) {
+  for (let i = 0; i < POUSSIERE_PAR_PAS; i++) {
+    heros.poussiere.push({
+      x: heros.x + PIEDS.cx + (Math.random() - 0.5) * PIEDS.largeur,
+      y: heros.y + PIEDS.sol - Math.random() * 2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -6 - Math.random() * 10,
+      t: 0,
+    });
   }
 }
 
 export function dessinerHeros(ctx, heros) {
-  const pose = heros.enMarche
-    ? Math.floor(heros.tempsAnimation * IMAGES_PAR_SECONDE) % 4
-    : 0;
+  const pose = heros.enMarche ? heros.pose : 0;
   const ligne = LIGNE[heros.direction];
-  // Le corps d'abord (la planche du set d'armure), l'arme par-dessus :
-  // les deux planches partagent la même grille, elles se superposent pile.
-  dessinerCase(ctx, heros.plancheArmure, pose, ligne, heros.x, heros.y);
+
+  // 1. L'OMBRE, au sol, AVANT le corps — et sans le rebond : c'est elle qui
+  //    reste fixe pendant que le héros monte et descend.
+  dessinerOmbre(ctx, heros.x + PIEDS.cx, heros.y + PIEDS.sol, PIEDS.largeur);
+
+  // 2. La poussière des pas, derrière le corps.
+  dessinerPoussiere(ctx, heros);
+
+  // 3. Le corps, soulevé d'un pixel sur les poses d'appui. Le corps d'abord
+  //    (la planche du set d'armure), l'arme par-dessus : les deux planches
+  //    partagent la même grille, elles se superposent pile.
+  const dy = heros.enMarche ? REBOND[pose] : 0;
+  dessinerCase(ctx, heros.plancheArmure, pose, ligne, heros.x, heros.y + dy);
   if (heros.plancheArme) {
-    dessinerCase(ctx, heros.plancheArme, pose, ligne, heros.x, heros.y);
+    dessinerCase(ctx, heros.plancheArme, pose, ligne, heros.x, heros.y + dy);
   }
+}
+
+function dessinerPoussiere(ctx, heros) {
+  if (!heros.poussiere.length) return;
+  ctx.save();
+  for (const g of heros.poussiere) {
+    const k = g.t / POUSSIERE_DUREE;              // 0 → 1 sur la vie du grain
+    ctx.globalAlpha = 0.30 * (1 - k);             // s'efface en montant
+    ctx.fillStyle = "#cdbfa6";
+    const taille = k < 0.5 ? 2 : 1;               // le grain se disperse
+    ctx.fillRect(
+      Math.round(g.x + g.vx * g.t),
+      Math.round(g.y + g.vy * g.t + 26 * g.t * g.t),  // il retombe un peu
+      taille, taille
+    );
+  }
+  ctx.restore();
 }
