@@ -1,0 +1,18 @@
+SOURCE du nain de la carte — PAS utilisée par le jeu.
+
+`nain-plat.png` est la planche d'origine, en aplats (40 couleurs, aucun volume).
+Le jeu charge `images/heros/nain.png`, qui en est la version RÉÉCLAIRÉE :
+
+    python3 outils/relief_sprite.py images/heros/sources-nain/nain-plat.png \
+        -o images/heros/nain.png
+
+L'outil garde la silhouette au pixel près et ne refait que la lumière (cf. son
+en-tête). Pour revenir à l'original : recopier `nain-plat.png` par-dessus
+`nain.png`. Pour régler le rendu : les constantes RAYON, SOCLE et
+POIDS_ORIGINE en tête de l'outil, et les rampes de couleur dans
+outils/dessiner_nain.py.
+
+⚠ `nain-onyx.png` et `nain-forge.png` n'ont PAS été traités : le classement
+automatique des couleurs se trompe sur elles (l'armure d'onyx, très sombre, est
+prise pour du contour ; la tête de la planche forge est prise pour de la peau).
+Il faudra affiner `classer()` pour chacune — vérifier avec --carte-matieres.
