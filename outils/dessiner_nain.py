@@ -51,7 +51,7 @@ MATIERES = {
     "peau":    dict(rampe=rampe("8a5436", "b4764d", "d79a6c", "efc49a"), contour="43251a"),
     "barbe":   dict(rampe=rampe("6d2f12", "9c4b1c", "c56f2a", "e59a4c"), contour="3a1709"),
     "tunique": dict(rampe=rampe("1b3059", "2a4a85", "3d6cb4", "5b93dd"), contour="101c36"),
-    "cuir":    dict(rampe=rampe("33241a", "513925", "71523a", "947155"), contour="1c1210"),
+    "cuir":    dict(rampe=rampe("3d2c1e", "5e452b", "815f3e", "ab8a5e"), contour="1c1210"),
     "or":      dict(rampe=rampe("7a5b16", "a8802a", "d2ab45", "f3da84"), contour="3f2c08"),
     "fer":     dict(rampe=rampe("3c4046", "585e66", "787f88", "9aa2ac"), contour="1d2024"),
     "oeil":    dict(rampe=rampe("14100e", "1d1714", "261e1a", "2e2520"), contour="0c0908"),
