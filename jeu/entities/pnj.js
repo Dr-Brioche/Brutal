@@ -9,13 +9,32 @@ const VITESSE = 38;        // px/s (plus lent que le héros)
 const PAUSE_BOUT = 0.8;    // pause à chaque extrémité du trajet (s)
 const DIST_PROCHE = 50;    // distance d'« accostage » (px)
 
+// ERRANCE : un PNJ qui flâne au hasard dans un rectangle, au lieu de faire
+// bêtement les cent pas sur une ligne. Il part dans une des quatre directions,
+// marche un bout, souffle, et recommence. Déplacement AXE PAR AXE (jamais en
+// diagonale) : les planches de PNJ n'ont que quatre orientations, une diagonale
+// obligerait à choisir laquelle montrer et le personnage glisserait de travers.
+const PAS_MIN = 24, PAS_MAX = 96;      // longueur d'une portion de trajet (px)
+const SOUFFLE_MIN = 0.6, SOUFFLE_MAX = 2.6;   // pause entre deux portions (s)
+const DIRECTIONS = ["bas", "haut", "gauche", "droite"];
+
+// REBOND DE MARCHE, comme pour le héros : le corps se soulève d'un pixel sur
+// les temps d'appui pendant que l'ombre reste au sol. Indispensable ici, car une
+// planche sans cycle de marche pour une direction tient une image fixe — sans ce
+// rebond, le PNJ GLISSERAIT.
+const REBOND = [0, -1, 0, -1];
+const REBOND_IPS = 8;
+
 const alea = (a, b) => a + Math.random() * (b - a); // réel aléatoire dans [a, b[
 
 // `planche` : l'image déjà chargée. `x` : position de départ (haut-gauche du
 // sprite). `xMin`/`xMax` : bornes du va-et-vient. `y` : rangée (fixe).
-export function creerPnj({ modele, planche, x, y, xMin, xMax }) {
+// `errance` (facultatif) : { xMin, xMax, yMin, yMax } en pixels — le rectangle
+// dans lequel le PNJ flâne. Il remplace alors le va-et-vient `xMin`/`xMax`.
+export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) {
   const pnj = {
-    modele, planche, x, y, xMin, xMax,
+    modele, planche, x, y, xMin, xMax, errance,
+    reste: 0,              // ce qu'il reste à parcourir sur la portion en cours
     direction: "droite",   // sens de MARCHE : "gauche" | "droite"
     regard: "bas",         // sens du REGARD face au héros : bas|haut|gauche|droite
     mode: "marche",        // "marche" | "repos" | "face"
@@ -74,6 +93,13 @@ export function mettreAJourPnj(pnj, dt, heros) {
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
   pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < 40;
 
+  // PNJ qui flâne : il s'arrête aussi quand le héros est à portée de parole.
+  if (pnj.errance) {
+    if (pnj.proche) { pnj.mode = "repos"; return; }
+    majErrance(pnj, dt);
+    return;
+  }
+
   // PNJ stationnaire (xMin == xMax) : toujours de face, au repos. Rien à stopper.
   if (pnj.xMin >= pnj.xMax) { pnj.mode = "repos"; return; }
 
@@ -107,6 +133,39 @@ export function regarderHeros(pnj, heros) {
   else pnj.regard = dy < 0 ? "haut" : "bas";
 }
 
+// Flânerie : une portion de trajet, une pause, et on recommence ailleurs.
+function majErrance(pnj, dt) {
+  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
+  if (pnj.reste <= 0) {
+    pnj.direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+    pnj.reste = alea(PAS_MIN, PAS_MAX);
+  }
+  pnj.mode = "marche";
+  const e = pnj.errance;
+  const pas = VITESSE * dt;
+  const avant = { x: pnj.x, y: pnj.y };
+  if (pnj.direction === "gauche") pnj.x = Math.max(e.xMin, pnj.x - pas);
+  else if (pnj.direction === "droite") pnj.x = Math.min(e.xMax, pnj.x + pas);
+  else if (pnj.direction === "haut") pnj.y = Math.max(e.yMin, pnj.y - pas);
+  else pnj.y = Math.min(e.yMax, pnj.y + pas);
+  // Parcouru réellement : si on a buté sur le bord du rectangle, c'est 0 et la
+  // portion s'arrête là — sinon le PNJ resterait collé au bord à « avancer ».
+  pnj.reste -= Math.abs(pnj.x - avant.x) + Math.abs(pnj.y - avant.y);
+  if (Math.hypot(pnj.x - avant.x, pnj.y - avant.y) < pas * 0.5) pnj.reste = 0;
+  if (pnj.reste <= 0) pnj.pause = alea(SOUFFLE_MIN, SOUFFLE_MAX);
+}
+
+// L'animation de marche pour une direction. Une planche peut n'avoir que les
+// profils (c'est le cas de la plupart) : on retombe alors sur la frame « debout »
+// qui regarde dans le bon sens, et c'est le rebond qui dit le mouvement.
+const ANIM_MARCHE = { bas: "marcheBas", haut: "marcheHaut", gauche: "marcheGauche", droite: "marcheDroite" };
+function animMarche(s, dir) {
+  const a = s.anims[ANIM_MARCHE[dir]];
+  if (a) return a;
+  const f = s.regard?.[dir];
+  return f === undefined ? s.anims.repos : { frames: [f], ips: 1, boucle: true };
+}
+
 export function dessinerPnj(ctx, pnj) {
   if (!pnj.planche) return;
   const s = pnj.modele.sprite;
@@ -125,7 +184,7 @@ export function dessinerPnj(ctx, pnj) {
   } else {
     // Sinon : animation selon ce qu'il fait. `marcheGauche/Droite` peuvent ne pas
     // exister (PNJ stationnaire) → on retombe sur `repos`.
-    const marche = (dir) => (dir === "droite" ? s.anims.marcheDroite : s.anims.marcheGauche) ?? s.anims.repos;
+    const marche = (dir) => animMarche(s, dir);
     let anim, fige = false, t = pnj.t;
     if (pnj.modele.passif && pnj.passifActif) {
       // Animation passive en cours : sa propre horloge, jouée une seule fois.
@@ -148,10 +207,13 @@ export function dessinerPnj(ctx, pnj) {
   // `teinte` (optionnelle) : filtre CSS appliqué à la planche — permet de décliner
   // un même sprite en un autre personnage (comme les ennemis, cf. dessinerEnnemi).
   if (pnj.modele.teinte) ctx.filter = pnj.modele.teinte;
+  // Rebond : seul le CORPS monte, l'ombre (posée plus haut) reste au sol.
+  const rebond = pnj.mode === "marche"
+    ? REBOND[Math.floor(pnj.t * REBOND_IPS) % 4] : 0;
   ctx.drawImage(
     pnj.planche,
     frame * s.caseL, 0, s.caseL, s.caseH,
-    Math.round(pnj.x), Math.round(pnj.y), s.caseL, s.caseH
+    Math.round(pnj.x), Math.round(pnj.y) + rebond, s.caseL, s.caseH
   );
   if (pnj.modele.teinte) ctx.filter = "none";
 
