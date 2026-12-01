@@ -12,25 +12,32 @@
 // regard, listées dans `sprite.regard`. Tout nouveau PNJ DOIT en avoir (cf. le
 // pipeline d'import : lignes face / dos / profil gauche / profil droit).
 
+// ⚠ VERSION D'ESSAI — nouvelle planche de Brioche (décembre), montée par
+// outils/importer_moine.py à partir de 8 vues. Pour revenir à l'ancienne :
+// remettre planche "images/pnj/fanatique.png" et le bloc `sprite` d'avant
+// (caseL 104, caseH 88, regard 0/8/12/16, anims passive + marcheGauche/Droite,
+// `passif` et `pauseBout`) — le fichier d'origine est toujours là.
+//
+// La planche est un TOUR SUR SOI-MÊME de 8 orientations à 45°, PAS un cycle de
+// marche : il n'y a donc ni `marcheGauche` ni `marcheDroite`. Le moteur tient
+// la frame « debout » de la bonne direction et c'est le rebond de marche
+// (entities/pnj.js) qui donnerait le mouvement — en attendant de vraies images
+// de pas. Il est STATIONNAIRE pour l'instant (décision Brioche).
 export const FANATIQUE = {
   id: "fanatique",
   nom: "Luc l'hérétique",
-  planche: "images/pnj/fanatique.png",
+  planche: "images/pnj/moine.png",
   sprite: {
-    caseL: 104,
-    caseH: 88,
-    // Frame « debout » vers laquelle il se tourne quand on lui parle (selon d'où on vient).
-    regard: { bas: 0, gauche: 8, droite: 12, haut: 16 },
+    caseL: 40,
+    caseH: 64,
+    // Les 4 orientations utiles dans la rotation (cf. le tableau de l'importeur).
+    // Le sens des profils a été établi par la mesure : la silhouette de 1.png et
+    // le miroir de 5.png coïncident à 99 %, et le visage de 1.png pointe à gauche.
+    regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
     anims: {
-      repos:        { frames: [0], ips: 1, boucle: true },                    // debout, immobile
-      passive:      { frames: [0, 1, 2, 3, 4, 5, 6, 7], ips: 6, boucle: false }, // il prie (mains jointes)
-      marcheGauche: { frames: [8, 9, 10, 11],    ips: 8, boucle: true },
-      marcheDroite: { frames: [12, 13, 14, 15],  ips: 8, boucle: true },
+      repos: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
     },
   },
-  // Il prie de temps en temps — seulement à l'arrêt (jamais en marchant).
-  passif: { anim: "passive", min: 4, max: 9 },
-  pauseBout: 3.2, // longue pause aux extrémités du trajet : le temps de prier
 };
 
 // Marchand de TEST : permet de récupérer toutes les armes/armures gratuitement

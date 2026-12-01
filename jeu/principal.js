@@ -204,21 +204,19 @@ export async function demarrerJeu(donneesInitiales = null) {
   // rangée 15) pour ne plus gêner les déplacements de test. (Avant, il arpentait la
   // rangée 13 et bloquait le chemin vers le marchand/la mine.) Stationnaire =
   // xMin = xMax = x (comme le marchand). Sprite 104×88 → offset −36 pour le centrer.
-  // Il FLÂNE au hasard dans un petit rectangle, au lieu de rester planté : un
-  // PNJ immobile a l'air d'un décor. Le rectangle (colonnes 38-42, rangées
-  // 14-17) le garde À PORTÉE DE LA SORTIE — qui est juste au-dessus, en (42,13)
-  // — sans jamais qu'il monte dessus ni qu'il bouche le passage.
+  // STATIONNAIRE pour l'instant (xMin = xMax) : il se tourne quand on lui parle,
+  // c'est tout. Le mécanisme de flânerie existe (option `errance` de creerPnj) et
+  // n'attend que des images de marche — tant qu'on n'en a pas, un PNJ qui se
+  // déplace en tenant une pose fixe glisse plus qu'il ne marche.
+  // Décalages du sprite 40×64 : −4 pour le centrer sur la colonne, −49 pour
+  // poser ses pieds sur la même ligne de contact que les autres PNJ.
   const fanatique = creerPnj({
     modele: FANATIQUE,
     planche: planches.get(FANATIQUE.planche),
-    x: 42 * TUILE - 36,
-    y: 15 * TUILE - 72,
-    xMin: 42 * TUILE - 36,
-    xMax: 42 * TUILE - 36,
-    errance: {
-      xMin: 38 * TUILE - 36, xMax: 42 * TUILE - 36,
-      yMin: 14 * TUILE - 72, yMax: 17 * TUILE - 72,
-    },
+    x: 42 * TUILE - 4,
+    y: 15 * TUILE - 49,
+    xMin: 42 * TUILE - 4,
+    xMax: 42 * TUILE - 4,
   });
   // Renaud (marchand de TEST), STATIONNAIRE près de la sortie (rangée 11).
   // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses pieds
