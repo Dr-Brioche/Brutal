@@ -208,7 +208,13 @@ export function dessinerPnj(ctx, pnj) {
   // un même sprite en un autre personnage (comme les ennemis, cf. dessinerEnnemi).
   if (pnj.modele.teinte) ctx.filter = pnj.modele.teinte;
   // Rebond : seul le CORPS monte, l'ombre (posée plus haut) reste au sol.
-  const rebond = pnj.mode === "marche"
+  // ⚠ UNIQUEMENT quand la direction n'a PAS de vrai cycle de marche. Un cycle
+  // dessiné à la main contient déjà son propre balancement ; lui superposer un
+  // rebond du moteur, à une autre cadence, fait battre les deux et le
+  // personnage tremble. Le rebond n'est là que pour sauver les directions qui
+  // n'ont qu'une pose fixe.
+  const vraiCycle = Boolean(s.anims[ANIM_MARCHE[pnj.direction]]);
+  const rebond = pnj.mode === "marche" && !vraiCycle
     ? REBOND[Math.floor(pnj.t * REBOND_IPS) % 4] : 0;
   ctx.drawImage(
     pnj.planche,
