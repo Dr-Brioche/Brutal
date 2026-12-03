@@ -41,9 +41,9 @@ export const FANATIQUE = {
       // la durée du GIF) — ne pas la réécrire à la main, les numéros bougent dès
       // qu'on ajoute une direction.
       marcheBas: { frames: [8, 9, 10, 11, 12, 13], ips: 5, boucle: true },
-      // marcheHaut / marcheGauche / marcheDroite : en attente. Sans elles, le
-      // moteur tient la pose « debout » de la bonne direction (cf. animMarche
-      // dans entities/pnj.js) — ça ne casse rien, c'est juste moins vivant.
+      marcheHaut: { frames: [14, 15, 16, 17, 18, 19], ips: 5, boucle: true },
+      marcheGauche: { frames: [20, 21, 22, 23, 24, 25], ips: 5, boucle: true },
+      marcheDroite: { frames: [26, 27, 28, 29, 30, 31], ips: 5, boucle: true },
     },
   },
 };

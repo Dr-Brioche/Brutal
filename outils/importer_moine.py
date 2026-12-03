@@ -45,7 +45,17 @@ SORTIE = RACINE / "images" / "pnj" / "moine.png"
 CASE_L, CASE_H = 40, 64     # taille d'une case de la planche
 SOL = 61                    # hauteur des pieds DANS la case (depuis le haut)
 ROTATION = [4, 3, 5, 8, 7, 6, 1, 2]
-MARCHES = [("marcheBas", "marche-bas.gif")]   # ajouter ici les GIF suivants
+# Les cycles de marche, dans l'ordre où ils s'ajoutent à la planche.
+# ⚠ Le sens des deux PROFILS a été établi par la mesure, pas à l'œil : la
+# silhouette de marche-droite et le miroir de marche-gauche coïncident à 95 %
+# (ce sont bien les deux profils opposés), et le visage de marche-droite est
+# décalé vers la droite du corps. Confirmé par un zoom sur les deux têtes.
+MARCHES = [
+    ("marcheBas", "marche-bas.gif"),
+    ("marcheHaut", "marche-haut.gif"),
+    ("marcheGauche", "marche-gauche.gif"),
+    ("marcheDroite", "marche-droite.gif"),
+]
 
 
 def boite(images):
