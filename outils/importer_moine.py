@@ -42,7 +42,11 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = RACINE / "images" / "pnj" / "sources-moine"
 SORTIE = RACINE / "images" / "pnj" / "moine.png"
 
-CASE_L, CASE_H = 40, 64     # taille d'une case de la planche
+# Taille d'une case. ⚠ 72 et non 40 : la BÉNÉDICTION écarte les bras sur 68 px.
+# Une case trop étroite ne rogne pas en silence — l'importeur refuse la source —
+# mais il faut alors élargir ici ET corriger le décalage de placement dans
+# principal.js (x = colonne × TUILE + 16 − CASE_L/2).
+CASE_L, CASE_H = 72, 64
 SOL = 61                    # hauteur des pieds DANS la case (depuis le haut)
 ROTATION = [4, 3, 5, 8, 7, 6, 1, 2]
 # Les animations GIF, dans l'ordre où elles s'ajoutent à la planche.
@@ -57,7 +61,8 @@ ANIMS = [
     ("marcheHaut", "marche-haut.gif", True),
     ("marcheGauche", "marche-gauche.gif", True),
     ("marcheDroite", "marche-droite.gif", True),
-    ("passive", "priere.gif", False),      # il s'arrête et se recueille
+    ("passive", "priere.gif", False),        # il s'arrête et se recueille
+    ("benediction", "benediction.gif", False),  # il bénit (quand il soigne le héros)
 ]
 
 

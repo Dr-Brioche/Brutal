@@ -49,7 +49,22 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
     pnj.passifT = 0;
     pnj.passifDelai = alea(modele.passif.min, modele.passif.max);
   }
+  // Quelle animation « passive » tourne en ce moment. Normalement celle du
+  // réglage `passif`, mais jouerAnimation() peut en imposer une autre (la
+  // bénédiction du soin, par exemple).
+  pnj.animPassive = modele.passif?.anim ?? null;
   return pnj;
+}
+
+// Joue UNE FOIS une animation, tout de suite, à la demande du jeu (ex. la
+// bénédiction quand le moine soigne le héros). Le PNJ se fige le temps qu'elle
+// dure — c'est mettreAJourPnj qui s'en charge, comme pour l'animation passive.
+export function jouerAnimation(pnj, nom) {
+  if (!pnj.modele.sprite.anims[nom]) return false;
+  pnj.animPassive = nom;
+  pnj.passifActif = true;
+  pnj.passifT = 0;
+  return true;
 }
 
 // Fait avancer l'animation passive : décompte, puis joue l'anim UNE fois, puis
@@ -58,21 +73,22 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
 // « prierait » en glissant) et le décompte est gelé jusqu'à l'arrêt.
 function majPassif(pnj, dt) {
   const p = pnj.modele.passif;
-  if (!p) return;
+  if (!p && !pnj.passifActif) return;          // ni réglage passif, ni anim forcée
+  const relancer = () => { if (p) pnj.passifDelai = alea(p.min, p.max); };
   if (pnj.mode === "marche") {
-    if (pnj.passifActif) { pnj.passifActif = false; pnj.passifDelai = alea(p.min, p.max); }
+    if (pnj.passifActif) { pnj.passifActif = false; relancer(); }
     return;
   }
   if (pnj.passifActif) {
     pnj.passifT += dt;
-    const a = pnj.modele.sprite.anims[p.anim];
-    if (pnj.passifT * a.ips >= a.frames.length) { // anim terminée
+    const a = pnj.modele.sprite.anims[pnj.animPassive];
+    if (!a || pnj.passifT * a.ips >= a.frames.length) { // anim terminée
       pnj.passifActif = false;
-      pnj.passifDelai = alea(p.min, p.max);
+      relancer();
     }
-  } else {
+  } else if (p) {
     pnj.passifDelai -= dt;
-    if (pnj.passifDelai <= 0) { pnj.passifActif = true; pnj.passifT = 0; }
+    if (pnj.passifDelai <= 0) { pnj.passifActif = true; pnj.passifT = 0; pnj.animPassive = p.anim; }
   }
 }
 
@@ -144,24 +160,58 @@ export function regarderHeros(pnj, heros) {
 }
 
 // Flânerie : une portion de trajet, une pause, et on recommence ailleurs.
+// De temps en temps, au lieu d'un cap au hasard, il se met en tête d'aller
+// jusqu'à sa HALTE (un point qui l'intéresse — pour le moine, la porte de la
+// ville) et il y reste planté un moment.
 function majErrance(pnj, dt, libre) {
   if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
+  const e = pnj.errance;
   if (pnj.reste <= 0) {
-    pnj.direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
-    pnj.reste = alea(PAS_MIN, PAS_MAX);
+    const h = e.halte;
+    if (!pnj.versHalte && h && Math.random() < h.chance) pnj.versHalte = true;
+    if (pnj.versHalte) {
+      const dx = h.x - pnj.x, dy = h.y - pnj.y;
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) {     // arrivé : il contemple
+        pnj.versHalte = false;
+        pnj.pause = alea(h.pause[0], h.pause[1]);
+        pnj.mode = "repos";
+        return;
+      }
+      // On corrige l'axe le plus en retard, jamais les deux à la fois : les
+      // planches n'ont que quatre orientations, une diagonale ferait glisser.
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        pnj.direction = dx > 0 ? "droite" : "gauche";
+        pnj.reste = Math.min(Math.abs(dx), PAS_MAX);
+      } else {
+        pnj.direction = dy > 0 ? "bas" : "haut";
+        pnj.reste = Math.min(Math.abs(dy), PAS_MAX);
+      }
+    } else {
+      pnj.direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+      pnj.reste = alea(PAS_MIN, PAS_MAX);
+    }
   }
   pnj.mode = "marche";
-  const e = pnj.errance;
   const pas = VITESSE * dt;
   let nx = pnj.x, ny = pnj.y;
   if (pnj.direction === "gauche") nx = Math.max(e.xMin, pnj.x - pas);
   else if (pnj.direction === "droite") nx = Math.min(e.xMax, pnj.x + pas);
   else if (pnj.direction === "haut") ny = Math.max(e.yMin, pnj.y - pas);
   else ny = Math.min(e.yMax, pnj.y + pas);
-  // Un mur, la fontaine, un autre PNJ : on ne force pas, on écourte la portion
-  // et on repartira ailleurs. C'est ce qui lui permet de traverser une place
-  // encombrée sans jamais passer AU TRAVERS de quoi que ce soit.
-  const bloque = libre && !libre(nx, ny);
+  // Trois réponses possibles du terrain :
+  //   true       → libre, on avance ;
+  //   "attendre" → c'est LE HÉROS qui bouche le passage : on ne se détourne
+  //                pas, on patiente sur place jusqu'à ce qu'il dégage ;
+  //   false      → un mur, la fontaine, un autre PNJ : on écourte la portion
+  //                et on repartira ailleurs.
+  // Sans ça il faudrait dessiner son rectangle à la main autour de chaque
+  // obstacle — et il les traverserait quand même.
+  const verdict = libre ? libre(nx, ny) : true;
+  if (verdict === "attendre") { pnj.mode = "repos"; return; }
+  const bloque = verdict !== true;
+  // Buté en allant à sa halte : il renonce, sinon il pousserait contre
+  // l'obstacle indéfiniment (le cap vers la halte se redonnerait sans fin).
+  if (bloque) pnj.versHalte = false;
   const avance = bloque ? 0 : Math.abs(nx - pnj.x) + Math.abs(ny - pnj.y);
   if (!bloque) { pnj.x = nx; pnj.y = ny; }
   pnj.reste -= avance;
@@ -202,9 +252,9 @@ export function dessinerPnj(ctx, pnj) {
     // exister (PNJ stationnaire) → on retombe sur `repos`.
     const marche = (dir) => animMarche(s, dir);
     let anim, fige = false, t = pnj.t;
-    if (pnj.modele.passif && pnj.passifActif) {
+    if (pnj.passifActif && s.anims[pnj.animPassive]) {
       // Animation passive en cours : sa propre horloge, jouée une seule fois.
-      anim = s.anims[pnj.modele.passif.anim];
+      anim = s.anims[pnj.animPassive];
       t = pnj.passifT;
     } else if (pnj.mode === "marche") {
       anim = marche(pnj.direction);
