@@ -1903,6 +1903,45 @@ générique (`jeu/entities/pnj.js`), seules les images et les bornes changent.
   (ils suivent la caméra, se figent en pause) vivent dans
   `jeu/ui/effets_carte.js` — c'est là que vont les prochains.
 
+## Les minerais rares BRILLENT dans le noir (03/12/2026)
+
+Une mine est sombre : à dix pas, on ne distingue plus une veine de pierre
+taillée d'un filon d'or. Le joueur avançait donc au hasard, et tombait sur un
+diamant sans l'avoir cherché. Désormais **les minerais émettent de la lumière**,
+et cette lumière DIT deux choses d'un seul coup d'œil :
+
+- **Combien ça vaut** — la lueur grandit avec la rareté :
+  rien du tout pour les **communs** (pierre taillée, charbon, cuivre, fer), un
+  halo discret pour les **uncommon** (argent, or), un halo net pour les **rares**
+  (gemmes, titane), un halo large **avec un cœur blanc** pour les **épiques**
+  (saphir, diamant, mithril, onyx, pierre solaire). Les communs ne brillent pas
+  **volontairement** : si tout brillait, une lumière ne voudrait plus rien dire.
+- **De quoi il s'agit** — la lueur prend la **couleur du minerai** : l'or est
+  doré, le rubis rouge, l'émeraude verte, le saphir bleu. On reconnaît son filon
+  **avant** de l'atteindre, donc on décide où creuser.
+
+Le brouillard de la mine assombrit de moitié ce qui est loin : une lueur repérée
+au bout d'un tunnel reste visible, **en sourdine**. Et rien ne traverse
+l'inexploré (une veine n'est dessinée que si sa case a été vue) : la lueur
+récompense l'exploration, elle ne la remplace pas.
+
+**Côté technique** : `jeu/core/lueur.js` (de la lumière ADDITIVE, pas de la
+peinture) et `jeu/world/veines.js` (le barème par rareté). Deux pièges déjà
+payés, écrits ici pour ne pas être repayés :
+- une **couleur de pierre n'est pas une couleur de lumière**. L'onyx (#1a1a22)
+  ajouté à du noir reste noir : il ne brillait pas. Et le titane, le mithril et
+  l'argent — des gris à peine teintés — donnaient un halo **gris**, qu'on prend
+  pour une saleté de brouillard. `couleurLueur()` garde la **teinte** du minerai
+  mais lui impose d'être claire et franchement colorée ; l'onyx brille donc d'un
+  violet pâle, ce qui est juste : la pierre est noire, son reflet ne l'est pas.
+- les lueurs **respirent**, mais toutes sur la **même horloge**
+  (`avancerLueurs(dt)`, figée en pause) avec un décalage tiré de la **position**
+  de chaque veine. Sans ce décalage, un filon entier clignote à l'unisson : ça
+  fait guirlande de Noël, pas caverne.
+
+**Comment juger sans jouer** : `outils/test-lueurs.html` aligne les 17 minerais
+avec le vrai code de dessin, et son menu « Brouillard » simule la distance.
+
 ## Questions ouvertes (à trancher plus tard, non bloquantes)
 
 - **Unité de temps de la bourse** : tours ? jours ? actions ? (le combat fige le

@@ -4,10 +4,12 @@ import { lancerBoucle } from "./core/boucle.js";
 import { clavier } from "./core/clavier.js";
 import { chargerImage } from "./core/sprites.js";
 import { RES, police } from "./core/texte.js"; // réglages centraux : résolution + polices
+import { avancerLueurs } from "./core/lueur.js";
 import { creerCamera, mettreAJourCamera } from "./core/camera.js";
 import { creerHeros, mettreAJourHeros, dessinerHeros } from "./entities/heros.js";
 import { creerCarte, dessinerCarte, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
 import { genererMine } from "./world/mine.js";
+import { dessinerVeine } from "./world/veines.js";
 import { CITY, ZONES } from "./data/zones.js";
 import { tuileDef, estPorte } from "./data/tuiles.js";
 import { ITEMS, itemDef, prixVente, RARETES, rareteAuMoins, distributionMinerais } from "./data/items.js";
@@ -1975,36 +1977,6 @@ export async function demarrerJeu(donneesInitiales = null) {
     }
     minage = null;
   }
-  function dessinerVeine(ctx, v) {
-    const x = v.col * TUILE, y = v.lig * TUILE;
-    const col = itemDef(v.type)?.icone ?? "#aaa";
-    if (v.mega) {
-      // Méga-gisement : déborde la case, plus de pépites + éclats brillants.
-      ctx.fillStyle = "#1c1813"; // gangue large
-      ctx.fillRect(x - 3, y - 2, TUILE + 6, TUILE + 3);
-      ctx.fillStyle = col;       // gros amas de minerai
-      ctx.fillRect(x + 3, y + 5, 9, 9);
-      ctx.fillRect(x + 17, y + 4, 10, 10);
-      ctx.fillRect(x + 8, y + 17, 8, 8);
-      ctx.fillRect(x + 20, y + 18, 8, 8);
-      ctx.fillStyle = "#fff6d8"; // reflets
-      ctx.fillRect(x + 6, y + 8, 2, 2);
-      ctx.fillRect(x + 20, y + 7, 2, 2);
-    } else {
-      ctx.fillStyle = "#241f1a"; // gangue (roche sombre)
-      ctx.fillRect(x + 5, y + 7, TUILE - 10, TUILE - 11);
-      ctx.fillStyle = col;       // pépites de minerai
-      ctx.fillRect(x + 9, y + 11, 5, 5);
-      ctx.fillRect(x + 18, y + 13, 6, 6);
-      ctx.fillRect(x + 13, y + 19, 4, 4);
-    }
-    if (v === veineProche) {   // à portée de minage → liseré doré
-      ctx.strokeStyle = "#ffcf57"; ctx.lineWidth = 2;
-      const m = v.mega ? 3 : 0;
-      ctx.strokeRect(x + 4 - m, y + 6 - m, TUILE - 8 + 2 * m, TUILE - 10 + 2 * m);
-      // (la bulle flottante est un élément DOM — voir majVeineLabel dans mettreAJour)
-    }
-  }
 
   // Brouillard de guerre LISSE (mine) : on peint un masque 1 px = 1 case (peindre…
   // dans carte.js) puis on l'ÉTIRE sur la carte avec le lissage → dégradés doux au
@@ -2417,6 +2389,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       if (combatEnCours) { combatEnCours.mettreAJour(dt); return; }
       if (enPause) return;          // figé : menu ouvert ou transition en cours
       majEffetsCarte(dt);           // aure de soin, textes flottants
+      avancerLueurs(dt);            // battement des lueurs de minerai
       // Minage en cours : le héros est FIGÉ le temps du coup de pioche.
       if (minage) avancerMinage(dt);
       else mettreAJourHeros(heros, clavier, dt, carte, obstaclesVille());
@@ -2528,7 +2501,7 @@ export async function demarrerJeu(donneesInitiales = null) {
         // (on le découvre en explorant).
         const acteurs = [
           ...veines.filter((v) => estVu(carte, v.col, v.lig))
-            .map((v) => ({ pieds: v.lig * TUILE + TUILE, dessiner: () => dessinerVeine(ctx, v) })),
+            .map((v) => ({ pieds: v.lig * TUILE + TUILE, dessiner: () => dessinerVeine(ctx, v, v === veineProche) })),
           ...caches.filter((c) => estVu(carte, c.col, c.lig))
             .map((c) => ({ pieds: c.lig * TUILE + TUILE, dessiner: () => dessinerCacheMine(ctx, c) })),
           { pieds: heros.y + 54, dessiner: () => dessinerHeros(ctx, heros) },

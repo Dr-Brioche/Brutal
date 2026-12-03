@@ -20,6 +20,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | La fiche de personnage (stats et leur détail) | `outils/test-fiche.html` |
 | L'inventaire avec un SAC PLEIN (mise en page) | `outils/test-inventaire.html` |
 | Le rendu d'une carte (écussons, texte, illustration) | `outils/apercu-cartes.py` |
+| Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Les 3 paiements du Fou et son cadeau | le Maître d'arène + God Mode (§3) |
 | Que le jeu démarre sans erreur | la sonde de démarrage (§3) |
@@ -60,6 +61,16 @@ seconde ; la chercher en jeu coûte dix fois plus. Expose `window.__dessinerTuil
 rendu peint au code. Pour refaire une planche à partir d'un carré dessiné :
 `python3 outils/planche_depuis_carre.py <matière> <carré.png> [variante.png]` ;
 pour les matières encore fabriquées au code : `python3 outils/generer_tuiles.py`.
+
+`outils/test-lueurs.html` : aligne les **17 minerais** sur un fond de caverne et
+les dessine avec le VRAI code (`jeu/world/veines.js`). Le menu **Brouillard**
+simule l'éloignement (le jeu assombrit de 50 % au maximum ce qui est vu mais
+loin) — c'est LE test qui compte : une lueur doit encore se repérer au bout du
+tunnel. Expose `window.__dessinerLueurs()`.
+⚠ Les lueurs **battent** : une capture prise à deux instants différents n'est pas
+comparable (± 18 % d'intensité). Comparer des **mesures de pixels**, pas des
+impressions. Et juger à l'échelle 1 du jeu : vue en image réduite, une lueur
+correcte paraît toujours trop faible — l'erreur m'a coûté un aller-retour.
 
 `outils/test-fiche.html` : ouvre la fiche de personnage avec les bottes et les
 talents choisis dans deux menus, plus un sélecteur de langue. Elle affiche à
