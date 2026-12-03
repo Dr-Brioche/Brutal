@@ -27,6 +27,13 @@ const REBOND_IPS = 8;
 
 const alea = (a, b) => a + Math.random() * (b - a); // réel aléatoire dans [a, b[
 
+// Combien de temps un PNJ continue de nous suivre des yeux APRÈS qu'on s'est
+// écarté. Sans ce délai, il se remet de face à la seconde exacte où l'on sort
+// de sa portée : on voit la tête claquer, et si l'on marche sur la limite il
+// pivote en boucle. Avec, il nous regarde partir — ce qui est aussi ce que fait
+// un vrai bonhomme.
+const DELAI_DETOURNE = 0.7;
+
 // Quelle animation d'attente jouer cette fois-ci ? Un PNJ peut en déclarer
 // PLUSIEURS (`passif.anims`) : on en tire une au hasard à chaque passe, pour
 // qu'il ne refasse pas éternellement le même geste. `passif.anim` (une seule)
@@ -50,6 +57,7 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
     t: 0,                  // horloge d'animation
     pause: 0,
     proche: false,         // le héros est-il à portée de parole ?
+    detourne: 0,           // temps restant pendant lequel il nous suit encore des yeux
   };
   // Animation passive occasionnelle (ex. le marchand qui fait tourner sa pièce) :
   // horloge dédiée + compte à rebours avant la prochaine passe.
@@ -113,10 +121,15 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   majPassif(pnj, dt);
 
   // Proximité au héros (X : centre à centre ; Y : visée du centre de la boîte de
-  // blocage aux pieds, caseH-17). Sert à AFFICHER l'invite « parler » et à ARRÊTER
-  // un PNJ qui marche pour qu'il ne traverse pas le héros. IMPORTANT : le PNJ ne se
-  // TOURNE PAS vers le héros ici — il ne le fait QUE lorsqu'on lui parle, via
-  // regarderHeros (appelé par principal.js à l'ouverture du dialogue).
+  // blocage aux pieds, caseH-17). Elle sert à trois choses : afficher l'invite
+  // « parler », ARRÊTER un PNJ qui marche pour qu'il ne traverse pas le héros,
+  // et — depuis décembre — le faire SE TOURNER VERS NOUS dès qu'on se colle à
+  // lui, sans attendre qu'on lui parle.
+  //
+  // C'est la MÊME portée que l'invite « parler », et c'est voulu : si le
+  // « [Space] Talk » s'affiche, le bonhomme te regarde. Une portée plus large
+  // ferait pivoter toute la place au passage du héros ; une plus étroite donnerait
+  // des PNJ qui t'ignorent alors que le jeu te propose de leur parler.
   const dx = (heros.x + 32) - (pnj.x + s.caseL / 2);
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
   pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < 40;
@@ -128,19 +141,28 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   // est en pause, donc cette ligne n'interfère pas avec le « il se tourne ».)
   if (pnj.passifActif) { pnj.mode = "repos"; return; }
 
-  // PNJ qui flâne : il s'arrête aussi quand le héros est à portée de parole.
-  if (pnj.errance) {
-    if (pnj.proche) { pnj.mode = "repos"; return; }
-    majErrance(pnj, dt, libre);
+  // ON SE COLLE À LUI → IL SE TOURNE VERS NOUS, qu'on lui parle ou non.
+  // Il s'arrête aussi (c'était déjà le cas : sinon il marcherait sur le héros).
+  // Le délai `detourne` lui fait nous suivre des yeux encore un instant après
+  // qu'on s'est écarté — cf. DELAI_DETOURNE.
+  //
+  // ⚠ Placé APRÈS le verrou d'animation passive, exprès : une prière ou un salut
+  // va au bout. Un PNJ qui coupe son geste à la milliseconde où l'on arrive fait
+  // plus automate que vivant, et on ne verrait presque jamais ces animations en
+  // entier (elles durent 2 s, on passe à côté en moins). Il lève les yeux juste
+  // après — ce qui se lit très bien.
+  if (pnj.proche) pnj.detourne = DELAI_DETOURNE;
+  else if (pnj.detourne > 0) pnj.detourne = Math.max(0, pnj.detourne - dt);
+  if (pnj.proche || pnj.detourne > 0) {
+    regarderHeros(pnj, heros);   // pose « face », dans le bon sens
     return;
   }
 
+  // PNJ qui flâne : sinon, il vaque à ses occupations.
+  if (pnj.errance) { majErrance(pnj, dt, libre); return; }
+
   // PNJ stationnaire (xMin == xMax) : toujours de face, au repos. Rien à stopper.
   if (pnj.xMin >= pnj.xMax) { pnj.mode = "repos"; return; }
-
-  // PNJ qui fait les cent pas : proche du héros → il s'ARRÊTE (au repos), sinon il
-  // lui marcherait dessus. Il repart dès qu'on s'éloigne.
-  if (pnj.proche) { pnj.mode = "repos"; return; }
 
   // Pause en bout de trajet
   if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
@@ -154,11 +176,15 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   if (pnj.x <= pnj.xMin) { pnj.x = pnj.xMin; pnj.direction = "droite"; pnj.pause = pauseBout; }
 }
 
-// Fait PIVOTER le PNJ vers le héros — À N'APPELER QUE lorsqu'on interagit avec lui
-// (ouverture du dialogue). Fige sa pose « face », tournée dans le bon sens (bas/
-// haut/gauche/droite selon d'où vient le héros). Le monde est en pause pendant le
-// dialogue → la pose reste figée sur le héros tant qu'on lui parle. Quand on ferme,
-// mettreAJourPnj reprend la main et le PNJ retrouve son comportement normal.
+// Fait PIVOTER le PNJ vers le héros : pose « face », tournée dans le bon sens
+// (bas/haut/gauche/droite selon d'où vient le héros).
+//
+// Appelée de DEUX endroits :
+//   · mettreAJourPnj, à chaque image où le héros est collé au PNJ (il nous
+//     regarde même si on ne lui parle pas) ;
+//   · principal.js, à l'ouverture d'un dialogue — indispensable parce que le
+//     monde se met EN PAUSE pendant qu'on parle : mettreAJourPnj ne tourne plus,
+//     et sans cet appel le PNJ garderait la pose qu'il avait à l'image d'avant.
 export function regarderHeros(pnj, heros) {
   const s = pnj.modele.sprite;
   const dx = (heros.x + 32) - (pnj.x + s.caseL / 2);
