@@ -106,6 +106,26 @@ def clic(duree, freqs, poids, declin, rng, bruit=(0.0, 0, 0)):
     return x / (np.abs(x).max() + 1e-12)
 
 
+def caler_raccord(x, fenetre=0.004):
+    """Fait tomber le point de bouclage dans le CREUX le plus silencieux.
+
+    Une boucle peut être tournée sur elle-même sans rien changer à ce qu'on
+    entend : décaler le début de 300 ms, c'est le même son une fois bouclé. On
+    s'en sert pour placer la couture là où il ne se passe rien, entre deux
+    cliquets. Le pas au raccord devient alors minuscule.
+
+    Ce n'est pas de la coquetterie : le navigateur RÉÉCHANTILLONNE le fichier
+    pour le faire coller à sa propre fréquence, et un rééchantillonneur ignore
+    qu'il travaille sur une boucle — il « sonne » un peu sur les deux bords. Si
+    ces bords sont déjà silencieux, le défaut n'a rien sur quoi s'appuyer.
+    (Mesuré dans Chromium : sans ce calage, le pas au raccord dépassait 99,9 %
+    des pas du son ; avec, il rentre dans le lot.)
+    """
+    f = max(4, int(SR * fenetre))
+    energie = np.convolve(x ** 2, np.ones(f) / f, mode="same")
+    return np.roll(x, -int(np.argmin(energie)))
+
+
 def normaliser(x, crete=0.89):
     return x / (np.abs(x).max() + 1e-12) * crete
 
@@ -282,6 +302,40 @@ def ding():
 # Écriture
 # ---------------------------------------------------------------------------
 
+SR_JEU = 48000     # la boucle du jeu. Mesuré dans Chromium : descendre à 32 kHz
+                   # allège de 50 Ko mais ABÎME le raccord, parce que le navigateur
+                   # rééchantillonne ensuite vers sa propre fréquence. 150 Ko est
+                   # un prix dérisoire pour une boucle qui ne claque pas.
+
+
+def reechantillonner(x, sr_sortie):
+    """Change la fréquence d'échantillonnage SANS casser le bouclage.
+
+    On passe par la FFT : on garde les harmoniques de la boucle et on en
+    reconstruit moins (ou plus). Le résultat reste exactement périodique — ce
+    qu'une interpolation échantillon par échantillon ne garantit pas aux bords.
+    """
+    n2 = int(round(x.size * sr_sortie / SR))
+    spec = np.fft.rfft(x)
+    garde = min(spec.size, n2 // 2 + 1)
+    neuf = np.zeros(n2 // 2 + 1, dtype=complex)
+    neuf[:garde] = spec[:garde]
+    return np.fft.irfft(neuf, n2) * (n2 / x.size)
+
+
+def ecrire_wav(chemin, x, sr=None):
+    """WAV mono 16 bits. C'est le format de la boucle DANS LE JEU : le MP3
+    ajoute un silence d'encodage au début et à la fin du fichier, invisible sur
+    un bruitage one-shot, mais qui ferait un micro-trou à CHAQUE tour de boucle."""
+    pcm = (np.clip(x, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(chemin), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr or SR_JEU)
+        w.writeframes(pcm.tobytes())
+    return chemin
+
+
 def ecrire(chemin, x):
     """WAV 16 bits puis MP3 (ffmpeg). On garde le WAV : c'est lui qui sert si
     on veut retoucher, le MP3 n'est là que pour écouter."""
@@ -350,7 +404,23 @@ def main():
                     help="n'en fabriquer qu'une (répétable)")
     ap.add_argument("--graine", type=int, default=7,
                     help="graine du hasard : changer = une autre prise du même son")
+    ap.add_argument("--installer", metavar="VARIANTE",
+                    help="écrit DIRECTEMENT la boucle du jeu "
+                         "(sons/interface/xp-montee.wav) à partir de cette variante, "
+                         "en WAV mono 32 kHz — et rien d'autre")
     args = ap.parse_args()
+
+    if args.installer:
+        nom, fabrique = VARIANTES[args.installer]
+        boucle = caler_raccord(normaliser(fabrique(
+            np.random.default_rng(args.graine + sum(args.installer.encode())))))
+        cible = pathlib.Path("sons/interface/xp-montee.wav")
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        ecrire_wav(cible, reechantillonner(boucle, SR_JEU))
+        ko = cible.stat().st_size / 1024
+        print(f"installé : {cible}  ({nom}, {DUREE:.2f}s, {SR_JEU} Hz, {ko:.0f} Ko)")
+        print(f"           {verdict(boucle)}")
+        return
 
     dossier = pathlib.Path(args.sortie)
     dossier.mkdir(parents=True, exist_ok=True)
@@ -358,7 +428,8 @@ def main():
 
     for cle in choisies:
         nom, fabrique = VARIANTES[cle]
-        boucle = normaliser(fabrique(np.random.default_rng(args.graine + sum(cle.encode()))))
+        boucle = caler_raccord(normaliser(fabrique(
+            np.random.default_rng(args.graine + sum(cle.encode())))))
         f1 = ecrire(dossier / f"{nom}-boucle", boucle)
         f2 = ecrire(dossier / f"{nom}-demo", normaliser(demo(boucle), 0.95))
         print(f"{nom:16} boucle {DUREE:.2f}s  {verdict(boucle)}"

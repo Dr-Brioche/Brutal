@@ -146,6 +146,39 @@ niveaux) — jamais le mp3 dans un éditeur, sinon le réglage est perdu au proc
 passage. Si tu enregistres un jour un vrai son pour l'un des deux, dépose-le
 normalement : le fichier enregistré remplacera le fichier fabriqué.
 
+### La BOUCLE de montée d'XP — `interface/xp-montee.wav`
+
+Celui-là est à part, pour deux raisons.
+
+**C'est une boucle**, pas un son joué une fois : elle tourne pendant 3 à 6
+secondes (selon le gain) et elle est **coupée net** quand la barre se remplit,
+ou quand tu zappes l'animation. Elle doit donc se raccorder parfaitement, et
+rester **plate** du début à la fin — un son qui monte s'entendrait comme un bug
+au moment de la coupure.
+
+**C'est le seul fichier en WAV** du dossier. Un mp3 ajoute un silence
+d'encodage au début et à la fin : invisible sur un bruitage joué une fois, mais
+sur une boucle ça ferait un micro-trou à chaque tour. 150 Ko, c'est négligeable.
+
+```bash
+python3.13 outils/generer_son_xp.py                  # écoute les propositions
+python3.13 outils/generer_son_xp.py --installer A4   # écrit le fichier du jeu
+```
+
+Le son actuel est le **A4** : un rouage de nain, 22 cliquets de bois et de métal
+à la seconde, un temps marqué sur quatre, sur un grondement de pierre. Tous les
+réglages sont des boutons dans le script (`ROUAGES`), et `entre(a, b, k)`
+fabrique un son à mi-chemin entre deux autres. Comme pour `levelup` : **on règle
+les chiffres dans le script**, jamais le fichier dans un éditeur.
+
+⚠ **Piège payé** : le navigateur rééchantillonne le fichier pour le faire coller
+à sa propre fréquence, et un rééchantillonneur ignore qu'il travaille sur une
+boucle — il abîme les deux bords. La parade est dans le script
+(`caler_raccord`) : on fait tourner la boucle sur elle-même pour que la couture
+tombe dans le **creux le plus silencieux**, entre deux cliquets. Ça ne change
+rien à ce qu'on entend, et mesuré dans Chromium le défaut de raccord passe
+au-dessus de 99,9 % des pas du son… à 22 %. Autrement dit : plus rien.
+
 Il reste **deux choses que la machine ne peut pas faire à ta place** :
 
 - **la durée** — vise 100 à 400 ms pour un impact, moins d'1 s pour tout ce qui
