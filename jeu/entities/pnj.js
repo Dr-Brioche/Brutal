@@ -14,7 +14,7 @@ const DIST_PROCHE = 50;    // distance d'« accostage » (px)
 // marche un bout, souffle, et recommence. Déplacement AXE PAR AXE (jamais en
 // diagonale) : les planches de PNJ n'ont que quatre orientations, une diagonale
 // obligerait à choisir laquelle montrer et le personnage glisserait de travers.
-const PAS_MIN = 24, PAS_MAX = 96;      // longueur d'une portion de trajet (px)
+const PAS_MIN = 32, PAS_MAX = 160;     // longueur d'une portion de trajet (px)
 const SOUFFLE_MIN = 0.6, SOUFFLE_MAX = 2.6;   // pause entre deux portions (s)
 const DIRECTIONS = ["bas", "haut", "gauche", "droite"];
 
@@ -76,7 +76,10 @@ function majPassif(pnj, dt) {
   }
 }
 
-export function mettreAJourPnj(pnj, dt, heros) {
+// `libre(x, y)` (facultatif) : le terrain est-il praticable si le PNJ se posait
+// en (x, y) ? Fourni par principal.js, qui seul connaît la carte et les
+// obstacles. Sans lui, l'errance se contente de rester dans son rectangle.
+export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   pnj.t += dt;
   const s = pnj.modele.sprite;
 
@@ -93,10 +96,17 @@ export function mettreAJourPnj(pnj, dt, heros) {
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
   pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < 40;
 
+  // ANIMATION PASSIVE EN COURS : il reste PLANTÉ jusqu'au bout. Sans ça elle
+  // serait coupée presque à chaque fois — une prière dure 2,2 s alors qu'une
+  // pause de flânerie n'en dure que 0,6 à 2,6 : le PNJ repartait au milieu, et
+  // on ne voyait jamais l'animation en entier. (Pendant un dialogue le monde
+  // est en pause, donc cette ligne n'interfère pas avec le « il se tourne ».)
+  if (pnj.passifActif) { pnj.mode = "repos"; return; }
+
   // PNJ qui flâne : il s'arrête aussi quand le héros est à portée de parole.
   if (pnj.errance) {
     if (pnj.proche) { pnj.mode = "repos"; return; }
-    majErrance(pnj, dt);
+    majErrance(pnj, dt, libre);
     return;
   }
 
@@ -134,7 +144,7 @@ export function regarderHeros(pnj, heros) {
 }
 
 // Flânerie : une portion de trajet, une pause, et on recommence ailleurs.
-function majErrance(pnj, dt) {
+function majErrance(pnj, dt, libre) {
   if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
   if (pnj.reste <= 0) {
     pnj.direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
@@ -143,15 +153,21 @@ function majErrance(pnj, dt) {
   pnj.mode = "marche";
   const e = pnj.errance;
   const pas = VITESSE * dt;
-  const avant = { x: pnj.x, y: pnj.y };
-  if (pnj.direction === "gauche") pnj.x = Math.max(e.xMin, pnj.x - pas);
-  else if (pnj.direction === "droite") pnj.x = Math.min(e.xMax, pnj.x + pas);
-  else if (pnj.direction === "haut") pnj.y = Math.max(e.yMin, pnj.y - pas);
-  else pnj.y = Math.min(e.yMax, pnj.y + pas);
-  // Parcouru réellement : si on a buté sur le bord du rectangle, c'est 0 et la
-  // portion s'arrête là — sinon le PNJ resterait collé au bord à « avancer ».
-  pnj.reste -= Math.abs(pnj.x - avant.x) + Math.abs(pnj.y - avant.y);
-  if (Math.hypot(pnj.x - avant.x, pnj.y - avant.y) < pas * 0.5) pnj.reste = 0;
+  let nx = pnj.x, ny = pnj.y;
+  if (pnj.direction === "gauche") nx = Math.max(e.xMin, pnj.x - pas);
+  else if (pnj.direction === "droite") nx = Math.min(e.xMax, pnj.x + pas);
+  else if (pnj.direction === "haut") ny = Math.max(e.yMin, pnj.y - pas);
+  else ny = Math.min(e.yMax, pnj.y + pas);
+  // Un mur, la fontaine, un autre PNJ : on ne force pas, on écourte la portion
+  // et on repartira ailleurs. C'est ce qui lui permet de traverser une place
+  // encombrée sans jamais passer AU TRAVERS de quoi que ce soit.
+  const bloque = libre && !libre(nx, ny);
+  const avance = bloque ? 0 : Math.abs(nx - pnj.x) + Math.abs(ny - pnj.y);
+  if (!bloque) { pnj.x = nx; pnj.y = ny; }
+  pnj.reste -= avance;
+  // Buté (sur le bord du rectangle ou sur un obstacle) : la portion s'arrête là,
+  // sinon le PNJ resterait collé à « avancer » sur place.
+  if (avance < pas * 0.5) pnj.reste = 0;
   if (pnj.reste <= 0) pnj.pause = alea(SOUFFLE_MIN, SOUFFLE_MAX);
 }
 

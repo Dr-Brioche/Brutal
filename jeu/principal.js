@@ -6,7 +6,7 @@ import { chargerImage } from "./core/sprites.js";
 import { RES, police } from "./core/texte.js"; // réglages centraux : résolution + polices
 import { creerCamera, mettreAJourCamera } from "./core/camera.js";
 import { creerHeros, mettreAJourHeros, dessinerHeros } from "./entities/heros.js";
-import { creerCarte, dessinerCarte, piedsLibres, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
+import { creerCarte, dessinerCarte, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
 import { genererMine } from "./world/mine.js";
 import { CITY, ZONES } from "./data/zones.js";
 import { tuileDef, estPorte } from "./data/tuiles.js";
@@ -219,10 +219,22 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMin: 42 * TUILE - 4,
     xMax: 42 * TUILE - 4,
     errance: {
-      xMin: 38 * TUILE - 4, xMax: 42 * TUILE - 4,
-      yMin: 14 * TUILE - 49, yMax: 17 * TUILE - 49,
+      xMin: 30 * TUILE - 4, xMax: 42 * TUILE - 4,
+      yMin: 14 * TUILE - 49, yMax: 20 * TUILE - 49,
     },
   });
+  // Le terrain est-il praticable pour le moine en (x, y) ? Murs + obstacles de
+  // la ville, testés sur sa BOÎTE DES PIEDS (la même que celle qui le rend
+  // solide). Lui-même est exclu de la liste, sinon il se bloquerait partout.
+  // Sans ce test, son rectangle de flânerie devrait éviter la fontaine, le
+  // coffre et les panneaux à la main — et il les traverserait quand même.
+  const terrainLibrePourMoine = (x, y) => {
+    const s = FANATIQUE.sprite;
+    const bx = x + s.caseL / 2 - 16, by = y + s.caseH - 26;
+    if (!rectangleLibre(carte, bx, by, 32, 18)) return false;
+    return !obstaclesVille(fanatique).some(
+      (o) => bx < o.x + o.w && bx + 32 > o.x && by < o.y + o.h && by + 18 > o.y);
+  };
   // Renaud (marchand de TEST), STATIONNAIRE près de la sortie (rangée 11).
   // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses pieds
   // à la même hauteur qu'avant (rangée 11,5 → −72).
@@ -323,15 +335,17 @@ export async function demarrerJeu(donneesInitiales = null) {
   // Chaque boîte est au niveau des PIEDS (on peut donc chevaucher les têtes en
   // s'approchant ; la profondeur d'affichage gère qui passe devant). Recalculée
   // à chaque frame (le fanatique se déplace). Vide hors de la ville.
-  function obstaclesVille() {
+  // `sauf` : un PNJ à NE PAS inclure — quand on teste si LUI peut avancer, sa
+  // propre boîte le bloquerait évidemment partout.
+  function obstaclesVille(sauf = null) {
     if (zoneActuelle !== "city") return [];
     const boitePnj = (p) => {
       const s = p.modele.sprite;
       return { x: p.x + s.caseL / 2 - 16, y: p.y + s.caseH - 26, w: 32, h: 18 };
     };
     return [
-      boitePnj(fanatique), boitePnj(marchand), boitePnj(forgeron), boitePnj(courtier),
-      boitePnj(commissaire), boitePnj(banquier), boitePnj(maitreArene),
+      ...[fanatique, marchand, forgeron, courtier, commissaire, banquier, maitreArene]
+        .filter((p) => p !== sauf).map(boitePnj),
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },
       // Le coffre : caisse solide au sol, on ne la traverse pas.
       { x: coffreObjet.cx - 18, y: coffreObjet.solY - 18, w: 36, h: 20 },
@@ -2387,7 +2401,7 @@ export async function demarrerJeu(donneesInitiales = null) {
         declencherRencontre();
       }
       if (zoneActuelle === "city") {
-        mettreAJourPnj(fanatique, dt, heros);
+        mettreAJourPnj(fanatique, dt, heros, terrainLibrePourMoine);
         mettreAJourPnj(marchand, dt, heros);
         mettreAJourPnj(forgeron, dt, heros);
         mettreAJourPnj(courtier, dt, heros);
