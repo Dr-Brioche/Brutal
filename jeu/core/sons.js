@@ -230,9 +230,31 @@ export function getVolumeBruitages() { return volBruitages; }
 // Ancien nom (import dans gainXp.js).
 export { reglerVolumeBruitages as reglerVolume };
 
-// ---- Son de remplissage synthétisé (Web Audio API) --------------------------
-// Bruit blanc filtré + trémolo LFO → effet « drdrdrdrdr ».
-// Renvoie une fonction stop() à appeler à la fin de l'animation.
+// ---- Son de remplissage : la barre d'XP qui monte ---------------------------
+//
+// Ce son a une contrainte que les autres bruitages n'ont pas : il TOURNE EN
+// BOUCLE pendant 3 à 6 secondes (selon le gain) et il est COUPÉ NET quand la
+// barre se remplit — ou quand le joueur zappe l'animation (cf. ui/gainXp.js).
+// D'où deux choses qui expliquent tout ce qui suit :
+//
+//  1. LE FICHIER EST UN WAV, pas un MP3. Le MP3 ajoute un silence d'encodage au
+//     début et à la fin du fichier : invisible sur un bruitage joué une fois,
+//     mais sur une boucle ça fait un micro-trou À CHAQUE TOUR. (1,6 s en mono
+//     32 kHz = 100 Ko, c'est négligeable.)
+//  2. ON PASSE PAR WEB AUDIO, pas par un <audio loop>. Un <audio> ne reboucle
+//     pas à l'échantillon près, et surtout on veut couper avec un fondu de
+//     quelques millisecondes : un arrêt sec en plein milieu d'une oscillation
+//     claque.
+//
+// La boucle est fabriquée par `outils/generer_son_xp.py` (variante A4) ; pour
+// la refaire ou en changer : `python3.13 outils/generer_son_xp.py --installer A4`.
+//
+// ⚠ COMME POUR LES AUTRES SONS : si le fichier manque ou n'a pas fini de
+// charger, on retombe sur la SYNTHÈSE d'avant (bruit filtré + trémolo). Le jeu
+// n'est jamais muet, et il n'attend jamais après un téléchargement.
+
+const BOUCLE_XP = DOSSIER + "interface/xp-montee.wav";
+const FONDU_COUPURE = 0.006;   // secondes : évite le claquement d'un arrêt sec
 
 let audioCtx = null;
 function obtenirContexte() {
@@ -242,7 +264,55 @@ function obtenirContexte() {
   return audioCtx;
 }
 
+// L'échantillon décodé, chargé UNE fois. `null` tant qu'il n'est pas prêt (ou
+// s'il a échoué) — c'est ce qui décide du repli sur la synthèse.
+let bufferXp = null;
+let chargementXp = null;
+
+export function prechargerBoucleXp() {
+  if (chargementXp) return chargementXp;
+  chargementXp = fetch(BOUCLE_XP)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    .then((brut) => obtenirContexte().decodeAudioData(brut))
+    .then((buf) => { bufferXp = buf; })
+    .catch(() => { bufferXp = null; });   // fichier absent : la synthèse prendra le relais
+  return chargementXp;
+}
+
 export function creerSonRemplissage() {
+  // Premier appel : on lance le chargement et on joue la synthèse en attendant.
+  // Les fois suivantes, l'échantillon est là.
+  prechargerBoucleXp();
+  if (bufferXp) {
+    try {
+      const ctx = obtenirContexte();
+      const src = ctx.createBufferSource();
+      src.buffer = bufferXp;
+      src.loop = true;                 // raccord à l'échantillon près
+      const gain = ctx.createGain();
+      gain.gain.value = volBruitages * 0.85;
+      src.connect(gain).connect(ctx.destination);
+      src.start();
+      let stoppe = false;
+      return function stop() {
+        if (stoppe) return;
+        stoppe = true;
+        try {
+          const t = ctx.currentTime;
+          gain.gain.setValueAtTime(gain.gain.value, t);
+          gain.gain.linearRampToValueAtTime(0, t + FONDU_COUPURE);
+          src.stop(t + FONDU_COUPURE);
+        } catch (_) { try { src.stop(); } catch (__) {} }
+      };
+    } catch (_) { /* on tombe sur la synthèse juste dessous */ }
+  }
+  return remplissageSynthetise();
+}
+
+// Le son d'avant, gardé comme FILET : bruit blanc filtré + trémolo LFO à 25 Hz
+// → « drdrdrdrdr ». Il sert tant que le fichier n'est pas chargé, et si le
+// navigateur refuse Web Audio il ne reste de toute façon rien à jouer.
+function remplissageSynthetise() {
   try {
     const ctx = obtenirContexte();
 
@@ -773,7 +843,10 @@ export function jouerSonClic() { jouerVariante("clic", { volume: volBruitages * 
 // Va chercher toutes les prises d'un coup. À appeler AU DÉMARRAGE D'UNE PARTIE
 // (pas au chargement de la page) : ainsi l'écran-titre ne paie rien, et le
 // premier coup d'épée du combat joue déjà le vrai son.
-export function prechargerBruitages() { for (const nom of VARIANTES) sonder(nom); }
+export function prechargerBruitages() {
+  for (const nom of VARIANTES) sonder(nom);
+  prechargerBoucleXp();   // la boucle d'XP : prête avant le premier combat gagné
+}
 
 // Écoute UNE fois tous les clics de la page et fait tinter les vrais boutons.
 // On délègue sur `document` plutôt que d'ajouter un écouteur par bouton : les
