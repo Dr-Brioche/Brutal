@@ -114,23 +114,79 @@ def normaliser(x, crete=0.89):
 # Les trois propositions
 # ---------------------------------------------------------------------------
 
-def rochet_nain(rng):
-    """A — Un ROUAGE DE NAIN. Des clics secs de bois et de métal, serrés et
-    réguliers, sur un grondement de pierre. C'est le plus proche du « drrrr »
-    actuel, en moins synthétique : on entend une mécanique, pas un buzzer."""
-    buf = bruit_colore(rng, 55, 180, pente=-0.4) * 0.22      # grondement de pierre
-    buf += bruit_colore(rng, 900, 5000, pente=-0.8) * 0.045  # poussière d'aigus
-    nb = 32                                   # 20 clics/seconde
+def rochet(rng, *, nb, accent_tous, f_accent, f_clic, declin, souffle, bande,
+           grondement, grondement_bande, aigus, jeu=18, corps=(1.0, 0.45, 0.2)):
+    """LE ROUAGE DE NAIN, avec tous ses boutons. (Variante A et ses déclinaisons.)
+
+    C'est une mécanique qui tourne : des cliquets qui frappent, un temps marqué
+    de loin en loin, et la masse de pierre qui gronde en-dessous. Les réglages :
+
+      nb                combien de cliquets sur la boucle (÷1,6 s = par seconde)
+      accent_tous       un cliquet marqué tous les N (c'est lui qui donne la
+                        sensation d'un ENGRENAGE et pas d'une sonnerie)
+      f_accent / f_clic hauteur du choc marqué / du choc ordinaire, en Hz.
+                        BAS = bois, lourd ; HAUT = métal, fin
+      declin            (marqué, ordinaire) : combien de temps le choc résonne
+      souffle / bande   le « ts » de l'attaque : son niveau, et entre quelles
+                        fréquences. C'est lui qui rend le son clair ou sourd
+      grondement        niveau de la masse qui tourne, + sa bande de fréquences
+      aigus             poussière d'aigus continue (le son « respire »)
+      jeu               flottement de placement, en échantillons : une vraie
+                        mécanique n'est jamais parfaitement régulière
+      corps             poids des 3 partiels du choc (plus de partiels = métal)
+    """
+    buf = bruit_colore(rng, *grondement_bande, pente=-0.4) * grondement
+    buf += bruit_colore(rng, 900, 5000, pente=-0.8) * aigus
     pas = N / nb
     for i in range(nb):
-        accent = (i % 4 == 0)                 # un temps marqué sur quatre
-        f0 = 780 if accent else 1180
-        c = clic(0.055 if accent else 0.035,
-                 [f0, f0 * 2.07, f0 * 3.4], [1.0, 0.45, 0.2],
-                 0.010 if accent else 0.0065, rng,
-                 bruit=(0.55, 1600, 7000))
-        poser(buf, i * pas + rng.uniform(-18, 18), c * (0.95 if accent else 0.6))
+        marque = (i % accent_tous == 0)
+        f0 = f_accent if marque else f_clic
+        c = clic(declin[0] * 5 if marque else declin[1] * 5,
+                 [f0, f0 * 2.07, f0 * 3.4], list(corps),
+                 declin[0] if marque else declin[1], rng,
+                 bruit=(souffle, *bande))
+        poser(buf, i * pas + rng.uniform(-jeu, jeu), c * (0.95 if marque else 0.6))
     return buf
+
+
+def rochet_nain(rng):
+    """A — LE ROUAGE DE NAIN (la version que Brioche a retenue). 20 clics de
+    bois et de métal à la seconde, un temps marqué sur quatre, sur un
+    grondement de pierre."""
+    return rochet(rng, nb=32, accent_tous=4, f_accent=780, f_clic=1180,
+                  declin=(0.010, 0.0065), souffle=0.55, bande=(1600, 7000),
+                  grondement=0.22, grondement_bande=(55, 180), aigus=0.045)
+
+
+def rochet_bois(rng):
+    """A1 — PLUS SOURD, PLUS BOIS. Mêmes cliquets, mais graves et un peu plus
+    espacés (16/s) : on entend du BOIS épais qui tourne, pas du métal fin.
+    Plus chaud, plus discret sous la musique — le moins fatigant sur 6 s."""
+    return rochet(rng, nb=26, accent_tous=4, f_accent=420, f_clic=640,
+                  declin=(0.018, 0.011), souffle=0.26, bande=(700, 3200),
+                  grondement=0.30, grondement_bande=(48, 150), aigus=0.020,
+                  jeu=26, corps=(1.0, 0.30, 0.10))
+
+
+def rochet_fin(rng):
+    """A2 — PLUS FIN, PLUS RAPIDE. 25 cliquets à la seconde, hauts et très
+    courts : ça se rapproche du « frrrr » continu de l'actuel, mais en
+    mécanique. Le plus NERVEUX des trois — l'XP défile vite."""
+    return rochet(rng, nb=40, accent_tous=5, f_accent=1500, f_clic=2250,
+                  declin=(0.0060, 0.0038), souffle=0.50, bande=(2500, 9500),
+                  grondement=0.14, grondement_bande=(60, 200), aigus=0.055,
+                  jeu=12, corps=(1.0, 0.50, 0.28))
+
+
+def rochet_treuil(rng):
+    """A3 — PLUS LOURD, PLUS LENT. 14 coups à la seconde, un marqué sur deux,
+    graves et longs, sur une grosse masse qui gronde. Ce n'est plus un petit
+    rouage mais un TREUIL : chaque cran se compte. Le plus « sérieux » des
+    trois, et celui qui donne le plus de poids au gain."""
+    return rochet(rng, nb=22, accent_tous=2, f_accent=300, f_clic=520,
+                  declin=(0.032, 0.014), souffle=0.34, bande=(600, 4000),
+                  grondement=0.40, grondement_bande=(42, 130), aigus=0.016,
+                  jeu=30, corps=(1.0, 0.55, 0.22))
 
 
 def cristal(rng):
@@ -179,7 +235,10 @@ def actuel(rng):
 
 VARIANTES = {
     "0": ("0-actuel", actuel),
-    "A": ("A-rochet-nain", rochet_nain),
+    "A": ("A-rouage", rochet_nain),
+    "A1": ("A1-bois-sourd", rochet_bois),
+    "A2": ("A2-fin-rapide", rochet_fin),
+    "A3": ("A3-treuil-lourd", rochet_treuil),
     "B": ("B-cristal", cristal),
     "C": ("C-pieces-d-or", pieces_d_or),
 }
@@ -238,22 +297,27 @@ def demo(boucle, tours=2.15):
 def verdict(x):
     """Les deux mesures qui disent si la boucle est utilisable.
 
-    RACCORD : le pas entre le dernier échantillon et le premier, comparé au pas
-    habituel entre deux échantillons voisins. Autour de 1, le raccord est
-    invisible — la boucle ne claque pas. À 20, elle claque à chaque tour.
+    RACCORD : on mesure le pas entre le dernier échantillon et le premier, puis
+    on regarde OÙ IL SE SITUE parmi tous les pas entre échantillons voisins du
+    son. S'il est dans le lot (disons sous le 99,9e centile), c'est un pas
+    ordinaire : l'oreille ne peut pas le distinguer des autres, la boucle ne
+    claque pas. Comparer ce pas à la MOYENNE ne vaut rien : un son percussif a
+    des pas très inégaux, et un rapport de 10 à la moyenne y est banal — c'est
+    l'erreur que faisait la première version de ce contrôle.
 
     STABILITÉ : l'écart entre la tranche la plus forte et la plus faible (par
     fenêtres de 100 ms). Un son qui monte ou qui retombe s'entendrait quand le
     jeu le coupe en plein milieu ; ici on veut un écart faible.
     """
+    pas = np.abs(np.diff(x))
     saut = abs(float(x[0] - x[-1]))
-    habituel = float(np.abs(np.diff(x)).mean())
-    raccord = saut / (habituel + 1e-12)
+    centile = float((pas < saut).mean() * 100)
     f = int(SR * 0.1)
     tranches = np.array([np.sqrt((x[i:i + f] ** 2).mean())
                          for i in range(0, x.size - f, f)])
     ecart = 20 * np.log10(tranches.max() / (tranches.min() + 1e-12))
-    return f"raccord ×{raccord:4.1f}  stabilité {ecart:4.1f} dB"
+    etat = "ordinaire" if centile < 99.9 else "SUSPECT"
+    return f"raccord au {centile:5.1f}e centile ({etat})  stabilité {ecart:4.1f} dB"
 
 
 def main():
@@ -273,7 +337,7 @@ def main():
 
     for cle in choisies:
         nom, fabrique = VARIANTES[cle]
-        boucle = normaliser(fabrique(np.random.default_rng(args.graine + ord(cle))))
+        boucle = normaliser(fabrique(np.random.default_rng(args.graine + sum(cle.encode()))))
         f1 = ecrire(dossier / f"{nom}-boucle", boucle)
         f2 = ecrire(dossier / f"{nom}-demo", normaliser(demo(boucle), 0.95))
         print(f"{nom:16} boucle {DUREE:.2f}s  {verdict(boucle)}"
