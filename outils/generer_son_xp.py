@@ -149,44 +149,64 @@ def rochet(rng, *, nb, accent_tous, f_accent, f_clic, declin, souffle, bande,
     return buf
 
 
-def rochet_nain(rng):
-    """A — LE ROUAGE DE NAIN (la version que Brioche a retenue). 20 clics de
-    bois et de métal à la seconde, un temps marqué sur quatre, sur un
-    grondement de pierre."""
-    return rochet(rng, nb=32, accent_tous=4, f_accent=780, f_clic=1180,
-                  declin=(0.010, 0.0065), souffle=0.55, bande=(1600, 7000),
-                  grondement=0.22, grondement_bande=(55, 180), aigus=0.045)
+# Les réglages du rouage, en TABLEAUX plutôt qu'en appels : c'est ce qui permet
+# de fabriquer un son « entre les deux » sans recopier douze chiffres à la main
+# (cf. `entre()` juste dessous). Pour en ajouter un, copier un tableau et tourner
+# les boutons — le reste du fichier n'a pas à bouger.
+ROUAGES = {
+    # A — la version retenue par Brioche. 20 cliquets/s de bois et de métal, un
+    # temps marqué sur quatre, sur un grondement de pierre.
+    "A": dict(nb=32, accent_tous=4, f_accent=780, f_clic=1180,
+              declin=(0.010, 0.0065), souffle=0.55, bande=(1600, 7000),
+              grondement=0.22, grondement_bande=(55, 180), aigus=0.045,
+              jeu=18, corps=(1.0, 0.45, 0.2)),
+    # A1 — plus sourd, plus bois : graves, espacés, résonance longue, peu de
+    # souffle d'attaque. Le plus chaud, le plus discret sous la musique.
+    "A1": dict(nb=26, accent_tous=4, f_accent=420, f_clic=640,
+               declin=(0.018, 0.011), souffle=0.26, bande=(700, 3200),
+               grondement=0.30, grondement_bande=(48, 150), aigus=0.020,
+               jeu=26, corps=(1.0, 0.30, 0.10)),
+    # A2 — plus fin, plus rapide : hauts et très courts, proche du « frrrr »
+    # continu de l'actuel mais en mécanique. Le plus nerveux.
+    "A2": dict(nb=40, accent_tous=5, f_accent=1500, f_clic=2250,
+               declin=(0.0060, 0.0038), souffle=0.50, bande=(2500, 9500),
+               grondement=0.14, grondement_bande=(60, 200), aigus=0.055,
+               jeu=12, corps=(1.0, 0.50, 0.28)),
+    # A3 — plus lourd, plus lent : un marqué sur deux, graves et longs, grosse
+    # masse qui gronde. Ce n'est plus un rouage mais un treuil : ça se compte.
+    "A3": dict(nb=22, accent_tous=2, f_accent=300, f_clic=520,
+               declin=(0.032, 0.014), souffle=0.34, bande=(600, 4000),
+               grondement=0.40, grondement_bande=(42, 130), aigus=0.016,
+               jeu=30, corps=(1.0, 0.55, 0.22)),
+}
 
 
-def rochet_bois(rng):
-    """A1 — PLUS SOURD, PLUS BOIS. Mêmes cliquets, mais graves et un peu plus
-    espacés (16/s) : on entend du BOIS épais qui tourne, pas du métal fin.
-    Plus chaud, plus discret sous la musique — le moins fatigant sur 6 s."""
-    return rochet(rng, nb=26, accent_tous=4, f_accent=420, f_clic=640,
-                  declin=(0.018, 0.011), souffle=0.26, bande=(700, 3200),
-                  grondement=0.30, grondement_bande=(48, 150), aigus=0.020,
-                  jeu=26, corps=(1.0, 0.30, 0.10))
+def entre(a, b, k=0.5):
+    """Un rouage à mi-chemin entre deux autres. `k`=0 donne `a`, 1 donne `b`.
+
+    Les hauteurs se mélangent en GÉOMÉTRIQUE (×, pas +) : l'oreille entend des
+    rapports, pas des écarts. Le milieu entre 600 et 2400 Hz, c'est 1200, pas
+    1500. Pareil pour les durées de résonance. Le reste se mélange tout droit.
+    """
+    def mix(cle, x, y):
+        if isinstance(x, tuple):
+            return tuple(mix(cle, u, v) for u, v in zip(x, y))
+        droit = x + (y - x) * k
+        if cle in ("nb", "accent_tous", "jeu"):
+            return max(1, int(round(droit)))
+        if cle in ("f_accent", "f_clic", "declin", "bande", "grondement_bande"):
+            return float(x) ** (1 - k) * float(y) ** k      # mélange géométrique
+        return droit
+    return {c: mix(c, a[c], b[c]) for c in a}
 
 
-def rochet_fin(rng):
-    """A2 — PLUS FIN, PLUS RAPIDE. 25 cliquets à la seconde, hauts et très
-    courts : ça se rapproche du « frrrr » continu de l'actuel, mais en
-    mécanique. Le plus NERVEUX des trois — l'XP défile vite."""
-    return rochet(rng, nb=40, accent_tous=5, f_accent=1500, f_clic=2250,
-                  declin=(0.0060, 0.0038), souffle=0.50, bande=(2500, 9500),
-                  grondement=0.14, grondement_bande=(60, 200), aigus=0.055,
-                  jeu=12, corps=(1.0, 0.50, 0.28))
+ROUAGES["A4"] = entre(ROUAGES["A"], ROUAGES["A2"], 0.5)
 
 
-def rochet_treuil(rng):
-    """A3 — PLUS LOURD, PLUS LENT. 14 coups à la seconde, un marqué sur deux,
-    graves et longs, sur une grosse masse qui gronde. Ce n'est plus un petit
-    rouage mais un TREUIL : chaque cran se compte. Le plus « sérieux » des
-    trois, et celui qui donne le plus de poids au gain."""
-    return rochet(rng, nb=22, accent_tous=2, f_accent=300, f_clic=520,
-                  declin=(0.032, 0.014), souffle=0.34, bande=(600, 4000),
-                  grondement=0.40, grondement_bande=(42, 130), aigus=0.016,
-                  jeu=30, corps=(1.0, 0.55, 0.22))
+def rouage(cle):
+    """Renvoie la fonction qui fabrique le rouage `cle` (pour le tableau des
+    variantes). Écrit ainsi pour qu'ajouter un réglage n'ajoute pas de code."""
+    return lambda rng: rochet(rng, **ROUAGES[cle])
 
 
 def cristal(rng):
@@ -235,10 +255,11 @@ def actuel(rng):
 
 VARIANTES = {
     "0": ("0-actuel", actuel),
-    "A": ("A-rouage", rochet_nain),
-    "A1": ("A1-bois-sourd", rochet_bois),
-    "A2": ("A2-fin-rapide", rochet_fin),
-    "A3": ("A3-treuil-lourd", rochet_treuil),
+    "A": ("A-rouage", rouage("A")),
+    "A1": ("A1-bois-sourd", rouage("A1")),
+    "A2": ("A2-fin-rapide", rouage("A2")),
+    "A3": ("A3-treuil-lourd", rouage("A3")),
+    "A4": ("A4-entre-A-et-A2", rouage("A4")),   # pile au milieu de A et A2
     "B": ("B-cristal", cristal),
     "C": ("C-pieces-d-or", pieces_d_or),
 }
