@@ -65,114 +65,85 @@ export const FANATIQUE = {
   passif: { anims: ["recueillement", "mainsJointes"], min: 6, max: 16 },
 };
 
+// ---- LES CINQ PNJ DE MÉTIER DE LA VILLE -------------------------------------
+//
+// Marchand, courtier, commissaire-priseur, banquier, maître d'arène partagent
+// la MÊME planche et le MÊME bloc `sprite` : ce sont cinq nains de métier,
+// identiques à l'écran, que le JOUEUR distingue par leur NOM affiché au-dessus
+// d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le même sprite
+// TEINTÉ en bleu / pourpre / vert / violet ; Brioche a tranché pour l'identique
+// en attendant des planches propres — décembre.)
+//
+// La planche est un TOUR SUR SOI-MÊME de 8 orientations à 45°, montée par
+// outils/importer_marchand.py. Ce n'est PAS un cycle de marche : ils sont
+// STATIONNAIRES. Ce qu'on en tire, c'est la règle absolue des PNJ — quand on
+// leur parle, ils se tournent vers le héros dans les 4 sens.
+//
+// Le sens des profils a été établi par la MESURE, pas à l'œil : les silhouettes
+// des cases 2 et 6 se recouvrent à 98,4 % une fois l'une retournée (ce sont
+// bien les deux profils), et la barbe est décalée de 8 px vers la droite en 2,
+// de 9 px vers la gauche en 6.
+//
+// ⚠ Ils n'ont PLUS d'animation d'attente : l'ancienne planche avait un lancer
+// de pièce (7 images), la nouvelle n'a que des orientations. Dès que Brioche
+// fournit un GIF d'attente, ça se branche comme pour le moine : une ligne
+// `passive` dans `anims` + un bloc `passif`.
+const SPRITE_MARCHAND = {
+  caseL: 104,
+  caseH: 88,
+  regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
+  anims: {
+    repos: { frames: [0], ips: 1, boucle: true },   // debout, de face
+  },
+};
+
 // Marchand de TEST : permet de récupérer toutes les armes/armures gratuitement
-// pour essayer le stuff. Sprite propre (nain qui fait tourner une pièce). Il est
-// STATIONNAIRE : de face par défaut, mais il se tourne vers le héros quand on lui
-// parle (regard 4 directions). Le reste du temps il joue de temps en temps son
-// animation passive de face (cf. `passif`), sinon il reste sur la frame de repos (0).
+// pour essayer le stuff.
 export const MARCHAND = {
   id: "marchand",
   nom: "Renaud",
   planche: "images/pnj/marchand.png",
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 7, droite: 8, haut: 9 },
-    anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },                 // debout, immobile
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6], ips: 7, boucle: false }, // pouce levé, pièce brandie
-    },
-  },
-  // Toutes les `min`–`max` secondes (aléatoire), il joue UNE fois l'animation passive.
-  passif: { anim: "passive", min: 5, max: 10 },
+  sprite: SPRITE_MARCHAND,
 };
 
-// Forgeron de la ville : stationnaire, de face. Il tape au marteau (pipe qui fume)
-// de temps en temps. Lui parler ouvre la FORGE (nouvel arc de gameplay). Comme le
-// marchand, il se tourne vers le héros quand on lui parle (regard 4 directions).
 // Baldrik le courtier : tient l'HÔTEL DES VENTES (pilier économie / Deep-Market).
-// Stationnaire. PROVISOIRE : il réutilise la planche du marchand avec une TEINTE
-// (comme les ennemis déclinés) en attendant sa propre planche — mêmes frames,
-// donc même `regard` (règle absolue des PNJ respectée sans retouche).
 export const COURTIER = {
   id: "courtier",
   nom: "Baldrik",
   planche: "images/pnj/marchand.png",
-  teinte: "hue-rotate(190deg) saturate(0.8) brightness(1.05)", // habits froids (bleus)
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 7, droite: 8, haut: 9 },
-    anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6], ips: 7, boucle: false }, // il fait sauter une pièce…
-    },
-  },
-  passif: { anim: "passive", min: 6, max: 12 },
+  sprite: SPRITE_MARCHAND,
 };
 
 // Magnar le commissaire-priseur : tient la VENTE AUX ENCHÈRES du soir (pilier
-// économie, contenu tardif — talent « Title of Nobility » requis). Stationnaire.
-// PROVISOIRE : planche du marchand TEINTÉE pourpre (habits de noblesse) en
-// attendant sa propre planche — mêmes frames, donc même `regard` (règle absolue
-// des PNJ respectée sans retouche).
+// économie, contenu tardif — talent « Title of Nobility » requis).
 export const COMMISSAIRE = {
   id: "commissaire",
   nom: "Magnar",
   planche: "images/pnj/marchand.png",
-  teinte: "hue-rotate(300deg) saturate(1.15) brightness(0.98)", // pourpre & or
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 7, droite: 8, haut: 9 },
-    anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6], ips: 7, boucle: false }, // il soupèse une pièce
-    },
-  },
-  passif: { anim: "passive", min: 7, max: 14 },
+  sprite: SPRITE_MARCHAND,
 };
 
 // Grimbrück le banquier : tient la BANQUE de Brütàl (coffre-fort à rendement sûr
-// + investissements risqués dans des sociétés naines). Stationnaire, réutilise la
-// planche du marchand avec une teinte VERT/OR (l'argent). Accès libre (pas de titre).
+// + investissements risqués dans des sociétés naines). Accès libre (pas de titre).
 export const BANQUIER = {
   id: "banquier",
   nom: "Grimbrück",
   planche: "images/pnj/marchand.png",
-  teinte: "hue-rotate(90deg) saturate(1.1) brightness(1.02)", // verts d'usurier & or
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 7, droite: 8, haut: 9 },
-    anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6], ips: 7, boucle: false }, // il compte des pièces
-    },
-  },
-  passif: { anim: "passive", min: 6, max: 13 },
+  sprite: SPRITE_MARCHAND,
 };
 
 // ⚠ PNJ DE TEST (à retirer avant l'export final) : le « Maître d'arène ». Lui parler
-// ouvre un simulateur de combat où l'on choisit jusqu'à 5 places de monstres. Réutilise
-// la planche du marchand avec une teinte spectrale (violet) pour le distinguer.
+// ouvre un simulateur de combat où l'on choisit jusqu'à 5 places de monstres.
 export const MAITRE_ARENE = {
   id: "maitre-arene",
   nom: "Arena Master",
   planche: "images/pnj/marchand.png",
-  teinte: "hue-rotate(250deg) saturate(1.25) brightness(1.05)", // spectral (violet)
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 7, droite: 8, haut: 9 },
-    anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6], ips: 7, boucle: false },
-    },
-  },
-  passif: { anim: "passive", min: 6, max: 13 },
+  sprite: SPRITE_MARCHAND,
 };
 
+// Forgeron de la ville : stationnaire, de face. Il tape au marteau (pipe qui fume)
+// de temps en temps. Lui parler ouvre la FORGE (nouvel arc de gameplay). Comme les
+// autres, il se tourne vers le héros quand on lui parle (regard 4 directions).
 export const FORGERON = {
   id: "forgeron",
   nom: "Ferran",

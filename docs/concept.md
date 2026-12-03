@@ -1444,6 +1444,16 @@ complet dans **`docs/craft.md`** ; résumé :
 - **PNJ de ville** : les trois (Luc, Renaud, Ferran) ont maintenant de vrais sprites
   avec une **animation passive occasionnelle** (jouée UNE fois toutes les 3-10 s :
   pièce lancée, coups de marteau) — pas de boucle permanente, la place respire.
+- **Les cinq PNJ de métier sont identiques** (décembre) : marchand, courtier,
+  commissaire-priseur, banquier et maître d'arène partagent la même planche de
+  nain (un tour sur soi-même de 8 orientations, montée par
+  `outils/importer_marchand.py`). Avant, c'était le même sprite **teinté** en
+  bleu / pourpre / vert / violet. Décision de Brioche, en attendant des planches
+  propres à chacun. ⚠ **Ce qu'on y perd, à savoir** : le nom d'un PNJ ne
+  s'affiche qu'**à portée de parole**, donc on ne peut plus repérer le banquier
+  d'un bout de la place — il faut aller voir. Et ils n'ont plus d'**animation
+  d'attente** (l'ancienne planche avait un lancer de pièce) : ils sont
+  parfaitement immobiles tant qu'un GIF d'attente n'est pas fourni.
 - **PNJ réactifs et solides** (règle absolue) : quand on **parle** à un PNJ, il
   **se tourne vers le héros** dans les 4 sens (face/dos/profils, selon d'où on vient)
   le temps du dialogue — mais il ne « suit » PAS le héros qui passe juste à côté (il
