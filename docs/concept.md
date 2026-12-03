@@ -1868,6 +1868,41 @@ Le choix est **mémorisé** en localStorage : au retour, le jeu s'ouvre dans la 
     parmi leurs 5 morceaux, **distincts** de la musique de combat (playlist
     commune `sons/combat/commun/`, elle aussi tirée au hasard).
 
+## Luc l'hérétique — le premier PNJ VIVANT (03/12/2026)
+
+Les PNJ de la ville étaient des statues qui jouaient un geste de temps en temps.
+Luc (le moine, ex-« fanatique ») est le premier à avoir une **vraie vie de place
+publique**, et il sert de **modèle pour tous les suivants** : la mécanique est
+générique (`jeu/entities/pnj.js`), seules les images et les bornes changent.
+
+- **Il marche, dans les 4 directions**, avec de vrais cycles de pas dessinés
+  (plus le rebond de secours du moteur pour un PNJ qui n'aurait pas de cycle).
+  Sa planche (`images/pnj/moine.png`, 75 cases de 72×64) est montée à partir de
+  GIF par `outils/importer_moine.py` — qui **aligne tout le monde sur la même
+  ligne de sol**, sinon le personnage flotte d'une animation à l'autre.
+- **Il flâne dans une zone bornée**, près de la sortie de la ville : une jambe de
+  marche au hasard (32 à 160 px), un souffle, une autre. Il ne traverse ni les
+  murs ni les autres obstacles.
+- **Il guette la porte** : une fois sur cinq environ, au lieu d'une jambe au
+  hasard, il va se poster **à côté** de la sortie et y attend 4 à 9 secondes.
+  (« À côté », pas « devant » : mesuré, un poste sur la colonne de la porte
+  bloquait le joueur jusqu'à 11 s — c'est une erreur déjà payée.)
+- **Il nous laisse passer** : si le héros est sur son chemin, il ne pousse pas et
+  ne traverse pas — il **s'arrête et attend qu'on bouge**, puis repart.
+- **Il nous fait face quand on lui parle**, et **se fige** le temps du dialogue
+  (règle absolue des PNJ).
+- **Deux animations d'attente, tirées au hasard** : il baisse la tête, ou il lève
+  et joint les mains. Toutes les 6 à 16 secondes, à l'arrêt seulement, jouées une
+  fois (jamais en boucle). Le tirage évite le tic : on ne le voit pas refaire
+  éternellement le même geste. En ajouter une troisième = une ligne dans
+  `jeu/data/pnj.js` (`passif.anims`) et une dans l'importeur.
+- **Le soin est mis en scène** : quand on lui demande de nous soigner, le
+  dialogue se ferme, **il fait sa bénédiction** (bras écartés), puis le héros
+  reçoit une **aure de lumière verte** avec ses étincelles et un **texte flottant
+  « PV au max »** qui monte et s'efface. Les effets dessinés *dans le monde*
+  (ils suivent la caméra, se figent en pause) vivent dans
+  `jeu/ui/effets_carte.js` — c'est là que vont les prochains.
+
 ## Questions ouvertes (à trancher plus tard, non bloquantes)
 
 - **Unité de temps de la bourse** : tours ? jours ? actions ? (le combat fige le

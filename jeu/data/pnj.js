@@ -44,20 +44,25 @@ export const FANATIQUE = {
       marcheHaut: { frames: [14, 15, 16, 17, 18, 19], ips: 5, boucle: true },
       marcheGauche: { frames: [20, 21, 22, 23, 24, 25], ips: 5, boucle: true },
       marcheDroite: { frames: [26, 27, 28, 29, 30, 31], ips: 5, boucle: true },
-      // Recueillement : il baisse la tête et joint les mains. Jouée UNE fois
-      // (boucle: false) et seulement à l'arrêt — cf. `passif` juste dessous.
-      passive: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
+      // Les deux animations d'ATTENTE : jouées UNE fois (boucle: false),
+      // seulement à l'arrêt, et tirées AU HASARD l'une ou l'autre — cf. `passif`
+      // en bas du bloc. Il baisse la tête, ou il lève et joint les mains.
+      recueillement: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
+      mainsJointes: { frames: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57], ips: 5, boucle: false },
       // Bénédiction : jouée À LA DEMANDE quand il soigne le héros (jamais toute
       // seule), via jouerAnimation() — cf. parlerAuFanatique dans principal.js.
-      benediction: { frames: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+      benediction: { frames: [58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74],
                      ips: 5, boucle: false },
     },
   },
-  // De temps en temps, il s'arrête et se recueille. Le délai est retiré au
-  // hasard entre les deux bornes après chaque passe ; majPassif (entities/pnj.js)
-  // coupe l'animation dès qu'il se remet à marcher, et gèle le compte à rebours
-  // tant qu'il marche — sinon il prierait en glissant.
-  passif: { anim: "passive", min: 6, max: 16 },
+  // De temps en temps, il s'arrête et prie. `anims` (au pluriel) = le jeu en
+  // TIRE UNE AU HASARD à chaque passe, pour qu'il ne refasse pas éternellement
+  // le même geste ; en ajouter une de plus, c'est une ligne ici et une dans
+  // outils/importer_moine.py. Le délai est retiré au hasard entre les deux
+  // bornes après chaque passe ; majPassif (entities/pnj.js) coupe l'animation
+  // dès qu'il se remet à marcher, et gèle le compte à rebours tant qu'il
+  // marche — sinon il prierait en glissant.
+  passif: { anims: ["recueillement", "mainsJointes"], min: 6, max: 16 },
 };
 
 // Marchand de TEST : permet de récupérer toutes les armes/armures gratuitement
