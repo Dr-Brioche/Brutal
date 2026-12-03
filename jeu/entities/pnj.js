@@ -27,6 +27,15 @@ const REBOND_IPS = 8;
 
 const alea = (a, b) => a + Math.random() * (b - a); // réel aléatoire dans [a, b[
 
+// Quelle animation d'attente jouer cette fois-ci ? Un PNJ peut en déclarer
+// PLUSIEURS (`passif.anims`) : on en tire une au hasard à chaque passe, pour
+// qu'il ne refasse pas éternellement le même geste. `passif.anim` (une seule)
+// reste accepté — c'est ce qu'utilisent le marchand et le forgeron.
+function tirerPassive(p) {
+  const liste = p.anims ?? [p.anim];
+  return liste[Math.floor(Math.random() * liste.length)];
+}
+
 // `planche` : l'image déjà chargée. `x` : position de départ (haut-gauche du
 // sprite). `xMin`/`xMax` : bornes du va-et-vient. `y` : rangée (fixe).
 // `errance` (facultatif) : { xMin, xMax, yMin, yMax } en pixels — le rectangle
@@ -52,7 +61,7 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
   // Quelle animation « passive » tourne en ce moment. Normalement celle du
   // réglage `passif`, mais jouerAnimation() peut en imposer une autre (la
   // bénédiction du soin, par exemple).
-  pnj.animPassive = modele.passif?.anim ?? null;
+  pnj.animPassive = modele.passif ? tirerPassive(modele.passif) : null;
   return pnj;
 }
 
@@ -88,7 +97,7 @@ function majPassif(pnj, dt) {
     }
   } else if (p) {
     pnj.passifDelai -= dt;
-    if (pnj.passifDelai <= 0) { pnj.passifActif = true; pnj.passifT = 0; pnj.animPassive = p.anim; }
+    if (pnj.passifDelai <= 0) { pnj.passifActif = true; pnj.passifT = 0; pnj.animPassive = tirerPassive(p); }
   }
 }
 
