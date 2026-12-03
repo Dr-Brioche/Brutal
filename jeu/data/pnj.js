@@ -28,7 +28,7 @@ export const FANATIQUE = {
   nom: "Luc l'hérétique",
   planche: "images/pnj/moine.png",
   sprite: {
-    caseL: 40,
+    caseL: 72,   // large : la bénédiction écarte les bras sur 68 px
     caseH: 64,
     // Les 4 orientations utiles dans la rotation (cf. le tableau de l'importeur).
     // Le sens des profils a été établi par la mesure : la silhouette de 1.png et
@@ -47,6 +47,10 @@ export const FANATIQUE = {
       // Recueillement : il baisse la tête et joint les mains. Jouée UNE fois
       // (boucle: false) et seulement à l'arrêt — cf. `passif` juste dessous.
       passive: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
+      // Bénédiction : jouée À LA DEMANDE quand il soigne le héros (jamais toute
+      // seule), via jouerAnimation() — cf. parlerAuFanatique dans principal.js.
+      benediction: { frames: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+                     ips: 5, boucle: false },
     },
   },
   // De temps en temps, il s'arrête et se recueille. Le délai est retiré au

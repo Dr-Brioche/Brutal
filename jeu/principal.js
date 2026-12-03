@@ -30,6 +30,8 @@ import { installerButin } from "./ui/butin.js";
 import { installerMenu } from "./ui/menu.js";
 import { ecrireSlot, SLOT_AUTO } from "./systems/sauvegarde.js";
 import { afficherMessage, flashCombat, fondu, alerteVie } from "./ui/effets.js";
+import { lancerAureSoin, lancerTexteFlottant, majEffetsCarte, dessinerEffetsCarte }
+  from "./ui/effets_carte.js";
 import { ouvrirDialogue, dialogueActif, rafraichirChoix, fermerDialogue } from "./ui/dialogue.js";
 import { creerRencontres, avancerRencontres } from "./systems/rencontres.js";
 import { gagnerXp } from "./systems/progression.js";
@@ -77,9 +79,9 @@ import {
 } from "./systems/profondeur.js";
 import { minerauxParCoup, peutMiner, dureeCoup } from "./systems/minage.js";
 import { installerChoixProfondeur, ouvrirChoixProfondeur } from "./ui/profondeur.js";
-import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros } from "./entities/pnj.js";
+import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation } from "./entities/pnj.js";
 import { jouerMusique, jouerMusiqueFichier, arreterMusique, jouerVoleeMinage, arreterVoleeMinage, jouerSonMinerai,
-         jouerSonOr, installerClicUI, prechargerBruitages } from "./core/sons.js";
+         jouerSonOr, jouerVariante, installerClicUI, prechargerBruitages } from "./core/sons.js";
 import { getPreference, setPreference } from "./systems/preferences.js";
 
 const canvas = document.getElementById("jeu");
@@ -209,18 +211,24 @@ export async function demarrerJeu(donneesInitiales = null) {
   // 14-17) le garde À PORTÉE DE LA SORTIE — qui est juste au-dessus, en (42,13)
   // — sans jamais qu'il monte dessus ni qu'il bouche le passage. Les marchands
   // sont rangée 11 : aucun risque de se marcher dessus.
-  // Décalages du sprite 40×64 : −4 pour le centrer sur la colonne, −49 pour
-  // poser ses pieds sur la même ligne de contact que les autres PNJ.
+  // Décalages du sprite 72×64 : −20 pour le centrer sur la colonne
+  // (colonne × TUILE + 16 − caseL/2), −49 pour poser ses pieds sur la même
+  // ligne de contact que les autres PNJ.
   const fanatique = creerPnj({
     modele: FANATIQUE,
     planche: planches.get(FANATIQUE.planche),
-    x: 42 * TUILE - 4,
+    x: 42 * TUILE - 20,
     y: 15 * TUILE - 49,
-    xMin: 42 * TUILE - 4,
-    xMax: 42 * TUILE - 4,
+    xMin: 42 * TUILE - 20,
+    xMax: 42 * TUILE - 20,
     errance: {
-      xMin: 30 * TUILE - 4, xMax: 42 * TUILE - 4,
+      xMin: 30 * TUILE - 20, xMax: 42 * TUILE - 20,
       yMin: 14 * TUILE - 49, yMax: 20 * TUILE - 49,
+      // Sa HALTE : À CÔTÉ de la porte de la ville (colonne 41), pas dessous.
+      // ⚠ Mesuré : planté en colonne 42, sa boîte de blocage déborde sur la
+      // rangée de la porte (42,13) et EMPÊCHE DE SORTIR pendant tout son arrêt.
+      // Une case plus à gauche, il garde la porte à l'œil sans la boucher.
+      halte: { x: 41 * TUILE - 20, y: 14 * TUILE - 49, chance: 0.22, pause: [4, 9] },
     },
   });
   // Le terrain est-il praticable pour le moine en (x, y) ? Murs + obstacles de
@@ -231,9 +239,13 @@ export async function demarrerJeu(donneesInitiales = null) {
   const terrainLibrePourMoine = (x, y) => {
     const s = FANATIQUE.sprite;
     const bx = x + s.caseL / 2 - 16, by = y + s.caseH - 26;
+    const chevauche = (o) =>
+      bx < o.x + o.w && bx + 32 > o.x && by < o.y + o.h && by + 18 > o.y;
+    // LE HÉROS d'abord : s'il bouche le passage, le moine ATTEND qu'on dégage
+    // au lieu de faire demi-tour. C'est ce qui le rend vivant plutôt que fuyant.
+    if (chevauche({ x: heros.x + 16, y: heros.y + 46, w: 32, h: 16 })) return "attendre";
     if (!rectangleLibre(carte, bx, by, 32, 18)) return false;
-    return !obstaclesVille(fanatique).some(
-      (o) => bx < o.x + o.w && bx + 32 > o.x && by < o.y + o.h && by + 18 > o.y);
+    return !obstaclesVille(fanatique).some(chevauche);
   };
   // Renaud (marchand de TEST), STATIONNAIRE près de la sortie (rangée 11).
   // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses pieds
@@ -519,6 +531,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   const veineLabel = document.getElementById("veine-label");
 
   // Parler au fanatique : un petit laïus, puis un choix (se faire soigner ou partir).
+  // Posé par le choix « se faire soigner », consommé à la fermeture du dialogue.
+  let soinDemande = false;
   function parlerAuFanatique() {
     if (dialogueActif() || combatEnCours || enPause) return;
     regarderHeros(fanatique, heros); // il se tourne vers le héros PENDANT qu'on lui parle
@@ -530,17 +544,35 @@ export async function demarrerJeu(donneesInitiales = null) {
       choix: [
         {
           texte: t("pnj.fanatic.soin"),
-          action: () => {
-            heros.pv = heros.pvMax;
-            afficherMessage(t("pnj.fanatic.soinMsg"));
-          },
+          // On ne soigne PAS tout de suite : le dialogue est encore ouvert et le
+          // monde figé, l'animation ne se verrait pas. On note l'intention, et
+          // c'est la fermeture du dialogue (plus bas) qui joue la scène.
+          action: () => { soinDemande = true; },
         },
         {
           texte: t("pnj.fanatic.refus"),
           action: () => afficherMessage(t("pnj.fanatic.refusMsg")),
         },
       ],
-    }, () => { enPause = false; });
+    }, () => {
+      enPause = false;
+      if (!soinDemande) return;
+      soinDemande = false;
+      // 1. Le moine bénit. Il se fige le temps de l'animation (mettreAJourPnj
+      //    tient les animations jouées à la demande comme les passives).
+      jouerAnimation(fanatique, "benediction");
+      // 2. Le soin part au PLUS LARGE DU GESTE (1,4 s : l'animation dure 3,4 s et
+      //    les bras sont écartés entre 1,2 et 2,0 s), pas à la première image.
+      //    C'est ce décalage qui fait croire que c'est LUI qui soigne.
+      setTimeout(() => {
+        if (combatEnCours) return;            // parti au combat entre-temps
+        heros.pv = heros.pvMax;
+        lancerAureSoin(heros.x + 32, heros.y + 44);
+        lancerTexteFlottant(heros.x + 32, heros.y + 18, t("pnj.fanatic.soinFlottant"));
+        jouerVariante("sortilege");
+        afficherMessage(t("pnj.fanatic.soinMsg"));
+      }, 1400);
+    });
   }
 
   // Parler à Ferran le forgeron : mot de bienvenue, puis on peut ouvrir la FORGE
@@ -2384,6 +2416,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       // Pendant un combat, c'est lui qui pilote tout (le monde est figé)
       if (combatEnCours) { combatEnCours.mettreAJour(dt); return; }
       if (enPause) return;          // figé : menu ouvert ou transition en cours
+      majEffetsCarte(dt);           // aure de soin, textes flottants
       // Minage en cours : le héros est FIGÉ le temps du coup de pioche.
       if (minage) avancerMinage(dt);
       else mettreAJourHeros(heros, clavier, dt, carte, obstaclesVille());
@@ -2505,6 +2538,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       } else {
         dessinerHeros(ctx, heros);
       }
+      dessinerEffetsCarte(ctx); // aure de soin, textes flottants — repère MONDE
       dessinerBrouillard(); // par-dessus tout : assombrit le lointain en dégradé (mine)
       // Barre de minage sous les pieds du héros — toujours visible, par-dessus brouillard et décors
       if (minage) {

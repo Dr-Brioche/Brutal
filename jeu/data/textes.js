@@ -472,6 +472,9 @@ export const TEXTES = {
   "pnj.fanatic.t2":    { fr: "Agenouille-toi, et son feu de forge ressoudera ta chair brisée.", en: "Kneel, and its forge-fire shall mend your broken flesh." },
   "pnj.fanatic.soin":  { fr: "J'ai la foi — soigne-moi.", en: "I have faith — heal me." },
   "pnj.fanatic.soinMsg": { fr: "✨ Une chaleur inonde tes os — entièrement soigné.", en: "✨ Warmth floods your bones — fully healed." },
+  // Texte qui monte au-dessus du héros pendant l'aure de soin. Court : il doit
+  // tenir au-dessus du sprite sans déborder sur les PNJ voisins.
+  "pnj.fanatic.soinFlottant": { fr: "PV au max", en: "HP restored" },
   "pnj.fanatic.refus": { fr: "Ta religion est une secte.", en: "Your religion is a cult." },
   "pnj.fanatic.refusMsg": { fr: "Le Fanatique ricane et te tourne le dos.", en: "The Fanatic sneers and turns away." },
 
