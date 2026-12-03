@@ -44,8 +44,16 @@ export const FANATIQUE = {
       marcheHaut: { frames: [14, 15, 16, 17, 18, 19], ips: 5, boucle: true },
       marcheGauche: { frames: [20, 21, 22, 23, 24, 25], ips: 5, boucle: true },
       marcheDroite: { frames: [26, 27, 28, 29, 30, 31], ips: 5, boucle: true },
+      // Recueillement : il baisse la tête et joint les mains. Jouée UNE fois
+      // (boucle: false) et seulement à l'arrêt — cf. `passif` juste dessous.
+      passive: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
     },
   },
+  // De temps en temps, il s'arrête et se recueille. Le délai est retiré au
+  // hasard entre les deux bornes après chaque passe ; majPassif (entities/pnj.js)
+  // coupe l'animation dès qu'il se remet à marcher, et gèle le compte à rebours
+  // tant qu'il marche — sinon il prierait en glissant.
+  passif: { anim: "passive", min: 6, max: 16 },
 };
 
 // Marchand de TEST : permet de récupérer toutes les armes/armures gratuitement

@@ -16,7 +16,7 @@ Deux sortes de sources, dans images/pnj/sources-moine/ :
                             droite  arrière             gauche
        src  : 4.png 3.png   5.png   8.png   7.png 6.png  1.png   2.png
 
-2. DES GIF DE MARCHE (marche-bas.gif, …) — un cycle par direction. Chaque GIF
+2. DES GIF D'ANIMATION (marche-bas.gif, priere.gif, …). Chaque GIF
    est ajouté à la suite, et le script IMPRIME la ligne d'animation à recopier
    dans jeu/data/pnj.js (numéros de cases + vitesse déduite de la durée du GIF).
 
@@ -45,16 +45,19 @@ SORTIE = RACINE / "images" / "pnj" / "moine.png"
 CASE_L, CASE_H = 40, 64     # taille d'une case de la planche
 SOL = 61                    # hauteur des pieds DANS la case (depuis le haut)
 ROTATION = [4, 3, 5, 8, 7, 6, 1, 2]
-# Les cycles de marche, dans l'ordre où ils s'ajoutent à la planche.
+# Les animations GIF, dans l'ordre où elles s'ajoutent à la planche.
+# Le 3e champ dit si l'animation BOUCLE : une marche tourne en rond, une prière
+# se joue une fois puis rend la main (cf. `passif` dans jeu/data/pnj.js).
 # ⚠ Le sens des deux PROFILS a été établi par la mesure, pas à l'œil : la
 # silhouette de marche-droite et le miroir de marche-gauche coïncident à 95 %
 # (ce sont bien les deux profils opposés), et le visage de marche-droite est
 # décalé vers la droite du corps. Confirmé par un zoom sur les deux têtes.
-MARCHES = [
-    ("marcheBas", "marche-bas.gif"),
-    ("marcheHaut", "marche-haut.gif"),
-    ("marcheGauche", "marche-gauche.gif"),
-    ("marcheDroite", "marche-droite.gif"),
+ANIMS = [
+    ("marcheBas", "marche-bas.gif", True),
+    ("marcheHaut", "marche-haut.gif", True),
+    ("marcheGauche", "marche-gauche.gif", True),
+    ("marcheDroite", "marche-droite.gif", True),
+    ("passive", "priere.gif", False),      # il s'arrête et se recueille
 ]
 
 
@@ -87,7 +90,7 @@ def main():
     fixes = [Image.open(SOURCES / f"{n}.png").convert("RGBA") for n in ROTATION]
     cases += decouper(fixes, "rotation")
 
-    for nom, fichier in MARCHES:
+    for nom, fichier, boucle in ANIMS:
         chemin = SOURCES / fichier
         if not chemin.exists():
             print(f"    {nom:12} (absent : {fichier})")
@@ -99,7 +102,7 @@ def main():
         cases += decouper(frames, nom)
         ips = round(1000 / duree, 2)
         anims.append(f"      {nom}: {{ frames: {list(range(debut, len(cases)))}, "
-                     f"ips: {ips:g}, boucle: true }},")
+                     f"ips: {ips:g}, boucle: {str(boucle).lower()} }},")
 
     planche = Image.new("RGBA", (CASE_L * len(cases), CASE_H))
     for i, c in enumerate(cases):
