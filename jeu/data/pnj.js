@@ -36,6 +36,14 @@ export const FANATIQUE = {
     regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
     anims: {
       repos: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
+      // Cycles de marche, ajoutés au fur et à mesure que Brioche les fournit en
+      // GIF. L'importeur imprime la ligne à recopier (cases + vitesse déduite de
+      // la durée du GIF) — ne pas la réécrire à la main, les numéros bougent dès
+      // qu'on ajoute une direction.
+      marcheBas: { frames: [8, 9, 10, 11, 12, 13], ips: 5, boucle: true },
+      // marcheHaut / marcheGauche / marcheDroite : en attente. Sans elles, le
+      // moteur tient la pose « debout » de la bonne direction (cf. animMarche
+      // dans entities/pnj.js) — ça ne casse rien, c'est juste moins vivant.
     },
   },
 };
