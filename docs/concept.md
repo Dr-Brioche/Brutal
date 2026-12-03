@@ -1920,6 +1920,12 @@ et cette lumière DIT deux choses d'un seul coup d'œil :
   doré, le rubis rouge, l'émeraude verte, le saphir bleu. On reconnaît son filon
   **avant** de l'atteindre, donc on décide où creuser.
 
+Et par-dessus le halo, des **éclats** : de petites étoiles blanches à 4 branches
+qui « pop » sur une facette et s'éteignent aussitôt, à un endroit différent à
+chaque fois. Le halo dit « il y a quelque chose », l'éclat dit « et c'est
+**taillé** » — c'est ce qui distingue une gemme d'une lampe posée par terre. Un
+minerai commun n'en a pas non plus.
+
 Le brouillard de la mine assombrit de moitié ce qui est loin : une lueur repérée
 au bout d'un tunnel reste visible, **en sourdine**. Et rien ne traverse
 l'inexploré (une veine n'est dessinée que si sa case a été vue) : la lueur
@@ -1934,6 +1940,11 @@ payés, écrits ici pour ne pas être repayés :
   pour une saleté de brouillard. `couleurLueur()` garde la **teinte** du minerai
   mais lui impose d'être claire et franchement colorée ; l'onyx brille donc d'un
   violet pâle, ce qui est juste : la pierre est noire, son reflet ne l'est pas.
+- un éclat n'est **pas un objet qu'on crée et qu'on fait vivre** : c'est une
+  fonction du temps. On calcule dans quel cycle on se trouve, et le numéro du
+  cycle sert de graine au tirage — l'éclat tombe donc ailleurs à chaque fois,
+  sans rien à mémoriser ni à nettoyer. Zéro allocation par image : une mine
+  pleine de gemmes ne coûte pas plus cher qu'une seule.
 - les lueurs **respirent**, mais toutes sur la **même horloge**
   (`avancerLueurs(dt)`, figée en pause) avec un décalage tiré de la **position**
   de chaque veine. Sans ce décalage, un filon entier clignote à l'unisson : ça

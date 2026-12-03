@@ -14,6 +14,8 @@
 //         un halo GRIS, qu'on prend pour une saleté de brouillard, pas pour une
 //         lumière. Un minerai doit se reconnaître à la couleur de sa lueur.
 //   · dessinerLueur(...) — le halo lui-même, avec son cœur plus dense.
+//   · dessinerEclat(...) — un petit scintillement blanc en étoile à 4 branches,
+//     celui qui « pop » sur une facette de gemme et s'éteint aussitôt.
 //
 // Et une petite horloge partagée (avancerLueurs/pulsation) pour que tout ce qui
 // brille dans le jeu respire à la MÊME cadence : deux lueurs côte à côte qui
@@ -34,6 +36,13 @@ export function avancerLueurs(dt) {
 // `periode` en secondes, `decalage` pour désynchroniser deux familles de lueurs.
 export function pulsation(periode, decalage = 0) {
   return 0.5 + 0.5 * Math.sin(((horloge / periode) + decalage) * Math.PI * 2);
+}
+
+// L'horloge brute, en secondes. Sert à ce qui a besoin de savoir OÙ on en est
+// dans un cycle (un éclat qui change de place à chaque fois), pas seulement de
+// la valeur d'une oscillation.
+export function tempsLueurs() {
+  return horloge;
 }
 
 // Couleur de minerai (« #e8c54f ») → couleur de LUMIÈRE (« 232, 197, 79 »),
@@ -79,6 +88,31 @@ export function dessinerLueur(ctx, cx, cy, rayon, couleur, force, coeur = 0) {
     ctx.beginPath();
     ctx.arc(cx, cy, rayon * 0.3, 0, Math.PI * 2);
     ctx.fill();
+  }
+  ctx.globalCompositeOperation = melange;
+}
+
+// Un ÉCLAT : l'étoile blanche à 4 branches qui apparaît une fraction de seconde
+// sur une facette, puis s'éteint. Dessinée en petits rectangles (pas en traits
+// fins) pour rester dans le grain pixel du jeu : un trait anti-crénelé de 1 px
+// ferait une bavure grise au milieu des pixels nets.
+//   taille : longueur d'une branche, en pixels du monde
+//   alpha  : 0 (éteint) → 1 (plein éclat)
+export function dessinerEclat(ctx, cx, cy, taille, alpha, couleur = "255, 255, 248") {
+  if (alpha <= 0.01 || taille < 0.5) return;
+  const x = Math.round(cx), y = Math.round(cy), b = Math.max(1, Math.round(taille));
+  const melange = ctx.globalCompositeOperation;
+  ctx.globalCompositeOperation = "lighter";
+  // Les branches, un peu plus discrètes que le cœur.
+  ctx.fillStyle = `rgba(${couleur}, ${(alpha * 0.72).toFixed(3)})`;
+  ctx.fillRect(x - b, y, b * 2 + 1, 1);
+  ctx.fillRect(x, y - b, 1, b * 2 + 1);
+  // Le cœur : c'est lui qu'on voit vraiment « flasher ».
+  ctx.fillStyle = `rgba(${couleur}, ${alpha.toFixed(3)})`;
+  ctx.fillRect(x, y, 1, 1);
+  if (b >= 3) {           // sur un gros éclat, un cœur de 2 px tient mieux
+    ctx.fillRect(x - 1, y, 1, 1);
+    ctx.fillRect(x, y - 1, 1, 1);
   }
   ctx.globalCompositeOperation = melange;
 }
