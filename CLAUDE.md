@@ -142,8 +142,14 @@ GOD MODE, objets gratuits chez le marchand, chemin vers le Maître d'arène.
   se mappe facilement sur une manette).
 - **PNJ — RÈGLE ABSOLUE : ils se tournent vers le héros et ils sont solides.**
   Tout PNJ (présent ou futur) doit :
-  1. **se tourner vers le héros QUAND ON LUI PARLE** (ouverture du dialogue), pas
-     juste en passant à côté — 4 sens (bas/haut/gauche/droite) selon d'où on vient.
+  1. **se tourner vers le héros DÈS QU'ON SE COLLE À LUI** — 4 sens
+     (bas/haut/gauche/droite) selon d'où on vient. La portée est exactement celle
+     de l'invite « parler » : si le « [Space] Talk » s'affiche, le bonhomme te
+     regarde. Il continue de te suivre des yeux une demi-seconde après que tu t'es
+     écarté (sinon la tête claque, et marcher sur la limite le fait pivoter en
+     boucle). *(Avant décembre, il ne se tournait qu'à l'ouverture du dialogue ;
+     changé sur décision de Brioche — des PNJ qui ignorent un héros collé à eux
+     faisaient décor, pas ville.)*
      Sa planche fournit donc 4 frames « debout » de regard, déclarées dans
      `sprite.regard` (`jeu/data/pnj.js`) ; l'import (`outils/importer_*.py`) découpe
      pour ça la ligne **face** (bas), **dos** (haut) et les deux **profils**

@@ -1454,10 +1454,17 @@ complet dans **`docs/craft.md`** ; résumé :
   d'un bout de la place — il faut aller voir. Et ils n'ont plus d'**animation
   d'attente** (l'ancienne planche avait un lancer de pièce) : ils sont
   parfaitement immobiles tant qu'un GIF d'attente n'est pas fourni.
-- **PNJ réactifs et solides** (règle absolue) : quand on **parle** à un PNJ, il
-  **se tourne vers le héros** dans les 4 sens (face/dos/profils, selon d'où on vient)
-  le temps du dialogue — mais il ne « suit » PAS le héros qui passe juste à côté (il
-  garde sa pose ; s'il marchait, il s'arrête seulement pour ne pas être traversé).
+- **PNJ réactifs et solides** (règle absolue) : un PNJ **se tourne vers le héros**
+  dans les 4 sens (face/dos/profils, selon d'où on vient) **dès qu'on se colle à
+  lui**, sans attendre qu'on lui parle — et bien sûr pendant tout le dialogue.
+  La portée est exactement celle de l'invite « parler » : si le « [Space] Talk »
+  s'affiche, le bonhomme te regarde. Il te suit des yeux encore une demi-seconde
+  après que tu t'es écarté, puis reprend ses occupations. *(Jusqu'en décembre il ne
+  se tournait qu'à l'ouverture du dialogue ; des PNJ qui ignorent un héros collé à
+  eux faisaient décor, pas ville.)* Une **animation d'attente en cours va au bout**
+  avant qu'il lève les yeux : couper un geste de 2 s à la milliseconde où le héros
+  arrive fait plus automate que vivant — et on ne verrait jamais ces animations
+  en entier.
   Et on ne les **traverse plus** : chaque PNJ — ainsi que la **fontaine** — est un
   obstacle à hauteur des pieds.
 
