@@ -1,0 +1,148 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  Juge les LUEURS DE MINERAI sans descendre à l'étage 10 en jeu. Elle aligne les
+  17 minerais du jeu sur un sol de caverne et les dessine avec le VRAI code
+  (jeu/world/veines.js) : ce qu'on voit ici est ce que la mine montre.
+
+  Trois réglages :
+   · la taille du gisement (normal / méga) ;
+   · le BROUILLARD, qui simule l'assombrissement « mémoire » des cases vues mais
+     éloignées (le jeu en met 50 % au maximum) — c'est le test qui compte : une
+     lueur doit encore se repérer au bout du tunnel ;
+   · le zoom.
+
+  Ouvrir : outils/test-lueurs.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des lueurs de minerai</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  #barre { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
+           background: #1e1a14; border-bottom: 1px solid #3a3227; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button, input { font: inherit; padding: 4px 8px; background: #2a241b; color: #e8e0cc;
+                          border: 1px solid #52463433; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; }
+  #etat { font-size: 12px; opacity: .8; margin-left: auto; font-family: ui-monospace, monospace; }
+  canvas { display: block; margin: 14px; image-rendering: pixelated; }
+  p.aide { margin: 0 14px 14px; font-size: 12px; opacity: .7; max-width: 78ch; line-height: 1.5; }
+</style>
+
+<div id="barre">
+  <label>Gisement
+    <select id="sel-taille">
+      <option value="normal">normal</option>
+      <option value="mega">méga-gisement</option>
+      <option value="deux">les deux (une rangée chacun)</option>
+    </select>
+  </label>
+  <label>Brouillard
+    <select id="sel-fog">
+      <option value="0">aucun (le héros est dessus)</option>
+      <option value="0.25">à mi-distance (25 %)</option>
+      <option value="0.5" selected>au loin, « mémoire » (50 % — le max du jeu)</option>
+    </select>
+  </label>
+  <label>Zoom
+    <select id="sel-zoom"><option>1</option><option selected>2</option><option>3</option></select>
+  </label>
+  <span id="etat"></span>
+</div>
+
+<canvas id="vue"></canvas>
+<p class="aide">
+  Ce qu'il faut vérifier : les <b>4 premiers minerais</b> (communs) ne brillent
+  PAS du tout — c'est voulu, sinon une lueur ne veut plus rien dire. Les deux
+  <b>uncommon</b> (argent, or) ont un halo discret, les <b>rares</b> un halo net,
+  les <b>épiques</b> un halo large avec un cœur blanc. Chaque lueur doit porter la
+  COULEUR de son minerai (on doit reconnaître le rubis du lapis sans lire le nom),
+  et l'<b>onyx</b> — noir, donc incapable d'éclairer — doit briller d'un violet
+  pâle. Enfin : avec le brouillard à 50 %, les épiques doivent rester repérables.
+</p>
+
+<script type="module">
+  import { TUILE } from "./jeu/world/carte.js";
+  import { MINERAIS, itemDef } from "./jeu/data/items.js";
+  import { avancerLueurs } from "./jeu/core/lueur.js";
+  import { dessinerVeine } from "./jeu/world/veines.js";
+  import { police } from "./jeu/core/texte.js";
+
+  const selTaille = document.getElementById("sel-taille");
+  const selFog = document.getElementById("sel-fog");
+  const selZoom = document.getElementById("sel-zoom");
+  const etat = document.getElementById("etat");
+  const vue = document.getElementById("vue");
+  const ctx = vue.getContext("2d");
+
+  const PAS = 3;          // on espace les veines de 3 cases : les halos ne doivent pas se mélanger
+  const MARGE = 2;
+  let boucleId = 0;       // invalide la boucle précédente (cf. docs/tests.md)
+
+  function dessiner(temps) {
+    const zoom = Number(selZoom.value);
+    const rangees = selTaille.value === "deux" ? 2 : 1;
+    const cols = MINERAIS.length * PAS + MARGE * 2;
+    const lignes = rangees * PAS + MARGE * 2;
+    const L = cols * TUILE, H = lignes * TUILE;
+    if (vue.width !== L || vue.height !== H) { vue.width = L; vue.height = H; }
+    vue.style.width = `${L * zoom}px`;
+    vue.style.height = `${H * zoom}px`;
+
+    // Sol de caverne approximé en un aplat sombre : ici on juge la LUMIÈRE, pas
+    // la texture du sol (pour les tuiles, c'est outils/test-tuiles.html).
+    ctx.fillStyle = "#2b251d";
+    ctx.fillRect(0, 0, L, H);
+
+    for (let r = 0; r < rangees; r++) {
+      const mega = selTaille.value === "mega" || (selTaille.value === "deux" && r === 1);
+      MINERAIS.forEach((id, i) => {
+        dessinerVeine(ctx, { col: MARGE + i * PAS, lig: MARGE + r * PAS, type: id, mega }, false);
+      });
+    }
+
+    // Brouillard : le jeu peint un voile NOIR par-dessus tout (world/carte.js).
+    const fog = Number(selFog.value);
+    if (fog > 0) { ctx.fillStyle = `rgba(0, 0, 0, ${fog})`; ctx.fillRect(0, 0, L, H); }
+
+    // Étiquettes PAR-DESSUS le brouillard : c'est de l'outillage, pas du jeu.
+    ctx.font = police(9);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    MINERAIS.forEach((id, i) => {
+      const d = itemDef(id);
+      const x = (MARGE + i * PAS) * TUILE + TUILE / 2;
+      const y = (MARGE + rangees * PAS) * TUILE - 6;
+      for (const [k, txt] of [[0, id], [10, d?.rarete ?? "?"]]) {
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.9)";
+        ctx.strokeText(txt, x, y + k);
+        ctx.fillStyle = k ? "#b9ad92" : "#efe6cf";
+        ctx.fillText(txt, x, y + k);
+      }
+    });
+
+    etat.textContent = `${MINERAIS.length} minerais · ${L}×${H} px · zoom ×${zoom}`;
+    return temps;
+  }
+
+  // Les lueurs BATTENT : il faut une boucle, sinon on photographie un instant
+  // figé et on ne voit pas la respiration.
+  function lancer() {
+    const mien = ++boucleId;
+    let avant = performance.now();
+    const image = (t) => {
+      if (mien !== boucleId) return;
+      avancerLueurs(Math.min((t - avant) / 1000, 0.1));
+      avant = t;
+      dessiner(t);
+      requestAnimationFrame(image);
+    };
+    requestAnimationFrame(image);
+  }
+
+  for (const s of [selTaille, selFog, selZoom]) s.addEventListener("change", () => dessiner(0));
+  window.__dessinerLueurs = dessiner;   // pour un script Playwright
+  lancer();
+</script>
