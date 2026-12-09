@@ -25,6 +25,7 @@ import {
 } from "./systems/maitrise.js";
 import { demanderConfirmation } from "./ui/confirmation.js";
 import { installerIcones, icone, poserHtml } from "./ui/icones.js";
+import { creerClochard, etatClochard, chargerClochard, demandeDuJour, enregistrerDon } from "./systems/clochard.js";
 import { installerInventaire } from "./ui/inventaire.js";
 import { definirSourceEquipement } from "./ui/infobulle.js";
 import { installerDeck } from "./ui/deck.js";
@@ -43,7 +44,7 @@ import { demarrerCombat } from "./ui/combat.js";
 import { ENNEMIS, tirerButin, composerGroupe, ennemiParId, filtrerNiveau } from "./data/ennemis.js";
 import { fondCombat, prechargerFonds } from "./data/fonds.js";
 import { musiqueCombat, prechargerMusiquesCombat } from "./data/musiques.js";
-import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE, GARDE,
+import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE, GARDE, CLOCHARD,
          PNJ_TOUS } from "./data/pnj.js";
 import { installerForge, ouvrirForge, forgeActive } from "./ui/forge.js";
 import { installerHV, ouvrirHV, hvActive, phraseCourtier } from "./ui/hv.js";
@@ -176,6 +177,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   const coffre = creerCoffre();
   // La BANQUE : coffre-fort (rendement sûr) + investissements risqués (cf. systems/banque.js).
   const banque = creerBanque();
+  // LE CLOCHARD : combien de fois on lui a donné, et quel jour (cf. systems/clochard.js).
+  const clochard = creerClochard();
   // La MORT : mémoire persistante des CACHES de butin perdu (cf. systems/mort.js).
   // Chaque mort y dépose une cache ; elles peuvent resurgir dans les profondeurs.
   const mort = creerMort();
@@ -372,6 +375,20 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMax: 42 * TUILE - 36,
   });
 
+  // LE CLOCHARD, assis dans le coin NORD-OUEST, le dos au mur du haut, face à la
+  // place. ⚠ Deux exceptions à la règle des PNJ, toutes deux voulues : il ne
+  // pivote JAMAIS vers le héros (`regardFixe` sur son modèle — un bonhomme assis
+  // en tailleur ne fait pas volte-face), et il regarde VERS LE BAS. De profil,
+  // jambes tendues sur le côté et rien sous lui, il avait l'air de flotter.
+  const clochardPnj = creerPnj({
+    modele: CLOCHARD,
+    planche: planches.get(CLOCHARD.planche),
+    x: 2 * TUILE - 36,
+    y: 2 * TUILE - 72,
+    xMin: 2 * TUILE - 36,
+    xMax: 2 * TUILE - 36,
+  });
+
   // TOUS LES PNJ DE LA VILLE, en une liste. Elle sert aux quatre traitements
   // qui doivent TOUS les voir : la mise à jour, le dessin, les obstacles et le
   // préchargement (celui-là via PNJ_TOUS, dans data/pnj.js). Avant, chacun de
@@ -380,7 +397,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   // partout. Ce qui reste nominatif, et doit le rester, c'est ce qui dépend du
   // PNJ : l'invite « parler » et l'aiguillage d'Action.
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
-                     banquier, maitreArene, gardeHaut, gardeBas];
+                     banquier, maitreArene, gardeHaut, gardeBas, clochardPnj];
   // Deux PNJ plantés au même endroit, et celui qui erre reste coincé dedans :
   // le contrôle le crie en console au lieu de laisser chercher (cf. pnj.js).
   verifierPlacements(pnjsVille);
@@ -1168,6 +1185,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       temps: etatTemps(temps),
       encheres: etatEncheres(encheres),
       fou: etatFou(fou),
+      clochard: etatClochard(clochard),
       bibliotheque: etatBibliotheque(bibliotheque),
       armeNom: armeEquipee(inventaire)?.nom ?? "Unarmed",
       armureNom: armureEquipee(inventaire).nom,
@@ -1215,6 +1233,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (donnees.temps) chargerTemps(temps, donnees.temps);                 // cycle jour/nuit
     if (donnees.encheres) chargerEncheres(encheres, donnees.encheres);     // ticket, dépôt, dus
     if (donnees.fou) chargerFou(fou, donnees.fou);                         // marché du Fou du roi
+    if (donnees.clochard) chargerClochard(clochard, donnees.clochard);     // dons au vieux mendiant
     if (donnees.bibliotheque) chargerBibliotheque(bibliotheque, donnees.bibliotheque); // recettes apprises
     appliquerEquipement(heros, inventaire, planches);
     mettreAJourCamera(camera, heros, carte, VUE.l, VUE.h);
@@ -1584,6 +1603,97 @@ export async function demarrerJeu(donneesInitiales = null) {
     ouvrirDialogue({ nom: t("pnj.garde.nom"), texte: [texte] }, () => { enPause = false; });
   }
 
+  // PARLER AU CLOCHARD. Trois choses s'enchaînent ici :
+  //   · s'il a une demande en cours, il la pose, avec le OUI/NON ;
+  //   · sinon il sort une réplique au hasard, jamais deux fois la même d'affilée ;
+  //   · et si on le harcèle (ZOGZOG fois de suite sans rien lui donner), il
+  //     craque et dit ce qu'on veut l'entendre dire.
+  // ⚠ Pas de `regarderHeros` ici, contrairement à tous les autres PNJ : il est
+  // ASSIS. Son modèle porte `regardFixe`, qui bloquerait le pivot de toute façon.
+  const BLAS = 4;        // nombre de répliques ordinaires
+  const RALES = 3;       // nombre de ronchonnements
+  const ZOGZOG = 6;      // à la 6e réplique ordinaire d'affilée, il craque
+  let clochardBla = 0, clochardSuite = 0, clochardRefus = false;
+  function parlerAuClochard() {
+    if (dialogueActif() || combatEnCours || enPause) return;
+    enPause = true;
+    invite.hidden = true;
+    const demande = demandeDuJour(clochard, numeroJour(temps));
+    const palier = clochard.dons + 1;      // 1, 2 ou 3 — pour choisir le bon texte
+
+    // ---- Il n'a rien à demander : il bavarde. Il bavarde AUSSI juste après un
+    //      refus : un mendiant qui repose la même question au mot près à chaque
+    //      fois qu'on repasse devient une machine. Là, il encaisse, il raconte
+    //      autre chose, et il retente au tour suivant.
+    if (!demande || clochardRefus) {
+      clochardRefus = false;
+      clochardSuite++;
+      let texte;
+      if (clochardSuite >= ZOGZOG) { texte = t("pnj.clochard.zogzog"); clochardSuite = 0; }
+      else {
+        let i; do { i = 1 + Math.floor(Math.random() * BLAS); } while (i === clochardBla);
+        clochardBla = i;
+        texte = t(`pnj.clochard.bla${i}`);
+      }
+      ouvrirDialogue({ nom: t("pnj.clochard.nom"), texte: [texte] }, () => { enPause = false; });
+      return;
+    }
+
+    // ---- Il demande. Le OUI n'est proposé QUE si la bourse suit : un bouton
+    //      qui échoue au clic est une promesse cassée, mieux vaut ne pas le mettre.
+    clochardSuite = 0;
+    const assez = inventaire.or >= demande.prix;
+    const choix = [];
+    if (assez) {
+      choix.push({
+        texte: t("pnj.clochard.oui", { prix: demande.prix }),
+        action: () => { clochardDonne(demande, palier); },
+      });
+    }
+    choix.push({
+      texte: t("pnj.clochard.non"),
+      action: () => {
+        const i = 1 + Math.floor(Math.random() * RALES);
+        prochainTexteClochard = t(`pnj.clochard.rale${i}`);
+        clochardRefus = true;      // au prochain passage il parlera d'autre chose
+      },
+    });
+    ouvrirDialogue({
+      nom: t("pnj.clochard.nom"),
+      texte: [t(`pnj.clochard.dem${palier}`), ...(assez ? [] : [t("pnj.clochard.pasAssez")])],
+      choix,
+    }, () => {
+      enPause = false;
+      const suite = prochainTexteClochard;
+      prochainTexteClochard = null;
+      if (suite) afficherMessage(suite, 3200);
+    });
+  }
+  let prochainTexteClochard = null;
+
+  // Le don lui-même. Le dernier palier rend un PARCHEMIN DE RECETTE : s'il n'y a
+  // pas la place dans le sac, on NE PREND PAS l'or — sinon le joueur paierait
+  // pour rien, et c'est exactement le genre de chose qu'on ne pardonne pas.
+  function clochardDonne(demande, palier) {
+    // Le parchemin est rangé D'ABORD : `ajouterObjet` renvoie false sans rien
+    // toucher quand le sac est plein, et on sort AVANT de prendre l'or. Payer
+    // mille pièces pour ne rien recevoir, c'est le genre de chose qu'un joueur
+    // ne pardonne pas.
+    if (demande.parchemin && !ajouterObjet(inventaire, demande.parchemin)) {
+      prochainTexteClochard = t("pnj.clochard.sacPlein");
+      return;
+    }
+    ajouterOr(inventaire, -demande.prix);
+    enregistrerDon(clochard, numeroJour(temps));
+    if (demande.parchemin) {
+      afficherMessage(t("pnj.clochard.msgParchemin", { nom: itemDef(demande.parchemin).nom }), 3600);
+    } else {
+      afficherMessage(t("pnj.clochard.msgDon", { prix: demande.prix }));
+    }
+    prochainTexteClochard = t(`pnj.clochard.merci${palier}`);
+    inventaireUI.rendre();
+  }
+
   // Espace : parler au PNJ tout proche
   window.addEventListener("keydown", (e) => {
     if (e.code !== "Space" || e.repeat || enPause || combatEnCours || dialogueActif()) return;
@@ -1601,6 +1711,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     else if (maitreArene.proche) { e.preventDefault(); parlerAuMaitreArene(); }
     else if (gardeHaut.proche) { e.preventDefault(); parlerAuGarde(gardeHaut); }
     else if (gardeBas.proche) { e.preventDefault(); parlerAuGarde(gardeBas); }
+    else if (clochardPnj.proche) { e.preventDefault(); parlerAuClochard(); }
     else if (fontaine.proche) { e.preventDefault(); parlerALaFontaine(); }
     else if (coffreObjet.proche) { e.preventDefault(); ouvrirCoffreVille(); }
     else if (panneauScierie.proche) { e.preventDefault(); lirePanneauBatiment("scierie"); }

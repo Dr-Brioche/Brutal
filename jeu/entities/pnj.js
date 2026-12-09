@@ -235,9 +235,14 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   // plus automate que vivant, et on ne verrait presque jamais ces animations en
   // entier (elles durent 2 s, on passe à côté en moins). Il lève les yeux juste
   // après — ce qui se lit très bien.
+  //
+  // ⚠ UNE SEULE EXCEPTION À LA RÈGLE : `regardFixe`. Un PNJ ASSIS ne pivote pas
+  // sur lui-même — personne ne fait volte-face en tailleur. Le clochard, adossé
+  // à son mur, garde donc le regard qu'on lui a donné (`regardRepos`) quoi qu'il
+  // arrive. Il reste solide et on lui parle normalement : seul le pivot saute.
   if (pnj.proche) pnj.detourne = DELAI_DETOURNE;
   else if (pnj.detourne > 0) pnj.detourne = Math.max(0, pnj.detourne - dt);
-  if (pnj.proche || pnj.detourne > 0) {
+  if ((pnj.proche || pnj.detourne > 0) && !pnj.modele.regardFixe) {
     regarderHeros(pnj, heros);   // pose « face », dans le bon sens
     return;
   }
@@ -270,6 +275,7 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
 //     monde se met EN PAUSE pendant qu'on parle : mettreAJourPnj ne tourne plus,
 //     et sans cet appel le PNJ garderait la pose qu'il avait à l'image d'avant.
 export function regarderHeros(pnj, heros) {
+  if (pnj.modele.regardFixe) return;   // PNJ assis : il ne pivote jamais
   const s = pnj.modele.sprite;
   const dx = (heros.x + 32) - (pnj.x + s.caseL / 2);
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
@@ -380,7 +386,17 @@ export function dessinerPnj(ctx, pnj) {
   // (core/ombre.js) : c'est ce qui fait que tout le monde est éclairé pareil.
   // L'empreinte des pieds d'un PNJ vaut environ 45 % de la largeur de sa case
   // (mesuré sur les planches : 47 px de pieds pour 104 px de case).
-  dessinerOmbre(ctx, pnj.x + s.caseL / 2, pnj.y + s.caseH - 2, s.caseL * 0.45);
+  // ⚠ UN PERSONNAGE ASSIS N'A PAS L'OMBRE D'UN PERSONNAGE DEBOUT. Debout, le
+  // contact au sol est une petite empreinte sous les pieds ; assis, c'est TOUT
+  // LE BAS DU CORPS qui touche — large, et plus haut que les bottes. Avec
+  // l'ombre par défaut, le clochard avait une tache étroite sous les pieds, loin
+  // de sa masse : il lévitait. Le modèle peut donc régler son ombre avec
+  // `ombre: { largeur, dy }` — `dy` NÉGATIF la remonte sous les fesses.
+  const o = pnj.modele.ombre;
+  dessinerOmbre(ctx,
+    pnj.x + s.caseL / 2,
+    pnj.y + s.caseH - 2 + (o?.dy ?? 0),
+    o?.largeur ?? s.caseL * 0.45);
 
   // Quelle image dessiner ?
   let frame;
