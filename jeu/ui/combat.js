@@ -276,6 +276,10 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         anim: { nom: "debout", t: 0 },
         secousse: 0,
         affPv: e.pv,
+        // Même principe que pour le héros : la barre glisse vers `pvCible`, qui
+        // attend le CONTACT quand un coup lui est destiné (riposte du héros).
+        pvCible: e.pv,
+        coupsEnVol: 0,
         affInit: 0,
         mort: { actif: false, t: 0 },
         // Un ennemi DÉJÀ mort au moment d'une reconstruction (dislocation d'un GRAND
@@ -390,7 +394,35 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
   }
 
   // Valeurs « affichées » côté héros (glissent vers les vraies)
-  const aff = { pvHeros: combat.pvHeros, pierre: 0, chaleur: combat.chaleur, initHeros: 0 };
+  // AFFICHAGE des jauges. `pvHeros`/`pierre` sont ce qu'on VOIT ; elles glissent
+  // vers `pvCible`/`pierreCible`, qui suivent le modèle… sauf pendant qu'un coup
+  // est EN VOL (cf. `coupsEnVol`).
+  //
+  // ⚠ POURQUOI DEUX NIVEAUX. Le moteur applique les dégâts d'un monstre dès que
+  // son action est résolue, mais son BOND dure encore une demi-seconde. Sans ce
+  // décalage, la vie et l'armure tombaient AVANT que le coup soit porté : on
+  // voyait la barre descendre, puis le monstre sauter. Avec plusieurs monstres
+  // à la suite, on ne savait même plus qui avait frappé quoi. Maintenant les
+  // jauges attendent le CONTACT — exactement comme le chiffre rouge et la
+  // secousse, qui étaient déjà synchronisés, eux.
+  const aff = {
+    pvHeros: combat.pvHeros, pierre: 0, chaleur: combat.chaleur, initHeros: 0,
+    pvCible: combat.pvHeros, pierreCible: 0,
+    coupsEnVol: 0,            // frappes ennemies résolues mais pas encore portées
+  };
+  // Un coup vient d'être PORTÉ : les jauges peuvent rattraper le modèle.
+  function impactSurHeros() {
+    aff.coupsEnVol = Math.max(0, aff.coupsEnVol - 1);
+    aff.pvCible = combat.pvHeros;
+    aff.pierreCible = combat.pierre;
+  }
+  // Filet de sécurité : si un coup en vol se perd (monstre qui meurt, combat qui
+  // s'arrête au milieu), les jauges resteraient figées. On relâche tout au début
+  // de chaque tour du héros.
+  function relacherJauges() {
+    aff.coupsEnVol = 0;
+    for (const u of ennemisUI) if (u) u.coupsEnVol = 0;
+  }
   let animAttaque = 0;   // le nain pousse son arme vers l'avant
   let secousseHeros = 0;
   let temps = 0;         // horloge (animation de la flèche de cible)
@@ -1351,6 +1383,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       carteJouee = false;         // nouveau tour du héros → la fuite redevient possible
       selection = -1;             // nouveau tour : AUCUNE carte levée par défaut
                                   // (sinon une carte reste en surbrillance même souris ailleurs)
+      relacherJauges();           // plus aucun coup en vol : les jauges rattrapent
       commencerTourHeros(combat); // recharge Chaleur + statuts du héros + pioche
       // Un MONSTRE FUYARD a pu s'échapper à cet instant (cf. fuiteApresToursHeros) :
       // le combat est alors déjà fini, on n'ouvre pas le tour.
@@ -1417,7 +1450,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     const u = ennemisUI[i];
     if (!u) return;
     // Hâte à 10 : l'ennemi rejoue tout de suite (ses stacks de Hâte sont consommés).
-    if (evt.doubleTour) ajouterFlottant("⏩ x2", u.ecran.cx, u.ecran.sommet - 64, "#ffe9a8");
+    if (evt.doubleTour) ajouterFlottant("[ico:rapide] ×2", u.ecran.cx, u.ecran.sommet - 64, "#ffe9a8");
     if (evt.poison > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:crane]${evt.poison}`, u.ecran.cx, u.ecran.sommet, "#7ec850"); }
     if (evt.feu > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:flamme]${evt.feu}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c"); }
     if (evt.sang > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:sang]${evt.sang}`, u.ecran.cx, u.ecran.sommet - 32, "#e05a5a"); }
@@ -1456,17 +1489,31 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       const delaiImpact = DUREE_ATTAQUE_PROC * 0.56 * (u.vitAnim ?? 1) * 1000; // ms
       const coups = (evt.coups && evt.coups.length > 1) ? evt.coups : [evt.attaque || evt.armureAbsorbe];
       const ecart = 260 * lenteur; // espacement entre deux coups d'une même attaque
+      aff.coupsEnVol += coups.length;   // les jauges attendent le contact
+      if (evt.riposteRenvoi > 0) u.coupsEnVol += 1;  // sa barre à lui attend aussi
       coups.forEach((deg, h) => {
         const dernier = h === coups.length - 1;
         setTimeout(() => {
           jouerAnim(u, "attaque");                 // (re)lance le bond d'attaque à chaque coup
           setTimeout(() => {
+            impactSurHeros();                      // c'est MAINTENANT que la vie descend
             poufImpact(heroEcran.cx, heroEcran.sol);
             secousseHeros = 0.3;
             if (deg > 0) ajouterFlottant(`-${deg}`, heroEcran.cx, heroEcran.sommet, "#ff7a7a");
             else if (dernier && evt.attaque === 0) ajouterFlottant(`-${evt.armureAbsorbe}`, heroEcran.cx, heroEcran.sommet, "#9cd3ff");
             if (pierreAvantTour > 0) jouerSonCoupArmure(); else jouerSonHerosTouche();
             if (dernier) {
+              // LA RIPOSTE se voit ENFIN. Le moteur renvoyait les dégâts à
+              // l'attaquant depuis toujours, mais rien ne le montrait : sa barre
+              // descendait toute seule, sans chiffre, décalée de la frappe. On la
+              // porte maintenant au MÊME instant que le coup qui l'a déclenchée.
+              if (evt.riposteRenvoi > 0) {
+                u.secousse = 0.3;
+                u.coupsEnVol = Math.max(0, u.coupsEnVol - 1);
+                u.pvCible = u.e.pv;
+                ajouterFlottant(`[ico:armures]-${evt.riposteRenvoi}`, u.ecran.cx, u.ecran.sommet, "#c0e0ff");
+                jouerSonCoupArmure();
+              }
               if (evt.poisonHero > 0) ajouterFlottant(`[ico:crane]${evt.poisonHero}`, heroEcran.cx, heroEcran.sommet - 26, "#7ec850");
               if (evt.brulureRetour > 0) ajouterFlottant(`[ico:flamme]${evt.brulureRetour}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c");
               if (evt.confusionRetour > 0) ajouterFlottant(`[ico:etoile]${evt.confusionRetour}`, u.ecran.cx, u.ecran.sommet - 32, "#ffe9a8");
@@ -1599,8 +1646,11 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     // survolée juste avant que la pioche prenne le relais.
     conteneurMain.classList.toggle("anim-pioche", enAnimPioche);
     if (enPause) return; // menu pause ouvert : tout est figé (initiative, anims…)
-    aff.pvHeros += (combat.pvHeros - aff.pvHeros) * Math.min(1, dt * 8);
-    aff.pierre += (combat.pierre - aff.pierre) * Math.min(1, dt * 10);
+    // Hors coup en vol, les cibles collent au modèle (poison, soins, surchauffe,
+    // actions du héros… tout ce qui n'a pas d'animation de frappe à attendre).
+    if (aff.coupsEnVol === 0) { aff.pvCible = combat.pvHeros; aff.pierreCible = combat.pierre; }
+    aff.pvHeros += (aff.pvCible - aff.pvHeros) * Math.min(1, dt * 8);
+    aff.pierre += (aff.pierreCible - aff.pierre) * Math.min(1, dt * 10);
     aff.chaleur += (combat.chaleur - aff.chaleur) * Math.min(1, dt * 9);
     aff.initHeros += (ratioInitiativeHeros(combat) - aff.initHeros) * Math.min(1, dt * 6);
     majJauge();
@@ -1623,7 +1673,8 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         jouerSonSortilege?.();
       }
       if (u.flashEvo > 0) u.flashEvo = Math.max(0, u.flashEvo - dt / 0.5); // flash ~0,5 s
-      u.affPv += (u.e.pv - u.affPv) * Math.min(1, dt * 8);
+      if (!u.coupsEnVol) u.pvCible = u.e.pv;
+      u.affPv += (u.pvCible - u.affPv) * Math.min(1, dt * 8);
       u.affInit += (ratioInitiativeEnnemi(u.e) - u.affInit) * Math.min(1, dt * 6);
       u.anim.t += dt;
       if (u.spr.statique) {
@@ -2020,7 +2071,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
 
     // Vie du héros (avec son bouclier d'armure = la Pierre).
     barreVieAuSol(ctx, heroEcran, aff.pvHeros / combat.pvHerosMax,
-      `${Math.round(combat.pvHeros)}/${combat.pvHerosMax}`, "#2e8b57", etatsHeros(), combat.pierre, aff.initHeros);
+      `${Math.round(aff.pvHeros)}/${combat.pvHerosMax}`, "#2e8b57", etatsHeros(), Math.round(aff.pierre), aff.initHeros);
 
     // Nombres flottants (dégâts/soins) AU-DESSUS des persos : gros + contour noir
     // pour rester lisibles sur n'importe quel fond. Ils montent en s'estompant.
