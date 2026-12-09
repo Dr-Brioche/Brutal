@@ -257,11 +257,23 @@ function majErrance(pnj, dt, libre) {
         pnj.reste = Math.min(Math.abs(dy), PAS_MAX);
       }
     } else {
-      pnj.direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
-      pnj.reste = alea(PAS_MIN, PAS_MAX);
+      // On ne tire QUE parmi les directions où il reste de la place. Avant, le
+      // tirage était aveugle : arrivé dans un coin de son rectangle, le moine
+      // choisissait une fois sur deux un cap qui pointait DEHORS, avançait de
+      // zéro pixel, et recommençait. Mesuré : il passait l'essentiel de son
+      // temps coincé dans le coin haut-droit à piocher des culs-de-sac.
+      const place = {
+        gauche: pnj.x - e.xMin, droite: e.xMax - pnj.x,
+        haut: pnj.y - e.yMin, bas: e.yMax - pnj.y,
+      };
+      const possibles = DIRECTIONS.filter((d) => place[d] >= PAS_MIN);
+      const choix = possibles.length ? possibles : DIRECTIONS;   // filet : rectangle minuscule
+      pnj.direction = choix[Math.floor(Math.random() * choix.length)];
+      // … et on ne vise jamais plus loin que le bord : il s'arrête AVANT de
+      // pousser contre, au lieu de buter puis de renoncer.
+      pnj.reste = Math.min(alea(PAS_MIN, PAS_MAX), Math.max(0, place[pnj.direction]));
     }
   }
-  pnj.mode = "marche";
   const pas = VITESSE * dt;
   let nx = pnj.x, ny = pnj.y;
   if (pnj.direction === "gauche") nx = Math.max(e.xMin, pnj.x - pas);
@@ -283,11 +295,20 @@ function majErrance(pnj, dt, libre) {
   // l'obstacle indéfiniment (le cap vers la halte se redonnerait sans fin).
   if (bloque) pnj.versHalte = false;
   const avance = bloque ? 0 : Math.abs(nx - pnj.x) + Math.abs(ny - pnj.y);
-  if (!bloque) { pnj.x = nx; pnj.y = ny; }
+  // RIEN N'A BOUGÉ (bord du rectangle, mur, autre PNJ). On passe à « arrêt »
+  // pour CETTE image : jouer l'animation de marche alors que le personnage ne
+  // se déplace pas d'un pixel le faisait clignoter entre deux poses, une image
+  // à la fois — c'est exactement le défaut que Brioche a vu. La portion
+  // s'arrête là et il souffle avant de repartir ailleurs.
+  if (avance < pas * 0.5) {
+    pnj.mode = "arret";
+    pnj.reste = 0;
+    pnj.pause = alea(SOUFFLE_MIN, SOUFFLE_MAX);
+    return;
+  }
+  pnj.mode = "marche";
+  pnj.x = nx; pnj.y = ny;
   pnj.reste -= avance;
-  // Buté (sur le bord du rectangle ou sur un obstacle) : la portion s'arrête là,
-  // sinon le PNJ resterait collé à « avancer » sur place.
-  if (avance < pas * 0.5) pnj.reste = 0;
   if (pnj.reste <= 0) pnj.pause = alea(SOUFFLE_MIN, SOUFFLE_MAX);
 }
 

@@ -2005,6 +2005,32 @@ n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas
 corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
 d'afficher l'équipement** : c'est là qu'il doit se voir.
 
+## La flânerie d'un PNJ ne bute plus sur les bords (09/12/2026)
+
+Le moine clignotait : arrivé dans un coin de son rectangle de promenade, il
+« marchait » une image sans bouger d'un pixel, puis s'arrêtait. Une image de
+cycle de marche suivie d'une pose debout, c'est un flash — et ça se répétait
+parce qu'il restait coincé là.
+
+Deux causes, deux correctifs (`majErrance`, `jeu/entities/pnj.js`) :
+
+- **Le cap était tiré à l'aveugle parmi les quatre directions.** Dans un coin,
+  une fois sur deux il pointait DEHORS. On ne tire plus que parmi les
+  directions où il reste de la place, et la longueur de la portion est
+  plafonnée à la distance jusqu'au bord : il s'arrête AVANT de pousser contre,
+  au lieu de buter puis de renoncer.
+- **L'animation de marche partait avant de savoir si le pas passait.** Quand
+  rien n'a bougé — bord, mur, autre PNJ — le PNJ passe à « arrêt » pour cette
+  image. Plus jamais de pas joué sur place.
+
+Mesuré sur 45 secondes, héros éloigné pour le laisser flâner : **2 images de
+marche immobile → 0**, et il parcourt **758 px au lieu de 463** en explorant
+cinq fois plus large (il tournait en rond dans 32 px d'un rectangle qui en fait
+384). Le défaut était donc aussi un défaut de COMPORTEMENT, pas seulement
+d'affichage.
+
+C'est générique : tout PNJ à qui l'on donnera une `errance` en profite.
+
 ## QUATRE DIRECTIONS, jamais l'oblique (09/12/2026)
 
 **Décision de Brioche, définitive** : les personnages n'ont pas de dessin de
