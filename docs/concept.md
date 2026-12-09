@@ -2055,11 +2055,29 @@ son, à l'image près :
   coup. Deux frappes bien détachées se lisent et s'entendent mieux.
 - **La durée d'un coup a été DOUBLÉE** (0,55 → 1,10 s à la vitesse de
   référence). Avec une vraie animation, une demi-seconde ne laissait pas le
-  temps de *voir* le geste : le nain donnait un coup de nerf. ⚠ C'est un
-  réglage d'**équilibrage** : le temps passé sur une veine double lui aussi.
-  Une veine ordinaire (2 à 5 coups) passe de 1-3 s à **2-6 s**, un
-  méga-gisement d'épique (8 à 12 coups) de 12 s à **25 s** — c'est long, et
-  c'est le chiffre à surveiller si le minage devient pesant.
+  temps de *voir* le geste : le nain donnait un coup de nerf. C'est un réglage
+  d'**équilibrage** : le temps passé sur une veine double lui aussi, une veine
+  ordinaire (2 à 5 coups) passant de 1-3 s à **2-6 s**.
+- **Un méga-gisement n'est RIEN D'AUTRE qu'une veine à beaucoup de coups**
+  (8 à 12). Sa durée par coup ne regarde jamais `v.mega` : c'est la même
+  animation, relancée à chaque pression, exactement comme sur une veine
+  ordinaire. Décision de Brioche (09/12/2026) : on garde ça tel quel.
+
+  **Et contrairement à ce qu'on pourrait croire, ça ne s'allonge pas en
+  profondeur**, parce que le **verrou de rareté** oblige à avoir une pioche au
+  niveau du minerai. Mesuré, pour 10 coups :
+
+  | Minerai | Pioche la plus faible autorisée | 1 coup | Méga |
+  |---|---|---|---|
+  | commun | vieille pioche | 1,38 s | 14 s |
+  | uncommon | vieille pioche | 1,72 s | 17 s |
+  | rare | pioche de fer renforcée | 1,36 s | 14 s |
+  | épique | pioche de titane | 1,35 s | 13 s |
+
+  Un méga coûte donc **13 à 17 s quelle que soit la profondeur** : la pioche
+  progresse au même rythme que la dureté. *(Une note précédente annonçait 25 s
+  pour un méga d'épique — elle était fausse : elle supposait qu'on minait de
+  l'épique avec une pioche de référence, ce que le verrou de rareté interdit.)*
 - L'animation est étalée sur toute la durée du coup : **plus le minerai est
   dur, plus les deux frappes sont espacées.** Mesuré en jeu sur du cuivre :
   324 ms et 729 ms, soit 405 ms entre les deux sons (c'était ~130 ms avant).
