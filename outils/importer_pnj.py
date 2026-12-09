@@ -1,5 +1,9 @@
 #!/usr/bin/env python3.13
-"""Monte la planche du MARCHAND (et de ses quatre jumeaux) depuis le GIF de Brioche.
+"""Monte la planche d'un PNJ STATIONNAIRE depuis son GIF de tour sur soi-même.
+
+Un seul script pour tous : le marchand (et ses quatre jumeaux) et le forgeron
+ont exactement le même format, il n'y a aucune raison d'avoir deux outils
+presque identiques à maintenir en parallèle.
 
 La source est un TOUR SUR SOI-MÊME : les 4 orientations cardinales (face,
 profil droit, dos, profil gauche), dans un GIF de 64×64. Ce n'est pas un cycle
@@ -8,28 +12,28 @@ absolue des PNJ : quand on se colle à lui, il se tourne vers le héros.
 
 Trois choses que ce script fait et qu'on oublierait à la main :
 
-1. IL NE REDIMENSIONNE RIEN. Le sujet fait 62 px de haut, soit l'échelle du jeu
-   (le héros en fait 59 — cf. « L'ÉCHELLE DES PERSONNAGES » dans
-   docs/concept.md). Réduire du pixel art d'un facteur non entier casse les
-   traits d'un pixel ; ici il n'y a rien à faire, Brioche a généré à la bonne
-   taille.
+1. IL NE REDIMENSIONNE RIEN. Le sujet fait une soixantaine de pixels de haut,
+   soit l'échelle du jeu (le héros en fait 58 — cf. « L'ÉCHELLE DES
+   PERSONNAGES » dans docs/concept.md). Réduire du pixel art d'un facteur non
+   entier casse les traits d'un pixel ; ici il n'y a rien à faire, Brioche a
+   généré à la bonne taille.
 
-2. IL GARDE LE CALAGE DE LA SOURCE. Les 8 images du GIF sont déjà alignées entre
-   elles dans leur toile de 128×128. On calcule donc UN SEUL décalage, depuis
-   l'image de face, et on l'applique aux 8. Recadrer chaque image sur son propre
-   sujet ferait au contraire dandiner le corps à mesure que le sac à dos entre
-   dans le champ.
+2. IL GARDE LE CALAGE DE LA SOURCE. Les 4 images du GIF sont déjà alignées entre
+   elles dans leur toile. On calcule donc UN SEUL décalage, depuis l'image de
+   face, et on l'applique aux 4. Recadrer chaque image sur son propre sujet
+   ferait au contraire dandiner le corps à mesure que le sac à dos (ou le
+   marteau) entre dans le champ.
 
 3. IL POSE LES PIEDS AU MÊME ENDROIT QUE L'ANCIENNE PLANCHE (ligne SOL), ET
-   GARDE SA CASE DE 104×88. C'est pour ça que les cinq PNJ rétrécissent de 83 à
-   62 px SANS BOUGER D'UN PIXEL : la case est juste plus grande que le sujet, et
-   le vide autour ne coûte rien. Changer la taille de la case obligerait à
-   recalculer à la main la position et la boîte d'obstacle des cinq PNJ dans
+   GARDE SA CASE DE 104×88. C'est pour ça que les PNJ rétrécissent de 82 à 60 px
+   SANS BOUGER D'UN PIXEL : la case est juste plus grande que le sujet, et le
+   vide autour ne coûte rien. Changer la taille de la case obligerait à
+   recalculer à la main la position et la boîte d'obstacle de chaque PNJ dans
    principal.js — beaucoup de risque pour aucun gain.
 
 Usage :
-    python3.13 outils/importer_marchand.py
-    python3.13 outils/importer_marchand.py --source autre.gif --verifier
+    python3.13 outils/importer_pnj.py marchand --verifier
+    python3.13 outils/importer_pnj.py forgeron --verifier
 """
 
 import argparse
@@ -40,15 +44,21 @@ from PIL import Image, ImageSequence
 
 CASE_L, CASE_H = 104, 88      # mêmes cases que l'ancienne planche : rien à recâbler
 SOL = 84                      # ligne des pieds dans la case (celle d'avant)
-SOURCE = "images/pnj/sources-marchand/rotation.gif"
-SORTIE = "images/pnj/marchand.png"
+# Chaque PNJ dépose son tour sur soi-même dans images/pnj/sources-<nom>/rotation.gif
+# et la planche sort dans images/pnj/<nom>.png. Pour en ajouter un : rien à
+# écrire ici, juste déposer le GIF et lancer le script avec son nom.
+SOURCE = "images/pnj/sources-{nom}/rotation.gif"
+SORTIE = "images/pnj/{nom}.png"
 
 # L'ordre des 4 orientations tel qu'il sort du GIF. On ne réordonne PAS : le
 # tableau `regard` de jeu/data/pnj.js pointe directement dedans.
-# Établi par la MESURE, pas à l'œil : la case 0 porte 204 px de PEAU (visage et
-# mains) contre 50 à la case 2 — c'est ce qui sépare la face du dos, que la
-# silhouette seule confond. Les cases 1 et 3 se recouvrent à 92 % une fois l'une
-# retournée : ce sont bien les deux profils.
+# Établi par la MESURE, pas à l'œil : les cases 1 et 3 se recouvrent à 92-99 %
+# une fois l'une retournée (ce sont les deux profils), et la case 0 montre un
+# VISAGE là où la case 2 montre une nuque. ⚠ Le compte de pixels de peau suffit
+# à séparer la face du dos chez le marchand (204 contre 50) mais PAS chez le
+# forgeron, qui est bras nus : de dos on voit encore 304 px de peau. Pour un
+# nouveau PNJ, vérifier la planche à l'œil une fois — c'est l'affaire de dix
+# secondes, et se tromper ici fait regarder le PNJ dans le mauvais sens.
 REGARD = {"bas": 0, "droite": 1, "haut": 2, "gauche": 3}
 
 
@@ -121,15 +131,18 @@ def verifier(chemin):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", default=SOURCE)
-    ap.add_argument("--sortie", default=SORTIE)
+    ap.add_argument("pnj", help="le nom du PNJ : marchand, forgeron…")
+    ap.add_argument("--source")
+    ap.add_argument("--sortie")
     ap.add_argument("--verifier", action="store_true",
                     help="relit la planche écrite et vérifie le calage")
     args = ap.parse_args()
 
-    images = charger(args.source)
+    source = args.source or SOURCE.format(nom=args.pnj)
+    sortie = args.sortie or SORTIE.format(nom=args.pnj)
+    images = charger(source)
     planche, dx, dy = monter(images)
-    chemin = pathlib.Path(args.sortie)
+    chemin = pathlib.Path(sortie)
     chemin.parent.mkdir(parents=True, exist_ok=True)
     planche.save(chemin, optimize=True)
     ko = chemin.stat().st_size / 1024
