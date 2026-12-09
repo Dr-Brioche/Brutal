@@ -192,6 +192,15 @@ si on passe un `fond` FIXE.
 Deux captures prises à des instants différents ne sont **pas** comparables :
 comparer des mesures, pas des impressions d'écran.
 
+**Un sprite qui DISPARAÎT sans message, c'est une case hors planche.** Demander
+à `drawImage` une case située au-delà de la largeur de l'image ne dessine rien
+et ne lève AUCUNE erreur : le personnage s'efface en ne laissant que son ombre
+et son nom. Ça s'est produit le 09/12/2026 quand la planche des marchands est
+passée de 8 vues à 4 sans que leur `regard` suive. `creerPnj` le vérifie
+maintenant au démarrage et crie dans la console — mais le réflexe reste : un
+personnage invisible, on compte d'abord les cases de sa planche
+(`largeur ÷ caseL`) et on les compare à ce que le modèle demande.
+
 **Une capture d'écran dépend de la mise en page de la page de test.** Si une
 barre d'outils change de hauteur (texte d'état plus long), tout se décale et on
 croit à un bug du jeu. Capturer **le canvas seul** : `page.locator("#jeu").screenshot()`.

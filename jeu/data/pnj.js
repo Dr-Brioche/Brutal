@@ -50,9 +50,15 @@ export const FANATIQUE = {
     caseL: 72,   // large : la bénédiction écarte les bras sur 68 px
     caseH: 64,
     // Les 4 orientations utiles dans la rotation (cf. le tableau de l'importeur).
+    // ⚠ Sa planche est un tour sur soi-même de HUIT vues à 45° : les cardinales
+    // y sont donc en 0 / 2 / 4 / 6, pas 0 / 1 / 2 / 3. Les cases impaires sont
+    // des TROIS-QUARTS, que le jeu ne doit jamais montrer (il est en 4
+    // directions). Ne pas recopier ici le `regard` des marchands, dont la
+    // planche n'a que 4 vues — l'erreur a été faite le 09/12/2026 et le moine
+    // s'est mis à regarder de biais.
     // Le sens des profils a été établi par la mesure : la silhouette de 1.png et
     // le miroir de 5.png coïncident à 99 %, et le visage de 1.png pointe à gauche.
-    regard: { bas: 0, droite: 1, haut: 2, gauche: 3 },
+    regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
     anims: {
       debout: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
       // Cycles de marche, ajoutés au fur et à mesure que Brioche les fournit en
@@ -123,7 +129,12 @@ export const FANATIQUE = {
 const SPRITE_TOUR_4 = {
   caseL: 104,
   caseH: 88,
-  regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
+  // ⚠ QUATRE cases, donc 0/1/2/3. Demander une case 4 ou 6 (les index de
+  // l'ancienne planche à 8 vues) fait pointer HORS de l'image : le navigateur
+  // ne dessine alors rien du tout, sans la moindre erreur en console — le PNJ
+  // disparaît en ne laissant que son ombre et son nom. C'est exactement le bug
+  // du 09/12/2026.
+  regard: { bas: 0, droite: 1, haut: 2, gauche: 3 },
   anims: {
     debout: { frames: [0], ips: 1, boucle: true },   // debout, de face
   },
