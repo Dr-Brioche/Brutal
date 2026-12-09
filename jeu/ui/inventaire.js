@@ -737,7 +737,11 @@ export function installerInventaire({ inventaire, heros, surChangement, surFerme
     const x = (canvasHero.width - 64 * ECHELLE_HERO) / 2;
     const y = (canvasHero.height - 64 * ECHELLE_HERO) / 2;
     if (heros.plancheArmure) dessinerCaseEchelle(c, heros.plancheArmure, 0, 0, x, y, ECHELLE_HERO);
-    if (heros.plancheArme) dessinerCaseEchelle(c, heros.plancheArme, 0, 0, x, y, ECHELLE_HERO);
+    // PAS D'ARME SUR LE PORTRAIT (décision de Brioche, 09/12/2026). On posait
+    // ici `plancheArme` par-dessus le corps : un bloc gris plaqué devant le
+    // ventre, qui n'apprenait rien au joueur (l'arme équipée se voit dans son
+    // emplacement, avec sa vraie vignette) et abîmait le portrait. Le COMBAT,
+    // lui, continue de l'afficher : c'est là que l'équipement doit se voir.
   }
 
   function rendreStats() {
