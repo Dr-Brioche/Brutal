@@ -2733,12 +2733,19 @@ export async function demarrerJeu(donneesInitiales = null) {
         // En mine : veines + caches + héros, triés par profondeur (pieds) pour le
         // chevauchement. Un élément encore sous le brouillard n'est pas dessiné
         // (on le découvre en explorant).
+        // ⚠ PENDANT LE MINAGE, LE HÉROS PASSE AU-DESSUS DE TOUT. Le tri par
+        // profondeur est la bonne règle quand on se promène — ce qui est plus bas
+        // à l'écran est plus près, donc devant. Mais en minant un filon situé
+        // SOUS le héros, cette règle dessinait le caillou PAR-DESSUS le coup de
+        // pioche : on voyait le rocher recouvrir l'élan, les éclats et la pioche.
+        // Or l'animation EST l'action du moment, c'est elle qu'on regarde. On lui
+        // donne donc une profondeur infinie le temps du coup : elle passe devant.
         const acteurs = [
           ...veines.filter((v) => estVu(carte, v.col, v.lig))
             .map((v) => ({ pieds: v.lig * TUILE + TUILE, dessiner: () => dessinerVeine(ctx, v, v === veineProche) })),
           ...caches.filter((c) => estVu(carte, c.col, c.lig))
             .map((c) => ({ pieds: c.lig * TUILE + TUILE, dessiner: () => dessinerCacheMine(ctx, c) })),
-          { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
+          { pieds: minage ? Infinity : heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];
         acteurs.sort((a, b) => a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
