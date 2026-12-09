@@ -70,7 +70,33 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
   // réglage `attente`, mais jouerAnimation() peut en imposer une autre (la
   // bénédiction du soin, par exemple).
   pnj.animAttente = modele.attente ? tirerAttente(modele.attente) : null;
+  verifierPlanche(pnj);
   return pnj;
+}
+
+// GARDE-FOU, à la création. Demander à `drawImage` une case située HORS de la
+// planche ne dessine rien — et ne lève AUCUNE erreur. Le PNJ disparaît donc en
+// silence, en ne laissant que son ombre et son nom, et on cherche longtemps.
+//
+// C'est arrivé le 09/12/2026 : la planche des marchands est passée de 8 vues à
+// 4, et leur `regard` pointait encore sur les cases 2, 4 et 6. Depuis, on
+// vérifie au démarrage que tout ce que le modèle déclare existe vraiment.
+function verifierPlanche(pnj) {
+  const s = pnj.modele.sprite;
+  if (!pnj.planche?.width || !s?.caseL) return;   // planche absente : déjà visible autrement
+  const cases = Math.floor(pnj.planche.width / s.caseL);
+  const fautifs = [];
+  for (const [sens, i] of Object.entries(s.regard ?? {})) {
+    if (!(i >= 0 && i < cases)) fautifs.push(`regard.${sens} = ${i}`);
+  }
+  for (const [nom, a] of Object.entries(s.anims ?? {})) {
+    for (const i of a.frames) if (!(i >= 0 && i < cases)) fautifs.push(`anims.${nom} → ${i}`);
+  }
+  if (fautifs.length) {
+    console.error(`⛔ PNJ « ${pnj.modele.id} » : sa planche n'a que ${cases} cases de `
+      + `${s.caseL} px, or le modèle en demande d'autres — ${fautifs.join(", ")}. `
+      + `Il sera INVISIBLE dans ces poses (ombre et nom seuls).`);
+  }
 }
 
 // Joue UNE FOIS une animation, tout de suite, à la demande du jeu (ex. la
