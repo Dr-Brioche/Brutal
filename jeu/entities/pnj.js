@@ -122,6 +122,41 @@ function verifierPlanche(pnj) {
   }
 }
 
+// LA BOÎTE DE BLOCAGE d'un PNJ : le rectangle, à ses pieds, qu'on ne traverse
+// pas. Une seule définition, partagée par les obstacles de la ville et par le
+// contrôle ci-dessous — avant, elle était recopiée et les deux pouvaient diverger.
+export function boitePnj(pnj) {
+  const s = pnj.modele.sprite;
+  return { x: pnj.x + s.caseL / 2 - 16, y: pnj.y + s.caseH - 26, w: 32, h: 18 };
+}
+
+// GARDE-FOU, au démarrage : DEUX PNJ NE DOIVENT JAMAIS OCCUPER LA MÊME PLACE.
+//
+// Les PNJ se bloquent déjà les uns les autres EN MOUVEMENT (leur boîte est dans
+// la liste des obstacles). Mais rien ne vérifiait les positions de DÉPART, et
+// c'est là que ça casse : le 09/12/2026, deux gardes ont été plantés devant la
+// porte, pile sur la case où le moine commence sa flânerie. Il a démarré DANS le
+// corps de l'un d'eux — et comme plus aucune direction n'était libre, il est
+// resté planté là, superposé au garde, sans la moindre erreur nulle part.
+//
+// Ce contrôle ne corrige rien tout seul (déplacer un PNJ d'office cacherait le
+// problème au lieu de le montrer) : il le CRIE, avec les deux noms et de combien
+// ça se recouvre, pour qu'on aille régler les coordonnées.
+export function verifierPlacements(pnjs) {
+  for (let i = 0; i < pnjs.length; i++) {
+    for (let j = i + 1; j < pnjs.length; j++) {
+      const a = boitePnj(pnjs[i]), b = boitePnj(pnjs[j]);
+      const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (dx > 0 && dy > 0) {
+        console.error(`⛔ PNJ « ${pnjs[i].modele.id} » et « ${pnjs[j].modele.id} » se `
+          + `CHEVAUCHENT au démarrage (${dx}×${dy} px). Celui qui erre sera coincé : `
+          + `aucune direction ne lui est libre. Corriger leurs coordonnées dans principal.js.`);
+      }
+    }
+  }
+}
+
 // Joue UNE FOIS une animation, tout de suite, à la demande du jeu (ex. la
 // bénédiction quand le moine soigne le héros). Le PNJ se fige le temps qu'elle
 // dure — c'est mettreAJourPnj qui s'en charge, comme pour l'animation d'attente.

@@ -83,7 +83,8 @@ import {
 } from "./systems/profondeur.js";
 import { minerauxParCoup, peutMiner, dureeCoup } from "./systems/minage.js";
 import { installerChoixProfondeur, ouvrirChoixProfondeur } from "./ui/profondeur.js";
-import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation } from "./entities/pnj.js";
+import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation,
+         boitePnj, verifierPlacements } from "./entities/pnj.js";
 import { jouerMusique, jouerMusiqueFichier, arreterMusique, jouerSonMinage, jouerSonMinerai,
          jouerSonOr, jouerVariante, installerClicUI, prechargerBruitages } from "./core/sons.js";
 import { getPreference, setPreference } from "./systems/preferences.js";
@@ -233,18 +234,25 @@ export async function demarrerJeu(donneesInitiales = null) {
   const fanatique = creerPnj({
     modele: FANATIQUE,
     planche: planches.get(FANATIQUE.planche),
-    x: 42 * TUILE - 20,
+    x: 38 * TUILE - 20,
     y: 15 * TUILE - 49,
-    xMin: 42 * TUILE - 20,
-    xMax: 42 * TUILE - 20,
+    xMin: 38 * TUILE - 20,
+    xMax: 38 * TUILE - 20,
     errance: {
-      xMin: 30 * TUILE - 20, xMax: 42 * TUILE - 20,
+      // ⚠ SA ZONE S'ARRÊTE EN COLONNE 39, LOIN DE LA PORTE. Elle allait jusqu'à
+      // la colonne 42 : le jour où les gardes s'y sont plantés, le moine a
+      // DÉMARRÉ DANS LE CORPS DE CELUI DU BAS. Sa boîte et la sienne se
+      // chevauchaient dès la création, donc plus aucune direction n'était libre
+      // et il restait planté là, superposé au garde. Deux leçons tirées :
+      // une zone d'errance doit laisser de la marge autour des PNJ plantés, et
+      // un contrôle au démarrage (verifierPlacements, plus bas) le crie
+      // maintenant au lieu de laisser deviner.
+      xMin: 30 * TUILE - 20, xMax: 39 * TUILE - 20,
       yMin: 14 * TUILE - 49, yMax: 20 * TUILE - 49,
-      // Sa HALTE : À CÔTÉ de la porte de la ville (colonne 41), pas dessous.
-      // ⚠ Mesuré : planté en colonne 42, sa boîte de blocage déborde sur la
-      // rangée de la porte (42,13) et EMPÊCHE DE SORTIR pendant tout son arrêt.
-      // Une case plus à gauche, il garde la porte à l'œil sans la boucher.
-      halte: { x: 41 * TUILE - 20, y: 14 * TUILE - 49, chance: 0.22, pause: [4, 9] },
+      // Sa HALTE : il s'arrête face à la sortie et la CONTEMPLE de loin — un
+      // fanatique qui guette ceux qui descendent. De loin : il ne bouche rien,
+      // et il ne vient plus se frotter aux gardes.
+      halte: { x: 39 * TUILE - 20, y: 14 * TUILE - 49, chance: 0.22, pause: [4, 9] },
     },
   });
   // Le terrain est-il praticable pour le moine en (x, y) ? Murs + obstacles de
@@ -338,7 +346,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   // ⚠ LE `y` EST DÉCALÉ D'UNE RANGÉE, comme pour tous les PNJ : la formule
   // `ligne * TUILE - 72` pose les pieds sur le BAS de la rangée précédente. Un
   // garde écrit en `ligne 14` se tient donc en rangée 13 — c'est-à-dire PILE
-  // DEVANT LA PORTE, qu'il cache. D'où 13 et 15 ici, pour occuper 12 et 14.
+  // DEVANT LA PORTE, qu'il cache. D'où 12 et 16 ici, pour occuper 11 et 15 :
+  // collés de part et d'autre (13 et 15) ils étaient corrects mais leurs corps,
+  // hauts de 59 px pour des tuiles de 32, mordaient encore sur l'encadrement.
+  // Une rangée de plus et la porte se voit entièrement entre eux.
   // Au repos ils regardent vers la place (`regardRepos: "gauche"` sur le modèle).
   // Ils tournent la tête quand on se colle à eux, ils sont solides, et ils ont
   // quatre répliques en magasin (cf. parlerAuGarde, plus bas).
@@ -346,7 +357,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     modele: GARDE,
     planche: planches.get(GARDE.planche),
     x: 42 * TUILE - 36,
-    y: 13 * TUILE - 72,
+    y: 12 * TUILE - 72,
     xMin: 42 * TUILE - 36,
     xMax: 42 * TUILE - 36,
   });
@@ -354,7 +365,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     modele: GARDE,
     planche: planches.get(GARDE.planche),
     x: 42 * TUILE - 36,
-    y: 15 * TUILE - 72,
+    y: 16 * TUILE - 72,
     xMin: 42 * TUILE - 36,
     xMax: 42 * TUILE - 36,
   });
@@ -368,6 +379,9 @@ export async function demarrerJeu(donneesInitiales = null) {
   // PNJ : l'invite « parler » et l'aiguillage d'Action.
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
                      banquier, maitreArene, gardeHaut, gardeBas];
+  // Deux PNJ plantés au même endroit, et celui qui erre reste coincé dedans :
+  // le contrôle le crie en console au lieu de laisser chercher (cf. pnj.js).
+  verifierPlacements(pnjsVille);
 
   // FONTAINE (build de TEST) : près de la porte de sortie. On lui parle
   // pour gagner 1 niveau d'un coup → tester l'arbre de talents sans farmer.
@@ -411,10 +425,6 @@ export async function demarrerJeu(donneesInitiales = null) {
   // propre boîte le bloquerait évidemment partout.
   function obstaclesVille(sauf = null) {
     if (zoneActuelle !== "city") return [];
-    const boitePnj = (p) => {
-      const s = p.modele.sprite;
-      return { x: p.x + s.caseL / 2 - 16, y: p.y + s.caseH - 26, w: 32, h: 18 };
-    };
     return [
       ...pnjsVille.filter((p) => p !== sauf).map(boitePnj),
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },

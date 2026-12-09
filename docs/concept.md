@@ -1478,8 +1478,10 @@ complet dans **`docs/craft.md`** ; résumé :
 - **Les gardes de la porte** (décembre) : deux sentinelles en cotte de mailles,
   heaume, hache et écu aux marteaux croisés, plantées de part et d'autre de la
   **sortie est** de la ville — une au-dessus, une en dessous, la rangée du
-  passage laissée libre. Au repos elles regardent **vers la place**, pas vers le
-  mur : un garde surveille sa ville. Elles tournent la tête quand on se colle à
+  passage laissée libre — **deux rangées d'écart**, pour que l'encadrement de la
+  porte se voie entièrement entre leurs deux corps (collées de part et d'autre
+  elles mordaient dessus : 59 px de haut pour des tuiles de 32). Au repos elles
+  regardent **vers la place**, pas vers le mur : un garde surveille sa ville. Elles tournent la tête quand on se colle à
   elles et on ne les traverse pas, comme tout PNJ. Elles donnent une **porte
   gardée** plutôt qu'un trou dans un mur — la ville a l'air tenue.
   Elles s'appellent simplement **« Garde de Brütàl »** — un corps, pas des
@@ -2123,6 +2125,31 @@ cinq fois plus large (il tournait en rond dans 32 px d'un rectangle qui en fait
 d'affichage.
 
 C'est générique : tout PNJ à qui l'on donnera une `errance` en profite.
+
+### DEUX PNJ NE SONT JAMAIS AU MÊME ENDROIT (09/12/2026)
+
+Les PNJ se bloquent les uns les autres **en mouvement** depuis toujours : leur
+boîte de pieds est dans la liste des obstacles. Mais rien ne vérifiait les
+positions de **départ** — et c'est là que ça casse. Le jour où les deux gardes
+se sont plantés devant la porte, l'un d'eux s'est retrouvé sur la case où Luc
+**commence** sa flânerie : le moine a démarré dans le corps du garde, plus aucune
+direction ne lui était libre, et il est resté planté là, superposé, **sans la
+moindre erreur nulle part**.
+
+Deux réponses, et la deuxième compte plus que la première :
+
+1. La zone d'errance de Luc **s'arrête en colonne 39** (elle allait jusqu'à 42).
+   Il garde la sortie à l'œil depuis sa halte, de loin — il ne vient plus se
+   frotter aux gardes ni boucher le passage.
+2. `verifierPlacements()` (`jeu/entities/pnj.js`) compare **toutes les paires**
+   de PNJ au démarrage et **crie en console** si deux boîtes se recouvrent, avec
+   les deux noms et de combien. Il ne déplace personne d'office : ça cacherait le
+   problème au lieu de le montrer. Troisième garde-fou de la même famille que
+   `verifierPlanche` — on ne cherche plus à l'aveugle une erreur qui ne lève rien.
+
+La boîte de blocage a aussi **une seule définition** désormais (`boitePnj`),
+partagée par les obstacles de la ville et par ce contrôle : avant, elle était
+recopiée aux deux endroits et les deux pouvaient diverger en silence.
 
 ## QUATRE DIRECTIONS, jamais l'oblique (09/12/2026)
 
