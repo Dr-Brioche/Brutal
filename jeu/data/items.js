@@ -8,6 +8,12 @@
 //   rarete    : "commun" | "uncommon" | "rare" | "epique" | "legendaire" (couleur + drop)
 //   taille    : { l, h } empreinte en cases dans l'inventaire (façon Diablo)
 //   icone     : couleur du carré placeholder (en attendant de vraies icônes)
+//   image     : (optionnel) VRAIE vignette affichée à la place du carré, dans TOUS
+//               les menus (sac, marchand, coffre, butin, forge, HV…). Les ressources
+//               la reçoivent automatiquement (cf. plus bas) ; pour une arme ou une
+//               armure, fabriquer la vignette avec outils/vignette_item.py (qui
+//               agrandit le pixel art d'un facteur entier, sinon c'est flou) et
+//               renseigner le champ à la main ici.
 //   -- selon la catégorie --
 //   planche   : arme (calque) / armure (skin du nain)
 //   degats    : arme
@@ -162,6 +168,7 @@ export const ITEMS = {
     id: "hache-rouillee", nom: "Rusty Axe", categorie: "arme", rarete: "commun",
     taille: { l: 1, h: 2 }, icone: "#9a6b3a",
     planche: "images/armes/hache.png", degats: 5, mains: 1,
+    image: "images/items/hache-rouillee.png",
     cartes: ["coup-de-hache", "coup-de-hache", "frappe", "frappe", "frappe"],
   },
   // Marteau de forge : 3× Forge Smash + 2× Strike + 1× Splash Strike (éclaboussure).
