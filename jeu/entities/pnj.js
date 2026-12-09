@@ -70,6 +70,20 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
   // réglage `attente`, mais jouerAnimation() peut en imposer une autre (la
   // bénédiction du soin, par exemple).
   pnj.animAttente = modele.attente ? tirerAttente(modele.attente) : null;
+  // POSE DE REPOS. Par défaut un PNJ immobile est de FACE, ce qui est le bon
+  // réflexe quand on l'aborde par en bas. Mais un PNJ planté en bas de la place
+  // (le forgeron) gagne à être vu DE DOS : ça casse l'alignement de bonshommes
+  // qui regardent tous le joueur, et ça donne l'impression qu'il vaque à ses
+  // affaires. `regardRepos` (sur le MODÈLE, pas sur le sprite partagé) dit vers
+  // où il regarde quand il ne se passe rien.
+  const repos = modele.regardRepos;
+  if (repos !== undefined && modele.sprite?.regard?.[repos] === undefined) {
+    console.error(`⛔ PNJ « ${modele.id} » : regardRepos « ${repos} » n'existe pas dans `
+      + `sprite.regard (${Object.keys(modele.sprite?.regard ?? {}).join(", ")}). Il restera de face.`);
+  }
+  const frameRepos = repos !== undefined ? modele.sprite?.regard?.[repos] : undefined;
+  pnj.animRepos = frameRepos !== undefined
+    ? { frames: [frameRepos], ips: 1, boucle: true } : null;
   verifierPlanche(pnj);
   return pnj;
 }
@@ -353,7 +367,7 @@ export function dessinerPnj(ctx, pnj) {
       anim = marche(pnj.direction); // PNJ sans `regard` : debout, 1re frame
       fige = true;
     } else {
-      anim = s.anims.debout;
+      anim = pnj.animRepos ?? s.anims.debout;   // cf. `regardRepos` du modèle
     }
     if (fige) t = 0;
     let i = Math.floor(t * anim.ips);
