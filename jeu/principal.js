@@ -273,16 +273,22 @@ export async function demarrerJeu(donneesInitiales = null) {
   });
   // Ferran le forgeron, STATIONNAIRE (rangée 11, à droite du marchand). Lui parler
   // ouvre la FORGE (nouvel arc de gameplay). Même sprite/offsets que le marchand.
+  // Ferran le forgeron. DESCENDU en rangée 19 (il était en 11, colonne 32) :
+  // il y était collé au banquier, à une case de lui, et les deux se
+  // chevauchaient à l'écran. La colonne 24 le met aussi À L'ÉCART DE LA ZONE OÙ
+  // FLÂNE LE MOINE (colonnes 30 à 42) : un PNJ fixe planté au milieu de son
+  // rectangle de promenade le ferait buter dessus sans arrêt.
   const forgeron = creerPnj({
     modele: FORGERON,
     planche: planches.get(FORGERON.planche),
-    x: 32 * TUILE - 36,
-    y: 11 * TUILE - 72,
-    xMin: 32 * TUILE - 36,
-    xMax: 32 * TUILE - 36,
+    x: 24 * TUILE - 36,
+    y: 19 * TUILE - 72,
+    xMin: 24 * TUILE - 36,
+    xMax: 24 * TUILE - 36,
   });
-  // Baldrik le courtier (HÔTEL DES VENTES), STATIONNAIRE (rangée 11, à gauche du
-  // forgeron — la « place du marché »). Lui parler ouvrira l'HV (pilier économie).
+  // Baldrik le courtier (HÔTEL DES VENTES), STATIONNAIRE sur la rangée 11 — la
+  // « place du marché », où s'alignent tous les PNJ de commerce. Lui parler
+  // ouvrira l'HV (pilier économie).
   const courtier = creerPnj({
     modele: COURTIER,
     planche: planches.get(COURTIER.planche),
