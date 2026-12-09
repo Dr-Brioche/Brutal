@@ -517,7 +517,8 @@ dédié dans `principal.js`, hors `composerGroupe`). Règles :
   Horror*) : encore plus rapide (26), coriace (150 PV) — un vrai mur.
 - On peut **fuir**, mais la difficulté dépend du **stade** : au stade 1 (gentil) la
   fuite **réussit toujours** (100 %) ; au stade 2 c'est **plus dur** (35 %) ; au stade 3
-  on ne s'échappe **presque plus** (7 %). (Fuir ne donne aucune récompense.) Réglé dans
+  on ne s'échappe **presque plus** (7 %). (Fuir ne donne ni or ni butin — seulement
+  l'XP des lapins déjà abattus, cf. « Fuir un combat ».) Réglé dans
   `tenterFuite()` via le champ `stade` de la def du lapin.
 - **Tuer le stade 3** donne un **gros pactole d'or** (butin de niveau 10) et une **chance
   infime (2 %) de lâcher le *Ring of Luck***. Le butin/XP de fin de combat est calculé sur
@@ -877,12 +878,19 @@ retour). Si on valide :
   confirmation). Plus il y a d'ennemis, plus c'est dur.
 - En cas d'**échec**, un message le signale et on **passe simplement son tour**
   (les ennemis jouent).
-- En cas de **réussite** : on **sort du combat SANS récompense** (ni or, ni XP,
-  ni butin). Une **période de grâce** évite de retomber aussitôt dans un combat
-  (comme en passant une porte).
+- En cas de **réussite** : on **sort du combat sans or ni butin** — on a détalé
+  sans fouiller les corps. Mais **l'XP des ennemis qu'on a ABATTUS avant de
+  fuir est acquise** (09/12/2026) : ces monstres-là sont bien morts de notre
+  main, le travail est fait. Elle s'affiche dans la **même fenêtre que la
+  victoire** (barre d'XP animée), titrée **« Repli »** au lieu de « Victoire ! ».
+  Si on n'a tué personne, rien ne s'affiche. Une **période de grâce** évite de
+  retomber aussitôt dans un combat (comme en passant une porte).
 
 Intérêt : une **soupape** face à un groupe trop dur, au prix du butin — un choix
-**risqué** (l'échec coûte un tour) plutôt qu'une sortie garantie.
+**risqué** (l'échec coûte un tour) plutôt qu'une sortie garantie. Et garder l'XP
+des tués rend le repli **tactique** plutôt que punitif : abattre les deux
+premiers d'un groupe de cinq puis filer devient une vraie option, au lieu de
+« tout ou rien ».
 
 ### Cartes en main : agrandies puis rangées (02/07/2026)
 
