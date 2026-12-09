@@ -118,8 +118,10 @@ export const TEXTES = {
   "commun.quitter":     { fr: "Quitter", en: "Leave" },
   "commun.retour":      { fr: "←  Retour", en: "←  Back" },
   "marchand.titre":     { fr: "Marchand de test", en: "Test Merchant" },
-  "marchand.vendre":    { fr: "💰  Vendre des objets", en: "💰  Sell items" },
-  "marchand.vendreTout": { fr: "💰  Tout vendre…", en: "💰  Sell all…" },
+  // ⚠ Pas d'emoji dans un libellé : l'icône se déclare à part (`ico`), et elle
+  // est DESSINÉE (cf. jeu/ui/icones.js).
+  "marchand.vendre":    { fr: "Vendre des objets", en: "Sell items" },
+  "marchand.vendreTout": { fr: "Tout vendre…", en: "Sell all…" },
   "marchand.titreVente": { fr: "Marchand de test — Vente", en: "Test Merchant — Sell" },
   "marchand.titreCat":  { fr: "Marchand de test — {cat}", en: "Test Merchant — {cat}" },
   "marchand.gratuit":   { fr: "{nom}  ·  gratuit", en: "{nom}  ·  free" },

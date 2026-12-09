@@ -167,6 +167,18 @@ GOD MODE, objets gratuits chez le marchand, chemin vers le Maître d'arène.
   est déjà rendu à `RES×` (le texte est donc net). Changer la police ou la
   résolution de TOUT le jeu = modifier ce seul fichier. (Le texte d'interface —
   HUD, cartes, menus, bulles — est en HTML/CSS : déjà net, indépendant de ça.)
+- **ICÔNES D'INTERFACE : JAMAIS D'EMOJI.** Toute icône de bouton, de menu ou de
+  libellé se prend dans **`jeu/ui/icones.js`** — des dessins au trait, style
+  médiéval, qui prennent la couleur du texte autour. Un 🎒 ou un 🌟 sont des
+  dessins Apple/Google : style « application » sur un cadre doré, et surtout
+  **rendus par le système** — ils changent de forme entre Windows, Mac et Linux,
+  et certains manquent. Le jour de l'export Steam, c'est la machine du joueur qui
+  décide. En HTML : `<span data-icone="sac"></span>` ; en JS : `icone("sac")`.
+  Ajouter une icône = une entrée dans `TRACES` (viewBox 24×24, trait de 1,6).
+  **La juger dans `outils/test-icones.html`**, qui la montre à 16 et 22 px — un
+  dessin trop détaillé est illisible à cette taille et il faut le simplifier, pas
+  l'agrandir. *(Reste des emoji dans les MESSAGES de `data/textes.js` : à
+  convertir au fil de l'eau, même règle.)*
 - **Coins arrondis PAR DÉFAUT** : toute fenêtre, cadre ou zone de texte a des
   coins arrondis (jamais de rectangle à angles vifs pour un élément d'interface).
   Centralisé dans **`jeu/core/style.js`** (constante `RAYON` + helper

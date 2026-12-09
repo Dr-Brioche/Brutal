@@ -13,6 +13,7 @@
 //                que de tout fermer. Sans lui, Échap ferme le dialogue (défaut).
 
 import { montrerInfobulle, suivreInfobulle, cacherInfobulle, montrerInfobulleEl } from "./infobulle.js";
+import { icone } from "./icones.js";
 import { itemDef, couleurRarete } from "../data/items.js";
 import { confirmationActive } from "./confirmation.js";
 import { t } from "../systems/langue.js";
@@ -149,6 +150,17 @@ export function ouvrirDialogue(dialogue, surFin) {
         el.addEventListener("mouseenter", (e) => montrerInfobulle(c.itemId, e));
         el.addEventListener("mousemove", suivreInfobulle);
         el.addEventListener("mouseleave", cacherInfobulle);
+      } else if (c.ico) {
+        // Option à ICÔNE (les catégories du marchand) : une icône dessinée,
+        // jamais un emoji — cf. l'en-tête de jeu/ui/icones.js.
+        const marque = document.createElement("span");
+        marque.textContent = fleche;
+        const ic = document.createElement("span");
+        ic.className = "dialogue-ico";
+        ic.innerHTML = icone(c.ico);
+        const txt = document.createElement("span");
+        txt.textContent = c.texte;
+        el.append(marque, ic, txt);
       } else {
         el.textContent = fleche + c.texte;
       }
