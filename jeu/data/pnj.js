@@ -84,14 +84,20 @@ export const FANATIQUE = {
   attente: { anims: ["attenteTete", "attenteMains"], min: 6, max: 16 },
 };
 
-// ---- LES CINQ PNJ DE MÉTIER DE LA VILLE -------------------------------------
+// ---- LES PNJ DE MÉTIER DE LA VILLE ------------------------------------------
 //
-// Marchand, courtier, commissaire-priseur, banquier, maître d'arène partagent
-// la MÊME planche et le MÊME bloc `sprite` : ce sont cinq nains de métier,
-// identiques à l'écran, que le JOUEUR distingue par leur NOM affiché au-dessus
-// d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le même sprite
-// TEINTÉ en bleu / pourpre / vert / violet ; Brioche a tranché pour l'identique
-// en attendant des planches propres — décembre.)
+// SIX PNJ, UN SEUL BLOC `sprite`. Marchand, courtier, commissaire-priseur,
+// banquier, maître d'arène ET forgeron ont la même géométrie (case de 104×88,
+// 4 vues cardinales, pas d'animation d'attente) : seul leur fichier de planche
+// change, et il vit dans `planche`, pas dans `sprite`. Un objet partagé plutôt
+// que six copies — et le jour où la géométrie bouge, elle bouge en un endroit.
+// (creerPnj ne modifie jamais `modele.sprite`, le partage est donc sûr.)
+//
+// Les cinq premiers vont plus loin et partagent aussi la PLANCHE : ce sont cinq
+// nains de métier identiques à l'écran, que le JOUEUR distingue par leur NOM
+// affiché au-dessus d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le
+// même sprite TEINTÉ en bleu / pourpre / vert / violet ; Brioche a tranché pour
+// l'identique en attendant des planches propres — décembre.)
 //
 // La planche est un TOUR SUR SOI-MÊME des 4 orientations cardinales, montée par
 // outils/importer_marchand.py. Ce n'est PAS un cycle de marche : ils sont
@@ -108,11 +114,13 @@ export const FANATIQUE = {
 // Garder la case d'avant, c'est garder la position et la boîte d'obstacle des
 // cinq PNJ, réglées à la main dans principal.js. Le vide autour ne coûte rien.
 //
-// ⚠ Ils n'ont PLUS d'animation d'attente : l'ancienne planche avait un lancer
-// de pièce (7 images), la nouvelle n'a que des orientations. Dès que Brioche
-// fournit un GIF d'attente, ça se branche comme pour le moine : une ligne
-// `passive` dans `anims` + un bloc `attente`.
-const SPRITE_MARCHAND = {
+// ⚠ Aucun n'a d'animation d'attente : ces planches n'ont que des orientations.
+// Deux en avaient une qui est partie avec leur ancienne planche — le marchand
+// lançait une pièce, le forgeron tapait au marteau. Les deux anciennes planches
+// sont gardées dans leur dossier `sources-…` si on veut les revoir. Dès que
+// Brioche fournit un GIF d'attente, ça se branche comme pour le moine : une
+// ligne `attenteXxx` dans `anims` + un bloc `attente: { anims, min, max }`.
+const SPRITE_TOUR_4 = {
   caseL: 104,
   caseH: 88,
   regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
@@ -127,7 +135,7 @@ export const MARCHAND = {
   id: "marchand",
   nom: "Renaud",
   planche: "images/pnj/marchand.png",
-  sprite: SPRITE_MARCHAND,
+  sprite: SPRITE_TOUR_4,
 };
 
 // Baldrik le courtier : tient l'HÔTEL DES VENTES (pilier économie / Deep-Market).
@@ -135,7 +143,7 @@ export const COURTIER = {
   id: "courtier",
   nom: "Baldrik",
   planche: "images/pnj/marchand.png",
-  sprite: SPRITE_MARCHAND,
+  sprite: SPRITE_TOUR_4,
 };
 
 // Magnar le commissaire-priseur : tient la VENTE AUX ENCHÈRES du soir (pilier
@@ -144,7 +152,7 @@ export const COMMISSAIRE = {
   id: "commissaire",
   nom: "Magnar",
   planche: "images/pnj/marchand.png",
-  sprite: SPRITE_MARCHAND,
+  sprite: SPRITE_TOUR_4,
 };
 
 // Grimbrück le banquier : tient la BANQUE de Brütàl (coffre-fort à rendement sûr
@@ -153,7 +161,7 @@ export const BANQUIER = {
   id: "banquier",
   nom: "Grimbrück",
   planche: "images/pnj/marchand.png",
-  sprite: SPRITE_MARCHAND,
+  sprite: SPRITE_TOUR_4,
 };
 
 // ⚠ PNJ DE TEST (à retirer avant l'export final) : le « Maître d'arène ». Lui parler
@@ -162,24 +170,15 @@ export const MAITRE_ARENE = {
   id: "maitre-arene",
   nom: "Arena Master",
   planche: "images/pnj/marchand.png",
-  sprite: SPRITE_MARCHAND,
+  sprite: SPRITE_TOUR_4,
 };
 
-// Forgeron de la ville : stationnaire, de face. Il tape au marteau (pipe qui fume)
-// de temps en temps. Lui parler ouvre la FORGE (nouvel arc de gameplay). Comme les
-// autres, il se tourne vers le héros quand on lui parle (regard 4 directions).
+// Ferran le forgeron : stationnaire. Lui parler ouvre la FORGE. Sa planche est à
+// LUI (il ne ressemble pas aux marchands : tablier de cuir, marteau, cigare),
+// mais sa géométrie est la même — d'où le bloc sprite partagé.
 export const FORGERON = {
   id: "forgeron",
   nom: "Ferran",
   planche: "images/pnj/forgeron.png",
-  sprite: {
-    caseL: 104,
-    caseH: 88,
-    regard: { bas: 0, gauche: 8, droite: 9, haut: 10 },
-    anims: {
-      debout:   { frames: [0], ips: 1, boucle: true },
-      attente: { frames: [0, 1, 2, 3, 4, 5, 6, 7], ips: 9, boucle: false }, // coups de marteau
-    },
-  },
-  attente: { anims: ["attente"], min: 3, max: 7 }, // il forge régulièrement
+  sprite: SPRITE_TOUR_4,
 };

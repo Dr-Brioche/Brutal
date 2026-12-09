@@ -11,7 +11,7 @@ ils se tournent vers le héros quand on leur parle.
 Pour refaire `images/pnj/marchand.png` à partir de ce GIF :
 
 ```bash
-python3.13 outils/importer_marchand.py --verifier
+python3.13 outils/importer_pnj.py marchand --verifier
 ```
 
 L'importeur ne redimensionne rien (réduire du pixel art d'un facteur non entier
