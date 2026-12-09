@@ -99,11 +99,13 @@ export const FANATIQUE = {
 // que six copies — et le jour où la géométrie bouge, elle bouge en un endroit.
 // (creerPnj ne modifie jamais `modele.sprite`, le partage est donc sûr.)
 //
-// Les cinq premiers vont plus loin et partagent aussi la PLANCHE : ce sont cinq
-// nains de métier identiques à l'écran, que le JOUEUR distingue par leur NOM
-// affiché au-dessus d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le
-// même sprite TEINTÉ en bleu / pourpre / vert / violet ; Brioche a tranché pour
-// l'identique en attendant des planches propres — décembre.)
+// QUATRE d'entre eux vont plus loin et partagent aussi la PLANCHE — marchand,
+// courtier, commissaire-priseur et banquier : ce sont quatre nains de métier
+// identiques à l'écran, que le JOUEUR distingue par leur NOM affiché au-dessus
+// d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le même sprite
+// TEINTÉ en bleu / pourpre / vert ; Brioche a tranché pour l'identique en
+// attendant des planches propres — décembre.) Le forgeron et le maître d'arène,
+// eux, ont chacun la leur.
 //
 // La planche est un TOUR SUR SOI-MÊME des 4 orientations cardinales, montée par
 // outils/importer_marchand.py. Ce n'est PAS un cycle de marche : ils sont
@@ -175,12 +177,15 @@ export const BANQUIER = {
   sprite: SPRITE_TOUR_4,
 };
 
-// ⚠ PNJ DE TEST (à retirer avant l'export final) : le « Maître d'arène ». Lui parler
-// ouvre un simulateur de combat où l'on choisit jusqu'à 5 places de monstres.
+// ⚠ PNJ DE TEST (à retirer avant l'export final) : le « Maître d'arène », tout au
+// nord de la place. Lui parler ouvre un simulateur de combat où l'on choisit
+// jusqu'à 5 places de monstres. Il a sa propre planche depuis décembre (un nain
+// au pantalon rayé, un lézard sur l'épaule) : s'il part à l'export, elle part
+// avec lui — images/pnj/maitre-arene.png et son dossier sources-maitre-arene/.
 export const MAITRE_ARENE = {
   id: "maitre-arene",
   nom: "Arena Master",
-  planche: "images/pnj/marchand.png",
+  planche: "images/pnj/maitre-arene.png",
   sprite: SPRITE_TOUR_4,
 };
 
@@ -193,3 +198,12 @@ export const FORGERON = {
   planche: "images/pnj/forgeron.png",
   sprite: SPRITE_TOUR_4,
 };
+
+// TOUS LES PNJ, en une liste. Le préchargement des planches s'en sert
+// (principal.js) : avant, il citait les PNJ un par un et en oubliait quatre —
+// ça ne se voyait pas tant qu'ils partageaient la planche du marchand, mais le
+// jour où le maître d'arène a eu la sienne, elle n'a jamais été chargée et il
+// est devenu INVISIBLE, sans la moindre erreur. Un PNJ ajouté ici est chargé,
+// point. Ne pas l'oublier en créant un nouveau PNJ.
+export const PNJ_TOUS = [FANATIQUE, MARCHAND, COURTIER, COMMISSAIRE, BANQUIER,
+                         MAITRE_ARENE, FORGERON];

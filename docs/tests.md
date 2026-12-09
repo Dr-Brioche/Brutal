@@ -192,6 +192,13 @@ si on passe un `fond` FIXE.
 Deux captures prises à des instants différents ne sont **pas** comparables :
 comparer des mesures, pas des impressions d'écran.
 
+**Un PNJ invisible : deux causes, toutes deux muettes.** 1) Sa planche n'a pas
+été préchargée — il faut qu'il soit dans `PNJ_TOUS` (`jeu/data/pnj.js`), sinon
+`planches.get()` rend `undefined` et RIEN n'est dessiné, pas même son ombre.
+2) Une case hors planche (ci-dessous) — là, l'ombre et le nom restent, seul le
+corps manque. **C'est l'ombre qui distingue les deux.** `creerPnj` crie
+maintenant dans la console dans les deux cas.
+
 **Un sprite qui DISPARAÎT sans message, c'est une case hors planche.** Demander
 à `drawImage` une case située au-delà de la largeur de l'image ne dessine rien
 et ne lève AUCUNE erreur : le personnage s'efface en ne laissant que son ombre
