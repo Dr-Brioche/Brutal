@@ -2285,6 +2285,41 @@ Pour revoir l'animation sans jouer — elle dure moins d'une seconde en jeu :
 `python3.13 outils/importer_minage.py --apercu /tmp/x` sort un GIF par direction
 qui rejoue exactement la séquence du jeu, à sa vitesse.
 
+## CE QUI SE VOIT ARRIVE AU MOMENT DU COUP (09/12/2026)
+
+Une règle d'affichage, née de deux défauts signalés par Brioche le même jour, et
+qui ont la même cause : **le moteur résout une action instantanément, l'animation
+dure une demi-seconde**. Tout ce que le joueur lit doit attendre le **CONTACT**.
+
+- **La vie et l'armure du héros** descendaient dès qu'un monstre avait *décidé* de
+  frapper, donc **avant son bond**. Avec plusieurs monstres à la suite, on ne
+  savait plus qui avait fait quoi : la barre tombait, puis la bête sautait. Le
+  chiffre rouge et la secousse, eux, étaient déjà calés sur le contact — c'est la
+  jauge qui mentait. Elle attend maintenant, comme le reste.
+- **La RIPOSTE ne se voyait pas du tout.** Le moteur renvoyait les dégâts à
+  l'attaquant depuis toujours, mais rien ne le montrait : la barre du monstre
+  descendait toute seule, sans chiffre, décalée de la frappe qui l'avait causée.
+  Elle a maintenant son chiffre et son bruit, **au même instant** que le coup.
+
+**Comment c'est fait** : les jauges affichées (`aff.pvHeros`, `aff.pierre`,
+`u.affPv`) glissent vers une **cible**, et cette cible ne suit le modèle que
+lorsque aucun coup n'est « en vol ». Un compteur `coupsEnVol` est incrémenté
+quand la frappe est programmée, décrémenté à son impact. ⚠ **Filet de sécurité
+obligatoire** : si un coup se perd (monstre tué entre-temps, combat interrompu),
+les jauges resteraient figées — elles sont donc **relâchées au début de chaque
+tour du héros**. Vérifié sur un combat entier : la vie descend bien jusqu'au
+bout, aucune jauge ne se bloque.
+
+## L'ANIMATION DE MINAGE PASSE DEVANT LE FILON (09/12/2026)
+
+Sur la carte, tout est trié par **profondeur** : ce qui est plus bas à l'écran est
+plus près, donc devant. C'est la bonne règle pour se promener — mais en minant un
+filon situé **sous** le héros, elle dessinait le caillou **par-dessus** le coup de
+pioche : le rocher recouvrait l'élan, les éclats et la pioche.
+
+Or l'animation **EST** l'action du moment : c'est elle qu'on regarde. Le temps du
+coup, le héros reçoit donc une profondeur infinie et passe devant tout.
+
 ## LES ICÔNES D'INTERFACE SONT DESSINÉES (09/12/2026)
 
 Les boutons et les menus portaient des **emoji** (🎒 🌟 🃏 📖 ⚔ 🛡 💍 ⛏ 💎 📜).
