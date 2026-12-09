@@ -2203,8 +2203,11 @@
     .dialogue-ico .ico { width: 1.15em; height: 1.15em; }
     .barre-lbl { font-size: 0.6rem; letter-spacing: 0.04em; color: #b9bec6; text-transform: uppercase; }
 
+    /* z-index 43 : AU-DESSUS du livre d'artisanat (42) et du parchemin (41),
+       dont les pastilles d'ingrédients ouvrent maintenant cette bulle ; en
+       dessous des « fantômes » de glisser-déposer (inv-ghost 50, forge 60). */
     .inv-tip {
-      position: fixed; z-index: 30; pointer-events: none;
+      position: fixed; z-index: 43; pointer-events: none;
       max-width: 460px; padding: 12px 16px;
       background: rgba(12, 10, 18, 0.97);
       border: 1px solid #45424f; border-radius: 8px;

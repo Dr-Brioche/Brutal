@@ -1458,6 +1458,11 @@ complet dans **`docs/craft.md`** ; résumé :
   hasard** (motif trouvé à la main). Rangée par catégorie, consultable à tout
   moment, sauvegardée. Depuis la forge, on peut ouvrir le livre et **choisir une
   recette-modèle** affichée en petit pour la **recopier** sur la table.
+  **Les ingrédients sont NOMMÉS** (09/12/2026) : la légende sous chaque motif écrit
+  « ×4 Fer · ×1 Bois » au lieu de pastilles muettes, et **survoler n'importe quelle
+  pastille** — dans le livre, sur un parchemin ou sur la recette-modèle de la forge —
+  ouvre la bulle de l'objet. À 18 px, fer, argent et titane se ressemblent beaucoup :
+  sans ça, on devait deviner ce qu'une recette demandait.
 - **Mini-jeu de forge** : jauge orange + curseur ; on frappe sur un **marqueur** à 3
   bandes (Artisan/Master/Exceptional), la zone orange = Normal, les **zones rouges** aux
   bouts = ratage **extrême** (composants perdus). Le **bonus de Force dépend de la RARETÉ**

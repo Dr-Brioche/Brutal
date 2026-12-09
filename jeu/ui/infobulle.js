@@ -274,3 +274,22 @@ export function cacherInfobulle() {
   annulerDelai();
   bulle().hidden = true;
 }
+
+// Branche la bulle sur TOUT élément portant `data-tip="<id d'objet>"` à
+// l'intérieur de `racine`. C'est une DÉLÉGATION : le contenu de la racine peut
+// être reconstruit à chaque rendu sans qu'on ait à rebrancher quoi que ce soit.
+//
+// Sert aux PASTILLES D'INGRÉDIENTS du livre d'artisanat et des parchemins de
+// recette : à 18 px, plusieurs ressources se ressemblent beaucoup (fer / argent
+// / titane…) et rien ne disait laquelle on regardait.
+export function brancherInfobulles(racine) {
+  if (!racine || racine.dataset.tipsBranches) return;
+  racine.dataset.tipsBranches = "1";
+  racine.addEventListener("pointerover", (e) => {
+    const el = e.target.closest?.("[data-tip]");
+    if (!el) { cacherInfobulle(); return; }
+    montrerInfobulle(el.dataset.tip, e);
+  });
+  racine.addEventListener("pointermove", suivreInfobulle);
+  racine.addEventListener("pointerleave", cacherInfobulle);
+}

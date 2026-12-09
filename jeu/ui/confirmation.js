@@ -13,6 +13,7 @@
 
 import { t } from "../systems/langue.js";
 import { poserTexte } from "./icones.js";
+import { cacherInfobulle } from "./infobulle.js";
 
 let actif = false;
 export function confirmationActive() { return actif; }
@@ -30,6 +31,9 @@ export function demanderConfirmation(
 ) {
   if (actif) return;
   actif = true;
+  // La bulle d'objet passe AU-DESSUS des fenêtres (elle doit survoler le livre
+  // d'artisanat) : on la range, sinon elle masquerait la question posée ici.
+  cacherInfobulle();
   const overlay = document.getElementById("confirmation");
   const elTitre = document.getElementById("confirm-titre");
   const elMsg = document.getElementById("confirm-message");
