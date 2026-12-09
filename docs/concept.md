@@ -2049,12 +2049,22 @@ son, à l'image près :
   il commence à miner.
 - **Le son part sur l'IMAGE DU CHOC**, trouvée en comptant les éclats qui
   jaillissent sous les pieds. Plus de volée à l'aveugle.
-- **Le nombre de frappes s'adapte à la durée du coup**, qui reste de
-  l'équilibrage pur (dureté du minerai ÷ vitesse de la pioche — on n'y touche
-  pas). On vise 0,20 s entre deux frappes, borné à 2-4 : **un minerai dur se
-  fait donc frapper plus de fois qu'un minerai tendre**, et ça s'entend.
-- Les frappes qui suivent la première ne rejouent que **la fin de l'élan**
-  (4 images) : relever la pioche en entier à chaque fois ferait un moulin à vent.
+- **DEUX frappes, toujours.** Une première version en calculait le nombre
+  d'après la durée (2 à 4 selon la dureté) : joli sur le papier, mais à l'écran
+  ça martelait nerveusement et enchaînait autant de bruits de pioche coup sur
+  coup. Deux frappes bien détachées se lisent et s'entendent mieux.
+- **La durée d'un coup a été DOUBLÉE** (0,55 → 1,10 s à la vitesse de
+  référence). Avec une vraie animation, une demi-seconde ne laissait pas le
+  temps de *voir* le geste : le nain donnait un coup de nerf. ⚠ C'est un
+  réglage d'**équilibrage** : le temps passé sur une veine double lui aussi.
+  Une veine ordinaire (2 à 5 coups) passe de 1-3 s à **2-6 s**, un
+  méga-gisement d'épique (8 à 12 coups) de 12 s à **25 s** — c'est long, et
+  c'est le chiffre à surveiller si le minage devient pesant.
+- L'animation est étalée sur toute la durée du coup : **plus le minerai est
+  dur, plus les deux frappes sont espacées.** Mesuré en jeu sur du cuivre :
+  324 ms et 729 ms, soit 405 ms entre les deux sons (c'était ~130 ms avant).
+- La deuxième frappe ne rejoue que **la fin de l'élan** : il relève la pioche et
+  refrappe, au lieu de repartir de l'immobilité.
 - **Le héros se tourne vers la veine** qu'il attaque. Frapper une paroi en
   regardant ailleurs se voyait immédiatement.
 

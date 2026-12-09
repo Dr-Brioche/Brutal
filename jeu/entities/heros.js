@@ -35,31 +35,30 @@ const MINAGE = {
   haut: { images: 12, choc: 4 },
 };
 
-// Un coup de pioche dure ce qu'il doit durer (c'est de l'ÉQUILIBRAGE : dureté du
-// minerai, vitesse de la pioche — cf. systems/minage.js). On ne touche pas à ça.
-// Ce qu'on décide ici, c'est COMBIEN DE FRAPPES on y fait tenir, et la réponse
-// est : autant qu'il en faut pour garder une cadence lisible. Un minerai dur
-// (donc long) se voit donc frapper plus de fois qu'un minerai tendre — ce qui
-// est exactement ce qu'on veut raconter.
-const CADENCE_COUP = 0.20;   // secondes visées entre deux frappes
-const COUPS_MIN = 2, COUPS_MAX = 4;
+// DEUX FRAPPES par coup de pioche, toujours (décision de Brioche, 09/12/2026).
+// Une première version en calculait le nombre d'après la durée (2 à 4 selon la
+// dureté du minerai) : c'était joli sur le papier, mais à l'écran ça donnait un
+// martèlement nerveux, et autant de bruits de pioche coup sur coup. Deux
+// frappes bien détachées se lisent mieux et s'entendent mieux. La durée du coup
+// reste de l'ÉQUILIBRAGE pur (cf. systems/minage.js) : c'est elle qui décide à
+// quelle vitesse ces deux frappes sont jouées.
+const COUPS = 2;
 
-// Pour les frappes qui suivent la première, on ne rejoue pas tout l'élan (lever
-// la pioche en entier à chaque fois ferait un moulin à vent) : seulement sa FIN,
-// soit un petit va-et-vient de piochage.
-const REPRISE = 4;
+// La deuxième frappe ne rejoue que la FIN de l'élan — sans l'image de départ,
+// où le nain est encore au repos, pioche rangée. Il relève donc la pioche et
+// refrappe, au lieu de repartir de l'immobilité.
+const REPRISE = 5;
 
 // La suite d'images d'UN coup de minage complet, étalée sur `duree`.
 // Renvoie { images, impacts, dureeImage } : `impacts` sont les rangs où la
 // pioche mord — c'est là que principal.js joue le son.
 export function construireSequenceMinage(direction, duree) {
   const m = MINAGE[direction] ?? MINAGE.bas;
-  const coups = Math.min(COUPS_MAX, Math.max(COUPS_MIN, Math.round(duree / CADENCE_COUP)));
   const images = [], impacts = new Set();
   for (let i = 0; i <= m.choc; i++) images.push(i);     // l'élan entier + le choc
   impacts.add(images.length - 1);
   const depart = Math.max(0, m.choc - REPRISE + 1);
-  for (let c = 1; c < coups; c++) {                    // les frappes suivantes
+  for (let c = 1; c < COUPS; c++) {                    // les frappes suivantes
     for (let i = depart; i <= m.choc; i++) images.push(i);
     impacts.add(images.length - 1);
   }

@@ -1933,7 +1933,13 @@ export async function demarrerJeu(donneesInitiales = null) {
   }
   // Durée de RÉFÉRENCE d'un coup de pioche, avant la dureté du minerai et la
   // vitesse de l'outil (onglet « Général » de l'Excel).
-  const DUREE_COUP_BASE = 0.55;
+  // Durée d'un coup de pioche à la vitesse de référence, en secondes. DOUBLÉE le
+  // 09/12/2026 (elle valait 0,55) : avec une vraie animation de pioche, une
+  // demi-seconde ne laissait pas le temps de VOIR le geste — le nain donnait un
+  // coup de nerf. À 1,10 s les deux frappes se détachent, et le minerai a l'air
+  // d'opposer une résistance. C'est un réglage d'ÉQUILIBRAGE : il allonge
+  // d'autant le temps passé sur une veine (onglet « Général » de l'Excel).
+  const DUREE_COUP_BASE = 1.10;
 
   function commencerMinage(v) {
     // VERROU DE RARETÉ : une pioche ne casse que sa rareté et une au-dessus. On

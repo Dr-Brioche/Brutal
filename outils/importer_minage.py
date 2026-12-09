@@ -103,9 +103,9 @@ def main():
                     help="écrit un GIF par direction qui REJOUE la séquence exactement "
                          "comme le jeu la joue (même suite d'images, même vitesse) — "
                          "le seul moyen de la voir : en jeu elle dure moins d'une seconde")
-    ap.add_argument("--duree", type=float, default=0.69,
-                    help="durée d'un coup, en secondes, pour l'aperçu (0,69 = de l'or "
-                         "avec une pioche de référence ; 0,55 = du fer ; 1,04 = du diamant)")
+    ap.add_argument("--duree", type=float, default=1.38,
+                    help="durée d'un coup, en secondes, pour l'aperçu (1,38 = de l'or "
+                         "avec une pioche de référence ; 1,10 = du fer ; 2,09 = du diamant)")
     args = ap.parse_args()
     d = pathlib.Path(args.dossier)
 
@@ -157,20 +157,18 @@ def main():
 # Les mêmes règles que construireSequenceMinage() dans jeu/entities/heros.js.
 # Dupliquées ici EXPRÈS : cet aperçu doit pouvoir être fabriqué sans navigateur,
 # et c'est 10 lignes. Si l'une des deux bouge, l'autre doit suivre.
-CADENCE_COUP = 0.20
-COUPS_MIN, COUPS_MAX = 2, 4
-REPRISE = 4
+COUPS = 2
+REPRISE = 5
 
 
 def sequence(nb_images, choc, duree):
-    coups = min(COUPS_MAX, max(COUPS_MIN, round(duree / CADENCE_COUP)))
     images, impacts = list(range(choc + 1)), {choc}
     depart = max(0, choc - REPRISE + 1)
-    for _ in range(coups - 1):
+    for _ in range(COUPS - 1):
         images += list(range(depart, choc + 1))
         impacts.add(len(images) - 1)
     images += list(range(choc + 1, nb_images))
-    return images, impacts, coups
+    return images, impacts, COUPS
 
 
 def apercu(planche, cycles, dossier, duree):
