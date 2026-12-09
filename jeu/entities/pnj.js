@@ -34,13 +34,13 @@ const alea = (a, b) => a + Math.random() * (b - a); // réel aléatoire dans [a,
 // un vrai bonhomme.
 const DELAI_DETOURNE = 0.7;
 
-// Quelle animation d'attente jouer cette fois-ci ? Un PNJ peut en déclarer
-// PLUSIEURS (`passif.anims`) : on en tire une au hasard à chaque passe, pour
-// qu'il ne refasse pas éternellement le même geste. `passif.anim` (une seule)
-// reste accepté — c'est ce qu'utilisent le marchand et le forgeron.
-function tirerPassive(p) {
-  const liste = p.anims ?? [p.anim];
-  return liste[Math.floor(Math.random() * liste.length)];
+// Quelle animation d'attente jouer cette fois-ci ? `attente.anims` en liste
+// TOUJOURS, même quand il n'y en a qu'une : on en tire une au hasard à chaque
+// passe, pour qu'un PNJ qui en a plusieurs ne refasse pas éternellement le même
+// geste. Une liste d'un seul élément ne coûte rien et évite d'avoir deux
+// écritures à gérer.
+function tirerAttente(p) {
+  return p.anims[Math.floor(Math.random() * p.anims.length)];
 }
 
 // `planche` : l'image déjà chargée. `x` : position de départ (haut-gauche du
@@ -53,59 +53,59 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
     reste: 0,              // ce qu'il reste à parcourir sur la portion en cours
     direction: "droite",   // sens de MARCHE : "gauche" | "droite"
     regard: "bas",         // sens du REGARD face au héros : bas|haut|gauche|droite
-    mode: "marche",        // "marche" | "repos" | "face"
+    mode: "marche",        // "marche" | "arret" | "face"
     t: 0,                  // horloge d'animation
     pause: 0,
     proche: false,         // le héros est-il à portée de parole ?
     detourne: 0,           // temps restant pendant lequel il nous suit encore des yeux
   };
-  // Animation passive occasionnelle (ex. le marchand qui fait tourner sa pièce) :
+  // Animation d'ATTENTE occasionnelle (ex. le marchand qui fait tourner sa pièce) :
   // horloge dédiée + compte à rebours avant la prochaine passe.
-  if (modele.passif) {
-    pnj.passifActif = false;
-    pnj.passifT = 0;
-    pnj.passifDelai = alea(modele.passif.min, modele.passif.max);
+  if (modele.attente) {
+    pnj.enAttente = false;
+    pnj.attenteT = 0;
+    pnj.attenteDelai = alea(modele.attente.min, modele.attente.max);
   }
-  // Quelle animation « passive » tourne en ce moment. Normalement celle du
-  // réglage `passif`, mais jouerAnimation() peut en imposer une autre (la
+  // Quelle animation d'« attente » tourne en ce moment. Normalement celle du
+  // réglage `attente`, mais jouerAnimation() peut en imposer une autre (la
   // bénédiction du soin, par exemple).
-  pnj.animPassive = modele.passif ? tirerPassive(modele.passif) : null;
+  pnj.animAttente = modele.attente ? tirerAttente(modele.attente) : null;
   return pnj;
 }
 
 // Joue UNE FOIS une animation, tout de suite, à la demande du jeu (ex. la
 // bénédiction quand le moine soigne le héros). Le PNJ se fige le temps qu'elle
-// dure — c'est mettreAJourPnj qui s'en charge, comme pour l'animation passive.
+// dure — c'est mettreAJourPnj qui s'en charge, comme pour l'animation d'attente.
 export function jouerAnimation(pnj, nom) {
   if (!pnj.modele.sprite.anims[nom]) return false;
-  pnj.animPassive = nom;
-  pnj.passifActif = true;
-  pnj.passifT = 0;
+  pnj.animAttente = nom;
+  pnj.enAttente = true;
+  pnj.attenteT = 0;
   return true;
 }
 
-// Fait avancer l'animation passive : décompte, puis joue l'anim UNE fois, puis
-// re-tire un délai aléatoire. Rien à faire tant que le PNJ n'a pas de `passif`.
+// Fait avancer l'animation d'attente : décompte, puis joue l'anim UNE fois, puis
+// re-tire un délai aléatoire. Rien à faire tant que le PNJ n'a pas de `attente`.
 // JAMAIS en marche : un PNJ qui se déplace coupe sa passive (sinon le fanatique
 // « prierait » en glissant) et le décompte est gelé jusqu'à l'arrêt.
-function majPassif(pnj, dt) {
-  const p = pnj.modele.passif;
-  if (!p && !pnj.passifActif) return;          // ni réglage passif, ni anim forcée
-  const relancer = () => { if (p) pnj.passifDelai = alea(p.min, p.max); };
+function majAttente(pnj, dt) {
+  const p = pnj.modele.attente;
+  if (!p && !pnj.enAttente) return;          // ni réglage d'attente, ni anim forcée
+  const relancer = () => { if (p) pnj.attenteDelai = alea(p.min, p.max); };
   if (pnj.mode === "marche") {
-    if (pnj.passifActif) { pnj.passifActif = false; relancer(); }
+    if (pnj.enAttente) { pnj.enAttente = false; relancer(); }
     return;
   }
-  if (pnj.passifActif) {
-    pnj.passifT += dt;
-    const a = pnj.modele.sprite.anims[pnj.animPassive];
-    if (!a || pnj.passifT * a.ips >= a.frames.length) { // anim terminée
-      pnj.passifActif = false;
+  if (pnj.enAttente) {
+    pnj.attenteT += dt;
+    const a = pnj.modele.sprite.anims[pnj.animAttente];
+    if (!a || pnj.attenteT * a.ips >= a.frames.length) { // anim terminée
+      pnj.enAttente = false;
       relancer();
     }
   } else if (p) {
-    pnj.passifDelai -= dt;
-    if (pnj.passifDelai <= 0) { pnj.passifActif = true; pnj.passifT = 0; pnj.animPassive = tirerPassive(p); }
+    pnj.attenteDelai -= dt;
+    if (pnj.attenteDelai <= 0) { pnj.enAttente = true; pnj.attenteT = 0; pnj.animAttente = tirerAttente(p); }
   }
 }
 
@@ -116,9 +116,9 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   pnj.t += dt;
   const s = pnj.modele.sprite;
 
-  // Animation passive occasionnelle (indépendante du déplacement) : le marchand
+  // Animation d'ATTENTE occasionnelle (indépendante du déplacement) : le marchand
   // fixe fait tourner sa pièce de temps en temps.
-  majPassif(pnj, dt);
+  majAttente(pnj, dt);
 
   // Proximité au héros (X : centre à centre ; Y : visée du centre de la boîte de
   // blocage aux pieds, caseH-17). Elle sert à trois choses : afficher l'invite
@@ -134,12 +134,12 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
   pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < 40;
 
-  // ANIMATION PASSIVE EN COURS : il reste PLANTÉ jusqu'au bout. Sans ça elle
+  // ANIMATION D'ATTENTE EN COURS : il reste PLANTÉ jusqu'au bout. Sans ça elle
   // serait coupée presque à chaque fois — une prière dure 2,2 s alors qu'une
   // pause de flânerie n'en dure que 0,6 à 2,6 : le PNJ repartait au milieu, et
   // on ne voyait jamais l'animation en entier. (Pendant un dialogue le monde
   // est en pause, donc cette ligne n'interfère pas avec le « il se tourne ».)
-  if (pnj.passifActif) { pnj.mode = "repos"; return; }
+  if (pnj.enAttente) { pnj.mode = "arret"; return; }
 
   // ON SE COLLE À LUI → IL SE TOURNE VERS NOUS, qu'on lui parle ou non.
   // Il s'arrête aussi (c'était déjà le cas : sinon il marcherait sur le héros).
@@ -161,11 +161,11 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   // PNJ qui flâne : sinon, il vaque à ses occupations.
   if (pnj.errance) { majErrance(pnj, dt, libre); return; }
 
-  // PNJ stationnaire (xMin == xMax) : toujours de face, au repos. Rien à stopper.
-  if (pnj.xMin >= pnj.xMax) { pnj.mode = "repos"; return; }
+  // PNJ stationnaire (xMin == xMax) : toujours de face, à l'arrêt. Rien à stopper.
+  if (pnj.xMin >= pnj.xMax) { pnj.mode = "arret"; return; }
 
   // Pause en bout de trajet
-  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
+  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "arret"; return; }
 
   // Va-et-vient. La pause aux extrémités est réglable par PNJ (`modele.pauseBout`) :
   // le fanatique s'arrête longtemps (le temps de prier), les autres brièvement.
@@ -199,7 +199,7 @@ export function regarderHeros(pnj, heros) {
 // jusqu'à sa HALTE (un point qui l'intéresse — pour le moine, la porte de la
 // ville) et il y reste planté un moment.
 function majErrance(pnj, dt, libre) {
-  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "repos"; return; }
+  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "arret"; return; }
   const e = pnj.errance;
   if (pnj.reste <= 0) {
     const h = e.halte;
@@ -209,7 +209,7 @@ function majErrance(pnj, dt, libre) {
       if (Math.abs(dx) < 4 && Math.abs(dy) < 4) {     // arrivé : il contemple
         pnj.versHalte = false;
         pnj.pause = alea(h.pause[0], h.pause[1]);
-        pnj.mode = "repos";
+        pnj.mode = "arret";
         return;
       }
       // On corrige l'axe le plus en retard, jamais les deux à la fois : les
@@ -242,7 +242,7 @@ function majErrance(pnj, dt, libre) {
   // Sans ça il faudrait dessiner son rectangle à la main autour de chaque
   // obstacle — et il les traverserait quand même.
   const verdict = libre ? libre(nx, ny) : true;
-  if (verdict === "attendre") { pnj.mode = "repos"; return; }
+  if (verdict === "attendre") { pnj.mode = "arret"; return; }
   const bloque = verdict !== true;
   // Buté en allant à sa halte : il renonce, sinon il pousserait contre
   // l'obstacle indéfiniment (le cap vers la halte se redonnerait sans fin).
@@ -264,7 +264,7 @@ function animMarche(s, dir) {
   const a = s.anims[ANIM_MARCHE[dir]];
   if (a) return a;
   const f = s.regard?.[dir];
-  return f === undefined ? s.anims.repos : { frames: [f], ips: 1, boucle: true };
+  return f === undefined ? s.anims.debout : { frames: [f], ips: 1, boucle: true };
 }
 
 export function dessinerPnj(ctx, pnj) {
@@ -284,20 +284,20 @@ export function dessinerPnj(ctx, pnj) {
     frame = s.regard[pnj.regard] ?? s.regard.bas;
   } else {
     // Sinon : animation selon ce qu'il fait. `marcheGauche/Droite` peuvent ne pas
-    // exister (PNJ stationnaire) → on retombe sur `repos`.
+    // exister (PNJ stationnaire) → on retombe sur `debout`.
     const marche = (dir) => animMarche(s, dir);
     let anim, fige = false, t = pnj.t;
-    if (pnj.passifActif && s.anims[pnj.animPassive]) {
+    if (pnj.enAttente && s.anims[pnj.animAttente]) {
       // Animation passive en cours : sa propre horloge, jouée une seule fois.
-      anim = s.anims[pnj.animPassive];
-      t = pnj.passifT;
+      anim = s.anims[pnj.animAttente];
+      t = pnj.attenteT;
     } else if (pnj.mode === "marche") {
       anim = marche(pnj.direction);
     } else if (pnj.mode === "face") {
       anim = marche(pnj.direction); // PNJ sans `regard` : debout, 1re frame
       fige = true;
     } else {
-      anim = s.anims.repos;
+      anim = s.anims.debout;
     }
     if (fige) t = 0;
     let i = Math.floor(t * anim.ips);

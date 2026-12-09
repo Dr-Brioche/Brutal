@@ -1,5 +1,24 @@
 // Bibliothèque des PNJ (personnages non-joueurs de la ville, contenu pur).
 //
+// ---- LE VOCABULAIRE DES ANIMATIONS (le MÊME pour tout le jeu) --------------
+// Une animation porte le RÔLE qu'elle joue, jamais le geste qu'elle montre :
+// on lit le code pour savoir quand elle passe, pas à quoi elle ressemble.
+//
+//   debout          immobile, au repos. TOUT LE MONDE en a une (PNJ, ennemis,
+//                   héros) — c'est le repli quand rien d'autre ne s'applique.
+//   marcheBas/Haut/Gauche/Droite   un cycle de marche par direction.
+//   attente…        jouée de temps en temps À L'ARRÊT, une fois, pour que le
+//                   personnage respire. Plusieurs variantes possibles, d'où le
+//                   suffixe : attenteTete, attenteMains… Réglée par le bloc
+//                   `attente: { anims, min, max }` du modèle.
+//   soin, attaque, touche…   jouées À LA DEMANDE par le jeu, nommées d'après
+//                   CE QUI SE PASSE (le moine « soigne » ; qu'il le fasse en
+//                   bénissant est un détail de dessin, pas une information).
+//
+// (Avant décembre c'était un patchwork : `repos` ici, `idle` chez les ennemis,
+// `passive`, `recueillement`, `mainsJointes`, `benediction`… On ne pouvait pas
+// deviner lesquelles le moteur déclenchait tout seul.)
+//
 // Comme les ennemis : stats/planche + comment lire la planche.
 // Les PNJ vivent sur la CARTE (échelle réduite, comme le héros), pas en combat.
 //
@@ -15,8 +34,8 @@
 // ⚠ VERSION D'ESSAI — nouvelle planche de Brioche (décembre), montée par
 // outils/importer_moine.py à partir de 8 vues. Pour revenir à l'ancienne :
 // remettre planche "images/pnj/fanatique.png" et le bloc `sprite` d'avant
-// (caseL 104, caseH 88, regard 0/8/12/16, anims passive + marcheGauche/Droite,
-// `passif` et `pauseBout`) — le fichier d'origine est toujours là.
+// (caseL 104, caseH 88, regard 0/8/12/16, anims attente + marcheGauche/Droite,
+// `attente` et `pauseBout`) — le fichier d'origine est toujours là.
 //
 // La planche est un TOUR SUR SOI-MÊME de 8 orientations à 45°, PAS un cycle de
 // marche : il n'y a donc ni `marcheGauche` ni `marcheDroite`. Le moteur tient
@@ -35,7 +54,7 @@ export const FANATIQUE = {
     // le miroir de 5.png coïncident à 99 %, et le visage de 1.png pointe à gauche.
     regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
     anims: {
-      repos: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
+      debout: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
       // Cycles de marche, ajoutés au fur et à mesure que Brioche les fournit en
       // GIF. L'importeur imprime la ligne à recopier (cases + vitesse déduite de
       // la durée du GIF) — ne pas la réécrire à la main, les numéros bougent dès
@@ -45,13 +64,13 @@ export const FANATIQUE = {
       marcheGauche: { frames: [20, 21, 22, 23, 24, 25], ips: 5, boucle: true },
       marcheDroite: { frames: [26, 27, 28, 29, 30, 31], ips: 5, boucle: true },
       // Les deux animations d'ATTENTE : jouées UNE fois (boucle: false),
-      // seulement à l'arrêt, et tirées AU HASARD l'une ou l'autre — cf. `passif`
+      // seulement à l'arrêt, et tirées AU HASARD l'une ou l'autre — cf. `attente`
       // en bas du bloc. Il baisse la tête, ou il lève et joint les mains.
-      recueillement: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
-      mainsJointes: { frames: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57], ips: 5, boucle: false },
+      attenteTete: { frames: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42], ips: 5, boucle: false },
+      attenteMains: { frames: [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57], ips: 5, boucle: false },
       // Bénédiction : jouée À LA DEMANDE quand il soigne le héros (jamais toute
       // seule), via jouerAnimation() — cf. parlerAuFanatique dans principal.js.
-      benediction: { frames: [58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74],
+      soin: { frames: [58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74],
                      ips: 5, boucle: false },
     },
   },
@@ -59,10 +78,10 @@ export const FANATIQUE = {
   // TIRE UNE AU HASARD à chaque passe, pour qu'il ne refasse pas éternellement
   // le même geste ; en ajouter une de plus, c'est une ligne ici et une dans
   // outils/importer_moine.py. Le délai est retiré au hasard entre les deux
-  // bornes après chaque passe ; majPassif (entities/pnj.js) coupe l'animation
+  // bornes après chaque passe ; majAttente (entities/pnj.js) coupe l'animation
   // dès qu'il se remet à marcher, et gèle le compte à rebours tant qu'il
   // marche — sinon il prierait en glissant.
-  passif: { anims: ["recueillement", "mainsJointes"], min: 6, max: 16 },
+  attente: { anims: ["attenteTete", "attenteMains"], min: 6, max: 16 },
 };
 
 // ---- LES CINQ PNJ DE MÉTIER DE LA VILLE -------------------------------------
@@ -87,13 +106,13 @@ export const FANATIQUE = {
 // ⚠ Ils n'ont PLUS d'animation d'attente : l'ancienne planche avait un lancer
 // de pièce (7 images), la nouvelle n'a que des orientations. Dès que Brioche
 // fournit un GIF d'attente, ça se branche comme pour le moine : une ligne
-// `passive` dans `anims` + un bloc `passif`.
+// `passive` dans `anims` + un bloc `attente`.
 const SPRITE_MARCHAND = {
   caseL: 104,
   caseH: 88,
   regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
   anims: {
-    repos: { frames: [0], ips: 1, boucle: true },   // debout, de face
+    debout: { frames: [0], ips: 1, boucle: true },   // debout, de face
   },
 };
 
@@ -153,9 +172,9 @@ export const FORGERON = {
     caseH: 88,
     regard: { bas: 0, gauche: 8, droite: 9, haut: 10 },
     anims: {
-      repos:   { frames: [0], ips: 1, boucle: true },
-      passive: { frames: [0, 1, 2, 3, 4, 5, 6, 7], ips: 9, boucle: false }, // coups de marteau
+      debout:   { frames: [0], ips: 1, boucle: true },
+      attente: { frames: [0, 1, 2, 3, 4, 5, 6, 7], ips: 9, boucle: false }, // coups de marteau
     },
   },
-  passif: { anim: "passive", min: 3, max: 7 }, // il forge régulièrement
+  attente: { anims: ["attente"], min: 3, max: 7 }, // il forge régulièrement
 };
