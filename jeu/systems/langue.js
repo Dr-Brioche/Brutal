@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { TEXTES } from "../data/textes.js";
+import { poserTexte, marqueurs } from "../ui/icones.js";
 
 const CLE_STOCKAGE = "brutal-langue";
 export const LANGUES = ["fr", "en"];
@@ -92,12 +93,18 @@ export function tr(cle, defaut) {
 
 // Remplit tous les éléments porteurs d'un attribut data-i18n* avec leur traduction.
 // Appelé au démarrage et à chaque changement de langue.
+//
+// ⚠ On passe par `poserTexte` / `marqueurs` et NON par un `textContent` nu : un
+// texte peut contenir les marqueurs d'icône `[piece]` et `[ico:nom]` (cf.
+// CLAUDE.md), qu'un `textContent` afficherait EN CLAIR — c'est ce qui donnait
+// « [ico:enclume] Forger » sur les deux boutons de la forge. `poserTexte`
+// échappe le HTML puis remplace les marqueurs par leur dessin.
 export function appliquerTextesDOM(racine = document) {
   racine.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.getAttribute("data-i18n"));
+    poserTexte(el, t(el.getAttribute("data-i18n")));
   });
   racine.querySelectorAll("[data-i18n-html]").forEach((el) => {
-    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    el.innerHTML = marqueurs(t(el.getAttribute("data-i18n-html")));
   });
   racine.querySelectorAll("[data-i18n-title]").forEach((el) => {
     el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
