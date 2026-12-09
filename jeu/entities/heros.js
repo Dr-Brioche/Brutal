@@ -14,6 +14,72 @@ const LIGNE = { bas: 0, gauche: 1, droite: 2, haut: 3 };
 const POSE_REPOS = 0;
 const MARCHE = [1, 2, 3, 4, 5, 6];
 
+// ---- MINAGE ----------------------------------------------------------------
+//
+// Le coup de pioche a sa PROPRE planche (images/heros/nain-minage.png) et sa
+// propre case, plus grande : la pioche passe au-dessus de la tête et les éclats
+// giclent sous les pieds — jusqu'à 75 px de haut pour une case de héros de 64.
+// Elle est montée par outils/importer_minage.py, qui cale la 1re image de
+// chaque cycle sur la pose DEBOUT du héros (recouvrement 100 % : il ne saute
+// pas d'un pixel au moment de frapper).
+const MINAGE_CASE = 96;
+
+// Par direction : le nombre d'images du cycle, et CELLE OÙ LA PIOCHE MORD.
+// L'image du choc est trouvée par l'importeur en comptant les éclats qui
+// jaillissent sous les pieds — c'est elle qui déclenche le SON, pour que le
+// bruit et l'image tombent ensemble.
+const MINAGE = {
+  bas: { images: 16, choc: 5 },
+  gauche: { images: 13, choc: 6 },
+  droite: { images: 13, choc: 5 },
+  haut: { images: 12, choc: 4 },
+};
+
+// Un coup de pioche dure ce qu'il doit durer (c'est de l'ÉQUILIBRAGE : dureté du
+// minerai, vitesse de la pioche — cf. systems/minage.js). On ne touche pas à ça.
+// Ce qu'on décide ici, c'est COMBIEN DE FRAPPES on y fait tenir, et la réponse
+// est : autant qu'il en faut pour garder une cadence lisible. Un minerai dur
+// (donc long) se voit donc frapper plus de fois qu'un minerai tendre — ce qui
+// est exactement ce qu'on veut raconter.
+const CADENCE_COUP = 0.20;   // secondes visées entre deux frappes
+const COUPS_MIN = 2, COUPS_MAX = 4;
+
+// Pour les frappes qui suivent la première, on ne rejoue pas tout l'élan (lever
+// la pioche en entier à chaque fois ferait un moulin à vent) : seulement sa FIN,
+// soit un petit va-et-vient de piochage.
+const REPRISE = 4;
+
+// La suite d'images d'UN coup de minage complet, étalée sur `duree`.
+// Renvoie { images, impacts, dureeImage } : `impacts` sont les rangs où la
+// pioche mord — c'est là que principal.js joue le son.
+export function construireSequenceMinage(direction, duree) {
+  const m = MINAGE[direction] ?? MINAGE.bas;
+  const coups = Math.min(COUPS_MAX, Math.max(COUPS_MIN, Math.round(duree / CADENCE_COUP)));
+  const images = [], impacts = new Set();
+  for (let i = 0; i <= m.choc; i++) images.push(i);     // l'élan entier + le choc
+  impacts.add(images.length - 1);
+  const depart = Math.max(0, m.choc - REPRISE + 1);
+  for (let c = 1; c < coups; c++) {                    // les frappes suivantes
+    for (let i = depart; i <= m.choc; i++) images.push(i);
+    impacts.add(images.length - 1);
+  }
+  for (let i = m.choc + 1; i < m.images; i++) images.push(i);   // la retombée
+  return { images, impacts, dureeImage: duree / images.length };
+}
+
+// Le héros en train de miner. Même ombre et même position que d'habitude : la
+// case est juste plus grande, centrée sur celle du héros.
+export function dessinerHerosMinage(ctx, heros, sequence, rang) {
+  dessinerOmbre(ctx, heros.x + PIEDS.cx, heros.y + PIEDS.sol, PIEDS.largeur);
+  dessinerPoussiere(ctx, heros);
+  if (!heros.plancheMinage) return;
+  const img = sequence.images[Math.min(rang, sequence.images.length - 1)];
+  const marge = (MINAGE_CASE - 64) / 2;
+  ctx.drawImage(heros.plancheMinage,
+    img * MINAGE_CASE, LIGNE[heros.direction] * MINAGE_CASE, MINAGE_CASE, MINAGE_CASE,
+    Math.round(heros.x - marge), Math.round(heros.y - marge), MINAGE_CASE, MINAGE_CASE);
+}
+
 // Les deux images du cycle où un pied TOUCHE le sol (mesuré sur la planche :
 // aux poses 2 et 5 le pied le plus bas est sur la ligne de sol, alors qu'il en
 // est à 3 px aux poses 1 et 4). C'est là qu'on sème la poussière : ailleurs,
@@ -57,6 +123,7 @@ export function creerHeros() {
     plancheArmure: null, // le corps du nain : changé par le set d'armure porté
     plancheArme: null,   // l'arme tenue (COMBAT seulement — cf. dessinerHeros)
     plancheCarte: null,  // la planche du héros SUR LA CARTE, posée au démarrage
+    plancheMinage: null, // la planche du coup de pioche (case plus grande)
     pvMax: STATS_HEROS_BASE.pv, // vie max — RECALCULÉE par les talents (base Excel « Héros »)
     pv: STATS_HEROS_BASE.pv,    // vie courante — PERSISTE entre les combats
     // Progression : XP/niveau → points de talent. L'arbre de talents donne les

@@ -2003,6 +2003,39 @@ n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas
 corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
 d'afficher l'équipement** : c'est là qu'il doit se voir.
 
+## Le coup de pioche : l'image mène, le son suit (09/12/2026)
+
+Miner déclenchait jusqu'ici une **volée sonore de trois coups** lancée en
+aveugle au début de l'action (130 ms d'écart, décision du 29/07/2026) pendant
+que le héros restait planté, immobile. Le bruit et l'image ne se rencontraient
+jamais.
+
+Maintenant le héros **frappe vraiment**, et c'est l'animation qui déclenche le
+son, à l'image près :
+
+- **Sa propre planche, sa propre case** (`images/heros/nain-minage.png`,
+  cases de 96 px) : la pioche passe au-dessus de la tête et les éclats giclent
+  sous les pieds — jusqu'à 75 px de haut, impossible dans la case de 64 du
+  héros. L'importeur cale la 1re image de chaque cycle sur la pose DEBOUT du
+  héros : recouvrement **100 %**, donc il ne bouge pas d'un pixel au moment où
+  il commence à miner.
+- **Le son part sur l'IMAGE DU CHOC**, trouvée en comptant les éclats qui
+  jaillissent sous les pieds. Plus de volée à l'aveugle.
+- **Le nombre de frappes s'adapte à la durée du coup**, qui reste de
+  l'équilibrage pur (dureté du minerai ÷ vitesse de la pioche — on n'y touche
+  pas). On vise 0,20 s entre deux frappes, borné à 2-4 : **un minerai dur se
+  fait donc frapper plus de fois qu'un minerai tendre**, et ça s'entend.
+- Les frappes qui suivent la première ne rejouent que **la fin de l'élan**
+  (4 images) : relever la pioche en entier à chaque fois ferait un moulin à vent.
+- **Le héros se tourne vers la veine** qu'il attaque. Frapper une paroi en
+  regardant ailleurs se voyait immédiatement.
+
+Réglages dans l'onglet **Général** de l'Excel ; le détail vit dans
+`jeu/entities/heros.js` (`CADENCE_COUP`, `COUPS_MIN/MAX`, `REPRISE`).
+Pour revoir l'animation sans jouer — elle dure moins d'une seconde en jeu :
+`python3.13 outils/importer_minage.py --apercu /tmp/x` sort un GIF par direction
+qui rejoue exactement la séquence du jeu, à sa vitesse.
+
 ## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
 
 Tous les sprites du jeu sont dessinés **1 pixel = 1 pixel**. Donc la hauteur

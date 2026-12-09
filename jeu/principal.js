@@ -6,7 +6,8 @@ import { chargerImage } from "./core/sprites.js";
 import { RES, police } from "./core/texte.js"; // réglages centraux : résolution + polices
 import { avancerLueurs } from "./core/lueur.js";
 import { creerCamera, mettreAJourCamera } from "./core/camera.js";
-import { creerHeros, mettreAJourHeros, dessinerHeros } from "./entities/heros.js";
+import { creerHeros, mettreAJourHeros, dessinerHeros,
+         construireSequenceMinage, dessinerHerosMinage } from "./entities/heros.js";
 import { creerCarte, dessinerCarte, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
 import { genererMine } from "./world/mine.js";
 import { dessinerVeine } from "./world/veines.js";
@@ -82,7 +83,7 @@ import {
 import { minerauxParCoup, peutMiner, dureeCoup } from "./systems/minage.js";
 import { installerChoixProfondeur, ouvrirChoixProfondeur } from "./ui/profondeur.js";
 import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation } from "./entities/pnj.js";
-import { jouerMusique, jouerMusiqueFichier, arreterMusique, jouerVoleeMinage, arreterVoleeMinage, jouerSonMinerai,
+import { jouerMusique, jouerMusiqueFichier, arreterMusique, jouerSonMinage, jouerSonMinerai,
          jouerSonOr, jouerVariante, installerClicUI, prechargerBruitages } from "./core/sons.js";
 import { getPreference, setPreference } from "./systems/preferences.js";
 
@@ -126,6 +127,7 @@ function poserHeros(heros, colonne, ligne) {
 // `donneesInitiales` : la sauvegarde choisie sur l'écran de démarrage
 // (ou null pour une nouvelle partie).
 const PLANCHE_HEROS_CARTE = "images/heros/nain.png";
+const PLANCHE_HEROS_MINAGE = "images/heros/nain-minage.png";
 
 export async function demarrerJeu(donneesInitiales = null) {
   ajusterEchelle(); // règle la taille du canvas + coupe le lissage
@@ -136,7 +138,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   // l'armure portée : sur la carte le héros garde toujours ce dessin (cf.
   // dessinerHeros). La citer ici garantit qu'elle est chargée même si plus
   // aucune armure ne la référence un jour.
-  const chemins = [...new Set([PLANCHE_HEROS_CARTE, ...aPlanche.map((o) => o.planche)])];
+  const chemins = [...new Set([PLANCHE_HEROS_CARTE, PLANCHE_HEROS_MINAGE,
+                               ...aPlanche.map((o) => o.planche)])];
   const images = await Promise.all(chemins.map(chargerImage));
   const planches = new Map(chemins.map((chemin, i) => [chemin, images[i]]));
 
@@ -158,7 +161,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   if (CITY.musique) jouerMusique(CITY.musique); // ambiance ville dès le lancement
   const camera = creerCamera();
   const heros = creerHeros();
-  heros.plancheCarte = planches.get(PLANCHE_HEROS_CARTE);  // son dessin sur la carte, une fois pour toutes
+  heros.plancheCarte = planches.get(PLANCHE_HEROS_CARTE);   // son dessin sur la carte, une fois pour toutes
+  heros.plancheMinage = planches.get(PLANCHE_HEROS_MINAGE); // et son coup de pioche
   heros.x = carte.departX;
   heros.y = carte.departY;
   const inventaire = creerInventaire();
@@ -1632,7 +1636,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     veines = zone.veines ?? [];      // veines minables (mine) ; vide ailleurs
     caches = zone.estMine ? spawnerCaches() : []; // caches de butin perdu (mine seulement)
     cacheProche = null;
-    minage = null; veineProche = null; arreterVoleeMinage();
+    minage = null; veineProche = null;
     surPorte = true;                 // on arrive : ne pas re-déclencher une porte…
     surEntreeMine = true;            // … ni une entrée de mine si on atterrit dessus
     surDescente = true;              // … ni un passage de descente
@@ -1946,14 +1950,33 @@ export async function demarrerJeu(donneesInitiales = null) {
     // ⚠ `slots.outil` est un ID (une chaîne), pas un objet : le `?.id` qui traînait
     // ici valait undefined, donc la vitesse de la pioche n'était JAMAIS lue et tout
     // le monde minait à la vitesse de repli. Corrigé le 28/07/2026.
-    minage = {
-      veine: v, t: 0,
-      duree: dureeCoup(DUREE_COUP_BASE, v.type, heros.vitesseMinage),
-    };
-    jouerVoleeMinage();
+    // Il FAIT FACE à la veine qu'il attaque : frapper une paroi en regardant
+    // ailleurs se voit immédiatement.
+    const dxv = (v.col * TUILE + TUILE / 2) - (heros.x + 32);
+    const dyv = (v.lig * TUILE + TUILE / 2) - (heros.y + 48);
+    heros.direction = Math.abs(dxv) >= Math.abs(dyv) ? (dxv < 0 ? "gauche" : "droite")
+                                                     : (dyv < 0 ? "haut" : "bas");
+    const duree = dureeCoup(DUREE_COUP_BASE, v.type, heros.vitesseMinage);
+    // LE SON SUIT L'IMAGE, et non l'inverse. Avant, une « volée » de 3 coups
+    // partait en aveugle au début du minage (130 ms d'écart, décision du
+    // 29/07/2026) : elle sonnait toujours pareil, que le coup dure un quart de
+    // seconde ou une seconde, et ne tombait jamais sur l'image où la pioche
+    // mordait. Maintenant c'est l'animation qui déclenche chaque coup, à
+    // l'image près — et comme le nombre de frappes s'adapte à la durée, un
+    // minerai dur résonne plus de fois qu'un minerai tendre.
+    minage = { veine: v, t: 0, duree, rang: -1,
+               sequence: construireSequenceMinage(heros.direction, duree) };
   }
   function avancerMinage(dt) {
     minage.t += dt;
+    // L'image courante de l'animation. Quand on entre sur une image de CHOC, la
+    // pioche mord : c'est là, et seulement là, qu'on joue le son.
+    const seq = minage.sequence;
+    const rang = Math.min(seq.images.length - 1, Math.floor(minage.t / seq.dureeImage));
+    if (rang !== minage.rang) {
+      minage.rang = rang;
+      if (seq.impacts.has(rang)) jouerSonMinage();
+    }
     if (minage.t < minage.duree) return; // encore en train de frapper
     const v = minage.veine;
     const nom = itemDef(v.type)?.nom ?? v.type;
@@ -1983,6 +2006,12 @@ export async function demarrerJeu(donneesInitiales = null) {
       afficherMessage(qty > 1 ? t("mine.veineN", { n: qty, nom }) : t("mine.veine1", { nom }));
     }
     minage = null;
+  }
+
+  // Le héros : en train de miner (planche et case à part) ou non.
+  function dessinerLeHeros() {
+    if (minage) dessinerHerosMinage(ctx, heros, minage.sequence, minage.rang);
+    else dessinerHeros(ctx, heros);
   }
 
   // Brouillard de guerre LISSE (mine) : on peint un masque 1 px = 1 case (peindre…
@@ -2498,7 +2527,7 @@ export async function demarrerJeu(donneesInitiales = null) {
           { pieds: piedsPnj(commissaire), dessiner: () => dessinerPnj(ctx, commissaire) },
           { pieds: piedsPnj(banquier), dessiner: () => dessinerPnj(ctx, banquier) },
           { pieds: piedsPnj(maitreArene), dessiner: () => dessinerPnj(ctx, maitreArene) },
-          { pieds: heros.y + 54, dessiner: () => dessinerHeros(ctx, heros) },
+          { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];
         acteurs.sort((a, b) => a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
@@ -2511,12 +2540,12 @@ export async function demarrerJeu(donneesInitiales = null) {
             .map((v) => ({ pieds: v.lig * TUILE + TUILE, dessiner: () => dessinerVeine(ctx, v, v === veineProche) })),
           ...caches.filter((c) => estVu(carte, c.col, c.lig))
             .map((c) => ({ pieds: c.lig * TUILE + TUILE, dessiner: () => dessinerCacheMine(ctx, c) })),
-          { pieds: heros.y + 54, dessiner: () => dessinerHeros(ctx, heros) },
+          { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];
         acteurs.sort((a, b) => a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
       } else {
-        dessinerHeros(ctx, heros);
+        dessinerLeHeros();
       }
       dessinerEffetsCarte(ctx); // aure de soin, textes flottants — repère MONDE
       dessinerBrouillard(); // par-dessus tout : assombrit le lointain en dégradé (mine)

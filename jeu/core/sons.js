@@ -789,26 +789,13 @@ export function jouerSonMinage() {
   jouerSonPierre();
 }
 
-// UNE VOLÉE DE TROIS COUPS (décision Brioche 29/07/2026). Un coup isolé sonnait
-// maigre : miner, c'est frapper plusieurs fois. Les trois coups tirent chacun
-// une prise au hasard avec sa propre variation de hauteur — sans ça on
-// entendrait un écho, pas un mineur au travail.
-export const COUPS_PAR_VOLEE = 3;
-export const ECART_COUP_MS = 130;
-let volee = [];
-export function jouerVoleeMinage() {
-  arreterVoleeMinage();                 // jamais deux volées superposées
-  jouerSonMinage();
-  for (let i = 1; i < COUPS_PAR_VOLEE; i++) {
-    volee.push(setTimeout(jouerSonMinage, i * ECART_COUP_MS));
-  }
-}
-// Le minage s'interrompt (on bouge, on change d'étage) : les coups en attente ne
-// doivent pas continuer à résonner dans le vide.
-export function arreterVoleeMinage() {
-  for (const id of volee) clearTimeout(id);
-  volee = [];
-}
+// (Il y avait ici une VOLÉE de trois coups, lancée en aveugle au début du
+// minage avec 130 ms d'écart — décision du 29/07/2026, pour qu'un coup isolé ne
+// sonne pas maigre. Elle a été retirée en décembre : maintenant que le héros a
+// une vraie animation de pioche, c'est l'IMAGE qui déclenche le son, à l'image
+// du choc près (cf. avancerMinage dans principal.js). L'intention est la même —
+// miner, c'est frapper plusieurs fois — mais on l'ENTEND tomber avec ce qu'on
+// VOIT, et le nombre de frappes suit la dureté du minerai au lieu d'être figé.)
 
 // Le minerai tombe dans le sac (fin d'un coup réussi).
 export function jouerSonMinerai() { jouerVariante("minerai-ramasse"); }
