@@ -18,6 +18,18 @@ les quatre CYCLES DE MARCHE (6 images chacun). Les quatre diagonales du même lo
 sont rangées dans `diagonales/` : le jeu ne déplace le héros que dans 4 sens,
 mais elles serviront si l'on passe un jour au déplacement en 8 directions.
 
+`minage-bas.gif`, `minage-gauche.gif`, `minage-droite.gif`, `minage-haut.gif` —
+les quatre COUPS DE PIOCHE (12 à 16 images). Ils ont leur PROPRE planche,
+`images/heros/nain-minage.png`, en cases de 96 px : la pioche passe au-dessus de
+la tête et les éclats giclent sous les pieds, ça ne tient pas dans 64.
+
+    python3.13 outils/importer_minage.py --verifier
+    python3.13 outils/importer_minage.py --apercu /tmp/x   # pour la VOIR
+
+L'importeur cale chaque cycle sur la pose debout du héros (recouvrement 100 %)
+et trouve tout seul l'image du CHOC, en comptant les éclats sous les pieds :
+c'est elle qui déclenche le son en jeu.
+
 À quelle direction correspond quel GIF a été établi par la MESURE, pas à l'œil :
 chaque cycle a été comparé aux 8 orientations du tour sur soi-même, et le doute
 face/dos (silhouettes presque identiques) levé en comptant les pixels de PEAU —
