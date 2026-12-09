@@ -573,7 +573,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       soinDemande = false;
       // 1. Le moine bénit. Il se fige le temps de l'animation (mettreAJourPnj
       //    tient les animations jouées à la demande comme les passives).
-      jouerAnimation(fanatique, "benediction");
+      jouerAnimation(fanatique, "soin");
       // 2. Le soin part au PLUS LARGE DU GESTE (1,4 s : l'animation dure 3,4 s et
       //    les bras sont écartés entre 1,2 et 2,0 s), pas à la première image.
       //    C'est ce décalage qui fait croire que c'est LUI qui soigne.

@@ -264,7 +264,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         localY: solMonde - spr.caseH,
         ecran,
         vitAnim: facteurAnimVitesse(e.def.vitesse ?? 10) * lenteur, // rythme ∝ vitesse × lenteur
-        anim: { nom: "idle", t: 0 },
+        anim: { nom: "debout", t: 0 },
         secousse: 0,
         affPv: e.pv,
         affInit: 0,
@@ -304,7 +304,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     u.ecran = ecran;
     u.vitAnim = facteurAnimVitesse(e.def.vitesse ?? 10) * lenteur;
     u.mort.actif = false; u.partis = false;
-    u.anim = { nom: "idle", t: 0 };
+    u.anim = { nom: "debout", t: 0 };
     u.affPv = e.pv;
     u.flashEvo = 1;          // déclenche le flash blanc
     u.defId = e.def.id;
@@ -1622,12 +1622,12 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         // DURÉE de l'action procédurale (cf. dessinerEnnemiStatique). Les durées
         // sont modulées par la vitesse du monstre (rapide = anim plus courte).
         const base = { attaque: DUREE_ATTAQUE_PROC, touche: DUREE_TOUCHE_PROC }[u.anim.nom];
-        if (base && u.anim.t >= base * u.vitAnim) u.anim = { nom: "idle", t: 0 };
+        if (base && u.anim.t >= base * u.vitAnim) u.anim = { nom: "debout", t: 0 };
       } else {
-        const def = u.spr.anims[u.anim.nom] ?? u.spr.anims.idle;
+        const def = u.spr.anims[u.anim.nom] ?? u.spr.anims.debout;
         if (!def.boucle && u.anim.t * def.ips >= def.frames.length &&
             (u.anim.nom === "touche" || u.anim.nom === "attaque")) {
-          u.anim = { nom: "idle", t: 0 };
+          u.anim = { nom: "debout", t: 0 };
         }
       }
       u.secousse = Math.max(0, u.secousse - dt);
@@ -1784,7 +1784,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       const cibleCarte = drag && drag.vise && drag.cibleSurvol === ennemisUI.indexOf(u);
       if (u.e.pv > 0 && (cibleCarte || u === uSurvol))
         dessinerLueurCible(ctx, u, temps);
-      const def = u.spr.anims[u.anim.nom] ?? u.spr.anims.idle;
+      const def = u.spr.anims[u.anim.nom] ?? u.spr.anims.debout;
       const frame = frameAnim(def, u.anim.t);
       const tr = u.secousse > 0 ? (Math.random() - 0.5) * 6 : 0;
       const alpha = u.mort.actif ? Math.max(0, 1 - u.mort.t / 0.35) : 1;
@@ -2193,7 +2193,7 @@ function dessinerOmbreSol(ctx, u) {
 // Un monstre n'a qu'UNE image (frame 0) ; toute la vie vient du CODE : respiration
 // en boucle, bond vers le héros à l'attaque, recul + flash blanc au coup reçu,
 // bascule à la mort. Idée : dans un combat au tour par tour, le « vivant » vient
-// surtout des RÉACTIONS, pas d'une boucle d'idle. (cf. Slay the Spire.)
+// surtout des RÉACTIONS, pas d'une boucle « debout ». (cf. Slay the Spire.)
 const DUREE_ATTAQUE_PROC = 0.5;  // s — durée du bond d'attaque (à vitesse « neutre »)
 const DUREE_TOUCHE_PROC = 0.35;  // s — durée du recul « coup reçu »
 // Vitesse d'initiative « neutre » (anim à ×1.0) : c'est l'AGILITÉ DE BASE DU HÉROS,

@@ -2003,6 +2003,34 @@ n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas
 corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
 d'afficher l'équipement** : c'est là qu'il doit se voir.
 
+## Le vocabulaire des ANIMATIONS (09/12/2026)
+
+C'était un patchwork : `repos` chez les PNJ, `idle` chez les ennemis, plus
+`passive`, `recueillement`, `mainsJointes`, `benediction`… On ne pouvait pas
+deviner, en lisant le code, laquelle le moteur déclenchait tout seul et laquelle
+le jeu appelait à la main. **Un seul vocabulaire désormais, pour tout le monde**
+— héros, PNJ, ennemis :
+
+| Nom | Quand elle passe |
+|---|---|
+| **`debout`** | immobile. **Tout le monde en a une** : c'est le repli quand rien d'autre ne s'applique. |
+| **`marcheBas` / `marcheHaut` / `marcheGauche` / `marcheDroite`** | un cycle de marche par direction. |
+| **`attente…`** | de temps en temps **à l'arrêt**, une fois, pour que le personnage respire. Plusieurs variantes possibles, d'où le suffixe : `attenteTete`, `attenteMains`. Réglée par le bloc `attente: { anims, min, max }` du modèle. |
+| **`soin`, `attaque`, `touche`…** | **à la demande** du jeu. |
+
+La règle qui tient le tout : **une animation porte le RÔLE qu'elle joue, jamais
+le geste qu'elle montre.** Le moine « soigne » ; qu'il le fasse en bénissant est
+un détail de dessin, pas une information utile au code. On lit le code pour
+savoir *quand* une animation passe, pas à quoi elle ressemble.
+
+`attente.anims` est **toujours une liste**, même à un seul élément : ça évite
+d'avoir deux écritures à gérer, et un PNJ qui en a plusieurs en tire une au
+hasard à chaque passe.
+
+Les fichiers sources suivent les mêmes noms (`marche-bas.gif`, `minage-haut.gif`,
+`attente-tete.gif`, `soin.gif`), pour qu'on retrouve un GIF depuis le code sans
+chercher.
+
 ## Le coup de pioche : l'image mène, le son suit (09/12/2026)
 
 Miner déclenchait jusqu'ici une **volée sonore de trois coups** lancée en

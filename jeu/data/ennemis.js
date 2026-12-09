@@ -96,7 +96,7 @@ export const ENNEMIS = [
       caseH: 140,   // petite créature
       statique: true,  // une seule image (frame 0) ; animation 100 % par le code
       anims: {
-        idle:    { frames: [0], ips: 1, boucle: true },
+        debout:    { frames: [0], ips: 1, boucle: true },
         attaque: { frames: [0], ips: 1, boucle: false },
         touche:  { frames: [0], ips: 1, boucle: false },
         ko:      { frames: [0], ips: 1, boucle: false },
@@ -134,7 +134,7 @@ export const ENNEMIS = [
       caseH: 128,   // calé sur la TÊTE (même visage que les autres gobelins)
       statique: true,  // une seule image (frame 0) ; animation 100 % par le code
       anims: {
-        idle:    { frames: [0], ips: 1, boucle: true },
+        debout:    { frames: [0], ips: 1, boucle: true },
         attaque: { frames: [0], ips: 1, boucle: false },
         touche:  { frames: [0], ips: 1, boucle: false },
         ko:      { frames: [0], ips: 1, boucle: false },
@@ -168,7 +168,7 @@ export const ENNEMIS = [
       caseH: 224,   // calé sur la TÊTE (même visage) ; le grand bâton dépasse au-dessus
       statique: true,  // une seule image (frame 0) ; animation 100 % par le code
       anims: {
-        idle:    { frames: [0], ips: 1, boucle: true },
+        debout:    { frames: [0], ips: 1, boucle: true },
         attaque: { frames: [0], ips: 1, boucle: false },
         touche:  { frames: [0], ips: 1, boucle: false },
         ko:      { frames: [0], ips: 1, boucle: false },
@@ -204,7 +204,7 @@ export const ENNEMIS = [
       caseH: 280,        // GRAND monstre (grand: true) : occupe 2 places, bien plus gros
       statique: true,    // une seule image (frame 0) ; animation 100 % par le code
       anims: {
-        idle:    { frames: [0], ips: 1, boucle: true },
+        debout:    { frames: [0], ips: 1, boucle: true },
         attaque: { frames: [0], ips: 1, boucle: false },
         touche:  { frames: [0], ips: 1, boucle: false },
         ko:      { frames: [0], ips: 1, boucle: false },
@@ -232,7 +232,7 @@ export const ENNEMIS = [
     attaqueHits: 2,
     planche: "images/ennemis/orc-rodeur.png",
     portrait: { sx: 39, sy: 10, sw: 143, sh: 143 }, // premier jet (à recadrer)
-    sprite: { caseL: 222, caseH: 260, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 222, caseH: 260, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -247,7 +247,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/orc-guerrier.png",
     portrait: { sx: 46, sy: 10, sw: 143, sh: 143 }, // premier jet (à recadrer)
-    sprite: { caseL: 235, caseH: 260, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 235, caseH: 260, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -262,7 +262,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/orc-guerriere.png",
     portrait: { sx: 54, sy: 10, sw: 143, sh: 143 }, // premier jet (à recadrer)
-    sprite: { caseL: 252, caseH: 260, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 252, caseH: 260, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -278,7 +278,7 @@ export const ENNEMIS = [
     grand: true,
     planche: "images/ennemis/orc-brute.png",
     portrait: { sx: 36, sy: 10, sw: 143, sh: 143 }, // premier jet (à recadrer)
-    sprite: { caseL: 215, caseH: 260, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 215, caseH: 260, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -293,7 +293,7 @@ export const ENNEMIS = [
     affix: "range",
     planche: "images/ennemis/orc-chamane.png",
     portrait: { sx: 60, sy: 10, sw: 139, sh: 139 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 252, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 252, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     actions: [{ type: "soigner", valeur: 12, poids: 45 }, { type: "haste-allie", valeur: 2, poids: 30 }, { type: "attaque", valeur: 6, poids: 25 }],
     butin: { objets: [] },
   },
@@ -310,7 +310,7 @@ export const ENNEMIS = [
     poisonParCoup: 2,
     planche: "images/ennemis/blob-vert.png",
     portrait: { sx: 80, sy: 7, sw: 100, sh: 100 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 181, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 181, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -326,7 +326,7 @@ export const ENNEMIS = [
     poisonParCoup: 3,
     planche: "images/ennemis/blob-jaune.png",
     portrait: { sx: 74, sy: 8, sw: 112, sh: 112 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 203, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 203, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -341,7 +341,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/blob-rouge.png",
     portrait: { sx: 75, sy: 8, sw: 109, sh: 109 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 199, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 199, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -356,7 +356,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/blob-bleu.png",
     portrait: { sx: 65, sy: 56, sw: 110, sh: 110 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 214, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 214, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -371,7 +371,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/molosse.png",
     portrait: { sx: 0, sy: 23, sw: 92, sh: 92 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 156, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 156, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -386,7 +386,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/molosse-feu.png",
     portrait: { sx: 0, sy: 44, sw: 96, sh: 96 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 177, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 177, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -401,7 +401,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/molosse-sombre.png",
     portrait: { sx: 0, sy: 47, sw: 96, sh: 96 }, // premier jet (à recadrer)
-    sprite: { caseL: 260, caseH: 182, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 260, caseH: 182, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
 
@@ -420,7 +420,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/bear.png",
     portrait: { sx: 16, sy: 4, sw: 132, sh: 132 }, // premier jet (à recadrer)
-    sprite: { caseL: 314, caseH: 200, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 314, caseH: 200, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -435,7 +435,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/bones-bear.png",
     portrait: { sx: 14, sy: 4, sw: 121, sh: 121 }, // premier jet (à recadrer)
-    sprite: { caseL: 288, caseH: 200, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 288, caseH: 200, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -452,7 +452,7 @@ export const ENNEMIS = [
     tailleRel: 1.2, // affiché 1/5 plus grand : il doit en imposer face à l'ours nu
     planche: "images/ennemis/armor-bear.png",
     portrait: { sx: 18, sy: 4, sw: 150, sh: 150 }, // premier jet (à recadrer)
-    sprite: { caseL: 356, caseH: 220, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 356, caseH: 220, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
 
@@ -472,7 +472,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/warrior-mushroom1.png",
     portrait: { sx: 47, sy: 11, sw: 112, sh: 112 }, // premier jet (à recadrer)
-    sprite: { caseL: 229, caseH: 210, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 229, caseH: 210, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -487,7 +487,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/warrior-mushroom2.png",
     portrait: { sx: 65, sy: 10, sw: 132, sh: 132 }, // premier jet (à recadrer)
-    sprite: { caseL: 278, caseH: 210, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 278, caseH: 210, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -503,7 +503,7 @@ export const ENNEMIS = [
     attaqueHits: 2, // deux katanas : frappe deux fois par tour
     planche: "images/ennemis/white-katana-mushroom.png",
     portrait: { sx: 39, sy: 4, sw: 95, sh: 95 }, // premier jet (à recadrer)
-    sprite: { caseL: 177, caseH: 215, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 177, caseH: 215, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -518,7 +518,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/black-mushroom-specialist.png",
     portrait: { sx: 62, sy: 0, sw: 92, sh: 92 }, // premier jet (à recadrer)
-    sprite: { caseL: 225, caseH: 225, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 225, caseH: 225, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -533,7 +533,7 @@ export const ENNEMIS = [
     affix: "range", // caster : uniquement dans les groupes de 3+
     planche: "images/ennemis/mage-mushroom.png",
     portrait: { sx: 38, sy: 12, sw: 98, sh: 98 }, // premier jet (à recadrer)
-    sprite: { caseL: 208, caseH: 235, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 208, caseH: 235, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     actions: [{ type: "soigner", valeur: 12, poids: 45 }, { type: "haste-allie", valeur: 2, poids: 30 }, { type: "attaque", valeur: 5, poids: 25 }],
     butin: { objets: [] },
   },
@@ -552,7 +552,7 @@ export const ENNEMIS = [
                      // un seul Roi par combat (cf. composerGroupe)
     planche: "images/ennemis/king-mushroom.png",
     portrait: { sx: 61, sy: 8, sw: 122, sh: 122 }, // premier jet (à recadrer)
-    sprite: { caseL: 244, caseH: 265, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 244, caseH: 265, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     actions: [{ type: "soigner", valeur: 18, poids: 40 }, { type: "haste-allie", valeur: 2, poids: 30 }, { type: "attaque", valeur: 16, poids: 30 }],
     butin: { objets: [] },
   },
@@ -579,7 +579,7 @@ export const ENNEMIS = [
     evolution: "lapin-stage2", // le tuer le transforme (au lieu de mourir)
     planche: "images/ennemis/lapin-stage1.png",
     portrait: { sx: 6, sy: 22, sw: 88, sh: 88 },
-    sprite: { caseL: 160, caseH: 150, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 160, caseH: 150, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -598,7 +598,7 @@ export const ENNEMIS = [
     evolution: "lapin-stage3",
     planche: "images/ennemis/lapin-stage2.png",
     portrait: { sx: 15, sy: 33, sw: 100, sh: 100 },
-    sprite: { caseL: 198, caseH: 185, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 198, caseH: 185, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -617,7 +617,7 @@ export const ENNEMIS = [
     // (pas d'`evolution` : ce stade meurt pour de vrai → victoire + butin)
     planche: "images/ennemis/lapin-stage3.png",
     portrait: { sx: 10, sy: 5, sw: 84, sh: 84 },
-    sprite: { caseL: 201, caseH: 270, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 201, caseH: 270, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     // Chance INFIME de lâcher le « Ring of Luck » (item rare) + son gros or de niveau 10.
     butin: { objets: [{ id: "ring-of-luck", chance: 0.02 }] },
   },
@@ -653,7 +653,7 @@ export const ENNEMIS = [
     tailleRel: 0.8,
     planche: "images/ennemis/tour-de-siege-gobeline.png",
     portrait: { sx: 108, sy: 30, sw: 240, sh: 240 },
-    sprite: { caseL: 506, caseH: 500, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 506, caseH: 500, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -674,7 +674,7 @@ export const ENNEMIS = [
     delaiExplosion: 2,  // nb de SES tours de mèche avant de sauter (télégraphié)
     planche: "images/ennemis/gobelin-kaboom.png",
     portrait: { sx: 176, sy: 62, sw: 88, sh: 88 },
-    sprite: { caseL: 286, caseH: 150, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 286, caseH: 150, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -690,7 +690,7 @@ export const ENNEMIS = [
     spawnOnly: true,
     planche: "images/ennemis/gobelin-de-siege.png",
     portrait: { sx: 10, sy: 0, sw: 95, sh: 95 },
-    sprite: { caseL: 261, caseH: 200, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 261, caseH: 200, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -713,7 +713,7 @@ export const ENNEMIS = [
     actions: [{ type: "buff-allie", valeur: 2, poids: 100 }], // valeur = Hâte donnée aux alliés
     planche: "images/ennemis/gobelin-de-siege-etandart.png",
     portrait: { sx: 24, sy: 87, sw: 85, sh: 85 },
-    sprite: { caseL: 174, caseH: 235, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 174, caseH: 235, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
 
@@ -740,7 +740,7 @@ export const ENNEMIS = [
     splitEnMort: ["gobelin-sans-blindage2", "gobelin-sans-blindage1"],
     planche: "images/ennemis/gobelin-blindé.png",
     portrait: { sx: 63, sy: 0, sw: 95, sh: 95 },
-    sprite: { caseL: 213, caseH: 240, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 213, caseH: 240, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -758,7 +758,7 @@ export const ENNEMIS = [
     spawnOnly: true,
     planche: "images/ennemis/gobelin-sans-blindage1.png",
     portrait: { sx: 53, sy: 0, sw: 90, sh: 90 },
-    sprite: { caseL: 175, caseH: 200, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 175, caseH: 200, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -779,7 +779,7 @@ export const ENNEMIS = [
     actions: [{ type: "bouclier-allie", valeur: 8, poids: 100 }], // +8 bouclier aux alliés / tour
     planche: "images/ennemis/gobelin-sans-blindage2.png",
     portrait: { sx: 75, sy: 10, sw: 88, sh: 88 },
-    sprite: { caseL: 189, caseH: 180, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 189, caseH: 180, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
 
@@ -804,7 +804,7 @@ export const ENNEMIS = [
     fuiteApresToursHeros: 1, // le héros n'a QU'UN tour avant qu'il ne s'échappe
     planche: "images/ennemis/fou-du-roi.webp",
     portrait: { sx: 70, sy: 5, sw: 92, sh: 92 },
-    sprite: { caseL: 210, caseH: 250, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 210, caseH: 250, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     // Butin GARANTI (pas de tirage) : c'est la récompense du pari gagné.
     butinFixe: {
       or: 5000,
@@ -840,7 +840,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/kobolds-miner.png",
     portrait: { sx: 12, sy: 12, sw: 74, sh: 74 },
-    sprite: { caseL: 135, caseH: 175, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 135, caseH: 175, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -856,7 +856,7 @@ export const ENNEMIS = [
     affix: "melee",
     planche: "images/ennemis/kobolds-miner-2.png",
     portrait: { sx: 32, sy: 13, sw: 78, sh: 78 },
-    sprite: { caseL: 187, caseH: 185, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 187, caseH: 185, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -873,7 +873,7 @@ export const ENNEMIS = [
     affix: "range",
     planche: "images/ennemis/kobolds-poison.png",
     portrait: { sx: 29, sy: 0, sw: 82, sh: 82 },
-    sprite: { caseL: 155, caseH: 195, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 155, caseH: 195, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -892,7 +892,7 @@ export const ENNEMIS = [
     grand: true,             // occupe 2 places
     planche: "images/ennemis/big-kobolds-miner.png",
     portrait: { sx: 69, sy: 18, sw: 105, sh: 105 },
-    sprite: { caseL: 244, caseH: 250, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 244, caseH: 250, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -911,7 +911,7 @@ export const ENNEMIS = [
     grand: true,             // occupe 2 places
     planche: "images/ennemis/fat-kobolds.png",
     portrait: { sx: 190, sy: 8, sw: 78, sh: 78 },
-    sprite: { caseL: 343, caseH: 200, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 343, caseH: 200, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -933,7 +933,7 @@ export const ENNEMIS = [
     spawnOnly: true,
     planche: "images/ennemis/kobolds-slave-king-1.png",
     portrait: { sx: 11, sy: 58, sw: 69, sh: 69 },
-    sprite: { caseL: 107, caseH: 165, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 107, caseH: 165, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -951,7 +951,7 @@ export const ENNEMIS = [
     spawnOnly: true,
     planche: "images/ennemis/kobolds-slave-king-2.png",
     portrait: { sx: 9, sy: 58, sw: 69, sh: 69 },
-    sprite: { caseL: 107, caseH: 165, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 107, caseH: 165, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
   {
@@ -977,7 +977,7 @@ export const ENNEMIS = [
     tailleRel: 1.15,         // il domine ses serviteurs sans occuper 2 places
     planche: "images/ennemis/kobolds-king.png",
     portrait: { sx: 20, sy: 19, sw: 111, sh: 111 },
-    sprite: { caseL: 189, caseH: 265, statique: true, anims: { idle: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
+    sprite: { caseL: 189, caseH: 265, statique: true, anims: { debout: { frames: [0], ips: 1, boucle: true }, attaque: { frames: [0], ips: 1, boucle: false }, touche: { frames: [0], ips: 1, boucle: false }, ko: { frames: [0], ips: 1, boucle: false } } },
     butin: { objets: [] },
   },
 

@@ -64,9 +64,9 @@ ANIMS = [
     # Les animations d'attente : le jeu en tire une AU HASARD à chaque fois
     # (cf. `passif.anims` dans jeu/data/pnj.js). Nommées par ce qu'elles
     # montrent, pas « passive1/2 » : on les relira dans six mois.
-    ("recueillement", "recueillement.gif", False),   # il baisse la tête
-    ("mainsJointes", "mains-jointes.gif", False),    # il lève et joint les mains
-    ("benediction", "benediction.gif", False),  # il bénit (quand il soigne le héros)
+    ("attenteTete", "attente-tete.gif", False),     # il baisse la tête
+    ("attenteMains", "attente-mains.gif", False),   # il lève et joint les mains
+    ("soin", "soin.gif", False),                    # il bénit (quand il soigne le héros)
 ]
 
 
