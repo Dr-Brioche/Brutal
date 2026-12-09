@@ -1970,6 +1970,31 @@ payés, écrits ici pour ne pas être repayés :
 **Comment juger sans jouer** : `outils/test-lueurs.html` aligne les 17 minerais
 avec le vrai code de dessin, et son menu « Brouillard » simule la distance.
 
+## Le héros de la carte change de dessin (09/12/2026)
+
+Le nain qu'on déplace en ville et en mine était le sprite le plus pauvre de
+l'écran : 42×59 px en aplats, un gros casque gris en blocs, à côté de PNJ
+dessinés avec du volume. Il porte maintenant une planche de Brioche (PixelLab,
+tour sur soi-même de 8 orientations, montée par `outils/importer_heros.py`), à
+la même hauteur qu'avant (59 px) et dans le style du reste de la ville.
+
+**Deux choses restent en chantier, à ne pas oublier :**
+
+- **Il ne remue pas les jambes.** La source est un tour sur soi-même, pas une
+  marche : les 4 poses d'une direction sont la même image. Le rebond d'un pixel
+  et la poussière des pas (`jeu/entities/heros.js`) sauvent l'illusion, mais ce
+  n'est pas une démarche. Dès que les cycles arrivent (PixelLab, « Add
+  Animation » → `walk`, qui sort les 8 directions d'un coup), il suffit de
+  remplir les colonnes 1 et 3 de chaque ligne — la grille ne bouge pas.
+- **Deux armures sont restées sur l'ancien dessin** : `nain-onyx.png` (plate
+  d'onyx) et `nain-forge.png` (maille de forge) sont des planches à part. Le
+  héros change donc de style quand on les équipe. 13 armures sur 15 utilisent
+  `nain.png` et sont donc à jour.
+
+*(La planche d'arme — hache, marteau, pioche — se superpose par-dessus et reste
+un repère provisoire : le bloc gris flottait déjà sur l'ancien corps, ce n'est
+pas une régression.)*
+
 ## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
 
 Tous les sprites du jeu sont dessinés **1 pixel = 1 pixel**. Donc la hauteur
