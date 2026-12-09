@@ -146,21 +146,36 @@ export function mettreAJourHeros(heros, clavier, dt, carte, obstacles = []) {
   };
 
   // -1, 0 ou +1 sur chaque axe selon les touches enfoncées
-  const dx = (clavier.droite() ? 1 : 0) - (clavier.gauche() ? 1 : 0);
-  const dy = (clavier.bas() ? 1 : 0) - (clavier.haut() ? 1 : 0);
+  let dx = (clavier.droite() ? 1 : 0) - (clavier.gauche() ? 1 : 0);
+  let dy = (clavier.bas() ? 1 : 0) - (clavier.haut() ? 1 : 0);
+
+  // QUATRE DIRECTIONS, JAMAIS L'OBLIQUE (décision de Brioche, 09/12/2026). Les
+  // personnages du jeu n'ont pas de dessin de trois-quarts et n'en auront pas :
+  // en diagonale, le héros se déplaçait bel et bien de biais alors que son
+  // sprite montrait un profil — le corps allait dans une direction, les pieds
+  // dans une autre. On ne garde donc qu'UN axe, celui de la dernière touche
+  // enfoncée (cf. clavier.axe()).
+  if (dx !== 0 && dy !== 0) {
+    if (clavier.axe() === "y") dx = 0;
+    else dy = 0;
+  }
 
   heros.enMarche = dx !== 0 || dy !== 0;
 
   if (heros.enMarche) {
-    // En diagonale on normalise, sinon le héros irait plus vite (Pythagore !)
-    const longueur = Math.hypot(dx, dy);
     // Vitesse de marche = base/talents (heros.vitesse) × bonus % d'équipement (bottes).
+    // (Il n'y a plus de normalisation à faire : un seul axe bouge à la fois,
+    // donc plus de « diagonale plus rapide » à corriger — Pythagore est au
+    // chômage.)
     const v = heros.vitesse * (1 + (heros.vitesseEquipPct || 0) / 100);
-    const pasX = (dx / longueur) * v * dt;
-    const pasY = (dy / longueur) * v * dt;
+    const pasX = dx * v * dt;
+    const pasY = dy * v * dt;
 
-    // Chaque axe est testé séparément contre les murs : si un seul des
-    // deux est bloqué, on glisse le long du mur au lieu de rester planté.
+    // Chaque axe est testé séparément contre les murs. Depuis le passage en 4
+    // directions, un seul des deux bouge à la fois : buté contre un mur, le
+    // héros s'arrête au lieu de glisser le long. C'est le prix d'un jeu en 4
+    // directions, et c'est ce que font les jeux du genre — on contourne en
+    // appuyant sur l'autre touche.
     const bougeX = libre(heros.x + pasX, heros.y);
     if (bougeX) heros.x += pasX;
     const bougeY = libre(heros.x, heros.y + pasY);

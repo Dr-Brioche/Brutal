@@ -2003,6 +2003,32 @@ n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas
 corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
 d'afficher l'équipement** : c'est là qu'il doit se voir.
 
+## QUATRE DIRECTIONS, jamais l'oblique (09/12/2026)
+
+**Décision de Brioche, définitive** : les personnages n'ont pas de dessin de
+trois-quarts et n'en auront pas. Le jeu est donc en **4 directions**, et le
+déplacement du héros aussi.
+
+Avant, tenir deux touches faisait avancer le héros **en biais** pendant que son
+sprite montrait un profil : le corps allait dans une direction, les pieds dans
+une autre. C'était d'autant plus visible depuis qu'il a une vraie marche.
+
+**La règle retenue : la dernière touche enfoncée gagne.** On court vers la
+droite, on appuie sur haut → on part vers le haut ; on relâche haut → on repart
+à droite, puisque droite est toujours tenue. (`clavier.axe()` dans
+`jeu/core/clavier.js` retient l'ordre des touches pour ça.) Trancher par un axe
+fixe — « l'horizontale gagne toujours » — donnerait un héros qui refuse de
+monter tant qu'on n'a pas lâché la touche de côté : injouable.
+
+⚠ **Ce qu'on y perd** : on ne glisse plus le long d'un mur. Avant, courir en
+diagonale contre une paroi faisait longer la paroi ; maintenant on s'arrête et
+il faut appuyer sur l'autre touche. C'est le prix d'un jeu en 4 directions, et
+c'est ce que font les jeux du genre.
+
+Les PNJ, eux, n'ont jamais bougé en oblique : leur flânerie corrige **un axe à
+la fois** (`majErrance`, `jeu/entities/pnj.js`), et leur regard choisit toujours
+parmi les quatre (`regarderHeros`). Rien à changer de leur côté — moine compris.
+
 ## Le vocabulaire des ANIMATIONS (09/12/2026)
 
 C'était un patchwork : `repos` chez les PNJ, `idle` chez les ennemis, plus
