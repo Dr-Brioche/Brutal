@@ -161,8 +161,8 @@ export const COURTIER = {
 
 // Magnar le commissaire-priseur : tient la VENTE AUX ENCHÈRES du soir (pilier
 // économie, contenu tardif — talent « Title of Nobility » requis). Sa planche
-// est à lui depuis décembre : robe pourpre, col d'hermine, chaîne d'or — on
-// voit au premier coup d'œil que c'est le notable de la place.
+// est à lui depuis décembre : robe verte à galons d'or, barbe nouée, registre
+// sous le bras — on voit au premier coup d'œil que c'est le notable de la place.
 export const COMMISSAIRE = {
   id: "commissaire",
   nom: "Magnar",
@@ -225,6 +225,28 @@ export const GARDE = {
   regardRepos: "gauche",
 };
 
+// Le CLOCHARD, assis contre le mur ouest de la place. Il mendie, de plus en
+// plus cher, et finit par rendre quelque chose (cf. systems/clochard.js).
+//
+// ⚠ SEUL PNJ DU JEU À NE PAS SE TOURNER VERS LE HÉROS, et c'est voulu :
+// `regardFixe` coupe le pivot, parce qu'un bonhomme ASSIS en tailleur ne fait
+// pas volte-face quand on arrive. Il garde donc le regard de `regardRepos`. Il
+// reste solide et on lui parle normalement : seul le pivot saute.
+//
+// ⚠ ET IL REGARDE VERS LE BAS, pas de profil. Essayé de profil d'abord, adossé
+// au mur ouest : les jambes tendues sur le côté, sans rien sous lui, on aurait
+// dit qu'il FLOTTAIT. De face, assis en tailleur, la pose se lit tout de suite.
+// D'où sa place : le dos au mur NORD (celui qui est derrière lui à l'écran),
+// dans le coin nord-ouest.
+export const CLOCHARD = {
+  id: "clochard",
+  nom: "Beggar",            // nom COMMUN → traduit (clé `pnj.clochard`)
+  planche: "images/pnj/clochard.png",
+  sprite: SPRITE_TOUR_4,
+  regardRepos: "bas",
+  regardFixe: true,
+};
+
 // TOUS LES PNJ, en une liste. Le préchargement des planches s'en sert
 // (principal.js) : avant, il citait les PNJ un par un et en oubliait quatre —
 // ça ne se voyait pas tant qu'ils partageaient la planche du marchand, mais le
@@ -232,4 +254,4 @@ export const GARDE = {
 // est devenu INVISIBLE, sans la moindre erreur. Un PNJ ajouté ici est chargé,
 // point. Ne pas l'oublier en créant un nouveau PNJ.
 export const PNJ_TOUS = [FANATIQUE, MARCHAND, COURTIER, COMMISSAIRE, BANQUIER,
-                         MAITRE_ARENE, FORGERON, GARDE];
+                         MAITRE_ARENE, FORGERON, GARDE, CLOCHARD];
