@@ -1182,7 +1182,22 @@ valeurs **~1.5×** les armes à une main, chacune avec son **combo** :
   marchand (vendre) ou **dans le vide** hors de toute fenêtre (jeter, confirmation pour
   les objets rares). Lâché ailleurs = l'objet **revient à sa place**. **Échap** annule.
   Au **clavier** : flèches/WASD pour le curseur, **Entrée** pour soulever/poser.
-- *À venir* : navigation clavier complète, vraies icônes pixel art,
+- **Vignettes d'objets** : un objet s'affiche par un **carré de couleur** bouche-trou
+  tant qu'il n'a pas de dessin, et par sa **vraie vignette** dès qu'il en a une — et
+  ce **partout d'un coup** (sac, emplacements équipés, marchand, coffre, butin, forge,
+  livre d'artisanat, parchemins, hôtel des ventes) : il suffit de renseigner le champ
+  `image` de l'objet dans `jeu/data/items.js`. Les **ressources** (minerais, bois,
+  cuirs) ont les leurs depuis longtemps ; les **armes et armures** arrivent une par
+  une, à mesure que Brioche les dessine. Le dessin source est du pixel art de 32×32 :
+  il passe par **`outils/vignette_item.py`**, qui l'agrandit d'un **facteur entier**
+  (un pixel devient un carré net — un agrandissement « à la virgule » le rendrait
+  flou) et le centre sur une vignette au format des autres. Les sources restent dans
+  `images/items/sources/`. ⚠ L'image est toujours affichée **entière** (`contain`) :
+  c'est la **forme du dessin** qui décide de la place qu'il prend, pas celle du
+  fichier. Une hache dessinée **en diagonale** restera donc petite dans une case
+  haute du sac, quelle que soit la taille du PNG — pour remplir la case, il faut la
+  dessiner **debout**, manche vertical. *(Première : la Hache rouillée, 09/12/2026.)*
+- *À venir* : navigation clavier complète, vignettes pour le reste de l'équipement,
   agrandissement du sac, prix d'**achat** (le marchand de test est encore gratuit).
 
 ## LE FOU DU ROI — rencontre-énigme (27/07/2026)

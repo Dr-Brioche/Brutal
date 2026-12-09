@@ -71,7 +71,11 @@
   const SAC_PLEIN = [["fer", 12], ["charbon", 8], ["bois", 15], ["cuir", 6],
                      ["rubis", 3], ["pierre-taillee", 9], ["cuivre", 5],
                      ["marteau-de-forge", 1], ["targe", 1], ["bottes-onyx", 1],
-                     ["anneau-de-givre", 1], ["gants-de-mineur", 1]];
+                     ["anneau-de-givre", 1], ["gants-de-mineur", 1],
+                     // Une ARME AVEC VIGNETTE, dans le sac : son empreinte fait 1×2
+                     // cases, et c'est le seul endroit où l'on voit si l'image tient
+                     // dans une case haute (les ressources, elles, sont toutes 1×1).
+                     ["hache-rouillee", 1]];
 
   // Charge la planche de l'armure portée (une seule image, pas tout le catalogue).
   async function chargerPlanches(inv) {
