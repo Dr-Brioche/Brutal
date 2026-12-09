@@ -52,7 +52,7 @@ export const FANATIQUE = {
     // Les 4 orientations utiles dans la rotation (cf. le tableau de l'importeur).
     // Le sens des profils a été établi par la mesure : la silhouette de 1.png et
     // le miroir de 5.png coïncident à 99 %, et le visage de 1.png pointe à gauche.
-    regard: { bas: 0, droite: 2, haut: 4, gauche: 6 },
+    regard: { bas: 0, droite: 1, haut: 2, gauche: 3 },
     anims: {
       debout: { frames: [0], ips: 1, boucle: true },   // debout, mains jointes sur la croix
       // Cycles de marche, ajoutés au fur et à mesure que Brioche les fournit en
@@ -93,15 +93,20 @@ export const FANATIQUE = {
 // TEINTÉ en bleu / pourpre / vert / violet ; Brioche a tranché pour l'identique
 // en attendant des planches propres — décembre.)
 //
-// La planche est un TOUR SUR SOI-MÊME de 8 orientations à 45°, montée par
+// La planche est un TOUR SUR SOI-MÊME des 4 orientations cardinales, montée par
 // outils/importer_marchand.py. Ce n'est PAS un cycle de marche : ils sont
-// STATIONNAIRES. Ce qu'on en tire, c'est la règle absolue des PNJ — quand on
-// leur parle, ils se tournent vers le héros dans les 4 sens.
+// STATIONNAIRES. Ce qu'on en tire, c'est la règle absolue des PNJ — ils se
+// tournent vers le héros dès qu'on se colle à eux.
 //
-// Le sens des profils a été établi par la MESURE, pas à l'œil : les silhouettes
-// des cases 2 et 6 se recouvrent à 98,4 % une fois l'une retournée (ce sont
-// bien les deux profils), et la barbe est décalée de 8 px vers la droite en 2,
-// de 9 px vers la gauche en 6.
+// Le sens des vues a été établi par la MESURE, pas à l'œil : la case 0 porte
+// 204 px de PEAU (visage et mains) contre 50 à la case 2 — c'est ce qui sépare
+// la face du dos, que la silhouette seule confond. Les cases 1 et 3 se
+// recouvrent à 89 % une fois l'une retournée : ce sont les deux profils (pas
+// 100 %, parce que la lanterne, la hache et le bâton ne se reflètent pas).
+//
+// ⚠ La CASE reste de 104×88 alors que le nain n'en occupe que 62 : c'est voulu.
+// Garder la case d'avant, c'est garder la position et la boîte d'obstacle des
+// cinq PNJ, réglées à la main dans principal.js. Le vide autour ne coûte rien.
 //
 // ⚠ Ils n'ont PLUS d'animation d'attente : l'ancienne planche avait un lancer
 // de pièce (7 images), la nouvelle n'a que des orientations. Dès que Brioche

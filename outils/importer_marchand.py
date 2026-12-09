@@ -1,18 +1,18 @@
 #!/usr/bin/env python3.13
 """Monte la planche du MARCHAND (et de ses quatre jumeaux) depuis le GIF de Brioche.
 
-La source est un TOUR SUR SOI-MÊME : 8 orientations à 45°, dans un GIF de
-128×128. Ce n'est pas un cycle de marche — le personnage est STATIONNAIRE. Ce
-qu'on en tire, c'est la règle absolue des PNJ : quand on lui parle, il se tourne
-vers le héros (face / dos / les deux profils).
+La source est un TOUR SUR SOI-MÊME : les 4 orientations cardinales (face,
+profil droit, dos, profil gauche), dans un GIF de 64×64. Ce n'est pas un cycle
+de marche — le personnage est STATIONNAIRE. Ce qu'on en tire, c'est la règle
+absolue des PNJ : quand on se colle à lui, il se tourne vers le héros.
 
 Trois choses que ce script fait et qu'on oublierait à la main :
 
-1. IL NE REDIMENSIONNE RIEN. Le sujet fait 84 px de haut, l'ancienne planche du
-   marchand en faisait 81 : à 3 px près c'est la même taille à l'écran, donc on
-   garde les pixels tels quels. Réduire du pixel art d'un facteur non entier
-   (0,7 par exemple) casse les traits d'un pixel — on ne le fait jamais sans
-   nécessité.
+1. IL NE REDIMENSIONNE RIEN. Le sujet fait 62 px de haut, soit l'échelle du jeu
+   (le héros en fait 59 — cf. « L'ÉCHELLE DES PERSONNAGES » dans
+   docs/concept.md). Réduire du pixel art d'un facteur non entier casse les
+   traits d'un pixel ; ici il n'y a rien à faire, Brioche a généré à la bonne
+   taille.
 
 2. IL GARDE LE CALAGE DE LA SOURCE. Les 8 images du GIF sont déjà alignées entre
    elles dans leur toile de 128×128. On calcule donc UN SEUL décalage, depuis
@@ -20,9 +20,12 @@ Trois choses que ce script fait et qu'on oublierait à la main :
    sujet ferait au contraire dandiner le corps à mesure que le sac à dos entre
    dans le champ.
 
-3. IL POSE LES PIEDS AU MÊME ENDROIT QUE L'ANCIENNE PLANCHE (ligne SOL). Sans
-   ça, tous les PNJ de la ville sauteraient de quelques pixels, et leurs boîtes
-   d'obstacle — réglées à la main dans principal.js — seraient à refaire.
+3. IL POSE LES PIEDS AU MÊME ENDROIT QUE L'ANCIENNE PLANCHE (ligne SOL), ET
+   GARDE SA CASE DE 104×88. C'est pour ça que les cinq PNJ rétrécissent de 83 à
+   62 px SANS BOUGER D'UN PIXEL : la case est juste plus grande que le sujet, et
+   le vide autour ne coûte rien. Changer la taille de la case obligerait à
+   recalculer à la main la position et la boîte d'obstacle des cinq PNJ dans
+   principal.js — beaucoup de risque pour aucun gain.
 
 Usage :
     python3.13 outils/importer_marchand.py
@@ -40,13 +43,13 @@ SOL = 84                      # ligne des pieds dans la case (celle d'avant)
 SOURCE = "images/pnj/sources-marchand/rotation.gif"
 SORTIE = "images/pnj/marchand.png"
 
-# L'ordre des 8 orientations tel qu'il sort du GIF. On ne réordonne PAS : le
+# L'ordre des 4 orientations tel qu'il sort du GIF. On ne réordonne PAS : le
 # tableau `regard` de jeu/data/pnj.js pointe directement dedans.
-#   0 face (bas) · 2 profil droit · 4 dos (haut) · 6 profil gauche
-# Établi par la MESURE, pas à l'œil : les silhouettes 2 et 6 se recouvrent à
-# 98,4 % une fois l'une retournée (ce sont bien les deux profils), et la barbe
-# est décalée de 8 px vers la droite en 2, de 9 px vers la gauche en 6.
-REGARD = {"bas": 0, "droite": 2, "haut": 4, "gauche": 6}
+# Établi par la MESURE, pas à l'œil : la case 0 porte 204 px de PEAU (visage et
+# mains) contre 50 à la case 2 — c'est ce qui sépare la face du dos, que la
+# silhouette seule confond. Les cases 1 et 3 se recouvrent à 92 % une fois l'une
+# retournée : ce sont bien les deux profils.
+REGARD = {"bas": 0, "droite": 1, "haut": 2, "gauche": 3}
 
 
 def charger(chemin):
@@ -60,6 +63,9 @@ def boite(a):
 
 
 def monter(images):
+    if len(images) != len(REGARD):
+        raise SystemExit(f"⛔ {len(images)} images dans le GIF : il en faut {len(REGARD)} "
+                         "(face, profil droit, dos, profil gauche)")
     tab = [np.asarray(f).astype(int) for f in images]
     boites = [boite(a) for a in tab]
 
@@ -104,8 +110,12 @@ def verifier(chemin):
     d = (a[:, REGARD["droite"] * CASE_L:(REGARD["droite"] + 1) * CASE_L, 3] > 16)[:, ::-1]
     rec = max(np.logical_and(g, np.roll(d, k, axis=1)).sum() /
               max(np.logical_or(g, np.roll(d, k, axis=1)).sum(), 1) for k in range(-6, 7))
+    # Seuil à 85 % et pas 90 : le personnage porte des objets ASYMÉTRIQUES (une
+    # lanterne d'un côté, une hache de l'autre, un bâton de marche). Ils ne se
+    # reflètent pas, donc les deux profils ne peuvent pas coïncider parfaitement.
+    # En dessous de 85 %, en revanche, c'est que deux vues ont été interverties.
     print(f"   profils gauche/droite : miroirs à {rec*100:.1f} % "
-          f"({'cohérent' if rec > 0.9 else '⛔ SUSPECT'})")
+          f"({'cohérent' if rec > 0.85 else '⛔ SUSPECT — deux vues interverties ?'})")
 
 
 def main():
@@ -128,7 +138,7 @@ def main():
     print("\nÀ recopier dans jeu/data/pnj.js :")
     print(f"    regard: {{ bas: {REGARD['bas']}, droite: {REGARD['droite']}, "
           f"haut: {REGARD['haut']}, gauche: {REGARD['gauche']} }},")
-    print("    anims: { repos: { frames: [0], ips: 1, boucle: true } },")
+    print("    anims: { debout: { frames: [0], ips: 1, boucle: true } },")
     if args.verifier:
         print()
         verifier(chemin)
