@@ -211,8 +211,9 @@ export const FORGERON = {
 
 // LES GARDES DE LA PORTE : deux soldats plantés de part et d'autre de la sortie
 // est de la ville (cotte de mailles, heaume, hache et écu aux marteaux croisés).
-// Ils ne parlent pas — ce sont des SENTINELLES : ils tiennent le poste, ils sont
-// solides, et ils tournent la tête quand on se colle à eux comme tout PNJ. Au
+// Ce sont des SENTINELLES : elles tiennent le poste, elles sont solides, elles
+// tournent la tête quand on se colle à elles comme tout PNJ, et elles ont quatre
+// répliques tirées au hasard (cf. parlerAuGarde dans principal.js). Au
 // repos ils regardent vers la GAUCHE, c'est-à-dire vers la place : un garde de
 // porte surveille sa ville, pas le mur dans son dos. Un seul modèle pour les
 // deux : c'est la même tenue réglementaire, et rien ne distingue deux factionnaires.

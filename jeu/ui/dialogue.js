@@ -233,6 +233,13 @@ export function ouvrirDialogue(dialogue, surFin) {
   function avancer() {
     if (!enChoix) {
       if (page < pages.length - 1) { page++; rendre(); }
+      // Dialogue SANS AUCUNE OPTION (une réplique, et c'est tout — les gardes de
+      // la porte) : la dernière page FERME. Sans ça on basculait en « mode choix »
+      // avec une liste vide : l'écran ne changeait pas, un 2e appui était
+      // nécessaire pour fermer, et surtout le CLIC ne fermait plus rien du tout
+      // (le mode choix ignore les clics sur le panneau). Un dialogue qu'on ne peut
+      // pas fermer à la souris, c'est la règle « souris OU clavier » cassée.
+      else if (!choix.length) choisir(0);
       else { enChoix = true; sel = 0; rendre(); }
     } else {
       choisir(sel);

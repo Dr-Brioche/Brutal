@@ -338,9 +338,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   // garde écrit en `ligne 14` se tient donc en rangée 13 — c'est-à-dire PILE
   // DEVANT LA PORTE, qu'il cache. D'où 13 et 15 ici, pour occuper 12 et 14.
   // Au repos ils regardent vers la place (`regardRepos: "gauche"` sur le modèle).
-  // Ils ne parlent pas : ils ne sont donc PAS dans la liste de l'invite
-  // « [Space] Talk » ni dans l'aiguillage d'Action — mais ils tournent la tête
-  // quand on se colle à eux, comme tout PNJ, et ils sont solides.
+  // Ils tournent la tête quand on se colle à eux, ils sont solides, et ils ont
+  // quatre répliques en magasin (cf. parlerAuGarde, plus bas).
   const gardeHaut = creerPnj({
     modele: GARDE,
     planche: planches.get(GARDE.planche),
@@ -1542,6 +1541,35 @@ export async function demarrerJeu(donneesInitiales = null) {
     menu.ouvrir(zoneCourante.estMine ? { sansSauvegarde: true } : undefined);
   });
 
+  // PARLER À UN GARDE. Les deux puisent dans le MÊME sac de répliques : c'est la
+  // même consigne et le même ennui, rien ne les distingue. Deux précautions pour
+  // que quatre lignes ne sentent pas la boucle :
+  //   · jamais deux fois la même d'affilée (sur quatre, la répétition saute aux
+  //     yeux dès le deuxième clic) ;
+  //   · à la ONZIÈME conversation, celui qu'on embête craque et sort la longue.
+  // Le compteur est COMMUN aux deux gardes (on les embête, pas l'un d'eux) et vit
+  // le temps de la partie : il n'est pas sauvegardé, la blague se remérite.
+  const GARDE_REPLIQUES = 4;
+  const GARDE_BLAGUE_A = 11;
+  let gardeCompte = 0, gardeDerniere = 0;
+  function parlerAuGarde(garde) {
+    if (dialogueActif() || combatEnCours || enPause) return;
+    regarderHeros(garde, heros);
+    enPause = true;
+    invite.hidden = true;
+    gardeCompte++;
+    let texte;
+    if (gardeCompte === GARDE_BLAGUE_A) {
+      texte = t("pnj.garde.blague");
+    } else {
+      let i;
+      do { i = 1 + Math.floor(Math.random() * GARDE_REPLIQUES); } while (i === gardeDerniere);
+      gardeDerniere = i;
+      texte = t(`pnj.garde.r${i}`);
+    }
+    ouvrirDialogue({ nom: t("pnj.garde.nom"), texte: [texte] }, () => { enPause = false; });
+  }
+
   // Espace : parler au PNJ tout proche
   window.addEventListener("keydown", (e) => {
     if (e.code !== "Space" || e.repeat || enPause || combatEnCours || dialogueActif()) return;
@@ -1557,6 +1585,8 @@ export async function demarrerJeu(donneesInitiales = null) {
     else if (commissaire.proche) { e.preventDefault(); parlerAuCommissaire(); }
     else if (banquier.proche) { e.preventDefault(); parlerAuBanquier(); }
     else if (maitreArene.proche) { e.preventDefault(); parlerAuMaitreArene(); }
+    else if (gardeHaut.proche) { e.preventDefault(); parlerAuGarde(gardeHaut); }
+    else if (gardeBas.proche) { e.preventDefault(); parlerAuGarde(gardeBas); }
     else if (fontaine.proche) { e.preventDefault(); parlerALaFontaine(); }
     else if (coffreObjet.proche) { e.preventDefault(); ouvrirCoffreVille(); }
     else if (panneauScierie.proche) { e.preventDefault(); lirePanneauBatiment("scierie"); }
@@ -2524,7 +2554,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       // L'invite « parler » s'affiche quand on est à portée d'un PNJ / de la
       // fontaine / du panneau de la scierie (où « Read » remplace « Talk »). En mine,
       // elle s'affiche aussi à portée d'une cache de butin perdu (« Take »).
-      const presPnj = fanatique.proche || marchand.proche || forgeron.proche || courtier.proche || commissaire.proche || banquier.proche || maitreArene.proche || fontaine.proche;
+      const presPnj = pnjsVille.some((p) => p.proche) || fontaine.proche;
       const inviteVille = zoneActuelle === "city" && (presPnj || coffreObjet.proche || panneauScierie.proche || panneauTannerie.proche);
       invite.hidden = !(inviteVille || cacheProche);
       if (!invite.hidden) {
