@@ -1970,6 +1970,46 @@ payés, écrits ici pour ne pas être repayés :
 **Comment juger sans jouer** : `outils/test-lueurs.html` aligne les 17 minerais
 avec le vrai code de dessin, et son menu « Brouillard » simule la distance.
 
+## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
+
+Tous les sprites du jeu sont dessinés **1 pixel = 1 pixel**. Donc la hauteur
+d'un personnage **en pixels EST sa taille à l'écran** : il n'y a pas de réglage
+de zoom qui rattrape après coup. Et on ne peut pas la corriger plus tard —
+réduire du pixel art d'un facteur qui n'est pas entier (83 → 59, c'est ×0,71)
+casse les traits d'un pixel et salit tous les contours. **Ça se décide à la
+génération, pas à l'import.**
+
+| Catégorie | Hauteur visée | Exemples |
+|---|---|---|
+| **Nain** | **~59 px** | le héros, le moine, les marchands |
+| **Humain adulte** | ~70 px | PNJ élancés à venir |
+| **Grande créature** | 90-110 px | boss de ville, créatures |
+
+État réel mesuré : héros **59**, moine **59**, les cinq PNJ de métier **83**
+(trop grands — ils écrasent le héros, à refaire quand Brioche régénérera leur
+planche).
+
+**Comment obtenir la bonne hauteur dans PixelLab** (découvert le 09/12/2026, à
+ne pas repayer) :
+
+- **La taille de la TOILE n'est pas la taille du personnage.** Mesuré : une
+  toile de 128×128 a donné un nain de 84 px (66 % de la toile) et un prêtre
+  nettement plus petit. La toile est un plafond, pas une consigne.
+- **Le vrai levier est `Template Padding`**, dans l'écran de génération : deux
+  curseurs, *Horizontal* (20→200 %) et *Vertical* (20→100 %), qui règlent la
+  marge vide autour du personnage. L'aide de l'outil dit : *« Lower values crop
+  tighter to the character »* — **plus bas = personnage plus gros**. Le vertical
+  commande la hauteur ; attention au horizontal, qui peut rapetisser un
+  personnage large (sac à dos, arme écartée) en le bridant par la largeur.
+- Options d'appoint : `Scale` (pourcentage de la taille par défaut) et
+  `Character type` (gabarit *semi-chibi* / *realistic*, qui change les
+  proportions tête/corps).
+- **Toile carrée de 64 ou 128** si l'on veut garder l'outil `Rotate` utilisable
+  pour réparer une direction ratée : il n'accepte que 16/32/64/128.
+- **Méthode** : générer une fois, MESURER la hauteur réelle du sujet, corriger
+  le padding, regénérer. Deux passes suffisent, et le réglage trouvé se
+  réutilise pour tous les personnages du même type.
+
 ## Questions ouvertes (à trancher plus tard, non bloquantes)
 
 - **Unité de temps de la bourse** : tours ? jours ? actions ? (le combat fige le
