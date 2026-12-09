@@ -2063,6 +2063,14 @@ dans une planche à part — `images/heros/nain-course.png`, montée par
   Toucher `IMAGES_PAR_SECONDE` (`jeu/entities/heros.js`) sans toucher
   `vitesseMarche` (Excel, onglet « Héros ») casse le pas : il patine ou il court
   sur place.
+- **La vitesse de base est passée de 160 à 180 px/s** avec la course (09/12/2026).
+  Il ne marche plus, il court : le pas devait suivre. À 180, la foulée fait 60 px
+  pour un nain de 58 — une vraie course. ⚠ Ce que ça change VRAIMENT dans
+  l'équilibrage : **rien côté rencontres**, qui se tirent à chaque nouvelle tuile
+  dangereuse et pas au chronomètre (`systems/rencontres.js`) ; en revanche
+  l'**horloge du jour** tourne pendant ce temps, donc le joueur explore ~12 % de
+  terrain en plus avant la tombée de la nuit. C'est un petit coup de pouce
+  assumé — le chiffre est dans l'Excel si tu veux revenir dessus.
 
 **PAS DE SKIN D'ARMURE SUR LA CARTE** (décision de Brioche, décembre). Le héros
 garde ce dessin quelle que soit l'armure portée. Avant, chaque armure pouvait
