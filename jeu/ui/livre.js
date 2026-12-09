@@ -140,9 +140,11 @@ export function ouvrirLivre(biblio, opts = {}) {
   surFermerActif = opts.surFermer ?? null;
   selCarte = 0;
   rendre();
-  elAide.textContent = surChoixActif
-    ? "Click a recipe, or [←→ arrows] + [Enter] to pick · [Esc] cancel"
-    : "[L] / [Esc] close";
+  // L'aide change selon le mode. On déplace aussi le `data-i18n` : si le joueur
+  // change de langue livre ouvert, c'est bien CETTE ligne qui est retraduite.
+  const cleAide = surChoixActif ? "livre.aideChoisir" : "livre.aide";
+  elAide.dataset.i18n = cleAide;
+  elAide.textContent = t(cleAide);
   overlay.hidden = false;
   window.addEventListener("keydown", surTouche, true);
 }

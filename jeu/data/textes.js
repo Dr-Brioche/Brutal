@@ -331,6 +331,8 @@ export const TEXTES = {
   "livre.titreCompte": { fr: 'Livre de l\'artisan <small class="livre-compte">{connues} / {total} apprises</small>', en: 'Craftsman\'s Book <small class="livre-compte">{connues} / {total} learned</small>' },
   "livre.fermerTitre": { fr: "Fermer (Échap)", en: "Close (Esc)" },
   "livre.aide":       { fr: "[L] / [Échap] fermer", en: "[L] / [Esc] close" },
+  // Mode « choisir une recette-modèle », ouvert depuis la forge.
+  "livre.aideChoisir": { fr: "Clique une recette, ou [flèches ←→] + [Entrée] pour choisir · [Échap] annuler", en: "Click a recipe, or [←→ arrows] + [Enter] to pick · [Esc] cancel" },
   "cat.autres":       { fr: "Autres", en: "Other" },
   "livre.vide":       { fr: '<div class="livre-vide">Aucune recette apprise pour l\'instant.<br>\n       <small>Lis un parchemin de craft, ou forge un objet en trouvant son motif — et il apparaît ici pour toujours.</small></div>', en: '<div class="livre-vide">No recipes learned yet.<br>\n       <small>Read a craft scroll, or forge an item by finding its pattern — and it appears here forever.</small></div>' },
 
