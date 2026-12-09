@@ -33,7 +33,7 @@ export const BATIMENTS = {
   scierie: {
     id: "scierie",
     nom: "Sawmill",                 // les textes du jeu sont en anglais (cf. concept)
-    icone: "🪚",
+    icone: "scie",   // nom d'icône (cf. jeu/ui/icones.js), jamais un emoji
     description: "Mills timber hauled down from the surface — a steady little business.",
     prix: 12000,                    // 🪙 à l'achat (somme conséquente, une fois)
     revenu: 1200,                   // 🪙 versés dans la trésorerie à chaque période
@@ -49,7 +49,7 @@ export const BATIMENTS = {
   tannerie: {
     id: "tannerie",
     nom: "Tannery",
-    icone: "🥾",
+    icone: "botte",
     description: "Cures hides into leather — the same steady trade, on the other side of the square.",
     prix: 12000,
     revenu: 1200,

@@ -13,6 +13,7 @@
 // est en TEMPS RÉEL (setInterval), indépendant de l'horloge de jeu.
 
 import { itemDef, couleurRarete, RARETES } from "../data/items.js";
+import { poserTexte, poserHtml } from "./icones.js";
 import { genererRivaux, mettreEnAttente } from "../systems/encheres.js";
 import { ajouterObjet } from "../systems/inventaire.js";
 import { t } from "../systems/langue.js";
@@ -96,7 +97,7 @@ function surTouche(e) {
 function journal(txt, classe = "") {
   const l = document.createElement("div");
   l.className = "ench-log-ligne " + classe;
-  l.textContent = txt;
+  poserTexte(l, txt);          // le journal parle d'or : [piece] doit s'y voir
   elLog.prepend(l);
   while (elLog.children.length > 40) elLog.lastChild.remove();
 }
@@ -123,7 +124,7 @@ function prochainLot(delai = PAUSE_ENTRE_LOTS) {
 
 function finDeVente() {
   etat = { finVente: true };
-  journal("🔨 “That concludes tonight's auction. Good night!”");
+  journal(t("ench.fini"));   // ⚠ était écrit en dur, en anglais
   rendre();
 }
 
@@ -210,12 +211,12 @@ function rendre() {
 
   if (etat?.finVente) {
     // Résumé de fin : ce que la soirée a donné.
-    elScene.innerHTML =
+    poserHtml(elScene,
       `<div class="ench-fin-titre">${t("ench.close")}</div>` +
       (resultats.length
         ? resultats.map((r) => `<div class="ench-fin-ligne ench-fin--${r.classe}">${r.texte}</div>`).join("")
-        : `<div class="ench-fin-ligne">${t("ench.mainsVides")}</div>`);
-    elBoutons.innerHTML = `<button class="bat-btn bat-btn--or" id="ench-fermer2">${t("ench.quitterSalleBtn")}</button>`;
+        : `<div class="ench-fin-ligne">${t("ench.mainsVides")}</div>`));
+    poserHtml(elBoutons, `<button class="bat-btn bat-btn--or" id="ench-fermer2">${t("ench.quitterSalleBtn")}</button>`);
     document.getElementById("ench-fermer2").addEventListener("click", fermer);
     elAide.textContent = t("ench.aideQuitter");
     return;
@@ -263,10 +264,10 @@ function rendre() {
   const suivant = etat.prix + lot.increment;
   const peutEncherir = !entracte && !etat.vendu && !lot.duJoueur &&
     etat.tenant !== "vous" && ctx.inv.or >= suivant;
-  elBoutons.innerHTML = lot.duJoueur
+  poserHtml(elBoutons, lot.duJoueur
     ? `<div class="ench-spectateur">${t("ench.doigtsCroises")}</div>`
     : `<button class="bat-btn bat-btn--or" id="ench-encherir" ${peutEncherir ? "" : "disabled"}>
-        ${t("ench.miser",{prix: suivant})}</button>`;
+        ${t("ench.miser",{prix: suivant})}</button>`);
   const btn = document.getElementById("ench-encherir");
   if (btn) btn.addEventListener("click", () => { if (peutEncherir) { encherir("vous"); rendre(); } });
   elAide.textContent = lot.duJoueur

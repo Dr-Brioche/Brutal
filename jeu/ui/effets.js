@@ -1,3 +1,4 @@
+import { poserTexte } from "./icones.js";
 // Petits effets d'interface : messages furtifs et flash de combat.
 
 // ---- Flash de rencontre façon FF9 (~2.5 s) ----------------------------------
@@ -168,7 +169,10 @@ let minuterieMessage = null;
 // Affiche un court message en bas de l'écran, qui disparaît tout seul.
 export function afficherMessage(texte, duree = 2200) {
   const boite = document.getElementById("message-zone");
-  boite.textContent = texte;
+  // `enrichir` échappe le texte puis convertit les marqueurs [piece] / [ico:x]
+  // — c'est ce qui permet à un message d'avoir une vraie icône plutôt qu'un
+  // emoji dessiné par le système (cf. jeu/ui/icones.js).
+  poserTexte(boite, texte);
   boite.classList.add("visible");
   clearTimeout(minuterieMessage);
   minuterieMessage = setTimeout(() => boite.classList.remove("visible"), duree);
@@ -181,7 +185,7 @@ export function montrerToast(texte, duree = 2600) {
   clearTimeout(minuterieToast);
   const toast = document.createElement("div");
   toast.className = "maitrise-toast";
-  toast.textContent = texte;
+  poserTexte(toast, texte);
   document.body.append(toast);
   minuterieToast = setTimeout(() => toast.remove(), duree);
 }

@@ -11,6 +11,8 @@
 // Le canvas est rendu à 2× sa taille affichée (net comme le reste du HUD).
 
 import { positionCycle, phase, numeroJour, tempsAvantSoir, DUREE_JOUR, DUREE_CYCLE } from "../systems/temps.js";
+import { t } from "../systems/langue.js";
+import { poserTexte } from "./icones.js";
 import { cheminArrondi } from "../core/style.js";
 
 // Couleurs de la bande. La nuit reste SOMBRE mais assez bleutée pour se
@@ -86,9 +88,11 @@ export function dessinerHorloge(temps) {
   ctx.closePath(); ctx.fill();
 
   // Texte + icône AU-DESSUS de la barre.
-  texte.textContent = nuit
-    ? `🌙 Day ${numeroJour(temps)} · night`
-    : `☀ Day ${numeroJour(temps)} · dusk in ${court(tempsAvantSoir(temps))}`;
+  // ⚠ C'était écrit EN DUR, en anglais : en français, le joueur lisait
+  // « Day 3 · night ». Et l'icône était un emoji système. Les deux sont réglés.
+  poserTexte(texte, nuit
+    ? t("horloge.nuit", { n: numeroJour(temps) })
+    : t("horloge.jour", { n: numeroJour(temps), t: court(tempsAvantSoir(temps)) }));
 }
 
 export function montrerHorloge(visible) {

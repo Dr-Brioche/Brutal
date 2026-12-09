@@ -24,7 +24,7 @@ import {
   creerMaitrise, etatMaitrise, chargerMaitrise,
 } from "./systems/maitrise.js";
 import { demanderConfirmation } from "./ui/confirmation.js";
-import { installerIcones } from "./ui/icones.js";
+import { installerIcones, icone, poserHtml } from "./ui/icones.js";
 import { installerInventaire } from "./ui/inventaire.js";
 import { definirSourceEquipement } from "./ui/infobulle.js";
 import { installerDeck } from "./ui/deck.js";
@@ -212,7 +212,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   function apprendreRecette(resultatId) {
     if (decouvrir(bibliotheque, resultatId)) {
       const nom = itemDef(resultatId)?.nom ?? resultatId;
-      afficherMessage(`✨ Recette apprise : ${nom} — voir le Livre d'artisanat (L).`);
+      afficherMessage(t("craft.recetteApprise", { nom }));
     }
   }
 
@@ -783,7 +783,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     // Gains / lots en attente (vente hors écran, sac plein…).
     const du = encheres.aRecuperer;
     if (du.or > 0 || du.objets.length) {
-      const detail = [du.or > 0 ? `${du.or} 🪙` : null, du.objets.length ? `${du.objets.length} ${t(du.objets.length > 1 ? "pnj.magnar.itemN" : "pnj.magnar.item1")}` : null]
+      const detail = [du.or > 0 ? `${du.or} [piece]` : null, du.objets.length ? `${du.objets.length} ${t(du.objets.length > 1 ? "pnj.magnar.itemN" : "pnj.magnar.item1")}` : null]
         .filter(Boolean).join(" + ");
       choix.push({ texte: t("pnj.magnar.collecter", { detail }), action: collecterDusEncheres });
     }
@@ -869,7 +869,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   function collecterDusEncheres() {
     const du = encheres.aRecuperer;
     const morceaux = [];
-    if (du.or > 0) { ajouterOr(inventaire, du.or); morceaux.push(`+${du.or} 🪙`); du.or = 0; }
+    if (du.or > 0) { ajouterOr(inventaire, du.or); morceaux.push(`+${du.or} [piece]`); du.or = 0; }
     const restent = [];
     for (const o of du.objets) {
       if (ajouterObjet(inventaire, o.id, o.quantite ?? 1, o.qualite ? { qualite: o.qualite } : null)) {
@@ -879,7 +879,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       }
     }
     du.objets = restent;
-    let msg = `💰 ${morceaux.join(", ")}`;
+    let msg = morceaux.join(", ");
     if (restent.length) msg += t("pnj.magnar.reste", { n: restent.length, item: t(restent.length > 1 ? "pnj.magnar.itemN" : "pnj.magnar.item1") });
     afficherMessage(msg + ".");
     inventaireUI.rendre();
@@ -1373,7 +1373,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     appliquerEquipement(heros, inventaire, planches);
     heros.pv = heros.pvMax; // soigné à fond
     majHudInfo();
-    afficherMessage("🧪 GOD MODE : kit croisé équipé, +1 000 000 🪙, niveau 30 (+30 points de talent).");
+    afficherMessage("GOD MODE : kit croisé équipé, +1 000 000 [piece], niveau 30 (+30 points de talent).");
   }
 
   // L'arbre de talents (touche T) : on y dépense les points gagnés en niveau.
@@ -1650,7 +1650,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     const hi = nivs.length ? Math.max(...nivs) : z.niveauMobs[1];
     const lvTxt = lo === hi ? t("mine.lv1", { n: lo }) : t("mine.lvRange", { lo, hi });
     html += `<div class="hud-ligne" data-tooltip="${t("mine.mobLevelTip")}">`
-      + `<span class="hud-logo">⚔</span> ${lvTxt}</div>`;
+      + `<span class="hud-logo">${icone("armes")}</span> ${lvTxt}</div>`;
     if (z.estMine) {
       const dist = distributionMinerais(z.niveau ?? 1, z.materiaux, z.theme);
       // Liste des minerais REPLIABLE : un en-tête cliquable (⛏ Ores ▾/▸) cache ou
@@ -1963,7 +1963,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     const resume = ramasserCache(mort, c.cacheId, heros, inventaire);
     if (!resume) { caches = caches.filter((x) => x !== c); cacheProche = null; return; }
     const bouts = [];
-    if (resume.or > 0) bouts.push(`${resume.or} 🪙`);
+    if (resume.or > 0) bouts.push(`${resume.or} [piece]`);
     if (resume.xp > 0) bouts.push(`${resume.xp} XP`);
     if (resume.objets.length) bouts.push(`${resume.objets.length} ${t(resume.objets.length > 1 ? "mine.objN" : "mine.obj1")}`);
     if (resume.complet) {
@@ -2201,7 +2201,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     heros.pv = heros.pvMax;              // le Fanatique nous soigne (pour l'instant)
     const bouts = [];
     if (cache) {
-      if (cache.or > 0) bouts.push(`${cache.or} 🪙`);
+      if (cache.or > 0) bouts.push(`${cache.or} [piece]`);
       if (cache.xp > 0) bouts.push(`${cache.xp} XP`);
       if (cache.objets.length) bouts.push(`${cache.objets.length} ${t(cache.objets.length > 1 ? "mine.objN" : "mine.obj1")}`);
     }

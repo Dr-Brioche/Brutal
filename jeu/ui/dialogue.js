@@ -13,7 +13,7 @@
 //                que de tout fermer. Sans lui, Échap ferme le dialogue (défaut).
 
 import { montrerInfobulle, suivreInfobulle, cacherInfobulle, montrerInfobulleEl } from "./infobulle.js";
-import { icone } from "./icones.js";
+import { icone, poserTexte } from "./icones.js";
 import { itemDef, couleurRarete } from "../data/items.js";
 import { confirmationActive } from "./confirmation.js";
 import { t } from "../systems/langue.js";
@@ -113,7 +113,7 @@ export function ouvrirDialogue(dialogue, surFin) {
   }
 
   function rendre() {
-    elTexte.textContent = pages.length ? pages[Math.min(page, pages.length - 1)] : "";
+    poserTexte(elTexte, pages.length ? pages[Math.min(page, pages.length - 1)] : "");
     elChoix.replaceChildren();
     if (!enChoix) {
       elAide.textContent = t("dialogue.continuer");
@@ -162,7 +162,14 @@ export function ouvrirDialogue(dialogue, surFin) {
         txt.textContent = c.texte;
         el.append(marque, ic, txt);
       } else {
-        el.textContent = fleche + c.texte;
+        // Le texte d'une option passe par `enrichir` : il peut donc porter une
+        // icône dessinée ([ico:or]) ou la pièce ([piece]) au milieu de sa phrase,
+        // au lieu d'un emoji. Les valeurs insérées sont échappées au passage.
+        const marque = document.createElement("span");
+        marque.textContent = fleche;
+        const txt = document.createElement("span");
+        poserTexte(txt, c.texte);
+        el.append(marque, txt);
       }
       el.addEventListener("click", () => {
         if (c.confirmClic) {

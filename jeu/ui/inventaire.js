@@ -17,6 +17,7 @@
 // X pour le menu Equip/Discard, Échap pour reposer l'objet tenu.
 
 import { itemDef, couleurRarete, prixVente, SLOT_PAR_CATEGORIE } from "../data/items.js";
+import { poserTexte } from "./icones.js";
 import { t } from "../systems/langue.js";
 
 // Un objet est-il équipable ? (sa catégorie va sur un slot). Les trésors et les
@@ -415,7 +416,7 @@ export function installerInventaire({ inventaire, heros, surChangement, surFerme
     elMenu.replaceChildren(...actions.map((a, i) => {
       const b = document.createElement("button");
       b.className = "inv-menu-btn" + (a.danger ? " inv-menu-danger" : "");
-      b.textContent = a.label;
+      poserTexte(b, a.label);   // le libellé peut porter [ico:…] / [piece]
       b.addEventListener("click", () => { fermerContexte(); a.fn(); });
       b.addEventListener("mouseenter", () => { menuSel = i; surlignerMenu(); });
       return b;
@@ -640,7 +641,7 @@ export function installerInventaire({ inventaire, heros, surChangement, surFerme
     }
     if (slot === "sac2" && !(heros?.talents?.sacBonus ?? 0)) {
       cell.classList.add("bloque");
-      cell.textContent = "🔒";
+      poserTexte(cell, "[ico:cadenas]");
       return cell;
     }
     const id = inventaire.slots[slot];

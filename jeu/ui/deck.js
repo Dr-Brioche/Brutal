@@ -6,6 +6,7 @@
 //    Modifier la sélection n'est possible qu'en ville.
 
 import { composerDeck } from "../systems/combat.js";
+import { poserTexte } from "./icones.js";
 import { cartesEquipees, slotsOccupes } from "../systems/inventaire.js";
 import { CARTES } from "../data/cartes.js";
 import { garnirCarte } from "./carte.js";
@@ -166,7 +167,7 @@ export function installerDeck({ inventaire, heros, maitrise, estEnVille, surFerm
   function rendreMaitrise() {
     cartesNav = []; // reconstruit plus bas si des cartes sont affichées
     const debloque = (heros?.talents?.maitrise1 || 0) > 0;
-    ongletMaitrise.textContent = debloque ? t("deck.maitrise") : t("deck.maitriseVerrou");
+    poserTexte(ongletMaitrise, debloque ? t("deck.maitrise") : t("deck.maitriseVerrou"));
 
     if (!debloque) {
       elSlots.replaceChildren();

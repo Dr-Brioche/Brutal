@@ -71,7 +71,8 @@ export function installerCoffre() {
     const ok = depuis === "sac"
       ? transfererObjet(inv, cof, objet)
       : transfererObjet(cof, inv, objet);
-    if (!ok) { montrerToast(depuis === "sac" ? "📦 Chest is full." : "🎒 Bag is full."); return; }
+    // ⚠ Ces deux messages étaient écrits EN DUR, en anglais, avec un emoji.
+    if (!ok) { montrerToast(t(depuis === "sac" ? "coffre.coffrePlein" : "coffre.sacPlein")); return; }
     cacherInfobulle();
     if (surChangement) surChangement();
     rendre();
