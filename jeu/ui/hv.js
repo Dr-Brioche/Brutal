@@ -444,7 +444,7 @@ function rendreVente() {
       const l = document.createElement("div");
       l.className = "hv-vente-item" + (i === venteSel ? " sel" : "");
       l.innerHTML = `<span></span><span style="color:#8fa0c8">${t("hv.valeur")} ${valeurReelle(o.id, o.qualite)} <span class="icone-piece"></span></span>`;
-      l.children[0].textContent = d.nom + (q ? ` · ⚒ ${q.nom}` : "");
+      poserTexte(l.children[0], d.nom + (q ? ` · [ico:enclume] ${q.nom}` : ""));
       l.children[0].style.color = couleurRarete(o.id);
       l.addEventListener("click", () => { venteSel = i; choisirObjetVente(); });
       elVenteListe.appendChild(l);

@@ -1782,7 +1782,7 @@ export async function demarrerJeu(donneesInitiales = null) {
           .join("") + `</div>`;
       }
     }
-    hudInfo.innerHTML = html;
+    poserHtml(hudInfo, html);   // [ico:…] / [piece] → vrais dessins
     // (Re)brancher le bouton de repli après reconstruction du HTML.
     const toggle = hudInfo.querySelector("#hud-min-toggle");
     if (toggle) toggle.addEventListener("click", () => {

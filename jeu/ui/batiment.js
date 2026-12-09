@@ -15,7 +15,7 @@ import {
   tempsAvantVersement, collecterTresorerie, stockTotal,
 } from "../systems/batiments.js";
 import { itemDef } from "../data/items.js";
-import { poserHtml, icone } from "./icones.js";
+import { poserHtml, poserTexte, icone } from "./icones.js";
 
 // Nom lisible d'une ressource ; « stock » (map) → « 3 Wood + 1 Dark Wood ».
 const resNom = (rid) => itemDef(rid)?.nom ?? rid;
@@ -206,7 +206,7 @@ function rafraichir() {
   const stockTxt = stockTexte(b.stock);
   const rien = b.tresorerie <= 0 && stockTotal(b) <= 0;
   btn.disabled = rien;
-  btn.textContent = rien
-    ? "💰 Nothing to collect yet"
-    : t("bat.collecter",{or: b.tresorerie, stock: stockTxt ? ` + ${stockTxt}` : ""});
+  poserTexte(btn, rien
+    ? t("bat.rienACollecter")        // ⚠ était écrit en dur, en anglais
+    : t("bat.collecter",{or: b.tresorerie, stock: stockTxt ? ` + ${stockTxt}` : ""}));
 }

@@ -483,13 +483,13 @@ function forger() {
   // 1) Le FEU doit être assez nourri pour la rareté (charbon/bois dans la case feu).
   const requis = feuRequis();
   if (feuCharge() < requis) {
-    afficherMessage(`🔥 Feu trop faible — il faut ${requis} charbon (le bois vaut ½ : 1 charbon = 2 bois).`);
+    afficherMessage(t("forge.feuFaible", { n: requis }));
     return;
   }
   // 2) Contrôle « sac plein » AVANT le mini-jeu : y aura-t-il la place pour l'objet
   // une fois ingrédients + carburant consommés ? Sinon on ne lance rien.
   if (!placePourFabrication(inv, recetteCourante.resultat, besoinCraft())) {
-    afficherMessage("🎒 Sac plein — fais de la place avant de forger (rien n'est consommé).");
+    afficherMessage(t("forge.sacPlein"));
     return;
   }
   lancerMiniJeu();

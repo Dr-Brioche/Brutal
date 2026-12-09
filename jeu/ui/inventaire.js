@@ -359,9 +359,7 @@ export function installerInventaire({ inventaire, heros, surChangement, surFerme
       const avant = new Set(inventaire.objets);
       const res = desequiper(inventaire, slotDepart);
       if (res !== true) {
-        montrerToast(res === "overflow"
-          ? "🎒 Empty the extra bag rows before removing this bag."
-          : "🎒 Bag is full — make some room before unequipping.");
+        montrerToast(t(res === "overflow" ? "inv.videRangsBonus" : "inv.sacPleinDesequipe"));
         annulerTenu();
         return;
       }
@@ -650,8 +648,7 @@ export function installerInventaire({ inventaire, heros, surChangement, surFerme
       const essayerDesequiper = (sl) => {
         const res = desequiper(inventaire, sl);
         if (res === true) { surChangement(); rendre(); }
-        else if (res === "overflow") montrerToast("🎒 Empty the extra bag rows before removing this bag.");
-        else montrerToast("🎒 Bag is full — make some room before unequipping.");
+        else montrerToast(t(res === "overflow" ? "inv.videRangsBonus" : "inv.sacPleinDesequipe"));
       };
       // CLIC ou GLISSER, sur le même bouton (29/07/2026) :
       //   • appuyer-relâcher sans bouger  → déséquiper (le geste d'avant) ;

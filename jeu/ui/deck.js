@@ -6,7 +6,7 @@
 //    Modifier la sélection n'est possible qu'en ville.
 
 import { composerDeck } from "../systems/combat.js";
-import { poserTexte } from "./icones.js";
+import { poserTexte, poserHtml } from "./icones.js";
 import { cartesEquipees, slotsOccupes } from "../systems/inventaire.js";
 import { CARTES } from "../data/cartes.js";
 import { garnirCarte } from "./carte.js";
@@ -184,7 +184,7 @@ export function installerDeck({ inventaire, heros, maitrise, estEnVille, surFerm
       const el = document.createElement("div");
       if (i >= nbSlots) {
         el.className = "maitrise-slot maitrise-slot--verrou";
-        el.innerHTML = '<span class="maitrise-slot-cadenas">🔒</span>';
+        poserHtml(el, '<span class="maitrise-slot-cadenas">[ico:cadenas]</span>');
         el.title = t("deck.debloquerHeritage");
         return el;
       }
@@ -255,7 +255,7 @@ export function installerDeck({ inventaire, heros, maitrise, estEnVille, surFerm
       if (!maitrisee) {
         const cadenas = document.createElement("span");
         cadenas.className = "maitrise-cadenas";
-        cadenas.textContent = "🔒";
+        poserTexte(cadenas, "[ico:cadenas]");
         cEl.append(cadenas);
       }
 
@@ -292,7 +292,8 @@ export function installerDeck({ inventaire, heros, maitrise, estEnVille, surFerm
     }
 
     // Rangement PAR TYPE de carte (attaque / défense / buff), chacun sa section.
-    const TITRES = { attaque: "⚔ Attack", defense: "🛡 Defense", buff: "✦ Buff" };
+    const TITRES = { attaque: t("deck.typeAttaque"), defense: t("deck.typeDefense"), buff: t("deck.typeBuff") };
+    const TITRE_AUTRE = t("deck.typeAutre");
     const ORDRE = ["attaque", "defense", "buff"];
     const parType = new Map();
     for (const id of idsConnus) {
@@ -308,7 +309,9 @@ export function installerDeck({ inventaire, heros, maitrise, estEnVille, surFerm
     for (const t of types) {
       const titre = document.createElement("div");
       titre.className = "maitrise-section-titre";
-      titre.textContent = TITRES[t] || "Other";
+      // ⚠ `t` est ici la BOUCLE (le type de carte), pas la fonction de
+      // traduction : les titres sont donc calculés plus haut, hors boucle.
+      poserTexte(titre, TITRES[t] || TITRE_AUTRE);
       const rangee = document.createElement("div");
       rangee.className = "maitrise-biblio-rangee";
       for (const id of parType.get(t).sort(parProgression)) {

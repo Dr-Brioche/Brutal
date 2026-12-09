@@ -8,6 +8,7 @@
 // (montrerInfobulleEl) — ce dernier sert à la navigation au CLAVIER.
 
 import { itemDef, couleurRarete, statsLisibles, categorieLisible, RARETES, setDeItem, texteBonusSet, comboArmeActif } from "../data/items.js";
+import { poserTexte } from "./icones.js";
 import { CARTES } from "../data/cartes.js";
 import { QUALITES, forceQualite } from "../data/recettes.js";
 import { cartesSuppleanceSlot } from "../systems/combat.js";
@@ -133,7 +134,7 @@ function construire(id, qualite = null) {
     const ql = document.createElement("div");
     ql.className = "inv-tip-rarete";
     ql.style.color = q.couleur;
-    ql.textContent = `⚒ ${q.nom}${force > 0 ? ` · +${force} Force` : ""}`;
+    poserTexte(ql, `[ico:enclume] ${q.nom}${force > 0 ? ` · +${force} Force` : ""}`);
     enfants.push(ql);
   }
   enfants.push(...lignes);

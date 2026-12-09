@@ -233,7 +233,7 @@ function rendre() {
   // La scène : le lot, le prix courant, le tenant, le marteau.
   const marteauTxt = etat.vendu ? t("ench.vendu") : etat.cranAnnonce === 2 ? t("ench.deuxFois") : etat.cranAnnonce === 1 ? t("ench.uneFois") : "";
   const pct = etat.vendu || entracte ? 0 : Math.min(1, etat.chrono / MARTEAU);
-  elScene.innerHTML =
+  poserHtml(elScene,
     `<div class="ench-lot">
       ${d.image
         ? `<img class="ench-lot-pastille ench-lot-pastille--img" id="ench-pastille" src="${d.image}">`
@@ -246,12 +246,12 @@ function rendre() {
     (entracte
       ? `<div class="ench-prix-bloc"><div class="ench-attente">${t("ench.prepareLot")}</div></div>`
       : `<div class="ench-prix-bloc">
-          <div class="ench-prix">${etat.prix} 🪙</div>
+          <div class="ench-prix">${etat.prix} [piece]</div>
           <div class="ench-tenant">${etat.tenant === "vous" ? t("ench.tonBid") : etat.tenant ? t("ench.detenuPar",{qui: etat.tenant}) : t("ench.prixDepart")}</div>
           <div class="ench-marteau"><div class="ench-marteau-fill" style="width:${Math.round(pct * 100)}%"></div>
             <span class="ench-marteau-txt">${marteauTxt}</span></div>
         </div>`) +
-    `<div class="ench-rivaux">${etat.rivaux.map((r) => `<span class="ench-rival${etat.tenant === r.nom ? " ench-rival--tenant" : ""}">${r.nom}</span>`).join("")}</div>`;
+    `<div class="ench-rivaux">${etat.rivaux.map((r) => `<span class="ench-rival${etat.tenant === r.nom ? " ench-rival--tenant" : ""}">${r.nom}</span>`).join("")}</div>`);
 
   // La bulle d'infos de l'objet (survol de la pastille) — on voit ce qu'on achète.
   const pastille = document.getElementById("ench-pastille");

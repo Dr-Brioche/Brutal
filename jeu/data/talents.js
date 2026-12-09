@@ -25,10 +25,12 @@
 // La `racine` est le TRONC commun (haut, centre) : point d'entrée des 3 branches.
 import { tr } from "../systems/langue.js";
 
+// ⚠ `icone` est un NOM D'ICÔNE (cf. jeu/ui/icones.js), jamais un emoji : un
+// emoji est dessiné par le système et change de forme d'une machine à l'autre.
 export const BRANCHES = {
-  forge:    { nom: "Forge",    cols: [0, 0], couleur: "#e0842a", icone: "⚒" },
-  combat:   { nom: "Combat",   cols: [1, 3], couleur: "#d0574a", icone: "⚔" },
-  commerce: { nom: "Commerce", cols: [4, 5], couleur: "#4a9d72", icone: "🪙" },
+  forge:    { nom: "Forge",    cols: [0, 0], couleur: "#e0842a", icone: "enclume" },
+  combat:   { nom: "Combat",   cols: [1, 3], couleur: "#d0574a", icone: "armes" },
+  commerce: { nom: "Commerce", cols: [4, 5], couleur: "#4a9d72", icone: "or" },
 };
 
 export const TALENTS = {

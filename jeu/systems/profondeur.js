@@ -99,10 +99,10 @@ export function bonusCombatRun(run) {
 export function resumeRun(run) {
   if (!run) return [];
   const out = [];
-  if (run.force) out.push({ icone: "💪", texte: `+${run.force}`, tip: t("run.force", { n: run.force }) });
-  if (run.celerite) out.push({ icone: "⚡", texte: `+${run.celerite}%`, tip: t("run.celerite", { n: run.celerite }) });
-  if (run.agilite) out.push({ icone: "⚡", texte: `+${run.agilite}`, tip: t("run.agilite", { n: run.agilite }) });
-  if (run.armure) out.push({ icone: "🛡", texte: `+${run.armure}`, tip: t("run.armure", { n: run.armure }) });
-  if (run.gold) out.push({ icone: "🪙", texte: `+${run.gold}`, tip: t("run.gold", { n: run.gold }) });
+  if (run.force) out.push({ icone: "[ico:force]", texte: `+${run.force}`, tip: t("run.force", { n: run.force }) });
+  if (run.celerite) out.push({ icone: "[ico:eclair]", texte: `+${run.celerite}%`, tip: t("run.celerite", { n: run.celerite }) });
+  if (run.agilite) out.push({ icone: "[ico:eclair]", texte: `+${run.agilite}`, tip: t("run.agilite", { n: run.agilite }) });
+  if (run.armure) out.push({ icone: "[ico:armures]", texte: `+${run.armure}`, tip: t("run.armure", { n: run.armure }) });
+  if (run.gold) out.push({ icone: "[piece]", texte: `+${run.gold}`, tip: t("run.gold", { n: run.gold }) });
   return out;
 }
