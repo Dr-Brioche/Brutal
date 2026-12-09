@@ -1475,6 +1475,19 @@ complet dans **`docs/craft.md`** ; résumé :
   place — il faut aller voir. Et aucun des nouveaux n'a d'**animation d'attente**
   (l'ancienne planche avait un lancer de pièce) : ils sont parfaitement immobiles
   tant qu'un GIF d'attente n'est pas fourni.
+- **Les gardes de la porte** (décembre) : deux sentinelles en cotte de mailles,
+  heaume, hache et écu aux marteaux croisés, plantées de part et d'autre de la
+  **sortie est** de la ville — une au-dessus, une en dessous, la rangée du
+  passage laissée libre. Au repos elles regardent **vers la place**, pas vers le
+  mur : un garde surveille sa ville. Elles **ne parlent pas** (pas d'invite
+  « [Space] Talk ») mais obéissent au reste de la règle des PNJ : elles tournent
+  la tête quand on se colle à elles, et on ne les traverse pas. Elles donnent une
+  **porte gardée** plutôt qu'un trou dans un mur — la ville a l'air tenue.
+- **Le nom qui flotte au-dessus de la tête est TRADUIT** (`systems/i18n_donnees.js`,
+  clé `pnj.<id>`). La plupart des PNJ portent un **nom propre** (Renaud,
+  Grimbrück, Ferran…) qui n'a besoin d'aucune clé. Mais un « Garde » ou un
+  « Maître d'arène » sont des noms **communs** : sans clé, ils restaient en
+  anglais au-dessus de la tête en pleine partie française.
 - **PNJ réactifs et solides** (règle absolue) : un PNJ **se tourne vers le héros**
   dans les 4 sens (face/dos/profils, selon d'où on vient) **dès qu'on se colle à
   lui**, sans attendre qu'on lui parle — et bien sûr pendant tout le dialogue.

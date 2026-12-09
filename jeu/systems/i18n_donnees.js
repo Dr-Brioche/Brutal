@@ -19,6 +19,7 @@ import { CARTES } from "../data/cartes.js";
 import { TALENTS, BRANCHES } from "../data/talents.js";
 import { QUALITES } from "../data/recettes.js";
 import { BATIMENTS } from "./batiments.js";
+import { PNJ_TOUS } from "../data/pnj.js";
 import { tr, surChangementLangue } from "./langue.js";
 
 // Réécrit `nom` (et `description` si présente) d'un objet depuis la clé `prefixe.id`.
@@ -52,6 +53,13 @@ function traduireEntree(obj, prefixe, id) {
 }
 
 export function appliquerLangueDonnees() {
+  // PNJ : le nom qui flotte au-dessus de la tête quand on est à portée. La
+  // plupart sont des NOMS PROPRES (Renaud, Grimbrück…) et n'ont donc pas de clé —
+  // `tr` retombe alors sur l'original, c'est voulu. Mais un « Guard » ou un
+  // « Arena Master » sont des noms COMMUNS : sans ça, ils restaient en anglais
+  // au-dessus de la tête en pleine partie française.
+  for (const m of PNJ_TOUS) traduireEntree(m, "pnj", m.id);
+
   // SETS d'armure : leur NOM et le texte de CHACUN de leurs bonus (un set peut en
   // cumuler plusieurs, cf. bonusSet). Ils n'étaient pas traduits du tout : en
   // français, l'infobulle d'une pièce annonçait encore son bonus en anglais.

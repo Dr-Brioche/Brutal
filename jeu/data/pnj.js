@@ -209,6 +209,21 @@ export const FORGERON = {
   regardRepos: "haut",
 };
 
+// LES GARDES DE LA PORTE : deux soldats plantés de part et d'autre de la sortie
+// est de la ville (cotte de mailles, heaume, hache et écu aux marteaux croisés).
+// Ils ne parlent pas — ce sont des SENTINELLES : ils tiennent le poste, ils sont
+// solides, et ils tournent la tête quand on se colle à eux comme tout PNJ. Au
+// repos ils regardent vers la GAUCHE, c'est-à-dire vers la place : un garde de
+// porte surveille sa ville, pas le mur dans son dos. Un seul modèle pour les
+// deux : c'est la même tenue réglementaire, et rien ne distingue deux factionnaires.
+export const GARDE = {
+  id: "garde",
+  nom: "Guard",
+  planche: "images/pnj/garde.png",
+  sprite: SPRITE_TOUR_4,
+  regardRepos: "gauche",
+};
+
 // TOUS LES PNJ, en une liste. Le préchargement des planches s'en sert
 // (principal.js) : avant, il citait les PNJ un par un et en oubliait quatre —
 // ça ne se voyait pas tant qu'ils partageaient la planche du marchand, mais le
@@ -216,4 +231,4 @@ export const FORGERON = {
 // est devenu INVISIBLE, sans la moindre erreur. Un PNJ ajouté ici est chargé,
 // point. Ne pas l'oublier en créant un nouveau PNJ.
 export const PNJ_TOUS = [FANATIQUE, MARCHAND, COURTIER, COMMISSAIRE, BANQUIER,
-                         MAITRE_ARENE, FORGERON];
+                         MAITRE_ARENE, FORGERON, GARDE];

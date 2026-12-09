@@ -42,7 +42,7 @@ import { demarrerCombat } from "./ui/combat.js";
 import { ENNEMIS, tirerButin, composerGroupe, ennemiParId, filtrerNiveau } from "./data/ennemis.js";
 import { fondCombat, prechargerFonds } from "./data/fonds.js";
 import { musiqueCombat, prechargerMusiquesCombat } from "./data/musiques.js";
-import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE,
+import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE, GARDE,
          PNJ_TOUS } from "./data/pnj.js";
 import { installerForge, ouvrirForge, forgeActive } from "./ui/forge.js";
 import { installerHV, ouvrirHV, hvActive, phraseCourtier } from "./ui/hv.js";
@@ -329,6 +329,45 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMin: 21 * TUILE - 36,
     xMax: 21 * TUILE - 36,
   });
+  // LES DEUX GARDES DE LA PORTE. La sortie est de la ville est en (42, 13) ;
+  // ils encadrent le passage, un au-dessus et un en dessous, sur la même colonne
+  // que la porte, et laissent la rangée 13 entièrement libre : on passe tout
+  // droit entre eux.
+  // ⚠ LE `y` EST DÉCALÉ D'UNE RANGÉE, comme pour tous les PNJ : la formule
+  // `ligne * TUILE - 72` pose les pieds sur le BAS de la rangée précédente. Un
+  // garde écrit en `ligne 14` se tient donc en rangée 13 — c'est-à-dire PILE
+  // DEVANT LA PORTE, qu'il cache. D'où 13 et 15 ici, pour occuper 12 et 14.
+  // Au repos ils regardent vers la place (`regardRepos: "gauche"` sur le modèle).
+  // Ils ne parlent pas : ils ne sont donc PAS dans la liste de l'invite
+  // « [Space] Talk » ni dans l'aiguillage d'Action — mais ils tournent la tête
+  // quand on se colle à eux, comme tout PNJ, et ils sont solides.
+  const gardeHaut = creerPnj({
+    modele: GARDE,
+    planche: planches.get(GARDE.planche),
+    x: 42 * TUILE - 36,
+    y: 13 * TUILE - 72,
+    xMin: 42 * TUILE - 36,
+    xMax: 42 * TUILE - 36,
+  });
+  const gardeBas = creerPnj({
+    modele: GARDE,
+    planche: planches.get(GARDE.planche),
+    x: 42 * TUILE - 36,
+    y: 15 * TUILE - 72,
+    xMin: 42 * TUILE - 36,
+    xMax: 42 * TUILE - 36,
+  });
+
+  // TOUS LES PNJ DE LA VILLE, en une liste. Elle sert aux quatre traitements
+  // qui doivent TOUS les voir : la mise à jour, le dessin, les obstacles et le
+  // préchargement (celui-là via PNJ_TOUS, dans data/pnj.js). Avant, chacun de
+  // ces endroits les citait un par un — et en oubliait. C'est comme ça que le
+  // maître d'arène est devenu invisible le 09/12. Un PNJ ajouté ici est vu
+  // partout. Ce qui reste nominatif, et doit le rester, c'est ce qui dépend du
+  // PNJ : l'invite « parler » et l'aiguillage d'Action.
+  const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
+                     banquier, maitreArene, gardeHaut, gardeBas];
+
   // FONTAINE (build de TEST) : près de la porte de sortie. On lui parle
   // pour gagner 1 niveau d'un coup → tester l'arbre de talents sans farmer.
   const fontaine = {
@@ -376,8 +415,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       return { x: p.x + s.caseL / 2 - 16, y: p.y + s.caseH - 26, w: 32, h: 18 };
     };
     return [
-      ...[fanatique, marchand, forgeron, courtier, commissaire, banquier, maitreArene]
-        .filter((p) => p !== sauf).map(boitePnj),
+      ...pnjsVille.filter((p) => p !== sauf).map(boitePnj),
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },
       // Le coffre : caisse solide au sol, on ne la traverse pas.
       { x: coffreObjet.cx - 18, y: coffreObjet.solY - 18, w: 36, h: 20 },
@@ -2456,13 +2494,11 @@ export async function demarrerJeu(donneesInitiales = null) {
         declencherRencontre();
       }
       if (zoneActuelle === "city") {
-        mettreAJourPnj(fanatique, dt, heros, terrainLibrePourMoine);
-        mettreAJourPnj(marchand, dt, heros);
-        mettreAJourPnj(forgeron, dt, heros);
-        mettreAJourPnj(courtier, dt, heros);
-        mettreAJourPnj(commissaire, dt, heros);
-        mettreAJourPnj(banquier, dt, heros);
-        mettreAJourPnj(maitreArene, dt, heros);
+        // Seul le moine erre : les autres sont plantés, d'où le terrain en plus
+        // pour lui seul.
+        for (const p of pnjsVille) {
+          mettreAJourPnj(p, dt, heros, p === fanatique ? terrainLibrePourMoine : null);
+        }
         fontaine.t += dt;
         fontaine.proche =
           Math.abs((heros.x + 32) - fontaine.cx) < 46 &&
@@ -2533,13 +2569,7 @@ export async function demarrerJeu(donneesInitiales = null) {
           { pieds: panneauTannerie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauTannerie, "tannerie", "TANNERY") },
           { pieds: fontaine.solY, dessiner: () => dessinerFontaine(ctx, fontaine) },
           { pieds: coffreObjet.solY, dessiner: () => dessinerCoffre(ctx, coffreObjet) },
-          { pieds: piedsPnj(fanatique), dessiner: () => dessinerPnj(ctx, fanatique) },
-          { pieds: piedsPnj(marchand), dessiner: () => dessinerPnj(ctx, marchand) },
-          { pieds: piedsPnj(forgeron), dessiner: () => dessinerPnj(ctx, forgeron) },
-          { pieds: piedsPnj(courtier), dessiner: () => dessinerPnj(ctx, courtier) },
-          { pieds: piedsPnj(commissaire), dessiner: () => dessinerPnj(ctx, commissaire) },
-          { pieds: piedsPnj(banquier), dessiner: () => dessinerPnj(ctx, banquier) },
-          { pieds: piedsPnj(maitreArene), dessiner: () => dessinerPnj(ctx, maitreArene) },
+          ...pnjsVille.map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
           { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];
         acteurs.sort((a, b) => a.pieds - b.pieds);
