@@ -550,6 +550,58 @@ export const TEXTES = {
   // Noms FLOTTANTS au-dessus de la tête (cf. systems/i18n_donnees.js). Seuls les
   // noms COMMUNS ont besoin d'une clé : les noms propres restent tels quels.
   "pnj.garde":         { fr: "Garde de Brütàl", en: "Guard of Brütàl" },
+
+  // ── LE CLOCHARD ───────────────────────────────────────────────────────────
+  // Un vieux mendiant assis contre le mur ouest. Il bavarde, il mendie trois
+  // fois de plus en plus cher, et finit par rendre un parchemin rare.
+  // (Les dialogues de PNJ vivent avec les autres clés `pnj.*` de ce fichier,
+  // par cohérence avec Luc, Ferran, Magnar et Grimbrück.)
+  "pnj.clochard":      { fr: "Mendiant", en: "Beggar" },
+  "pnj.clochard.nom":  { fr: "Vieux mendiant", en: "Old Beggar" },
+  // Ses répliques ordinaires, tirées au hasard.
+  "pnj.clochard.bla1": { fr: "“Pousse-toi de ma lumière, gamin. Enfin… de mon ombre.”",
+                         en: "\u201COut of my light, lad. Well\u2026 out of my shade.\u201D" },
+  "pnj.clochard.bla2": { fr: "“J'ai connu Brütàl avant les enchères, avant la banque. C'était mieux. C'était pire aussi.”",
+                         en: "\u201CI knew Br\u00fct\u00e0l before the auctions, before the bank. It was better. It was worse too.\u201D" },
+  "pnj.clochard.bla3": { fr: "“Le mur est froid, mais lui, au moins, il ne ment pas.”",
+                         en: "\u201CThe wall is cold \u2014 but the wall never lies.\u201D" },
+  "pnj.clochard.bla4": { fr: "“Descends si ça te chante. Moi, de la pierre, j'en ai assez mangé.”",
+                         en: "\u201CGo down if it pleases you. Me, I\u2019ve eaten enough stone for one life.\u201D" },
+  // Quand on insiste vraiment trop (cf. ZOGZOG dans principal.js).
+  "pnj.clochard.zogzog": { fr: "“Tu attends que je dise « ZogZog » ? Je ne dirai pas « ZogZog ». "
+                               + "J'ai une dignité, moi. … ZogZog.”",
+                           en: "\u201CAre you waiting for me to say \u2018ZogZog\u2019? I will not say \u2018ZogZog\u2019. "
+                               + "I have my dignity. \u2026 ZogZog.\u201D" },
+  // Les trois demandes.
+  "pnj.clochard.dem1": { fr: "“Dis… t'aurais pas dix pièces pour un vieux ? Dix. Pas onze. Je ne suis pas gourmand.”",
+                         en: "\u201CSay\u2026 you wouldn\u2019t have ten coins for an old dwarf? Ten. Not eleven. I\u2019m not greedy.\u201D" },
+  "pnj.clochard.dem2": { fr: "“Te revoilà. Écoute… cette fois il m'en faudrait cent. Ne fais pas cette tête : j'ai mes raisons.”",
+                         en: "\u201CYou again. Listen\u2026 this time I\u2019d need a hundred. Don\u2019t pull that face \u2014 I have my reasons.\u201D" },
+  "pnj.clochard.dem3": { fr: "“Assieds-toi. J'ai quelque chose. Un vieux parchemin — une recette, une vraie. "
+                             + "Elle vaut mille pièces. Pour toi : mille pièces.”",
+                         en: "\u201CSit down. I have something. An old scroll \u2014 a recipe, a real one. "
+                             + "It is worth a thousand coins. For you: a thousand coins.\u201D" },
+  "pnj.clochard.oui":  { fr: "Tiens, prends — {prix} [piece]", en: "Here, take it \u2014 {prix} [piece]" },
+  "pnj.clochard.non":  { fr: "Non.", en: "No." },
+  // Ses remerciements, un par palier.
+  "pnj.clochard.merci1": { fr: "“Hé. Merci, gamin. Toi tu oublieras. Moi non.”",
+                           en: "\u201CHey. Thanks, lad. You\u2019ll forget this. I won\u2019t.\u201D" },
+  "pnj.clochard.merci2": { fr: "“Cent pièces. Personne ne m'a donné cent pièces depuis… non. Personne ne m'en a jamais donné cent.”",
+                           en: "\u201CA hundred coins. Nobody has given me a hundred coins since\u2026 no. Nobody ever has.\u201D" },
+  "pnj.clochard.merci3": { fr: "“Voilà. Elle est à toi. Je t'avais dit que j'avais mes raisons.”",
+                           en: "\u201CThere. It\u2019s yours. I told you I had my reasons.\u201D" },
+  // Et quand on refuse : il ronchonne, mais la demande reste posée.
+  "pnj.clochard.rale1": { fr: "“Mouais. C'est ça. Va-t'en.”", en: "\u201CMm. Right. Off you go.\u201D" },
+  "pnj.clochard.rale2": { fr: "“Pas grave. Le mur, lui, ne me demande rien.”",
+                          en: "\u201CNo matter. The wall never asks me for anything.\u201D" },
+  "pnj.clochard.rale3": { fr: "“Bien sûr. Tout le monde a mieux à faire.”",
+                          en: "\u201COf course. Everyone\u2019s got better things to do.\u201D" },
+  "pnj.clochard.pasAssez": { fr: "“Tu n'as même pas ça. On est deux, alors.”",
+                             en: "\u201CYou don\u2019t even have that. Makes two of us, then.\u201D" },
+  "pnj.clochard.sacPlein": { fr: "“Ton sac déborde. Reviens avec de la place : je ne vais nulle part.”",
+                             en: "\u201CYour bag is bursting. Come back with room \u2014 I\u2019m not going anywhere.\u201D" },
+  "pnj.clochard.msgDon": { fr: "{prix} [piece] au vieux mendiant.", en: "{prix} [piece] to the old beggar." },
+  "pnj.clochard.msgParchemin": { fr: "Le vieux mendiant te remet {nom}.", en: "The old beggar hands you {nom}." },
   // LES GARDES DE LA PORTE. Quatre répliques tirées au hasard (les deux gardes
   // puisent dans le même sac : c'est la même consigne, le même ennui). À la
   // ONZIÈME conversation, celui qu'on embête craque et sort `blague`.

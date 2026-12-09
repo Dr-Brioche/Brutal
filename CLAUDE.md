@@ -150,6 +150,10 @@ GOD MODE, objets gratuits chez le marchand, chemin vers le Maître d'arène.
      boucle). *(Avant décembre, il ne se tournait qu'à l'ouverture du dialogue ;
      changé sur décision de Brioche — des PNJ qui ignorent un héros collé à eux
      faisaient décor, pas ville.)*
+     **UNE SEULE EXCEPTION, et elle doit rester rare : `regardFixe`** sur le
+     modèle. Un PNJ **assis** ne pivote pas sur lui-même — personne ne fait
+     volte-face en tailleur. Le clochard garde donc le regard de `regardRepos`
+     quoi qu'il arrive ; il reste solide et on lui parle normalement.
      Sa planche fournit donc 4 frames « debout » de regard, déclarées dans
      `sprite.regard` (`jeu/data/pnj.js`) ; l'import (`outils/importer_*.py`) découpe
      pour ça la ligne **face** (bas), **dos** (haut) et les deux **profils**

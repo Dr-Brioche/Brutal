@@ -245,6 +245,10 @@ export const CLOCHARD = {
   sprite: SPRITE_TOUR_4,
   regardRepos: "bas",
   regardFixe: true,
+  // Son ombre est plus LARGE et plus HAUTE que celle d'un PNJ debout : assis, ce
+  // n'est pas l'empreinte des pieds qui touche le sol mais tout le bas du corps.
+  // Avec l'ombre par défaut (étroite, sous les bottes), il avait l'air de léviter.
+  ombre: { largeur: 72, dy: -4 },
 };
 
 // TOUS LES PNJ, en une liste. Le préchargement des planches s'en sert

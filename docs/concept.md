@@ -1464,11 +1464,11 @@ complet dans **`docs/craft.md`** ; résumé :
 - **Les PNJ de métier, un par un** (décembre) : ils partageaient tous la même
   planche de nain marchand (avant, c'était un seul sprite **teinté** en bleu /
   pourpre / vert / violet — abandonné). Depuis, chacun reçoit la sienne à mesure
-  que Brioche les dessine : **Magnar** le commissaire-priseur (robe pourpre, col
-  d'hermine), le **maître d'arène** (pantalon rayé, lézard sur l'épaule),
+  que Brioche les dessine : **Magnar** le commissaire-priseur (robe verte à galons
+  d'or, barbe nouée, registre sous le bras), le **maître d'arène** (pantalon rayé, lézard sur l'épaule),
   **Grimbrück** le banquier (manteau grenat à galons d'or, sacoches à
-  parchemins). Restent sur la planche commune : **Renaud** le marchand et
-  **Baldrik** le courtier. Toutes suivent le même format — un tour sur soi-même
+  parchemins), le **clochard** (assis, loques et balluchon). Restent sur la
+  planche commune : **Renaud** le marchand et **Baldrik** le courtier. Toutes suivent le même format — un tour sur soi-même
   de 4 orientations en GIF 64×64, monté par `outils/importer_pnj.py`. ⚠ **Ce
   qu'on y perd en attendant** : le nom d'un PNJ ne s'affiche qu'**à portée de
   parole**, donc on ne distingue pas encore Renaud de Baldrik d'un bout de la
@@ -1493,6 +1493,25 @@ complet dans **`docs/craft.md`** ; résumé :
   conversation, son collègue n'a pas ouvert la bouche depuis le printemps et
   personne ne vient l'embêter, LUI. Le compteur est **commun aux deux** et vit le
   temps de la partie (il n'est pas sauvegardé : la blague se remérite).
+- **LE CLOCHARD** (décembre) : un vieux mendiant **assis** dans le coin
+  nord-ouest, le dos au mur. Il mendie **trois fois**, de plus en plus cher, et
+  chaque demande n'arrive qu'après des **jours de jeu** :
+  **10 pièces** tout de suite → **100** trois jours après le premier don →
+  **1 000** cinq jours après le deuxième, et là seulement il rend quelque chose :
+  un **parchemin de recette RARE** (la hache de guerre pour l'instant).
+  Refuser ne ferme rien : il ronchonne, la demande reste posée, on peut revenir
+  payer. Entre deux demandes il sort une de ses **quatre répliques** ordinaires —
+  et si le joueur le **harcèle** (six d'affilée), il craque et dit enfin
+  « ZogZog ». *(Réglages : onglet « Général » de l'Excel.)*
+  **Pourquoi ce n'est pas une arnaque** : au total le joueur donne 1 110 pièces et
+  repart avec une recette rare, qui en vaut largement plus une fois forgée. Le
+  **Fou du roi** punit la crédulité, le **clochard récompense la constance** : les
+  deux racontent l'histoire inverse avec la même mécanique, et c'est voulu.
+  ⚠ **Deux exceptions à la règle des PNJ**, toutes deux assumées : il ne **pivote
+  jamais** vers le héros (`regardFixe` — un bonhomme assis en tailleur ne fait pas
+  volte-face), et il regarde **vers le bas**. Essayé de profil d'abord, adossé au
+  mur ouest : jambes tendues sur le côté et rien sous lui, il avait l'air de
+  **flotter**. De face, assis en tailleur, la pose se lit tout de suite.
 - **Le nom qui flotte au-dessus de la tête est TRADUIT** (`systems/i18n_donnees.js`,
   clé `pnj.<id>`). La plupart des PNJ portent un **nom propre** (Renaud,
   Grimbrück, Ferran…) qui n'a besoin d'aucune clé. Mais un « Garde » ou un
