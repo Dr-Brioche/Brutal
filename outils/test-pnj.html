@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  Juge la PLANCHE D'UN PNJ sans traverser la ville. Elle prend les PNJ tels que
+  le jeu les déclare (jeu/data/pnj.js), les fabrique avec le VRAI creerPnj() et
+  les dessine avec le VRAI dessinerPnj() : ce qu'on voit ici est ce que la ville
+  montre, ombre comprise.
+
+  POURQUOI ELLE EXISTE. Un PNJ ne se tourne vers le héros que quand on est COLLÉ
+  à lui, et il choisit sa direction selon le plus grand écart (horizontal ou
+  vertical). En jeu, se placer EXACTEMENT à sa gauche pour vérifier son profil
+  gauche demande une dizaine d'essais de marche — trois sessions s'y sont usées.
+  Ici, le héros fictif est posé au pixel près aux quatre points cardinaux, et on
+  voit les quatre regards d'un coup.
+
+  CE QU'ELLE ATTRAPE :
+   · une planche montée dans le MAUVAIS ORDRE (le profil droit à la place du dos) ;
+   · le bug du 09/12/2026 : un `regard` qui demande une case 4 ou 6 sur une
+     planche qui n'en a que 4 → le navigateur ne dessine RIEN, sans erreur en
+     console, et il ne reste que l'ombre (visible ici d'un coup d'œil) ;
+   · une planche absente (404) : le cadre reste vide.
+
+  Ouvrir : outils/test-pnj.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des planches de PNJ</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  #barre { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
+           background: #1e1a14; border-bottom: 1px solid #3a3227; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 4px 8px; background: #2a241b; color: #e8e0cc;
+                   border: 1px solid #52463433; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; }
+  #etat { font-size: 12px; opacity: .8; margin-left: auto; font-family: ui-monospace, monospace; }
+  .grille { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; text-align: center; opacity: .85; margin-top: 4px;
+               font-family: ui-monospace, monospace; }
+  canvas { display: block; image-rendering: pixelated; background: #3b3630; border-radius: 6px; }
+  p.aide { margin: 0 16px 16px; font-size: 12px; opacity: .7; max-width: 80ch; line-height: 1.5; }
+</style>
+
+<div id="barre">
+  <label>PNJ <select id="sel-pnj"></select></label>
+  <label>Zoom
+    <select id="sel-zoom">
+      <option value="2">×2</option>
+      <option value="3" selected>×3</option>
+      <option value="4">×4</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="chk-repos"> montrer aussi la pose de repos</label>
+  <button id="go">Redessiner</button>
+  <span id="etat"></span>
+</div>
+
+<div class="grille" id="grille"></div>
+
+<p class="aide">
+  Chaque cadre pose un héros fictif d'un côté du PNJ et appelle
+  <code>regarderHeros()</code> : le PNJ doit regarder vers lui. Un cadre où il ne
+  reste que l'ombre = la planche n'a pas cette case (cf. le bug du 09/12/2026).
+  La « pose de repos » est ce qu'il montre quand personne ne l'aborde
+  (<code>regardRepos</code> dans <code>jeu/data/pnj.js</code> — le forgeron est de dos).
+</p>
+
+<script type="module">
+  import { creerPnj, regarderHeros, dessinerPnj } from "./jeu/entities/pnj.js";
+  import { PNJ_TOUS } from "./jeu/data/pnj.js";
+  import { chargerImage } from "./jeu/core/sprites.js";
+
+  const selPnj = document.getElementById("sel-pnj");
+  const selZoom = document.getElementById("sel-zoom");
+  const chkRepos = document.getElementById("chk-repos");
+  const grille = document.getElementById("grille");
+  const etat = document.getElementById("etat");
+
+  for (const m of PNJ_TOUS) {
+    const o = document.createElement("option");
+    o.value = m.id; o.textContent = `${m.nom} (${m.id})`;
+    selPnj.append(o);
+  }
+
+  // Où poser le héros fictif pour obtenir chaque regard. regarderHeros() compare
+  // |dx| et |dy| : on écarte donc FRANCHEMENT sur un seul axe, sans ambiguïté.
+  const COTES = [
+    { nom: "bas",    dx:   0, dy:  120, legende: "héros EN DESSOUS → de face" },
+    { nom: "gauche", dx: -160, dy:   0, legende: "héros À GAUCHE → profil gauche" },
+    { nom: "haut",   dx:   0, dy: -120, legende: "héros AU-DESSUS → de dos" },
+    { nom: "droite", dx:  160, dy:   0, legende: "héros À DROITE → profil droit" },
+  ];
+
+  async function dessiner() {
+    const modele = PNJ_TOUS.find((m) => m.id === selPnj.value);
+    const zoom = Number(selZoom.value);
+    const s = modele.sprite;
+    grille.innerHTML = "";
+
+    let planche = null, souci = "";
+    try { planche = await chargerImage(modele.planche); }
+    catch { souci = `planche introuvable : ${modele.planche}`; }
+
+    const cases = planche ? Math.floor(planche.width / s.caseL) : 0;
+    const demandees = Object.values(s.regard ?? {});
+    const horsPlanche = demandees.filter((i) => i >= cases);
+
+    const vues = [...COTES];
+    if (chkRepos.checked) vues.push({ nom: "repos", repos: true, legende: "personne à portée" });
+
+    for (const vue of vues) {
+      const pnj = creerPnj({ modele, planche, x: 0, y: 0, xMin: 0, xMax: 0 });
+      if (!vue.repos) {
+        // Le héros fictif : regarderHeros() ne lit que x et y.
+        regarderHeros(pnj, { x: s.caseL / 2 - 32 + vue.dx, y: s.caseH - 17 - 54 + vue.dy });
+      }
+      const c = document.createElement("canvas");
+      c.width = s.caseL * zoom; c.height = s.caseH * zoom;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.scale(zoom, zoom);
+      dessinerPnj(ctx, pnj);
+
+      const fig = document.createElement("figure");
+      const cap = document.createElement("figcaption");
+      cap.textContent = `${vue.nom} · ${vue.legende}`;
+      fig.append(c, cap);
+      grille.append(fig);
+    }
+
+    etat.textContent = souci || `${modele.planche} · ${cases} cases de ${s.caseL}×${s.caseH}`
+      + (horsPlanche.length ? ` · ⚠ regard hors planche : ${horsPlanche.join(", ")}` : "");
+    etat.style.color = (souci || horsPlanche.length) ? "#ff8a5b" : "";
+  }
+
+  selPnj.addEventListener("change", dessiner);
+  selZoom.addEventListener("change", dessiner);
+  chkRepos.addEventListener("change", dessiner);
+  document.getElementById("go").addEventListener("click", dessiner);
+  dessiner();
+
+  window.__dessinerPnj = dessiner;   // pour une capture automatisée
+</script>
