@@ -14,6 +14,7 @@
 // fermerHV() / hvActive() — plus phraseCourtier(marche) pour le dialogue.
 
 import { itemDef, couleurRarete, prixVente, RARETES } from "../data/items.js";
+import { poserTexte } from "./icones.js";
 import { QUALITES } from "../data/recettes.js";
 import {
   RESSOURCES_MARCHE, prixRessource, tendanceRessource, prixBaseRessource, variation30min,
@@ -125,7 +126,7 @@ function rangRarete(id) {
 // Message furtif dans la barre d'aide (« pas assez d'or », « sac plein »…).
 // `duree` plus longue pour un résumé à lire (ex. la plus-value d'une vente).
 function noter(txt, duree = 2000) {
-  elAide.textContent = txt;
+  poserTexte(elAide, txt);     // ces messages parlent d'or : [piece] doit s'y voir
   clearTimeout(aideTimer);
   aideTimer = setTimeout(() => { elAide.textContent = AIDE_DEFAUT(); }, duree);
 }

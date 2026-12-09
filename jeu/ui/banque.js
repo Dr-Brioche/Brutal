@@ -7,6 +7,7 @@
 // résume au joueur ce qui s'est passé pendant son absence.
 
 import { SOCIETES } from "../data/banque.js";
+import { poserHtml } from "./icones.js";
 import {
   resoudreJours, deposer, retirer, investir, desinvestir, valeurBanque,
 } from "../systems/banque.js";
@@ -98,10 +99,10 @@ export function installerBanque() {
     const c = document.createElement("div");
     c.className = "banque-carte banque-carte--soc risque-" + soc.risque;
     const val = Math.floor(banque.invest[soc.id] || 0);
-    c.innerHTML =
+    poserHtml(c,
       `<div class="banque-carte-titre">${soc.nom}</div>` +
       `<div class="banque-carte-sous">${tr("banque.sec." + soc.id, soc.secteur)} · <span class="banque-risque">${t("banque.risque",{etoiles: etoilesRisque(soc.risque)})}</span></div>` +
-      `<div class="banque-carte-valeur">${val > 0 ? t("banque.investi",{val: or(val)}) : t("banque.nonInvesti")}</div>`;
+      `<div class="banque-carte-valeur">${val > 0 ? t("banque.investi",{val: or(val)}) : t("banque.nonInvesti")}</div>`);
     const ino = document.createElement("div"); ino.className = "banque-op";
     ino.innerHTML = `<span class="banque-op-label">${t("banque.investir")}</span>`;
     ino.append(ligneMontants((m) => investir(banque, inv, soc.id, m === "all" ? inv.or : m), inv.or, t("banque.max")));
@@ -134,7 +135,7 @@ export function installerBanque() {
       }
     }
     const jrs = t("banque.resJours",{jours: resume.jours, s: resume.jours > 1 ? "s" : ""});
-    afficherMessage(`🏦 ${jrs}${bouts.length ? " · " + bouts.join(" · ") : ""}.`);
+    afficherMessage(`${jrs}${bouts.length ? " · " + bouts.join(" · ") : ""}.`);
   }
 
   function surClavier(e) {

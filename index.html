@@ -2196,6 +2196,10 @@
        elles prennent la couleur du texte autour et le même dessin partout. */
     .ico { width: 22px; height: 22px; display: block; }
     .dialogue-ico { display: inline-flex; vertical-align: -0.2em; margin-right: 0.5em; opacity: 0.9; }
+    /* Une icône POSÉE DANS UNE PHRASE (marqueur [ico:…] d'un message) : elle suit
+       la taille et la couleur du texte, comme le ferait un caractère. */
+    .ico-texte { display: inline-flex; vertical-align: -0.17em; }
+    .ico-texte .ico { width: 1.1em; height: 1.1em; }
     .dialogue-ico .ico { width: 1.15em; height: 1.15em; }
     .barre-lbl { font-size: 0.6rem; letter-spacing: 0.04em; color: #b9bec6; text-transform: uppercase; }
 

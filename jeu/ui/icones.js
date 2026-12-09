@@ -130,6 +130,94 @@ const TRACES = {
     <path d="M4.8 7v4.2c0 1.7 3.2 3 7.2 3s7.2-1.3 7.2-3V7"/>
     <path d="M4.8 11.2v4.2c0 1.7 3.2 3 7.2 3s7.2-1.3 7.2-3v-4.2"/>`,
 
+  // ---- Les lieux et les actions -------------------------------------------
+  // ENCLUME : la forge. Marteau et enclume valent mieux qu'une flamme — la forge
+  // de Brütàl se chauffe, mais c'est le MARTELAGE que le joueur y fait.
+  enclume: `
+    <path d="M3.5 8.5h11.5c2 0 2.6 2 5.5 2-1.2 2.4-3.6 3.5-6.5 3.5H9.5"/>
+    <path d="M3.5 8.5c0 2 1.3 3.8 3.2 4.6"/>
+    <path d="M9.5 14v2.5"/>
+    <path d="M6 21h7l-.8-4.5H6.8z"/>`,
+
+  // PIOCHE : le minage.
+  pioche: `
+    <path d="M5 20 14.5 10.5"/>
+    <path d="M4 10.5c3.4-3.6 9-4.6 13.4-2.4"/>
+    <path d="M9.5 4.5c4 .6 7.4 3.3 9 7"/>`,
+
+  // COFFRE : le rangement (coffre de ville, consignation, caches).
+  coffre: `
+    <path d="M3.5 9.5a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>
+    <path d="M3.5 11.5h17"/>
+    <path d="M10.5 11.5h3v3h-3z"/>`,
+
+  // BANQUE : une balance à deux plateaux. ⚠ Première version, un fronton à
+  // colonnes — c'est le pictogramme « banque » MODERNE, un temple grec qui n'a
+  // rien à faire dans une cité naine. La balance, elle, est le signe du
+  // changeur depuis toujours, et elle ne ressemble à aucune autre icône d'ici.
+  banque: `
+    <path d="M12 4.5v15"/>
+    <path d="M7 19.5h10"/>
+    <path d="M4.5 7.5h15"/>
+    <path d="M4.5 7.5 2 13.5h5z"/>
+    <path d="M19.5 7.5 17 13.5h5z"/>
+    <circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/>`,
+
+  // CLOCHE : l'appel des enchères du soir.
+  cloche: `
+    <path d="M6 17.5c0-5 .8-9.5 6-9.5s6 4.5 6 9.5z"/>
+    <path d="M4.5 17.5h15"/>
+    <path d="M10.5 20.5h3"/>
+    <circle cx="12" cy="5.8" r="1.6"/>`,
+
+  // TICKET : l'entrée de la salle des ventes.
+  ticket: `
+    <path d="M3.5 8.5h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/>
+    <path d="M9.5 8.5v10"/>`,
+
+  // GRAPHIQUE : le marché (hôtel des ventes, cours, tendances).
+  graphique: `
+    <path d="M3.5 19.5h17"/>
+    <path d="M4.5 16.5l4.5-5 3.5 3 6.5-7.5"/>
+    <path d="M14.5 7h4.5v4.5"/>`,
+
+  // GOUTTE : la fontaine.
+  goutte: `
+    <path d="M12 3.5c3.4 4 5.8 7 5.8 10a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6 5.8-10z"/>
+    <path d="M9.2 14.5a2.8 2.8 0 0 0 2.8 2.8"/>`,
+
+  // CADENAS : ce qui est verrouillé (talent pas encore débloqué).
+  cadenas: `
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/>
+    <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>
+    <circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/>`,
+
+  // SCIE : la scierie (bâtiment à revenus).
+  scie: `
+    <path d="M3.5 15.5 13 6l4.5 4.5L8 20z"/>
+    <path d="M13 6l3-2.5 5 5-2.5 3"/>
+    <path d="M3.5 15.5 2 20l4.5-1.5"/>`,
+
+  // BOTTE : la tannerie (bâtiment à revenus).
+  botte: `
+    <path d="M7 3.5h4.5v8.5c0 2 1 3 3 3.5l3.5 1.2c1.3.5 2 1.4 2 2.6v1.2H7z"/>
+    <path d="M7 16.5h4.5"/>
+    <path d="M7 20.5h13"/>`,
+
+  // MAISON : un bâtiment en général.
+  maison: `
+    <path d="M3.5 11 12 4l8.5 7"/>
+    <path d="M5.5 10v10h13V10"/>
+    <path d="M10 20.5v-6h4v6"/>`,
+
+  // SOLEIL / LUNE : la barre jour-nuit du HUD.
+  soleil: `
+    <circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4"/>
+    <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>`,
+  lune: `
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>`,
+
   // PARCHEMINS : un rouleau.
   parchemins: `
     <path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H9a2 2 0 0 1-2-2z"/>
@@ -148,6 +236,89 @@ export function icone(nom, classe = "") {
   return `<svg class="ico${classe ? " " + classe : ""}" viewBox="0 0 24 24" `
     + `fill="none" stroke="currentColor" stroke-width="1.6" `
     + `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trace}</svg>`;
+}
+
+// ── LES MESSAGES ──────────────────────────────────────────────────────────
+// Un message (toast, dialogue, confirmation) est du TEXTE BRUT : on ne peut pas
+// y glisser un élément. C'est pour ça que les messages gardaient des emoji alors
+// que le reste de l'interface n'en a plus. `enrichir` lève le blocage : elle
+// échappe le texte (donc un nom d'objet ne peut pas injecter de balise), puis ne
+// convertit QUE deux marqueurs :
+//
+//   [piece]     → la pièce d'or dessinée (la même que partout, cf. .icone-piece)
+//   [ico:sac]   → l'icône « sac », à la taille du texte autour
+//
+// Tout le reste est affiché tel quel. Les textes de data/textes.js peuvent donc
+// porter une icône sans qu'un seul caractère de style système traîne nulle part.
+const ECHAPPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+export function enrichir(texte) {
+  return marqueurs(String(texte).replace(/[&<>"']/g, (c) => ECHAPPES[c]));
+}
+
+// Les marqueurs SEULS, sans échapper. Pour un gabarit qui est DÉJÀ du HTML
+// (les fenêtres de la banque, des enchères, des bâtiments…) : l'échapper
+// afficherait ses propres balises en clair.
+export function marqueurs(html) {
+  return String(html)
+    .replace(/\[piece\]/g, '<span class="icone-piece"></span>')
+    .replace(/\[ico:([a-z]+)\]/g, (_, nom) => `<span class="ico-texte">${icone(nom)}</span>`);
+}
+
+// Pose un gabarit HTML en convertissant ses marqueurs. À utiliser à la place
+// d'un `innerHTML = …` dès que le gabarit peut contenir [piece] ou [ico:…].
+export function poserHtml(el, html) {
+  el.innerHTML = marqueurs(html);
+}
+
+// Pose un texte enrichi dans un élément. À utiliser partout où l'on posait
+// `textContent` sur un texte venu de data/textes.js.
+export function poserTexte(el, texte) {
+  el.innerHTML = enrichir(texte);
+}
+
+// ── LE CANVAS ─────────────────────────────────────────────────────────────
+// Le combat et le HUD dessinent leurs icônes AU CANVAS : pas de HTML, donc pas
+// de `<svg>`. On retrace donc les mêmes chemins avec Path2D — une seule
+// définition d'icône sert les deux mondes.
+// ⚠ Seuls `<path d="…">` et `<circle>` sont repris ; un `<rect transform=…>`
+// (l'éventail de cartes) ne l'est pas, il n'en existe pas sur canvas.
+const CHEMINS = new Map();   // nom → { traits: [Path2D], pleins: [Path2D] }
+
+function chemins(nom) {
+  if (CHEMINS.has(nom)) return CHEMINS.get(nom);
+  const svg = TRACES[nom] ?? "";
+  const traits = [], pleins = [];
+  for (const m of svg.matchAll(/<path d="([^"]+)"([^>]*)\/>/g)) {
+    (/fill="currentColor"/.test(m[2]) ? pleins : traits).push(new Path2D(m[1]));
+  }
+  for (const m of svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"([^>]*)\/>/g)) {
+    const c = new Path2D();
+    c.arc(Number(m[1]), Number(m[2]), Number(m[3]), 0, Math.PI * 2);
+    (/fill="currentColor"/.test(m[4]) ? pleins : traits).push(c);
+  }
+  const r = { traits, pleins };
+  CHEMINS.set(nom, r);
+  return r;
+}
+
+// Dessine une icône sur un canvas : son COIN HAUT-GAUCHE en (x, y), dans un
+// carré de `taille` pixels. L'épaisseur du trait suit la taille, comme en HTML.
+export function dessinerIcone(ctx, nom, x, y, taille, couleur) {
+  const c = chemins(nom);
+  if (!c.traits.length && !c.pleins.length) return;
+  const k = taille / 24;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  ctx.strokeStyle = couleur;
+  ctx.fillStyle = couleur;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const p of c.pleins) ctx.fill(p);
+  for (const p of c.traits) ctx.stroke(p);
+  ctx.restore();
 }
 
 // Remplit tous les `<… data-icone="nom">` d'un morceau de page. À rappeler sur

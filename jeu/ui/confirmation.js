@@ -12,6 +12,7 @@
 // marchand) d'ignorer le clavier / la souris pendant qu'une confirmation est là.
 
 import { t } from "../systems/langue.js";
+import { poserTexte } from "./icones.js";
 
 let actif = false;
 export function confirmationActive() { return actif; }
@@ -36,7 +37,7 @@ export function demanderConfirmation(
   const btnNon = document.getElementById("confirm-non");
 
   elTitre.textContent = titre ?? t("confirm.sur");
-  elMsg.textContent = message ?? "";
+  poserTexte(elMsg, message ?? "");   // [piece] / [ico:…] → vraies icônes
   btnOui.textContent = texteOui ?? t("confirm.oui");
   btnNon.textContent = texteNon ?? t("confirm.non");
   btnOui.classList.toggle("confirm-danger", !!danger);

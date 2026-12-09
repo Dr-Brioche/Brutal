@@ -15,6 +15,7 @@ import {
   tempsAvantVersement, collecterTresorerie, stockTotal,
 } from "../systems/batiments.js";
 import { itemDef } from "../data/items.js";
+import { poserHtml, icone } from "./icones.js";
 
 // Nom lisible d'une ressource ; « stock » (map) → « 3 Wood + 1 Dark Wood ».
 const resNom = (rid) => itemDef(rid)?.nom ?? rid;
@@ -131,31 +132,31 @@ function rafraichir() {
 
   if (mode !== modeAffiche) {
     modeAffiche = mode;
-    elTitre.textContent = `${def.icone ?? "🏠"} ${def.nom}`;
+    poserHtml(elTitre, `${icone(def.icone ?? "maison", "ico-titre")} ${def.nom}`);
     elSous.textContent = def.description ?? "";
     if (mode === "vente") {
       const raresTexte = rares.map((d) => t("bat.pourcentRes",{pct: Math.round(d.chance * 100), res: resNom(d.id)})).join(", ");
-      elLignes.innerHTML =
-        ligne(t("bat.prixUnique"), `<b class="bat-or">${def.prix} 🪙</b>`) +
+      poserHtml(elLignes,
+        ligne(t("bat.prixUnique"), `<b class="bat-or">${def.prix} [piece]</b>`) +
         ligne(t("bat.tonOr"), `<span id="bat-v-or"></span>`) +
         ligne(t("bat.revenu"), t("bat.revenuVal",{revenu: def.revenu, plus: base ? t("bat.etBase",{n: base.parVersement, res: baseNom}) : ""})) +
         (raresTexte ? ligne(t("bat.raresTrouvailles"), t("bat.raresVal",{txt: raresTexte})) : "") +
         ligne(t("bat.tresorCap"), t("bat.tresorCapVal",{max: def.tresorerieMax, h: Math.round(def.tresorerieMax / def.revenu)})) +
-        `<div class="bat-note">${t("bat.noteVente")}</div>`;
-      elBoutons.innerHTML =
+        `<div class="bat-note">${t("bat.noteVente")}</div>`);
+      poserHtml(elBoutons,
         `<button class="bat-btn bat-btn--or" id="bat-acheter">${t("bat.acheter",{prix: def.prix})}</button>` +
-        `<button class="bat-btn bat-btn--gris" id="bat-quitter">${t("bat.quitter")}</button>`;
+        `<button class="bat-btn bat-btn--gris" id="bat-quitter">${t("bat.quitter")}</button>`);
       document.getElementById("bat-acheter").addEventListener("click", acheter);
     } else {
-      elLignes.innerHTML =
+      poserHtml(elLignes,
         ligne(t("bat.tresorerie"), jauge("bat-j-treso", "bat-jauge--or")) +
         ligne(t("bat.prochainVersement"), `<span id="bat-v-prochain"></span>`) +
         ligne("", jauge("bat-j-prochain")) +
         (def.bonus ? ligne(t("bat.materielStocke"), `<span id="bat-v-stock"></span>`) : "") +
-        `<div class="bat-note">${t("bat.notePossede")}</div>`;
-      elBoutons.innerHTML =
+        `<div class="bat-note">${t("bat.notePossede")}</div>`);
+      poserHtml(elBoutons,
         `<button class="bat-btn bat-btn--or" id="bat-collecter"></button>` +
-        `<button class="bat-btn bat-btn--gris" id="bat-quitter">${t("bat.fermer")}</button>`;
+        `<button class="bat-btn bat-btn--gris" id="bat-quitter">${t("bat.fermer")}</button>`);
       document.getElementById("bat-collecter").addEventListener("click", collecter);
     }
     document.getElementById("bat-quitter").addEventListener("click", fermer);
@@ -167,7 +168,7 @@ function rafraichir() {
   // --- Valeurs vivantes (mises à jour 4×/s : le temps s'écoule ici !) ---
   if (mode === "vente") {
     const vOr = document.getElementById("bat-v-or");
-    vOr.innerHTML = `<b class="${inv.or >= def.prix ? "bat-ok" : "bat-manque"}">${inv.or} 🪙</b>`;
+    poserHtml(vOr, `<b class="${inv.or >= def.prix ? "bat-ok" : "bat-manque"}">${inv.or} [piece]</b>`);
     elEtat.className = "bat-etat bat-etat--vente";
     elEtat.textContent = t("bat.aVendre");
     const btn = document.getElementById("bat-acheter");
@@ -185,13 +186,13 @@ function rafraichir() {
   // Jauge de trésorerie.
   const jt = document.getElementById("bat-j-treso");
   jt.style.width = Math.round((b.tresorerie / def.tresorerieMax) * 100) + "%";
-  document.getElementById("bat-j-treso-txt").textContent = `${b.tresorerie} / ${def.tresorerieMax} 🪙`;
+  poserHtml(document.getElementById("bat-j-treso-txt"), `${b.tresorerie} / ${def.tresorerieMax} [piece]`);
 
   // Prochain versement : texte + jauge de progression (elle se remplit en direct).
   const attente = tempsAvantVersement(bats, batId);
-  document.getElementById("bat-v-prochain").innerHTML = plein
+  poserHtml(document.getElementById("bat-v-prochain"), plein
     ? `<b class="bat-manque">halted</b>`
-    : t("bat.revenuAttente",{revenu: def.revenu, plus: base ? t("bat.etBase",{n: base.parVersement, res: baseNom}) : "", temps: fmtMin(attente)});
+    : t("bat.revenuAttente",{revenu: def.revenu, plus: base ? t("bat.etBase",{n: base.parVersement, res: baseNom}) : "", temps: fmtMin(attente)}));
   const jp = document.getElementById("bat-j-prochain");
   jp.style.width = plein ? "0%" : Math.round((1 - attente / def.periode) * 100) + "%";
   document.getElementById("bat-j-prochain-txt").textContent = "";

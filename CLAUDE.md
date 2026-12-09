@@ -177,8 +177,14 @@ GOD MODE, objets gratuits chez le marchand, chemin vers le Maître d'arène.
   Ajouter une icône = une entrée dans `TRACES` (viewBox 24×24, trait de 1,6).
   **La juger dans `outils/test-icones.html`**, qui la montre à 16 et 22 px — un
   dessin trop détaillé est illisible à cette taille et il faut le simplifier, pas
-  l'agrandir. *(Reste des emoji dans les MESSAGES de `data/textes.js` : à
-  convertir au fil de l'eau, même règle.)*
+  l'agrandir.
+  Dans un **TEXTE** (`data/textes.js`), on écrit deux marqueurs : **`[piece]`**
+  pour la pièce d'or et **`[ico:nom]`** pour une icône. Ils sont convertis à
+  l'affichage — côté HTML par `poserTexte` / `poserHtml` (`jeu/ui/icones.js`),
+  côté **canvas** par `dessinerIcone`, qui retrace les mêmes dessins. ⚠ Un texte
+  posé par un `textContent` nu afficherait le marqueur en clair : utiliser
+  `poserTexte`. *(Restent des emoji dans `ui/talents.js` et `ui/combat.js` :
+  même règle, à faire.)*
 - **Coins arrondis PAR DÉFAUT** : toute fenêtre, cadre ou zone de texte a des
   coins arrondis (jamais de rectangle à angles vifs pour un élément d'interface).
   Centralisé dans **`jeu/core/style.js`** (constante `RAYON` + helper
