@@ -222,7 +222,10 @@ Raccourcis utiles :
 - **Couper les rencontres** : `window.__sansRencontre(true)` / `(false)`.
 - **Marchand** : tous les objets sont **gratuits** en test. Il est en
   colonne 38 / rangée 11, soit juste au-dessus du point de départ (37/14) :
-  quelques pressions sur ↑ suffisent. **Clic droit** sur un objet = acheter ET
+  quelques pressions sur ↑ suffisent.
+- **Forgeron** (ouvre la Forge) : colonne 24 / rangée 19, en bas à gauche.
+  Recette vérifiée depuis le départ : ↓ pendant ~1,1 s, puis ← par petits pas —
+  l'invite apparaît vers le 17e. **Clic droit** sur un objet = acheter ET
   équiper d'un coup.
 - **Maître d'arène** (simulateur de combat) : colonne 21 / rangée 3, en haut à
   gauche. Recette VÉRIFIÉE (l'invite apparaît vers le 14e pas) :

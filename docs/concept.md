@@ -1422,7 +1422,9 @@ passé (gains, krachs, faillites). Rien ne tourne image par image.
 L'**entrée du pilier** est en place, et le **crafting est jouable** (1er jet). Détail
 complet dans **`docs/craft.md`** ; résumé :
 
-- **Ferran le forgeron** : PNJ stationnaire en ville (rangée du marchand). Dialogue
+- **Ferran le forgeron** : PNJ stationnaire en ville. *(Déplacé en rangée 19,
+  colonne 24 le 09/12/2026 : il était collé au banquier sur la rangée des
+  marchands, et les deux se chevauchaient à l'écran.)* Dialogue
   de bienvenue, puis choix « ⚒ Forger » qui ouvre **la Forge**.
 - **La Forge = écran plein écran dédié** (comme le combat). On assemble des
   **ressources** sur une **table 5×5** selon un **motif** (façon Minecraft) ; le bon
