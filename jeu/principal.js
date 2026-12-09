@@ -42,7 +42,8 @@ import { demarrerCombat } from "./ui/combat.js";
 import { ENNEMIS, tirerButin, composerGroupe, ennemiParId, filtrerNiveau } from "./data/ennemis.js";
 import { fondCombat, prechargerFonds } from "./data/fonds.js";
 import { musiqueCombat, prechargerMusiquesCombat } from "./data/musiques.js";
-import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE } from "./data/pnj.js";
+import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE,
+         PNJ_TOUS } from "./data/pnj.js";
 import { installerForge, ouvrirForge, forgeActive } from "./ui/forge.js";
 import { installerHV, ouvrirHV, hvActive, phraseCourtier } from "./ui/hv.js";
 import { creerMarche, tickMarche, etatMarche, chargerMarche, valeurReelle } from "./systems/marche.js";
@@ -133,7 +134,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   ajusterEchelle(); // règle la taille du canvas + coupe le lissage
 
   // On charge toutes les planches (items équipables + ennemis + PNJ), dédoublonnées
-  const aPlanche = [...Object.values(ITEMS), ...ENNEMIS, FANATIQUE, MARCHAND, FORGERON].filter((o) => o.planche);
+  const aPlanche = [...Object.values(ITEMS), ...ENNEMIS, ...PNJ_TOUS].filter((o) => o.planche);
   // + la planche du héros SUR LA CARTE. Elle est listée à part et pas déduite de
   // l'armure portée : sur la carte le héros garde toujours ce dessin (cf.
   // dessinerHeros). La citer ici garantit qu'elle est chargée même si plus

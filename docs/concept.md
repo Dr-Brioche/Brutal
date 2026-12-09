@@ -2136,8 +2136,9 @@ génération, pas à l'import.**
 | **Grande créature** | 90-110 px | boss de ville, créatures |
 
 État réel mesuré (09/12/2026), après régénération de tous les personnages de
-la ville : héros **58**, moine **59**, forgeron **57**, les cinq PNJ de métier
-**61**. **Tout le monde est à la même échelle** — c'est fait.
+la ville : héros **58**, moine **59**, forgeron **57**, maître d'arène **58**,
+les quatre PNJ de commerce **61**. **Tout le monde est à la même échelle** —
+c'est fait.
 
 **Comment obtenir la bonne hauteur dans PixelLab** (découvert le 09/12/2026, à
 ne pas repayer) :

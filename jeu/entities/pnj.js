@@ -83,7 +83,16 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) 
 // vérifie au démarrage que tout ce que le modèle déclare existe vraiment.
 function verifierPlanche(pnj) {
   const s = pnj.modele.sprite;
-  if (!pnj.planche?.width || !s?.caseL) return;   // planche absente : déjà visible autrement
+  if (!pnj.planche?.width) {
+    // Planche jamais chargée : le PNJ ne sera PAS dessiné du tout, pas même son
+    // ombre — et rien ne le signale. C'est arrivé au maître d'arène le
+    // 09/12/2026, le jour où il a eu sa propre planche : le préchargement
+    // citait les PNJ un par un et l'avait oublié.
+    console.error(`⛔ PNJ « ${pnj.modele.id} » : sa planche (${pnj.modele.planche}) n'est pas `
+      + `chargée. Il sera INVISIBLE. Est-il bien dans PNJ_TOUS (jeu/data/pnj.js) ?`);
+    return;
+  }
+  if (!s?.caseL) return;
   const cases = Math.floor(pnj.planche.width / s.caseL);
   const fautifs = [];
   for (const [sens, i] of Object.entries(s.regard ?? {})) {
