@@ -2028,13 +2028,41 @@ image du cycle, donc une jambe en l'air. La planche fait donc **7 colonnes ×
 - Le **rebond d'un pixel** ajouté par le moteur a été RETIRÉ : le cycle dessiné
   a son propre balancement, et superposer les deux faisait battre deux cadences
   l'une contre l'autre. Même piège que pour le moine, déjà payé une fois.
-- La **poussière des pas** se sème aux poses 2 et 5 — les deux images où un pied
-  touche vraiment le sol (mesuré : aux poses 1 et 4 il est 3 px plus haut).
-  Ailleurs, elle jaillirait d'un pied en l'air.
-- La **cadence** est de 12 images/s à la vitesse de base, soit 2 foulées par
-  seconde — exactement celle d'avant. C'est `IMAGES_PAR_SECONDE` dans
-  `jeu/entities/heros.js` qu'il faut toucher si le héros patine ou court sur
-  place ; elle reste proportionnelle à la vitesse réelle (bottes, talents).
+- La **cadence** reste proportionnelle à la vitesse réelle (bottes, talents) :
+  sinon, avec un bonus de vitesse, le héros glisse — les jambes battent la même
+  mesure pendant que le décor défile plus vite.
+
+### LE HÉROS COURT (09/12/2026)
+
+Sur la carte, le héros ne marche plus : il **court**. Huit images par direction,
+dans une planche à part — `images/heros/nain-course.png`, montée par
+`outils/importer_course.py` depuis quatre GIF de Brioche.
+
+- **Le cycle de marche n'est pas jeté.** Il dort dans `images/heros/nain.png`,
+  qui fournit toujours la pose **debout** (colonne 0) et garde ses six images de
+  marche (colonnes 1 à 6), prêtes à resservir : une scène, un état « épuisé », un
+  PNJ joueur… Le code ne lit plus que la colonne 0 sur la carte.
+- **Une case plus grande : 80 au lieu de 64.** En courant, le nain se détend et
+  atteint **65 px** du pied au sommet du crâne — une case de 64 lui couperait le
+  haut du crâne sur les images du rebond, un défaut invisible sur une planche de
+  contact et criant en mouvement. Même besoin et même réponse que la planche de
+  minage : case plus grande, dessinée avec une marge.
+- **Les pieds tombent au même pixel** que la pose debout, et le corps au même
+  endroit horizontalement : l'importeur cale chaque direction sur la pose debout
+  correspondante. Sans ça le nain décolle, s'enfonce ou fait un écart de côté à
+  chaque départ et à chaque arrêt.
+- La **poussière des pas** se sème aux images **2 et 6** — mesurées, pas
+  devinées : l'importeur cherche les **creux** de la courbe du pied (il descend,
+  il se pose, il remonte) sur les vues de face et de dos. De profil, le pied
+  arrière traîne au sol d'un bout à l'autre du cycle et aucun creux ne se dégage ;
+  s'y fier donnerait de la poussière à chaque image.
+- **La cadence et la vitesse de base vont ENSEMBLE.** 12 images/s pour un cycle
+  de 8 = 1,5 cycle par seconde, soit 3 appuis de pied par seconde ; la **foulée**
+  qui en découle vaut la vitesse de base divisée par 3, et elle doit rester de
+  l'ordre de la **taille du nain** (58 px) — c'est ce qui fait une vraie course.
+  Toucher `IMAGES_PAR_SECONDE` (`jeu/entities/heros.js`) sans toucher
+  `vitesseMarche` (Excel, onglet « Héros ») casse le pas : il patine ou il court
+  sur place.
 
 **PAS DE SKIN D'ARMURE SUR LA CARTE** (décision de Brioche, décembre). Le héros
 garde ce dessin quelle que soit l'armure portée. Avant, chaque armure pouvait

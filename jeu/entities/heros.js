@@ -8,11 +8,26 @@ import { STATS_HEROS_BASE } from "../data/heros_base.js";
 // Lignes de la planche images/heros/nain.png
 const LIGNE = { bas: 0, gauche: 1, droite: 2, haut: 3 };
 
-// La planche compte 7 colonnes par direction : la pose DEBOUT, puis le cycle
-// de marche. Elle est montée par outils/importer_heros.py — ne pas changer ces
-// nombres sans relancer l'importeur, et inversement.
+// La planche du héros ARRÊTÉ (images/heros/nain.png, montée par
+// outils/importer_heros.py) compte 7 colonnes par direction : la pose DEBOUT,
+// puis un cycle de MARCHE. Sur la carte on ne se sert plus que de la colonne 0,
+// la pose debout — le héros COURT dès qu'il bouge (cf. plus bas). Le cycle de
+// marche n'est pas jeté pour autant : il dort là, prêt à resservir le jour où
+// un héros devra marcher (une scène, un PNJ joueur, un état « épuisé »…).
 const POSE_REPOS = 0;
-const MARCHE = [1, 2, 3, 4, 5, 6];
+
+// ---- COURSE ----------------------------------------------------------------
+//
+// Depuis décembre, le héros COURT sur la carte. Le cycle a sa PROPRE planche
+// (images/heros/nain-course.png, montée par outils/importer_course.py) et sa
+// propre case, plus grande : en courant le nain se détend et monte jusqu'à
+// 65 px du pied au sommet du crâne, alors que sa case ordinaire en fait 64. On
+// lui couperait le haut du crâne sur les images du rebond — même besoin et même
+// réponse que la planche de minage : une case plus grande, dessinée avec une
+// marge. L'importeur cale les pieds sur la ligne de sol de la pose debout, donc
+// le passage arrêt ↔ course ne décale rien.
+const COURSE_CASE = 80;
+const COURSE = [0, 1, 2, 3, 4, 5, 6, 7];
 
 // ---- MINAGE ----------------------------------------------------------------
 //
@@ -79,19 +94,22 @@ export function dessinerHerosMinage(ctx, heros, sequence, rang) {
     Math.round(heros.x - marge), Math.round(heros.y - marge), MINAGE_CASE, MINAGE_CASE);
 }
 
-// Les deux images du cycle où un pied TOUCHE le sol (mesuré sur la planche :
-// aux poses 2 et 5 le pied le plus bas est sur la ligne de sol, alors qu'il en
-// est à 3 px aux poses 1 et 4). C'est là qu'on sème la poussière : ailleurs,
-// elle jaillirait d'un pied en l'air.
-const CONTACTS = [2, 5];
+// Les deux images du cycle où un pied TOUCHE le sol. Mesurées, pas devinées :
+// l'importeur cherche les CREUX de la courbe du pied (il descend, il se pose,
+// il remonte) sur les vues de FACE et de DOS — de profil, le pied arrière
+// traîne au sol d'un bout à l'autre du cycle et aucun creux ne se dégage.
+// C'est là qu'on sème la poussière : ailleurs, elle jaillirait d'un pied en l'air.
+const CONTACTS = [2, 6];
 
 // Vitesse de l'animation de marche, À LA VITESSE DE BASE. Elle est ensuite
 // proportionnelle à la vitesse réelle (bottes, talents) : sinon, avec un bonus
 // de vitesse, le héros GLISSE — les jambes battent la même mesure pendant que
 // le décor défile plus vite, et ça se voit tout de suite.
-// 12 images/s pour un cycle de 6 = 2 foulées par seconde à la vitesse de base,
-// exactement la cadence d'avant (4 poses à 8 images/s). C'est LE chiffre à
-// toucher si le héros a l'air de patiner ou de courir sur place.
+// 12 images/s pour un cycle de 8 = 1,5 cycle par seconde, soit 3 appuis de pied
+// par seconde. La FOULÉE qui en découle, c'est la vitesse de base divisée par 3
+// (onglet « Héros » de l'Excel) : elle doit rester de l'ordre de la taille du
+// nain, sinon il patine ou il court sur place. Ce chiffre-ci et la vitesse de
+// base vont donc ENSEMBLE : toucher l'un sans l'autre casse le pas.
 const IMAGES_PAR_SECONDE = 12;
 
 // Où se posent les pieds du héros DANS sa case de 64×64 (mesuré sur la planche :
@@ -122,6 +140,7 @@ export function creerHeros() {
     plancheArmure: null, // le corps du nain : changé par le set d'armure porté
     plancheArme: null,   // l'arme tenue (COMBAT seulement — cf. dessinerHeros)
     plancheCarte: null,  // la planche du héros SUR LA CARTE, posée au démarrage
+    plancheCourse: null, // la planche de COURSE (case plus grande, cf. COURSE_CASE)
     plancheMinage: null, // la planche du coup de pioche (case plus grande)
     pvMax: STATS_HEROS_BASE.pv, // vie max — RECALCULÉE par les talents (base Excel « Héros »)
     pv: STATS_HEROS_BASE.pv,    // vie courante — PERSISTE entre les combats
@@ -226,7 +245,7 @@ export function mettreAJourHeros(heros, clavier, dt, carte, obstacles = []) {
     // Cadence liée à la VITESSE RÉELLE : avec des bottes rapides, les jambes
     // accélèrent au lieu de patiner.
     const ips = IMAGES_PAR_SECONDE * (v / STATS_HEROS_BASE.vitesseMarche);
-    const pose = MARCHE[Math.floor(heros.tempsAnimation * ips) % MARCHE.length];
+    const pose = COURSE[Math.floor(heros.tempsAnimation * ips) % COURSE.length];
     // Nouveau pas (le pied vient de toucher le sol) → un peu de poussière.
     if (pose !== heros.pose && CONTACTS.includes(pose)) semerPoussiere(heros);
     heros.pose = pose;
@@ -259,11 +278,14 @@ function semerPoussiere(heros) {
 // anciennes (onyx, maille de forge) ferait changer le héros de dessin — et de
 // qualité — au milieu d'une partie. L'arme tenue n'est plus posée par-dessus non
 // plus : c'était un bloc gris qui ne suivait pas le corps, et il suivrait encore
-// moins un cycle de marche.
+// moins un cycle de course.
+// DEUX PLANCHES, selon qu'il bouge ou non : arrêté, la pose debout de
+// `plancheCarte` ; en mouvement, le cycle de `plancheCourse`, dont la case est
+// plus grande (cf. COURSE_CASE) et se dessine donc avec une marge. Les pieds
+// tombent au même pixel dans les deux : rien ne saute au démarrage.
 // ⚠ Le COMBAT, lui, continue d'utiliser `plancheArmure` et ses planches de set :
 // c'est là que l'équipement doit se voir. Rien n'a changé de ce côté.
 export function dessinerHeros(ctx, heros) {
-  const pose = heros.enMarche ? heros.pose : POSE_REPOS;
   const ligne = LIGNE[heros.direction];
 
   // 1. L'OMBRE, au sol, AVANT le corps — et sans le rebond : c'est elle qui
@@ -274,7 +296,14 @@ export function dessinerHeros(ctx, heros) {
   dessinerPoussiere(ctx, heros);
 
   // 3. Le corps. Le balancement du pas est DANS le dessin : rien à ajouter.
-  dessinerCase(ctx, heros.plancheCarte ?? heros.plancheArmure, pose, ligne, heros.x, heros.y);
+  if (heros.enMarche && heros.plancheCourse) {
+    const marge = (COURSE_CASE - 64) / 2;
+    ctx.drawImage(heros.plancheCourse,
+      heros.pose * COURSE_CASE, ligne * COURSE_CASE, COURSE_CASE, COURSE_CASE,
+      Math.round(heros.x - marge), Math.round(heros.y - marge), COURSE_CASE, COURSE_CASE);
+  } else {
+    dessinerCase(ctx, heros.plancheCarte ?? heros.plancheArmure, POSE_REPOS, ligne, heros.x, heros.y);
+  }
 }
 
 function dessinerPoussiere(ctx, heros) {

@@ -128,6 +128,7 @@ function poserHeros(heros, colonne, ligne) {
 // `donneesInitiales` : la sauvegarde choisie sur l'écran de démarrage
 // (ou null pour une nouvelle partie).
 const PLANCHE_HEROS_CARTE = "images/heros/nain.png";
+const PLANCHE_HEROS_COURSE = "images/heros/nain-course.png";
 const PLANCHE_HEROS_MINAGE = "images/heros/nain-minage.png";
 
 export async function demarrerJeu(donneesInitiales = null) {
@@ -139,7 +140,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   // l'armure portée : sur la carte le héros garde toujours ce dessin (cf.
   // dessinerHeros). La citer ici garantit qu'elle est chargée même si plus
   // aucune armure ne la référence un jour.
-  const chemins = [...new Set([PLANCHE_HEROS_CARTE, PLANCHE_HEROS_MINAGE,
+  const chemins = [...new Set([PLANCHE_HEROS_CARTE, PLANCHE_HEROS_COURSE, PLANCHE_HEROS_MINAGE,
                                ...aPlanche.map((o) => o.planche)])];
   const images = await Promise.all(chemins.map(chargerImage));
   const planches = new Map(chemins.map((chemin, i) => [chemin, images[i]]));
@@ -163,6 +164,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   const camera = creerCamera();
   const heros = creerHeros();
   heros.plancheCarte = planches.get(PLANCHE_HEROS_CARTE);   // son dessin sur la carte, une fois pour toutes
+  heros.plancheCourse = planches.get(PLANCHE_HEROS_COURSE); // son cycle de course
   heros.plancheMinage = planches.get(PLANCHE_HEROS_MINAGE); // et son coup de pioche
   heros.x = carte.departX;
   heros.y = carte.departY;
