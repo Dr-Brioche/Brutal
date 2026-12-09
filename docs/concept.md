@@ -1461,16 +1461,20 @@ complet dans **`docs/craft.md`** ; résumé :
 - **PNJ de ville** : les trois (Luc, Renaud, Ferran) ont maintenant de vrais sprites
   avec une **animation passive occasionnelle** (jouée UNE fois toutes les 3-10 s :
   pièce lancée, coups de marteau) — pas de boucle permanente, la place respire.
-- **Les cinq PNJ de métier sont identiques** (décembre) : marchand, courtier,
-  commissaire-priseur, banquier et maître d'arène partagent la même planche de
-  nain (un tour sur soi-même de 8 orientations, montée par
-  `outils/importer_marchand.py`). Avant, c'était le même sprite **teinté** en
-  bleu / pourpre / vert / violet. Décision de Brioche, en attendant des planches
-  propres à chacun. ⚠ **Ce qu'on y perd, à savoir** : le nom d'un PNJ ne
-  s'affiche qu'**à portée de parole**, donc on ne peut plus repérer le banquier
-  d'un bout de la place — il faut aller voir. Et ils n'ont plus d'**animation
-  d'attente** (l'ancienne planche avait un lancer de pièce) : ils sont
-  parfaitement immobiles tant qu'un GIF d'attente n'est pas fourni.
+- **Les PNJ de métier, un par un** (décembre) : ils partageaient tous la même
+  planche de nain marchand (avant, c'était un seul sprite **teinté** en bleu /
+  pourpre / vert / violet — abandonné). Depuis, chacun reçoit la sienne à mesure
+  que Brioche les dessine : **Magnar** le commissaire-priseur (robe pourpre, col
+  d'hermine), le **maître d'arène** (pantalon rayé, lézard sur l'épaule),
+  **Grimbrück** le banquier (manteau grenat à galons d'or, sacoches à
+  parchemins). Restent sur la planche commune : **Renaud** le marchand et
+  **Baldrik** le courtier. Toutes suivent le même format — un tour sur soi-même
+  de 4 orientations en GIF 64×64, monté par `outils/importer_pnj.py`. ⚠ **Ce
+  qu'on y perd en attendant** : le nom d'un PNJ ne s'affiche qu'**à portée de
+  parole**, donc on ne distingue pas encore Renaud de Baldrik d'un bout de la
+  place — il faut aller voir. Et aucun des nouveaux n'a d'**animation d'attente**
+  (l'ancienne planche avait un lancer de pièce) : ils sont parfaitement immobiles
+  tant qu'un GIF d'attente n'est pas fourni.
 - **PNJ réactifs et solides** (règle absolue) : un PNJ **se tourne vers le héros**
   dans les 4 sens (face/dos/profils, selon d'où on vient) **dès qu'on se colle à
   lui**, sans attendre qu'on lui parle — et bien sûr pendant tout le dialogue.

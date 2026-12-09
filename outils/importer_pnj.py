@@ -1,9 +1,9 @@
 #!/usr/bin/env python3.13
 """Monte la planche d'un PNJ STATIONNAIRE depuis son GIF de tour sur soi-même.
 
-Un seul script pour tous : le marchand (et ses quatre jumeaux) et le forgeron
-ont exactement le même format, il n'y a aucune raison d'avoir deux outils
-presque identiques à maintenir en parallèle.
+Un seul script pour tous les PNJ de métier : marchand, courtier, commissaire,
+banquier, maître d'arène, forgeron… ils ont exactement le même format, il n'y a
+aucune raison d'avoir un outil par bonhomme à maintenir en parallèle.
 
 La source est un TOUR SUR SOI-MÊME : les 4 orientations cardinales (face,
 profil droit, dos, profil gauche), dans un GIF de 64×64. Ce n'est pas un cycle
