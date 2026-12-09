@@ -2271,10 +2271,21 @@ export async function demarrerJeu(donneesInitiales = null) {
     ouvrirButin({ or, xp, items });
   }
 
+  // XP des ennemis ABATTUS, même si le combat ne s'est pas terminé par une victoire :
+  // on a tué, on garde l'expérience. Les définitions finales (`defs`) et l'instantané
+  // d'état (`infos.ennemis`) sont deux listes PARALLÈLES — même index = même ennemi —,
+  // donc un mort est simplement une case dont les PV sont tombés à 0 ou moins.
+  function xpDesTues(defs, infos) {
+    const etats = infos?.ennemis ?? [];
+    let xp = 0;
+    defs.forEach((d, i) => { if ((etats[i]?.pv ?? 1) <= 0) xp += d?.xp || 0; });
+    return xp;
+  }
+
   // Même fenêtre, mais avec un butin DÉJÀ CONNU. Sert à tout gain qui ne vient pas
   // d'un combat gagné — le cadeau du Fou du roi, par exemple : il n'y a pas eu un
   // seul coup échangé, mais on doit quand même VOIR ce qu'on empoche.
-  function ouvrirButin({ or = 0, xp = 0, items = [] }) {
+  function ouvrirButin({ or = 0, xp = 0, items = [], titreCle = "combat.victoire" }) {
     // L'XP est appliquée TOUT DE SUITE (le héros est à jour pour la suite) ; on
     // mémorise l'état d'avant pour que la fenêtre REJOUE la montée animée (barre
     // d'XP qui se remplit + éclats dorés au passage de niveau).
@@ -2283,7 +2294,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     // On ouvre l'inventaire À CÔTÉ du butin (place restante + organisation).
     document.body.classList.add("en-butin");
     inventaireUI.ouvrir();
-    butinUI.ouvrir({ or, xp, items, xpAnim: { niveauDepart: niveauAvant, xpDepart: xpAvant, gain: xp } }, {
+    butinUI.ouvrir({ or, xp, items, titreCle, xpAnim: { niveauDepart: niveauAvant, xpDepart: xpAvant, gain: xp } }, {
       // Range JUSQU'À `n` exemplaires et dit combien sont entrés. Un rangement
       // partiel est normal : la fenêtre de butin garde le reste en attente (on
       // peut faire de la place dans le sac ouvert à côté, puis reprendre).
@@ -2524,19 +2535,28 @@ export async function demarrerJeu(donneesInitiales = null) {
       fond: fondCombat(zoneActuelle, zoneCourante), // fond tiré selon le biome/la profondeur
       // Échap en combat : ouvre le menu pause (réglages son), SANS Save/Load.
       surPause: () => menu.ouvrir({ sansSauvegarde: true }),
-      surFin: (resultat, ennemisFinaux) => {
+      surFin: (resultat, ennemisFinaux, infos) => {
         combatEnCours = null;
         if (resultat === "defaite") {
           finirSurDefaite();
         } else if (resultat === "fuite") {
-          // Fuite réussie : retour à l'exploration, AUCUNE récompense (ni or, ni XP,
-          // ni butin). On restaure l'ambiance de la zone et on rafraîchit la période
-          // de grâce des rencontres pour ne pas être re-happé dans un combat aussitôt.
+          // Fuite réussie : ni or ni butin — on a détalé sans fouiller les corps.
+          // Mais l'XP des ennemis qu'on a ABATTUS avant de filer est acquise : ces
+          // monstres-là sont bien morts de notre main. Si on n'en a tué aucun, rien
+          // ne s'affiche. On restaure l'ambiance de la zone et on rafraîchit la
+          // période de grâce des rencontres pour ne pas être re-happé aussitôt.
           const ambiance = zoneCourante?.musique ?? null;
           if (ambiance) jouerMusique(ambiance); else arreterMusique();
           rencontres = creerRencontres();
           afficherMessage(t("msg.fui"));
-          enPause = false; // IMPORTANT : le monde était figé (ligne ~655) → on le relance
+          const xpTues = xpDesTues(ennemisFinaux ?? ennemis, infos);
+          if (xpTues > 0) {
+            // Même fenêtre que la victoire (barre d'XP animée), titrée « Repli ».
+            // C'est elle qui rendra la main au monde (enPause) à la fermeture.
+            ouvrirButin({ xp: xpTues, titreCle: "combat.repli" });
+          } else {
+            enPause = false; // IMPORTANT : le monde était figé (ligne ~655) → on le relance
+          }
         } else {
           // Fin de la baston : on quitte la musique de combat pour revenir à
           // l'ambiance d'exploration de la zone (silence si elle n'en a pas).

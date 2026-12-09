@@ -100,6 +100,9 @@ export const TEXTES = {
   "combat.fuiteTitre": { fr: "Fuir le combat (aucune récompense)", en: "Flee the battle (no rewards)" },
   "combat.continuer": { fr: "Continuer", en: "Continue" },
   "combat.victoire":  { fr: "Victoire !", en: "Victory!" },
+  // Même fenêtre que la victoire, mais après une FUITE où on avait déjà abattu
+  // du monde : on ne touche que l'XP des tués (ni or, ni butin — on a filé).
+  "combat.repli":     { fr: "Repli", en: "Retreat" },
   "combat.defaite":   { fr: "Défaite", en: "Defeat" },
   "combat.fuiteRatee": { fr: "✗ Fuite ratée !", en: "✗ Escape failed!" },
   "combat.brulureTour": { fr: "-{n}/tour", en: "-{n}/turn" },

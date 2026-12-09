@@ -20,6 +20,7 @@ import { arreterSon, jouerSonObjet } from "../core/sons.js";
 export function installerButin() {
   const overlay = document.getElementById("butin");
   const panneau = overlay.querySelector(".butin-panneau");
+  const titre = overlay.querySelector(".butin-titre");
   const liste = document.getElementById("butin-liste");
   const boutons = document.getElementById("butin-boutons");
   const aide = document.getElementById("butin-aide");
@@ -244,11 +245,16 @@ export function installerButin() {
   panneau.addEventListener("click", () => { if (!pret) zapper(); });
 
   return {
-    // `loot` = { or, xp, items, xpAnim }. `opts` = { prendre, surFin }.
+    // `loot` = { or, xp, items, xpAnim, titreCle }. `opts` = { prendre, surFin }.
     // `xpAnim` = { niveauDepart, xpDepart, gain } : l'état d'AVANT le gain.
-    ouvrir({ or = 0, xp = 0, items = [], xpAnim = null }, opts) {
+    // `titreCle` = la clé de texte du bandeau (par défaut « Victoire ! ») : une
+    // fuite avec des ennemis abattus rouvre la MÊME fenêtre, mais sous « Repli ».
+    ouvrir({ or = 0, xp = 0, items = [], xpAnim = null, titreCle = "combat.victoire" }, opts) {
       prendre = opts.prendre;
       surFin = opts.surFin;
+      // On déplace aussi le `data-i18n` : si le joueur change de langue fenêtre
+      // ouverte, c'est bien CE titre qui est retraduit (cf. systems/langue.js).
+      if (titre) { titre.dataset.i18n = titreCle; titre.textContent = t(titreCle); }
       liste.replaceChildren();
       if (or > 0) liste.append(ligneInfo(t("butin.or", { or }))); // l'XP est dans la barre
       // On REGROUPE les exemplaires identiques en un seul tas, dans l'ordre où ils
