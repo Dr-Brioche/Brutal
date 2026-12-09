@@ -533,6 +533,10 @@ export const TEXTES = {
 
   // Grimbrück le banquier
   "pnj.grimbruck.nom": { fr: "Grimbrück le banquier", en: "Grimbrück the Banker" },
+  // Noms FLOTTANTS au-dessus de la tête (cf. systems/i18n_donnees.js). Seuls les
+  // noms COMMUNS ont besoin d'une clé : les noms propres restent tels quels.
+  "pnj.garde":         { fr: "Garde", en: "Guard" },
+  "pnj.maitre-arene":  { fr: "Maître d'arène", en: "Arena Master" },
   "pnj.grimbruck.t1":  { fr: "« L'or qui dort est de l'or gâché, l'ami. Dépose-le dans mon coffre pour un rendement sûr et régulier… »", en: "“Gold left idle is gold wasted, friend. Lodge it in my vault for safe, steady returns…”" },
   "pnj.grimbruck.t2":  { fr: "« …ou finance les meilleures entreprises de Brütàl — gains plus juteux, mais risques plus vifs. Les krachs arrivent. La ruine aussi. »", en: "“…or back Brütàl's finest ventures — richer rewards, but sharper risks. Crashes happen. Ruin, too.”" },
   "pnj.grimbruck.gerer": { fr: "🏦  Gérer mon argent", en: "🏦  Manage my money" },
