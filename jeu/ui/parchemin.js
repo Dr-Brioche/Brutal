@@ -11,6 +11,7 @@
 
 import { itemDef, couleurRarete, RARETES } from "../data/items.js";
 import { RECETTES } from "../data/recettes.js";
+import { brancherInfobulles, cacherInfobulle } from "./infobulle.js";
 import { t } from "../systems/langue.js";
 
 let overlay, elTitre, elIllu, elGrille, elLegende, elResultat, elLore;
@@ -28,15 +29,19 @@ export function installerParchemin() {
   elLore = document.getElementById("parch-lore");
   document.getElementById("parch-fermer").addEventListener("click", fermer);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) fermer(); });
+  // Survoler une pastille (grille, légende ou résultat) la NOMME.
+  brancherInfobulles(overlay.querySelector(".parch-feuille") ?? overlay);
 }
 
 // Pastille visuelle d'un ingrédient / résultat (image si dispo, sinon couleur).
+// `data-tip` fait apparaître la bulle d'objet au survol (cf. brancherInfobulles) :
+// dans la grille, rien ne disait quelle ressource on regardait.
 function pastille(id, taille) {
   const d = itemDef(id);
   if (!d) return "";
   const bord = couleurRarete(id);
-  if (d.image) return `<img class="parch-past" style="width:${taille}px;height:${taille}px;border-color:${bord}" src="${d.image}" alt="">`;
-  return `<span class="parch-past" style="width:${taille}px;height:${taille}px;background:${d.icone};border-color:${bord}"></span>`;
+  if (d.image) return `<img class="parch-past" data-tip="${id}" style="width:${taille}px;height:${taille}px;border-color:${bord}" src="${d.image}" alt="">`;
+  return `<span class="parch-past" data-tip="${id}" style="width:${taille}px;height:${taille}px;background:${d.icone};border-color:${bord}"></span>`;
 }
 
 export function ouvrirParchemin(itemId, surFermer = null) {
@@ -101,6 +106,7 @@ export function ouvrirParchemin(itemId, surFermer = null) {
 function fermer() {
   if (!parcheminActif()) return;
   window.removeEventListener("keydown", surTouche, true);
+  cacherInfobulle();   // sinon la bulle reste à l'écran après la fermeture
   overlay.hidden = true;
   const cb = surFermerActif;
   surFermerActif = null;

@@ -34,8 +34,11 @@
 
 <script type="module">
   import { installerForge, ouvrirForge } from "./jeu/ui/forge.js";
+  import { installerLivre } from "./jeu/ui/livre.js";
   import { creerHeros } from "./jeu/entities/heros.js";
   import { creerInventaire, ajouterObjet } from "./jeu/systems/inventaire.js";
+  import { creerBibliotheque, decouvrir } from "./jeu/systems/bibliotheque.js";
+  import { RECETTES } from "./jeu/data/recettes.js";
   import { appliquerTextesDOM, definirLangue } from "./jeu/systems/langue.js";
   import { installerLangueDonnees } from "./jeu/systems/i18n_donnees.js";
 
@@ -67,8 +70,13 @@
                            ["pierre-taillee", 12], ["argent", 8], ["titane", 6]]) {
       ajouterObjet(inv, id, n);
     }
+    // Bibliothèque COMPLÈTE : sans elle, le bouton « Livre d'artisanat » reste
+    // caché et on ne peut pas tester la recette-modèle affichée en référence.
+    const biblio = creerBibliotheque();
+    for (const r of RECETTES) decouvrir(biblio, r.resultat);
     installerForge();
-    ouvrirForge(inv, heros, () => {});
+    installerLivre();   // le bouton « Livre d'artisanat » de la forge l'ouvre
+    ouvrirForge(inv, heros, () => {}, { bibliotheque: biblio });
     etat.textContent = "forge ouverte — glisse une ressource de la palette vers la table";
   }
   document.getElementById("go").addEventListener("click", ouvrir);

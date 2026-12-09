@@ -23,6 +23,7 @@ import {
 } from "../systems/craft.js";
 import { compterRessource, retirerRessource, ajouterObjet, placePourFabrication } from "../systems/inventaire.js";
 import { ouvrirLivre } from "./livre.js";
+import { brancherInfobulles } from "./infobulle.js";
 import { afficherMessage } from "./effets.js";
 import { jouerSonForge } from "../core/sons.js";
 
@@ -97,6 +98,7 @@ export function installerForge() {
   elMJRougeD = document.getElementById("forge-mj-rouge-d");
   elLivreBtn = document.getElementById("forge-livre");
   elRef = document.getElementById("forge-ref");
+  brancherInfobulles(elRef);   // survoler une pastille de la recette-modèle la NOMME
   elFeuJauge = document.getElementById("forge-feu-jauge");
   elFeuFill = document.getElementById("forge-feu-fill");
   elFeuCharbon = document.getElementById("forge-feu-charbon");
@@ -416,12 +418,14 @@ function ouvrirLivrePick() {
 }
 
 // Pastille d'un ingrédient (image si dispo, sinon carré de couleur).
+// `data-tip` fait apparaître la bulle d'objet au survol (cf. brancherInfobulles) :
+// à cette taille, fer, argent et titane se ressemblent beaucoup.
 function pastilleRef(id) {
   const d = itemDef(id);
   if (!d) return "";
   const bord = couleurRarete(id);
-  if (d.image) return `<img class="forge-ref-past" style="border-color:${bord}" src="${d.image}" alt="">`;
-  return `<span class="forge-ref-past" style="background:${d.icone};border-color:${bord}"></span>`;
+  if (d.image) return `<img class="forge-ref-past" data-tip="${id}" style="border-color:${bord}" src="${d.image}" alt="">`;
+  return `<span class="forge-ref-past" data-tip="${id}" style="background:${d.icone};border-color:${bord}"></span>`;
 }
 
 // Affiche la recette choisie en petit (motif + légende), comme modèle à recopier.

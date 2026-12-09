@@ -22,6 +22,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | Le rendu d'une carte (écussons, texte, illustration) | `outils/apercu-cartes.py` |
 | Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
+| Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
 | Les 3 paiements du Fou et son cadeau | le Maître d'arène + God Mode (§3) |
 | Que le jeu démarre sans erreur | la sonde de démarrage (§3) |
 
@@ -41,6 +42,18 @@ python3 outils/apercu-cartes.py /tmp/cartes.png --langue en frappe,boule-de-feu
 `outils/test-forge.html` : ouvre la forge avec un sac plein de ressources, sans
 traverser la ville pour trouver Grimbrück. Sert à vérifier la manipulation :
 glisser depuis la palette, tas qui suit le curseur, quantité qui fond.
+
+`outils/test-livre.html` : ouvre le LIVRE D'ARTISANAT avec **toutes les recettes
+apprises** (en partie neuve il est VIDE : on ne voit rien de sa mise en page sans
+ce raccourci), ou un **parchemin de recette** choisi dans une liste. Menus :
+langue, nombre de recettes connues, parchemin. Expose `window.__ouvrirLivre()` et
+`window.__lireParchemin()`.
+⚠ Le livre (z-index 42) passe AU-DESSUS du parchemin (41) : pour tester le
+parchemin depuis cette page, **fermer le livre d'abord** (Échap).
+
+`outils/test-forge.html` ouvre maintenant la forge avec une **bibliothèque
+complète**, sinon le bouton « Livre d'artisanat » reste caché et on ne peut pas
+voir la recette-modèle affichée en référence.
 
 `outils/test-inventaire.html` : ouvre la fiche avec un sac **rempli** et de
 l'équipement porté (menus : langue, sac vide / à moitié / plein). Un sac vide ne

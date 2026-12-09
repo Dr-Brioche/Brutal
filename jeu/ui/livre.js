@@ -8,6 +8,7 @@
 //     forge l'affiche alors en petit comme référence à copier).
 
 import { itemDef, couleurRarete, RARETES } from "../data/items.js";
+import { brancherInfobulles, cacherInfobulle } from "./infobulle.js";
 import { t } from "../systems/langue.js";
 
 // Catégories de recettes (clé interne anglaise → clé de traduction).
@@ -31,15 +32,19 @@ export function installerLivre() {
   elAide = document.getElementById("livre-aide");
   document.getElementById("livre-fermer").addEventListener("click", fermer);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) fermer(); });
+  // Survoler une pastille d'ingrédient la NOMME (bulle d'objet partagée).
+  brancherInfobulles(elCorps);
 }
 
 // Pastille d'un ingrédient / résultat (image si dispo, sinon carré de couleur).
+// `data-tip` fait apparaître la bulle d'objet au survol (cf. brancherInfobulles) :
+// à 18 px, fer, argent et titane se ressemblent beaucoup.
 function pastille(id, taille) {
   const d = itemDef(id);
   if (!d) return "";
   const bord = couleurRarete(id);
-  if (d.image) return `<img class="livre-past" style="width:${taille}px;height:${taille}px;border-color:${bord}" src="${d.image}" alt="">`;
-  return `<span class="livre-past" style="width:${taille}px;height:${taille}px;background:${d.icone};border-color:${bord}"></span>`;
+  if (d.image) return `<img class="livre-past" data-tip="${id}" style="width:${taille}px;height:${taille}px;border-color:${bord}" src="${d.image}" alt="">`;
+  return `<span class="livre-past" data-tip="${id}" style="width:${taille}px;height:${taille}px;background:${d.icone};border-color:${bord}"></span>`;
 }
 
 // Le MOTIF d'une recette en petite grille + la légende (×3 Iron…).
@@ -61,8 +66,10 @@ function motifHtml(recette, taille) {
     }
   }
   const grille = `<div class="livre-grille" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>`;
+  // La légende NOMME chaque ingrédient (comme le parchemin) : la grille seule
+  // ne montrait que des pastilles muettes, impossibles à distinguer entre elles.
   const legende = Object.entries(compte)
-    .map(([id, n]) => `<span class="livre-ingr">${pastille(id, 14)}×${n}</span>`).join("");
+    .map(([id, n]) => `<span class="livre-ingr" data-tip="${id}">${pastille(id, 14)}×${n} ${itemDef(id)?.nom ?? id}</span>`).join("");
   return `<div class="livre-motif">${grille}<div class="livre-legende">${legende}</div></div>`;
 }
 
@@ -143,6 +150,7 @@ export function ouvrirLivre(biblio, opts = {}) {
 function fermer() {
   if (!livreActif()) return;
   window.removeEventListener("keydown", surTouche, true);
+  cacherInfobulle();   // sinon la bulle reste à l'écran après la fermeture
   overlay.hidden = true;
   const cb = surFermerActif;
   surChoixActif = null; surFermerActif = null; biblioRef = null;
