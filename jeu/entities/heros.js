@@ -8,22 +8,37 @@ import { STATS_HEROS_BASE } from "../data/heros_base.js";
 // Lignes de la planche images/heros/nain.png
 const LIGNE = { bas: 0, gauche: 1, droite: 2, haut: 3 };
 
+// La planche compte 7 colonnes par direction : la pose DEBOUT, puis le cycle
+// de marche. Elle est montée par outils/importer_heros.py — ne pas changer ces
+// nombres sans relancer l'importeur, et inversement.
+const POSE_REPOS = 0;
+const MARCHE = [1, 2, 3, 4, 5, 6];
+
+// Les deux images du cycle où un pied TOUCHE le sol (mesuré sur la planche :
+// aux poses 2 et 5 le pied le plus bas est sur la ligne de sol, alors qu'il en
+// est à 3 px aux poses 1 et 4). C'est là qu'on sème la poussière : ailleurs,
+// elle jaillirait d'un pied en l'air.
+const CONTACTS = [2, 5];
+
 // Vitesse de l'animation de marche, À LA VITESSE DE BASE. Elle est ensuite
 // proportionnelle à la vitesse réelle (bottes, talents) : sinon, avec un bonus
 // de vitesse, le héros GLISSE — les jambes battent la même mesure pendant que
 // le décor défile plus vite, et ça se voit tout de suite.
-const IMAGES_PAR_SECONDE = 8;
+// 12 images/s pour un cycle de 6 = 2 foulées par seconde à la vitesse de base,
+// exactement la cadence d'avant (4 poses à 8 images/s). C'est LE chiffre à
+// toucher si le héros a l'air de patiner ou de courir sur place.
+const IMAGES_PAR_SECONDE = 12;
 
 // Où se posent les pieds du héros DANS sa case de 64×64 (mesuré sur la planche :
 // l'empreinte fait 26 px de large et touche le bas de la case). Sert à l'ombre
 // portée et à la poussière — pas aux collisions, qui ont leur propre boîte.
 const PIEDS = { cx: 32, sol: 63, largeur: 26 };
 
-// REBOND DE MARCHE : le corps se soulève d'un pixel sur les poses d'appui. Le
-// sprite seul ne bouge pas assez (les poses 0 et 2 sont IDENTIQUES sur la
-// planche) ; ce pixel suffit à donner une démarche. ⚠ L'ombre, elle, reste
-// collée au sol — c'est le décalage entre les deux qui fait le rebond.
-const REBOND = [0, -1, 0, -1];
+// (Il y avait ici un REBOND d'un pixel ajouté par le moteur, parce que
+// l'ancienne planche n'avait pas de vraie marche — les poses 0 et 2 y étaient
+// identiques. Le cycle dessiné a maintenant son propre balancement : ajouter le
+// rebond par-dessus ferait battre deux cadences l'une contre l'autre. Même
+// piège que pour le moine, déjà payé une fois.)
 
 // Poussière soulevée à chaque pas : quelques points qui montent et s'effacent.
 const POUSSIERE_PAR_PAS = 3;
@@ -40,7 +55,8 @@ export function creerHeros() {
     pose: 0,             // image de marche courante (0..3)
     poussiere: [],       // grains soulevés par les pas (purement décoratif)
     plancheArmure: null, // le corps du nain : changé par le set d'armure porté
-    plancheArme: null,   // l'arme tenue : dessinée par-dessus
+    plancheArme: null,   // l'arme tenue (COMBAT seulement — cf. dessinerHeros)
+    plancheCarte: null,  // la planche du héros SUR LA CARTE, posée au démarrage
     pvMax: STATS_HEROS_BASE.pv, // vie max — RECALCULÉE par les talents (base Excel « Héros »)
     pv: STATS_HEROS_BASE.pv,    // vie courante — PERSISTE entre les combats
     // Progression : XP/niveau → points de talent. L'arbre de talents donne les
@@ -129,13 +145,13 @@ export function mettreAJourHeros(heros, clavier, dt, carte, obstacles = []) {
     // Cadence liée à la VITESSE RÉELLE : avec des bottes rapides, les jambes
     // accélèrent au lieu de patiner.
     const ips = IMAGES_PAR_SECONDE * (v / STATS_HEROS_BASE.vitesseMarche);
-    const pose = Math.floor(heros.tempsAnimation * ips) % 4;
-    // Nouveau pas (on entre sur une pose d'appui) → un peu de poussière.
-    if (pose !== heros.pose && (pose === 1 || pose === 3)) semerPoussiere(heros);
+    const pose = MARCHE[Math.floor(heros.tempsAnimation * ips) % MARCHE.length];
+    // Nouveau pas (le pied vient de toucher le sol) → un peu de poussière.
+    if (pose !== heros.pose && CONTACTS.includes(pose)) semerPoussiere(heros);
     heros.pose = pose;
   } else {
-    heros.tempsAnimation = 0; // à l'arrêt : retour à la pose immobile
-    heros.pose = 0;
+    heros.tempsAnimation = 0; // à l'arrêt : retour à la pose debout
+    heros.pose = POSE_REPOS;
   }
 
   // Les grains vieillissent même à l'arrêt, sinon le dernier pas reste figé.
@@ -156,8 +172,17 @@ function semerPoussiere(heros) {
   }
 }
 
+// Le héros sur la CARTE est dessiné d'UNE SEULE planche (`plancheCarte`), quelle
+// que soit l'armure portée. Décision de Brioche (décembre) : tant qu'il n'a pas
+// dessiné les variantes d'armure dans le nouveau style, en appliquer deux
+// anciennes (onyx, maille de forge) ferait changer le héros de dessin — et de
+// qualité — au milieu d'une partie. L'arme tenue n'est plus posée par-dessus non
+// plus : c'était un bloc gris qui ne suivait pas le corps, et il suivrait encore
+// moins un cycle de marche.
+// ⚠ Le COMBAT, lui, continue d'utiliser `plancheArmure` et ses planches de set :
+// c'est là que l'équipement doit se voir. Rien n'a changé de ce côté.
 export function dessinerHeros(ctx, heros) {
-  const pose = heros.enMarche ? heros.pose : 0;
+  const pose = heros.enMarche ? heros.pose : POSE_REPOS;
   const ligne = LIGNE[heros.direction];
 
   // 1. L'OMBRE, au sol, AVANT le corps — et sans le rebond : c'est elle qui
@@ -167,14 +192,8 @@ export function dessinerHeros(ctx, heros) {
   // 2. La poussière des pas, derrière le corps.
   dessinerPoussiere(ctx, heros);
 
-  // 3. Le corps, soulevé d'un pixel sur les poses d'appui. Le corps d'abord
-  //    (la planche du set d'armure), l'arme par-dessus : les deux planches
-  //    partagent la même grille, elles se superposent pile.
-  const dy = heros.enMarche ? REBOND[pose] : 0;
-  dessinerCase(ctx, heros.plancheArmure, pose, ligne, heros.x, heros.y + dy);
-  if (heros.plancheArme) {
-    dessinerCase(ctx, heros.plancheArme, pose, ligne, heros.x, heros.y + dy);
-  }
+  // 3. Le corps. Le balancement du pas est DANS le dessin : rien à ajouter.
+  dessinerCase(ctx, heros.plancheCarte ?? heros.plancheArmure, pose, ligne, heros.x, heros.y);
 }
 
 function dessinerPoussiere(ctx, heros) {

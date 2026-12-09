@@ -13,12 +13,15 @@ jeu/entities/heros.js). TOUTES les planches d'armure (nain-onyx, nain-forge) et
 d'arme (images/armes/*.png) se superposent case pour case : décaler la grille ou
 la ligne de sol décalerait tout le reste.
 
-⚠ IL N'Y A PAS ENCORE DE CYCLE DE MARCHE. Le GIF est un tour sur soi-même, pas
-une marche : les 4 poses d'une ligne sont donc la même image. Le héros ne remue
-pas les jambes (il garde le rebond d'un pixel et la poussière des pas). Dès que
-Brioche fournit les marches — PixelLab, « Add Animation » → `walk`, qui sort les
-8 directions d'un coup — il suffira de remplir les colonnes 1 et 3 avec les
-vraies poses d'appui.
+`marche-bas.gif`, `marche-gauche.gif`, `marche-droite.gif`, `marche-haut.gif` —
+les quatre CYCLES DE MARCHE (6 images chacun). Les quatre diagonales du même lot
+sont rangées dans `diagonales/` : le jeu ne déplace le héros que dans 4 sens,
+mais elles serviront si l'on passe un jour au déplacement en 8 directions.
+
+À quelle direction correspond quel GIF a été établi par la MESURE, pas à l'œil :
+chaque cycle a été comparé aux 8 orientations du tour sur soi-même, et le doute
+face/dos (silhouettes presque identiques) levé en comptant les pixels de PEAU —
+313 px de visage et de mains sur la face, 150 sur le dos.
 
 `ancien-nain.png` — la planche d'avant, gardée parce qu'elle a, elle, un VRAI
 cycle de marche (poses 1 et 3 avec les jambes écartées). À regarder si l'on

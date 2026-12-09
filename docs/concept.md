@@ -1978,22 +1978,30 @@ dessinés avec du volume. Il porte maintenant une planche de Brioche (PixelLab,
 tour sur soi-même de 8 orientations, montée par `outils/importer_heros.py`), à
 la même hauteur qu'avant (59 px) et dans le style du reste de la ville.
 
-**Deux choses restent en chantier, à ne pas oublier :**
+**Et il marche vraiment** : quatre cycles de 6 images (un par direction), plus
+une pose DEBOUT à part — sans elle, le héros à l'arrêt resterait figé sur une
+image du cycle, donc une jambe en l'air. La planche fait donc **7 colonnes ×
+4 lignes** : colonne 0 = debout, colonnes 1 à 6 = la marche.
 
-- **Il ne remue pas les jambes.** La source est un tour sur soi-même, pas une
-  marche : les 4 poses d'une direction sont la même image. Le rebond d'un pixel
-  et la poussière des pas (`jeu/entities/heros.js`) sauvent l'illusion, mais ce
-  n'est pas une démarche. Dès que les cycles arrivent (PixelLab, « Add
-  Animation » → `walk`, qui sort les 8 directions d'un coup), il suffit de
-  remplir les colonnes 1 et 3 de chaque ligne — la grille ne bouge pas.
-- **Deux armures sont restées sur l'ancien dessin** : `nain-onyx.png` (plate
-  d'onyx) et `nain-forge.png` (maille de forge) sont des planches à part. Le
-  héros change donc de style quand on les équipe. 13 armures sur 15 utilisent
-  `nain.png` et sont donc à jour.
+- Le **rebond d'un pixel** ajouté par le moteur a été RETIRÉ : le cycle dessiné
+  a son propre balancement, et superposer les deux faisait battre deux cadences
+  l'une contre l'autre. Même piège que pour le moine, déjà payé une fois.
+- La **poussière des pas** se sème aux poses 2 et 5 — les deux images où un pied
+  touche vraiment le sol (mesuré : aux poses 1 et 4 il est 3 px plus haut).
+  Ailleurs, elle jaillirait d'un pied en l'air.
+- La **cadence** est de 12 images/s à la vitesse de base, soit 2 foulées par
+  seconde — exactement celle d'avant. C'est `IMAGES_PAR_SECONDE` dans
+  `jeu/entities/heros.js` qu'il faut toucher si le héros patine ou court sur
+  place ; elle reste proportionnelle à la vitesse réelle (bottes, talents).
 
-*(La planche d'arme — hache, marteau, pioche — se superpose par-dessus et reste
-un repère provisoire : le bloc gris flottait déjà sur l'ancien corps, ce n'est
-pas une régression.)*
+**PAS DE SKIN D'ARMURE SUR LA CARTE** (décision de Brioche, décembre). Le héros
+garde ce dessin quelle que soit l'armure portée. Avant, chaque armure pouvait
+imposer sa planche : comme seules deux d'entre elles en ont une (`nain-onyx.png`,
+`nain-forge.png`) et qu'elles sont restées sur l'ANCIEN dessin, le héros aurait
+changé de style — et de qualité — en plein milieu d'une partie. La planche d'arme
+n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas le
+corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
+d'afficher l'équipement** : c'est là qu'il doit se voir.
 
 ## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
 

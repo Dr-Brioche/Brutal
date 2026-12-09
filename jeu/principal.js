@@ -125,12 +125,18 @@ function poserHeros(heros, colonne, ligne) {
 
 // `donneesInitiales` : la sauvegarde choisie sur l'écran de démarrage
 // (ou null pour une nouvelle partie).
+const PLANCHE_HEROS_CARTE = "images/heros/nain.png";
+
 export async function demarrerJeu(donneesInitiales = null) {
   ajusterEchelle(); // règle la taille du canvas + coupe le lissage
 
   // On charge toutes les planches (items équipables + ennemis + PNJ), dédoublonnées
   const aPlanche = [...Object.values(ITEMS), ...ENNEMIS, FANATIQUE, MARCHAND, FORGERON].filter((o) => o.planche);
-  const chemins = [...new Set(aPlanche.map((o) => o.planche))];
+  // + la planche du héros SUR LA CARTE. Elle est listée à part et pas déduite de
+  // l'armure portée : sur la carte le héros garde toujours ce dessin (cf.
+  // dessinerHeros). La citer ici garantit qu'elle est chargée même si plus
+  // aucune armure ne la référence un jour.
+  const chemins = [...new Set([PLANCHE_HEROS_CARTE, ...aPlanche.map((o) => o.planche)])];
   const images = await Promise.all(chemins.map(chargerImage));
   const planches = new Map(chemins.map((chemin, i) => [chemin, images[i]]));
 
@@ -152,6 +158,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   if (CITY.musique) jouerMusique(CITY.musique); // ambiance ville dès le lancement
   const camera = creerCamera();
   const heros = creerHeros();
+  heros.plancheCarte = planches.get(PLANCHE_HEROS_CARTE);  // son dessin sur la carte, une fois pour toutes
   heros.x = carte.departX;
   heros.y = carte.departY;
   const inventaire = creerInventaire();
