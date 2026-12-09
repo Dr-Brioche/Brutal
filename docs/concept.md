@@ -1482,6 +1482,8 @@ complet dans **`docs/craft.md`** ; résumé :
   mur : un garde surveille sa ville. Elles tournent la tête quand on se colle à
   elles et on ne les traverse pas, comme tout PNJ. Elles donnent une **porte
   gardée** plutôt qu'un trou dans un mur — la ville a l'air tenue.
+  Elles s'appellent simplement **« Garde de Brütàl »** — un corps, pas des
+  individus.
   **Ce qu'elles disent** : quatre répliques tirées au hasard, les deux gardes
   puisant dans le même sac (même consigne, même ennui — rien ne les distingue), et
   jamais deux fois la même d'affilée. À la **onzième** conversation, celui qu'on

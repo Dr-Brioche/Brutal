@@ -219,7 +219,7 @@ export const FORGERON = {
 // deux : c'est la même tenue réglementaire, et rien ne distingue deux factionnaires.
 export const GARDE = {
   id: "garde",
-  nom: "Guard",
+  nom: "Guard of Brütàl",   // nom COMMUN → traduit (clé `pnj.garde`), cf. i18n_donnees.js
   planche: "images/pnj/garde.png",
   sprite: SPRITE_TOUR_4,
   regardRepos: "gauche",

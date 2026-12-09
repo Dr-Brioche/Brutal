@@ -535,11 +535,11 @@ export const TEXTES = {
   "pnj.grimbruck.nom": { fr: "Grimbrück le banquier", en: "Grimbrück the Banker" },
   // Noms FLOTTANTS au-dessus de la tête (cf. systems/i18n_donnees.js). Seuls les
   // noms COMMUNS ont besoin d'une clé : les noms propres restent tels quels.
-  "pnj.garde":         { fr: "Garde", en: "Guard" },
+  "pnj.garde":         { fr: "Garde de Brütàl", en: "Guard of Brütàl" },
   // LES GARDES DE LA PORTE. Quatre répliques tirées au hasard (les deux gardes
   // puisent dans le même sac : c'est la même consigne, le même ennui). À la
   // ONZIÈME conversation, celui qu'on embête craque et sort `blague`.
-  "pnj.garde.nom":     { fr: "Garde de la porte", en: "Gate Guard" },
+  "pnj.garde.nom":     { fr: "Garde de Brütàl", en: "Guard of Brütàl" },
   "pnj.garde.r1":      { fr: "“Avance, nain. Le caillou ne se minera pas tout seul.”",
                          en: "\u201CMove along, dwarf. The rock won\u2019t mine itself.\u201D" },
   "pnj.garde.r2":      { fr: "“Rien à signaler. Il n'y a jamais rien à signaler.”",
