@@ -72,6 +72,21 @@ comparable (± 18 % d'intensité). Comparer des **mesures de pixels**, pas des
 impressions. Et juger à l'échelle 1 du jeu : vue en image réduite, une lueur
 correcte paraît toujours trop faible — l'erreur m'a coûté un aller-retour.
 
+`outils/test-pnj.html` : montre un PNJ **dans ses quatre regards d'un coup** (de
+face, les deux profils, de dos), fabriqué par le VRAI `creerPnj()` et dessiné par
+le VRAI `dessinerPnj()`, ombre comprise. Un menu pour choisir le bonhomme, un pour
+le zoom, une case pour voir aussi sa **pose de repos** (`regardRepos`). La barre du
+haut annonce la planche, son nombre de cases, et **crie en orange** si un `regard`
+demande une case qui n'existe pas. Expose `window.__dessinerPnj()`.
+⚠ **C'est la page à ouvrir dès qu'on monte une planche de PNJ** — pas la ville. En
+jeu, un PNJ ne se tourne que quand on est **collé** à lui, et il choisit sa
+direction selon le plus grand écart : se placer *exactement* à sa gauche pour juger
+son profil gauche demande une dizaine d'essais de marche, et on se retrouve
+systématiquement en biais (donc il reste de face, ce qui ressemble à un bug sans en
+être un). Trois sessions s'y sont usées avant que cette page existe.
+Monter la planche : `python3.13 outils/importer_pnj.py <nom> --verifier` (le GIF du
+tour sur soi-même va dans `images/pnj/sources-<nom>/rotation.gif`).
+
 `outils/test-fiche.html` : ouvre la fiche de personnage avec les bottes et les
 talents choisis dans deux menus, plus un sélecteur de langue. Elle affiche à
 droite le compte ATTENDU, calculé à part du code de la fiche : si les deux
