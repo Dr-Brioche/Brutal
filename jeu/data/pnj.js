@@ -197,6 +197,11 @@ export const FORGERON = {
   nom: "Ferran",
   planche: "images/pnj/forgeron.png",
   sprite: SPRITE_TOUR_4,
+  // Il est tout en bas de la place : on le voit DE DOS quand il ne se passe
+  // rien. Ça casse l'alignement de PNJ qui fixent tous le joueur, et ça lui
+  // donne l'air de vaquer à ses affaires. Il se retourne quand on l'aborde,
+  // comme tout le monde.
+  regardRepos: "haut",
 };
 
 // TOUS LES PNJ, en une liste. Le préchargement des planches s'en sert

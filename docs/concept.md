@@ -2005,6 +2005,23 @@ n'est plus posée par-dessus non plus : c'était un bloc gris qui ne suivait pas
 corps, et il suivrait encore moins un cycle de marche. **Le COMBAT, lui, continue
 d'afficher l'équipement** : c'est là qu'il doit se voir.
 
+## Un PNJ peut avoir son propre REGARD AU REPOS (09/12/2026)
+
+Par défaut un PNJ immobile est **de face** — le bon réflexe quand on l'aborde
+par en bas, c'est-à-dire presque toujours. Mais un alignement de bonshommes qui
+fixent tous le joueur fait vitrine, pas ville.
+
+Un modèle peut donc déclarer `regardRepos` (`jeu/data/pnj.js`) : la direction
+qu'il regarde **quand il ne se passe rien**. Ferran le forgeron, planté tout en
+bas de la place, est ainsi **vu de dos** — il a l'air de vaquer à ses affaires.
+Il se retourne vers le héros dès qu'on se colle à lui, comme tout le monde : la
+règle absolue des PNJ n'est pas entamée.
+
+C'est sur le MODÈLE et pas sur le sprite, parce que les six PNJ de métier
+partagent un seul bloc `sprite` : c'est une question de mise en scène, pas de
+géométrie. Un `regardRepos` qui ne correspond à rien dans `sprite.regard` est
+signalé dans la console au démarrage.
+
 ## La flânerie d'un PNJ ne bute plus sur les bords (09/12/2026)
 
 Le moine clignotait : arrivé dans un coin de son rectangle de promenade, il
