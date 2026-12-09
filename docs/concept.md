@@ -2266,6 +2266,41 @@ Pour revoir l'animation sans jouer — elle dure moins d'une seconde en jeu :
 `python3.13 outils/importer_minage.py --apercu /tmp/x` sort un GIF par direction
 qui rejoue exactement la séquence du jeu, à sa vitesse.
 
+## LES ICÔNES D'INTERFACE SONT DESSINÉES (09/12/2026)
+
+Les boutons et les menus portaient des **emoji** (🎒 🌟 🃏 📖 ⚔ 🛡 💍 ⛏ 💎 📜).
+Ils sont remplacés par des **icônes au trait**, style médiéval, rassemblées dans
+`jeu/ui/icones.js`. Trois raisons, dans l'ordre :
+
+1. **Le style.** Un 🎒 est un dessin Apple ou Google : couleurs vives, bords
+   ronds, style « application ». Posé sur un cadre doré et du pixel art, il casse
+   l'ambiance à chaque regard.
+2. **Le rendu n'est pas le même partout.** Un emoji est dessiné par le SYSTÈME :
+   il change de forme entre Windows, Mac et Linux, et certains manquent. On ne
+   maîtrise ni la taille, ni la couleur, ni l'alignement — et le jour de l'export
+   Steam, c'est la machine du joueur qui décide, donc personne.
+3. **La couleur.** Ces icônes sont tracées en `currentColor` : elles prennent la
+   couleur du texte autour. Bouton survolé, onglet actif, ligne grisée — l'icône
+   suit, sans une ligne de CSS en plus.
+
+**Comment s'en servir** : en HTML `<span data-icone="sac"></span>` (rempli au
+démarrage par `installerIcones()`) ; en JS `icone("sac")`. Une option de dialogue
+déclare son icône par le champ `ico` — **jamais** en collant un caractère devant
+son texte.
+
+**Comment en ajouter une** : une entrée dans `TRACES` (viewBox 24×24, trait de
+1,6, bouts arrondis), puis on la juge dans **`outils/test-icones.html`**.
+
+⚠ **Une icône se juge à 16 et 22 px.** Deux dessins y sont passés avant d'être
+corrigés, et les deux paraissaient très bien agrandis : le **sac** ressemblait à
+un **cadenas**, et le **minerai** à un deuxième **diamant** — indiscernable de
+« trésors » dans la même liste. Un dessin illisible en petit est trop détaillé :
+le simplifier, pas l'agrandir.
+
+**Reste à convertir** : les emoji qui traînent dans les **messages** de
+`jeu/data/textes.js` (toasts de vente, d'équipement, de craft…) et quelques
+libellés de menus secondaires. Même règle, au fil de l'eau.
+
 ## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
 
 Tous les sprites du jeu sont dessinés **1 pixel = 1 pixel**. Donc la hauteur

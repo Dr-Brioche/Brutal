@@ -72,6 +72,16 @@ comparable (± 18 % d'intensité). Comparer des **mesures de pixels**, pas des
 impressions. Et juger à l'échelle 1 du jeu : vue en image réduite, une lueur
 correcte paraît toujours trop faible — l'erreur m'a coûté un aller-retour.
 
+`outils/test-icones.html` : montre **toutes les icônes d'interface**
+(`jeu/ui/icones.js`) d'un coup, aux tailles où le jeu s'en sert (16 et 22 px), en
+clair, en grisé et en doré, plus la barre du bas reproduite à l'identique. La
+liste est lue dans le module : une icône ajoutée apparaît toute seule.
+⚠ **Une icône se juge à 16 et 22 px, pas en gros plan.** Deux dessins y sont
+passés avant d'être corrigés, et les deux paraissaient très bien agrandis : le
+**sac** ressemblait à un **cadenas** (un rabat en travers + une boucle au centre),
+et le **minerai** à un deuxième **diamant**, impossible à distinguer de « trésors »
+dans la même liste. La colonne 64 px ne sert qu'à vérifier le tracé.
+
 `outils/test-pnj.html` : montre un PNJ **dans ses quatre regards d'un coup** (de
 face, les deux profils, de dos), fabriqué par le VRAI `creerPnj()` et dessiné par
 le VRAI `dessinerPnj()`, ombre comprise. Un menu pour choisir le bonhomme, un pour

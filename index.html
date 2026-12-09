@@ -2191,7 +2191,12 @@
     }
     .barre-btn:hover { background: rgba(180, 83, 9, 0.55); border-color: #b45309; }
     .barre-btn:active { transform: translateY(1px); }
-    .barre-ico { font-size: 1.25rem; line-height: 1; }
+    .barre-ico { display: flex; line-height: 0; }
+    /* Les icônes d'interface sont DESSINÉES (jeu/ui/icones.js), pas des emoji :
+       elles prennent la couleur du texte autour et le même dessin partout. */
+    .ico { width: 22px; height: 22px; display: block; }
+    .dialogue-ico { display: inline-flex; vertical-align: -0.2em; margin-right: 0.5em; opacity: 0.9; }
+    .dialogue-ico .ico { width: 1.15em; height: 1.15em; }
     .barre-lbl { font-size: 0.6rem; letter-spacing: 0.04em; color: #b9bec6; text-transform: uppercase; }
 
     .inv-tip {
@@ -3417,19 +3422,19 @@
   <!-- La barre de menu (bas-droite) : raccourcis vers les écrans (façon RPG) -->
   <div class="barre-menu" id="barre-menu" hidden>
     <button class="barre-btn" id="barre-inv" title="Inventory (B)" data-i18n-title="barre.sacTitre">
-      <span class="barre-ico">🎒</span><span class="barre-lbl" data-i18n="barre.sac">Bag</span>
+      <span class="barre-ico" data-icone="sac"></span><span class="barre-lbl" data-i18n="barre.sac">Bag</span>
     </button>
     <button class="barre-btn" id="barre-talents" title="Talents (T)" data-i18n-title="barre.talentsTitre">
-      <span class="barre-ico">🌟</span><span class="barre-lbl" data-i18n="barre.talents">Talents</span>
+      <span class="barre-ico" data-icone="talents"></span><span class="barre-lbl" data-i18n="barre.talents">Talents</span>
     </button>
     <button class="barre-btn" id="barre-deck" title="Deck (N)" data-i18n-title="barre.deckTitre">
-      <span class="barre-ico">🃏</span><span class="barre-lbl" data-i18n="barre.deck">Deck</span>
+      <span class="barre-ico" data-icone="deck"></span><span class="barre-lbl" data-i18n="barre.deck">Deck</span>
     </button>
     <button class="barre-btn" id="barre-livre" title="Craftsman's Book (L)" data-i18n-title="barre.livreTitre">
-      <span class="barre-ico">📖</span><span class="barre-lbl" data-i18n="barre.livre">Book</span>
+      <span class="barre-ico" data-icone="livre"></span><span class="barre-lbl" data-i18n="barre.livre">Book</span>
     </button>
     <button class="barre-btn" id="barre-menu-pause" title="Menu (Esc)" data-i18n-title="barre.menuTitre">
-      <span class="barre-ico">☰</span><span class="barre-lbl" data-i18n="barre.menu">Menu</span>
+      <span class="barre-ico" data-icone="menu"></span><span class="barre-lbl" data-i18n="barre.menu">Menu</span>
     </button>
   </div>
 

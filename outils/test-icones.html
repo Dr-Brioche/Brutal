@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  Montre TOUTES les icônes d'interface (jeu/ui/icones.js) d'un coup, aux tailles
+  où le jeu s'en sert, sur les fonds où il les pose.
+
+  POURQUOI ELLE EXISTE. Une icône est un dessin de 24 px : elle se juge affichée
+  à sa taille réelle, pas en gros plan. Deux pièges déjà payés, visibles ici en
+  une seconde et invisibles autrement :
+   · le SAC, première version, ressemblait à un CADENAS (un rabat en travers et
+     une boucle au centre) ;
+   · la BAGUE, sans son anneau intérieur, ressemblait elle aussi à un cadenas.
+  Les deux paraissaient très bien agrandies.
+
+  Les icônes sont tracées en `currentColor` : la colonne de droite les montre
+  donc dans les couleurs où le jeu les emploie (texte clair, texte grisé, doré
+  de survol) — une icône doit rester lisible dans les trois.
+
+  Ouvrir : outils/test-icones.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des icônes d'interface</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  h2 { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .6;
+       margin: 22px 16px 10px; font-weight: 600; }
+  .ico { display: block; }
+  table { border-collapse: collapse; margin: 0 16px; }
+  td, th { padding: 8px 14px; text-align: center; font-size: 12px; }
+  th { opacity: .55; font-weight: 500; }
+  td.nom { text-align: left; font-family: ui-monospace, monospace; font-size: 13px; opacity: .9; }
+  tbody tr:nth-child(odd) { background: rgba(255,255,255,0.03); }
+  .boite { display: inline-flex; align-items: center; justify-content: center; }
+  .t16 .ico { width: 16px; height: 16px; }
+  .t22 .ico { width: 22px; height: 22px; }
+  .t32 .ico { width: 32px; height: 32px; }
+  .t64 .ico { width: 64px; height: 64px; }
+  .clair  { color: #e5e7eb; }
+  .grise  { color: #8b8f98; }
+  .dore   { color: #ffcf57; }
+  /* La barre du bas du jeu, reproduite à l'identique : c'est là qu'on les voit. */
+  .barre { display: inline-flex; gap: 6px; padding: 6px; margin: 0 16px;
+           background: rgba(20, 18, 26, 0.82); border: 1px solid #45424f; border-radius: 10px; }
+  .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+         width: 56px; height: 54px; color: #e5e7eb; background: rgba(40, 36, 50, 0.7);
+         border: 1px solid #3a3645; border-radius: 8px; }
+  .btn:hover { background: rgba(180, 83, 9, 0.55); border-color: #b45309; }
+  .btn .ico { width: 22px; height: 22px; }
+  .lbl { font-size: 0.6rem; letter-spacing: 0.04em; color: #b9bec6; text-transform: uppercase; }
+  p.aide { margin: 16px; font-size: 12px; opacity: .7; max-width: 80ch; line-height: 1.5; }
+</style>
+
+<h2>La barre du bas, telle qu'en jeu</h2>
+<div class="barre" id="barre"></div>
+
+<h2>Toutes les icônes, aux tailles du jeu</h2>
+<table>
+  <thead><tr>
+    <th class="nom" style="text-align:left">nom</th>
+    <th>16 px<br><span style="opacity:.6">(pastille)</span></th>
+    <th>22 px<br><span style="opacity:.6">(barre, menus)</span></th>
+    <th>32 px</th>
+    <th>64 px<br><span style="opacity:.6">(contrôle du tracé)</span></th>
+    <th>grisée</th>
+    <th>dorée</th>
+  </tr></thead>
+  <tbody id="table"></tbody>
+</table>
+
+<p class="aide">
+  Une icône doit se reconnaître <strong>à 16 et 22 px</strong> : c'est là qu'elle
+  vit. La colonne 64 px ne sert qu'à vérifier le tracé (un trait qui dépasse, un
+  chemin non fermé). Si une icône n'est lisible qu'en gros, elle est trop
+  détaillée — simplifier, ne pas agrandir.
+</p>
+
+<script type="module">
+  import { icone } from "./jeu/ui/icones.js";
+
+  // On lit la liste directement dans le module, pour n'avoir jamais à la tenir
+  // à jour ici : une icône ajoutée apparaît toute seule.
+  const src = await (await fetch("./jeu/ui/icones.js")).text();
+  const bloc = src.slice(src.indexOf("const TRACES"), src.indexOf("export function icone"));
+  const noms = [...bloc.matchAll(/^  (?:get )?([a-z]+)\s*[:(]/gm)].map((m) => m[1]);
+
+  const table = document.getElementById("table");
+  for (const n of noms) {
+    const tr = document.createElement("tr");
+    const cases = [
+      `<td class="nom">${n}</td>`,
+      `<td class="t16 clair"><span class="boite">${icone(n)}</span></td>`,
+      `<td class="t22 clair"><span class="boite">${icone(n)}</span></td>`,
+      `<td class="t32 clair"><span class="boite">${icone(n)}</span></td>`,
+      `<td class="t64 clair"><span class="boite">${icone(n)}</span></td>`,
+      `<td class="t22 grise"><span class="boite">${icone(n)}</span></td>`,
+      `<td class="t22 dore"><span class="boite">${icone(n)}</span></td>`,
+    ];
+    tr.innerHTML = cases.join("");
+    table.append(tr);
+  }
+
+  const BARRE = [["sac", "Sac"], ["talents", "Talents"], ["deck", "Deck"],
+                 ["livre", "Livre"], ["menu", "Menu"]];
+  document.getElementById("barre").innerHTML = BARRE
+    .map(([n, l]) => `<div class="btn">${icone(n)}<span class="lbl">${l}</span></div>`).join("");
+
+  window.__icones = noms;   // pour une capture automatisée
+</script>

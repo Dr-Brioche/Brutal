@@ -24,6 +24,7 @@ import {
   creerMaitrise, etatMaitrise, chargerMaitrise,
 } from "./systems/maitrise.js";
 import { demanderConfirmation } from "./ui/confirmation.js";
+import { installerIcones } from "./ui/icones.js";
 import { installerInventaire } from "./ui/inventaire.js";
 import { definirSourceEquipement } from "./ui/infobulle.js";
 import { installerDeck } from "./ui/deck.js";
@@ -134,6 +135,7 @@ const PLANCHE_HEROS_MINAGE = "images/heros/nain-minage.png";
 
 export async function demarrerJeu(donneesInitiales = null) {
   ajusterEchelle(); // règle la taille du canvas + coupe le lissage
+  installerIcones(); // remplit les <span data-icone="…"> de la page (cf. ui/icones.js)
 
   // On charge toutes les planches (items équipables + ennemis + PNJ), dédoublonnées
   const aPlanche = [...Object.values(ITEMS), ...ENNEMIS, ...PNJ_TOUS].filter((o) => o.planche);
@@ -908,34 +910,34 @@ export async function demarrerJeu(donneesInitiales = null) {
   // `nom` reste la CLÉ INTERNE (anglais, testée dans le code) ; `cle`/`labelCle`
   // portent la traduction affichée (cf. systems/langue.js).
   const CATEGORIES_BOUTIQUE = [
-    { nom: "Weapons", cle: "cat.armes", icone: "⚔",  cats: ["arme", "bouclier"], groupes: [
+    { nom: "Weapons", cle: "cat.armes", ico: "armes", cats: ["arme", "bouclier"], groupes: [
       { label: "Weapons — 1 hand",  labelCle: "cat.grp.armes1m", test: (it) => it.categorie === "arme" && it.mains !== 2 },
       { label: "Weapons — 2 hands", labelCle: "cat.grp.armes2m", test: (it) => it.categorie === "arme" && it.mains === 2 },
       { label: "Off-hand",          labelCle: "cat.grp.mainGauche", test: (it) => it.categorie === "bouclier" },
     ]},
     // Armor : la cuirasse MAIS AUSSI les gants et les bottes (ce sont des pièces
     // d'armure) — sous-groupés pour rester lisibles.
-    { nom: "Armor",   cle: "cat.armures", icone: "🛡", cats: ["armure", "gant", "botte"], groupes: [
+    { nom: "Armor",   cle: "cat.armures", ico: "armures", cats: ["armure", "gant", "botte"], groupes: [
       { label: "Body armor", labelCle: "cat.grp.armureCorps", test: (it) => it.categorie === "armure" },
       { label: "Gloves",     labelCle: "cat.grp.gants", test: (it) => it.categorie === "gant" },
       { label: "Boots",      labelCle: "cat.grp.bottes", test: (it) => it.categorie === "botte" },
     ]},
-    { nom: "Jewelry", cle: "cat.bijoux", icone: "💍", cats: ["bague", "collier"], groupes: [
+    { nom: "Jewelry", cle: "cat.bijoux", ico: "bijoux", cats: ["bague", "collier"], groupes: [
       { label: "Amulets", labelCle: "cat.grp.amulettes", test: (it) => it.categorie === "collier" },
       { label: "Rings",   labelCle: "cat.grp.bagues", test: (it) => it.categorie === "bague" },
     ]},
-    { nom: "Bags",    cle: "cat.sacs", icone: "🎒", cats: ["sac"] },
+    { nom: "Bags",    cle: "cat.sacs", ico: "sacs", cats: ["sac"] },
     // Onglet de TEST pour le craft : toutes les ressources (minerais + bois),
     // GRATUITES, pour remplir le sac et essayer la forge (1 clic = +1, empilable).
-    { nom: "Resources", cle: "cat.ressources", icone: "⛏", cats: ["ressource"], groupes: [
+    { nom: "Resources", cle: "cat.ressources", ico: "ressources", cats: ["ressource"], groupes: [
       { label: "Ores & stone", labelCle: "cat.grp.mineraisPierre", test: (it) => it.famille === "metal" || it.famille === "pierre" },
       { label: "Gems",         labelCle: "cat.grp.gemmes", test: (it) => it.famille === "gemme" },
       { label: "Wood & misc",  labelCle: "cat.grp.boisDivers", test: (it) => it.famille !== "metal" && it.famille !== "pierre" && it.famille !== "gemme" },
     ]},
     // Trésors : objets non-utilisables, juste à revendre (marchand / HV / test).
-    { nom: "Valuables", cle: "cat.tresors", icone: "💎", cats: ["tresor"] },
+    { nom: "Valuables", cle: "cat.tresors", ico: "tresors", cats: ["tresor"] },
     // Parchemins de craft : à ouvrir (« Read ») pour découvrir une recette.
-    { nom: "Scrolls", cle: "cat.parchemins", icone: "📜", cats: ["parchemin"] },
+    { nom: "Scrolls", cle: "cat.parchemins", ico: "parchemins", cats: ["parchemin"] },
   ];
 
   function parlerAuMarchand() {
@@ -973,11 +975,11 @@ export async function demarrerJeu(donneesInitiales = null) {
   // présélectionnée, pour revenir sur la MÊME entrée au retour d'un sous-menu.
   function menuBoutique(selInitial = 0) {
     const choix = CATEGORIES_BOUTIQUE.map((c, i) => ({
-      texte: `${c.icone}  ${t(c.cle)}`,
+      texte: t(c.cle), ico: c.ico,
       action: () => { prochainMenu = () => menuCategorie(c, 0, i); }, // i = position racine à retrouver
     }));
     const idxVente = choix.length; // position de « Sell items » (pour y revenir)
-    choix.push({ texte: t("marchand.vendre"), action: () => { prochainMenu = () => menuVendre(0, idxVente); } });
+    choix.push({ texte: t("marchand.vendre"), ico: "or", action: () => { prochainMenu = () => menuVendre(0, idxVente); } });
     choix.push({ texte: t("commun.quitter"), action: () => { prochainMenu = null; } });
     ouvrirMenuMarchand(t("marchand.titre"), choix, selInitial);
   }
@@ -1007,7 +1009,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     // du dialogue) — en plus, il passe par un sous-menu de confirmation.
     if (inventaire.objets.length > 1) {
       const idxToutVendre = choix.length;
-      choix.push({ texte: t("marchand.vendreTout"), action: () => { prochainMenu = () => menuVendreTout(idxToutVendre, selRoot); } });
+      choix.push({ texte: t("marchand.vendreTout"), ico: "or", action: () => { prochainMenu = () => menuVendreTout(idxToutVendre, selRoot); } });
     }
     choix.push({ texte: t("commun.retour"), action: () => { prochainMenu = () => menuBoutique(selRoot); } });
     return choix;
