@@ -99,13 +99,13 @@ export const FANATIQUE = {
 // que six copies — et le jour où la géométrie bouge, elle bouge en un endroit.
 // (creerPnj ne modifie jamais `modele.sprite`, le partage est donc sûr.)
 //
-// QUATRE d'entre eux vont plus loin et partagent aussi la PLANCHE — marchand,
-// courtier, commissaire-priseur et banquier : ce sont quatre nains de métier
-// identiques à l'écran, que le JOUEUR distingue par leur NOM affiché au-dessus
-// d'eux et par le dialogue qui s'ouvre. (Avant, ils étaient le même sprite
-// TEINTÉ en bleu / pourpre / vert ; Brioche a tranché pour l'identique en
-// attendant des planches propres — décembre.) Le forgeron et le maître d'arène,
-// eux, ont chacun la leur.
+// TROIS d'entre eux partagent encore la PLANCHE du marchand — marchand,
+// courtier et banquier : trois nains de métier identiques à l'écran, que le
+// JOUEUR distingue par leur NOM affiché au-dessus d'eux et par le dialogue qui
+// s'ouvre. (Avant, ils étaient le même sprite TEINTÉ en bleu / vert ; Brioche a
+// tranché pour l'identique en attendant des planches propres — décembre, et
+// elles arrivent une par une.) Forgeron, maître d'arène et commissaire-priseur
+// ont déjà la leur.
 //
 // La planche est un TOUR SUR SOI-MÊME des 4 orientations cardinales, montée par
 // outils/importer_marchand.py. Ce n'est PAS un cycle de marche : ils sont
@@ -160,11 +160,13 @@ export const COURTIER = {
 };
 
 // Magnar le commissaire-priseur : tient la VENTE AUX ENCHÈRES du soir (pilier
-// économie, contenu tardif — talent « Title of Nobility » requis).
+// économie, contenu tardif — talent « Title of Nobility » requis). Sa planche
+// est à lui depuis décembre : robe pourpre, col d'hermine, chaîne d'or — on
+// voit au premier coup d'œil que c'est le notable de la place.
 export const COMMISSAIRE = {
   id: "commissaire",
   nom: "Magnar",
-  planche: "images/pnj/marchand.png",
+  planche: "images/pnj/commissaire.png",
   sprite: SPRITE_TOUR_4,
 };
 

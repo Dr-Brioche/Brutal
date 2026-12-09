@@ -2178,10 +2178,16 @@ génération, pas à l'import.**
 | **Humain adulte** | ~70 px | PNJ élancés à venir |
 | **Grande créature** | 90-110 px | boss de ville, créatures |
 
-État réel mesuré (09/12/2026), après régénération de tous les personnages de
-la ville : héros **58**, moine **59**, forgeron **57**, maître d'arène **58**,
-les quatre PNJ de commerce **61**. **Tout le monde est à la même échelle** —
-c'est fait.
+État réel mesuré (décembre 2026), après régénération de tous les personnages
+de la ville : héros **58**, moine **59**, forgeron **57**, maître d'arène
+**58**, commissaire-priseur **58**, les PNJ de commerce **61**. **Tout le monde
+est à la même échelle** — c'est fait.
+
+Les planches propres arrivent une par une : il reste **trois PNJ** à partager
+celle du marchand (marchand, courtier, banquier), reconnaissables seulement à
+leur nom. Magnar le commissaire-priseur, lui, a la sienne depuis décembre —
+robe pourpre, col d'hermine, chaîne d'or : on voit au premier coup d'œil que
+c'est le notable de la place.
 
 **Comment obtenir la bonne hauteur dans PixelLab** (découvert le 09/12/2026, à
 ne pas repayer) :
