@@ -172,10 +172,13 @@ export const COMMISSAIRE = {
 
 // Grimbrück le banquier : tient la BANQUE de Brütàl (coffre-fort à rendement sûr
 // + investissements risqués dans des sociétés naines). Accès libre (pas de titre).
+// Sa planche est à lui depuis décembre : manteau grenat à galons d'or, fourrure
+// aux épaules, barbe noire et sacoches à parchemins — l'homme d'argent, pas un
+// boutiquier de plus.
 export const BANQUIER = {
   id: "banquier",
   nom: "Grimbrück",
-  planche: "images/pnj/marchand.png",
+  planche: "images/pnj/banquier.png",
   sprite: SPRITE_TOUR_4,
 };
 
