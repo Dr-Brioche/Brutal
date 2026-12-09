@@ -536,6 +536,27 @@ export const TEXTES = {
   // Noms FLOTTANTS au-dessus de la tête (cf. systems/i18n_donnees.js). Seuls les
   // noms COMMUNS ont besoin d'une clé : les noms propres restent tels quels.
   "pnj.garde":         { fr: "Garde", en: "Guard" },
+  // LES GARDES DE LA PORTE. Quatre répliques tirées au hasard (les deux gardes
+  // puisent dans le même sac : c'est la même consigne, le même ennui). À la
+  // ONZIÈME conversation, celui qu'on embête craque et sort `blague`.
+  "pnj.garde.nom":     { fr: "Garde de la porte", en: "Gate Guard" },
+  "pnj.garde.r1":      { fr: "“Avance, nain. Le caillou ne se minera pas tout seul.”",
+                         en: "\u201CMove along, dwarf. The rock won\u2019t mine itself.\u201D" },
+  "pnj.garde.r2":      { fr: "“Rien à signaler. Il n'y a jamais rien à signaler.”",
+                         en: "\u201CNothing to report. There is never anything to report.\u201D" },
+  "pnj.garde.r3":      { fr: "“Dehors, c'est les tunnels. Reviens entier et tu paieras ta tournée.”",
+                         en: "\u201COut there it\u2019s the tunnels. Come back in one piece and the first round\u2019s on you.\u201D" },
+  "pnj.garde.r4":      { fr: "“Tiens-toi droit : c'est la porte du roi que tu franchis.”",
+                         en: "\u201CStand up straight. That\u2019s the King\u2019s gate you\u2019re walking through.\u201D" },
+  "pnj.garde.blague":  { fr: "“Onze. Tu m'as parlé onze fois. J'ai compté — compter, c'est l'essentiel du métier. "
+                             + "Écoute-moi bien : je suis payé pour tenir ce mur, pas pour tenir conversation. "
+                             + "Mon collègue, là-bas, n'a pas ouvert la bouche depuis le printemps, et personne ne vient "
+                             + "l'embêter, LUI. Alors deux solutions : tu franchis cette porte, ou tu prends ma hache et "
+                             + "je rentre me coucher.”",
+                         en: "\u201CEleven. You have spoken to me eleven times. I counted \u2014 counting is most of the job. "
+                             + "Now listen: I am paid to hold this wall, not to hold a conversation. "
+                             + "My colleague over there has not opened his mouth since spring, and nobody bothers HIM. "
+                             + "So: either you walk through that gate, or you take the axe and I am going to bed.\u201D" },
   "pnj.maitre-arene":  { fr: "Maître d'arène", en: "Arena Master" },
   "pnj.grimbruck.t1":  { fr: "« L'or qui dort est de l'or gâché, l'ami. Dépose-le dans mon coffre pour un rendement sûr et régulier… »", en: "“Gold left idle is gold wasted, friend. Lodge it in my vault for safe, steady returns…”" },
   "pnj.grimbruck.t2":  { fr: "« …ou finance les meilleures entreprises de Brütàl — gains plus juteux, mais risques plus vifs. Les krachs arrivent. La ruine aussi. »", en: "“…or back Brütàl's finest ventures — richer rewards, but sharper risks. Crashes happen. Ruin, too.”" },

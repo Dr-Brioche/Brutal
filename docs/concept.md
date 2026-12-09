@@ -1479,10 +1479,16 @@ complet dans **`docs/craft.md`** ; résumé :
   heaume, hache et écu aux marteaux croisés, plantées de part et d'autre de la
   **sortie est** de la ville — une au-dessus, une en dessous, la rangée du
   passage laissée libre. Au repos elles regardent **vers la place**, pas vers le
-  mur : un garde surveille sa ville. Elles **ne parlent pas** (pas d'invite
-  « [Space] Talk ») mais obéissent au reste de la règle des PNJ : elles tournent
-  la tête quand on se colle à elles, et on ne les traverse pas. Elles donnent une
-  **porte gardée** plutôt qu'un trou dans un mur — la ville a l'air tenue.
+  mur : un garde surveille sa ville. Elles tournent la tête quand on se colle à
+  elles et on ne les traverse pas, comme tout PNJ. Elles donnent une **porte
+  gardée** plutôt qu'un trou dans un mur — la ville a l'air tenue.
+  **Ce qu'elles disent** : quatre répliques tirées au hasard, les deux gardes
+  puisant dans le même sac (même consigne, même ennui — rien ne les distingue), et
+  jamais deux fois la même d'affilée. À la **onzième** conversation, celui qu'on
+  embête craque et sort une tirade : il a compté, il n'est pas payé pour tenir
+  conversation, son collègue n'a pas ouvert la bouche depuis le printemps et
+  personne ne vient l'embêter, LUI. Le compteur est **commun aux deux** et vit le
+  temps de la partie (il n'est pas sauvegardé : la blague se remérite).
 - **Le nom qui flotte au-dessus de la tête est TRADUIT** (`systems/i18n_donnees.js`,
   clé `pnj.<id>`). La plupart des PNJ portent un **nom propre** (Renaud,
   Grimbrück, Ferran…) qui n'a besoin d'aucune clé. Mais un « Garde » ou un
