@@ -185,10 +185,13 @@ GOD MODE, objets gratuits chez le marchand, chemin vers le Maître d'arène.
   Dans un **TEXTE** (`data/textes.js`), on écrit deux marqueurs : **`[piece]`**
   pour la pièce d'or et **`[ico:nom]`** pour une icône. Ils sont convertis à
   l'affichage — côté HTML par `poserTexte` / `poserHtml` (`jeu/ui/icones.js`),
-  côté **canvas** par `dessinerIcone`, qui retrace les mêmes dessins. ⚠ Un texte
-  posé par un `textContent` nu afficherait le marqueur en clair : utiliser
-  `poserTexte`. *(Restent des emoji dans `ui/talents.js` et `ui/combat.js` :
-  même règle, à faire.)*
+  côté **canvas** par `dessinerTexteIcone`, qui retrace les mêmes dessins. ⚠ Un
+  texte posé par un `textContent` ou un `innerHTML` nu afficherait le marqueur en
+  clair : utiliser `poserTexte` / `poserHtml`.
+  **Ce qui n'est PAS concerné** : les signes TYPOGRAPHIQUES (`⚠ ✓ ✗ ✦ ♾ ← → ▶ ·`)
+  viennent de la police du texte, pas d'une table d'emoji en couleur — ils sont
+  stables partout et font partie du look. Et les `⛔` des `console.error` sont
+  pour le développeur, pas pour le joueur.
 - **Coins arrondis PAR DÉFAUT** : toute fenêtre, cadre ou zone de texte a des
   coins arrondis (jamais de rectangle à angles vifs pour un élément d'interface).
   Centralisé dans **`jeu/core/style.js`** (constante `RAYON` + helper

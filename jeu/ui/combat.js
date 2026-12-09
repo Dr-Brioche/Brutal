@@ -19,6 +19,15 @@ import {
   simulerFile, ratioInitiativeHeros, ratioInitiativeEnnemi, cibleSoinVerrou,
   appliquerResultatAleatoire, fuirCombat, GEL_EXPLOSION,
 } from "../systems/combat.js";
+import { poserTexte, dessinerTexteIcone, largeurTexteIcone } from "./icones.js";
+
+// Taille des icônes DESSINÉES AU CANVAS pendant le combat (intentions des
+// monstres, nombres flottants) : celle du texte qu'elles accompagnent, pour
+// qu'elles se posent dans la phrase comme un caractère de plus.
+const TAILLE_ICO_COMBAT = 11;
+// Les PASTILLES d'état sont minuscules (17×10 px, police 7) : l'icône y descend
+// à 8 px. En dessous elle n'est plus qu'une tache — c'est la limite basse.
+const TAILLE_ICO_ETAT = 8;
 import { cartesEquipees, slotsOccupes } from "../systems/inventaire.js";
 import { setsActifs, bonusSet, texteBonusSet, itemDef, comboArmeActif } from "../data/items.js";
 import { forceQualite } from "../data/recettes.js";
@@ -580,21 +589,21 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     for (const s of setsActifs(inventaire.slots)) {
       const el = document.createElement("div");
       el.className = "combat-perm-buff combat-perm-buff--set";
-      el.textContent = `✦ ${s.nom}`;
+      poserTexte(el, `[ico:etoile] ${s.nom}`);
       el.dataset.tooltip = texteBonusSet(s);
       elPermBuff.append(el);
     }
     if (combat.forcePerm > 0) {
       const el = document.createElement("div");
       el.className = "combat-perm-buff";
-      el.textContent = `💪 +${combat.forcePerm}`;
+      poserTexte(el, `[ico:force] +${combat.forcePerm}`);
       el.dataset.tooltip = t("combat.permForce", { n: combat.forcePerm });
       elPermBuff.append(el);
     }
     if (combat.pierreParTour > 0) {
       const el = document.createElement("div");
       el.className = "combat-perm-buff combat-perm-buff--armure";
-      el.textContent = `🛡 +${combat.pierreParTour}`;
+      poserTexte(el, `[ico:armures] +${combat.pierreParTour}`);
       el.dataset.tooltip = t("combat.permArmure", { n: combat.pierreParTour });
       elPermBuff.append(el);
     }
@@ -617,7 +626,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     if (combat.forceChampi > 0) {
       const el = document.createElement("div");
       el.className = "combat-perm-buff combat-perm-buff--champi";
-      el.textContent = `🍄 +${combat.forceChampi}`;
+      poserTexte(el, `[ico:champignon] +${combat.forceChampi}`);
       el.dataset.tooltip = t("combat.forceChampi", { n: combat.forceChampi });
       elPermMonstres.append(el);
     }
@@ -898,7 +907,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     div.className = "combat-des-overlay";
     const emoji = document.createElement("div");
     emoji.className = "combat-des-emoji";
-    emoji.textContent = "🎲";
+    poserTexte(emoji, "[ico:de]");
     const num = document.createElement("div");
     num.className = "combat-des-num";
     div.append(emoji, num);
@@ -923,7 +932,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
           div.remove();
           enAnimPioche = false;
           // Floater montrant le gain de Chaleur obtenu.
-          ajouterFlottant(`🔥+${gain}`, heroEcran.cx, heroEcran.sommet - 16, "#ffb454");
+          ajouterFlottant(`[ico:flamme]+${gain}`, heroEcran.cx, heroEcran.sommet - 16, "#ffb454");
         }, 700);
       }
     }
@@ -1033,17 +1042,17 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       if (!u || !e) continue;
       if (e.stun > stunAvants[idx]) {
         u.secousse = Math.max(u.secousse, 0.3);
-        ajouterFlottant(`💫 ${e.stun}`, u.ecran.cx, u.ecran.sommet - 16, "#ffd966");
+        ajouterFlottant(`[ico:etourdi] ${e.stun}`, u.ecran.cx, u.ecran.sommet - 16, "#ffd966");
         if (!sonJoue) { jouerSonSortilege(); sonJoue = true; }
       }
       if (e.gel > gelAvants[idx]) {
         u.secousse = Math.max(u.secousse, 0.3);
-        ajouterFlottant(`❄ ${e.gel}`, u.ecran.cx, u.ecran.sommet - 32, "#9fdfff");
+        ajouterFlottant(`[ico:gel] ${e.gel}`, u.ecran.cx, u.ecran.sommet - 32, "#9fdfff");
         if (!sonJoue) { jouerSonSortilege(); sonJoue = true; }
       }
       if (e.confusion > confusAvants[idx]) {
         u.secousse = Math.max(u.secousse, 0.3);
-        ajouterFlottant(`✨ ${e.confusion}`, u.ecran.cx, u.ecran.sommet - 48, "#ffe9a8");
+        ajouterFlottant(`[ico:etoile] ${e.confusion}`, u.ecran.cx, u.ecran.sommet - 48, "#ffe9a8");
         if (!sonJoue) { jouerSonSortilege(); sonJoue = true; }
       }
       if (!sonJoue && (e.feu > feuAvants[idx] || e.poison > poisonAvants[idx] || e.sang > sangAvants[idx])) {
@@ -1074,7 +1083,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
             u.secousse = 0.3;
             // hitVal = dégâts réellement portés aux PV (0 = coup absorbé par le BOUCLIER).
             if (hitVal > 0) ajouterFlottant(`-${hitVal}`, u.ecran.cx, u.ecran.sommet, "#ffe27a");
-            else ajouterFlottant("🛡", u.ecran.cx, u.ecran.sommet, "#9cd3ff");
+            else ajouterFlottant("[ico:armures]", u.ecran.cx, u.ecran.sommet, "#9cd3ff");
             if (isLastHitForEnemy) { if (e.pv <= 0) exploser(u); else jouerAnim(u, "touche"); }
             else jouerAnim(u, "touche");
           }, d);
@@ -1096,7 +1105,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
           u.secousse = 0.3;
           if (e.pv <= 0) exploser(u);
           else jouerAnim(u, "touche");
-          if (abs > 0) ajouterFlottant(`🛡-${abs}`, u.ecran.cx, u.ecran.sommet - 16, "#9cd3ff"); // bouclier entamé
+          if (abs > 0) ajouterFlottant(`[ico:armures]-${abs}`, u.ecran.cx, u.ecran.sommet - 16, "#9cd3ff"); // bouclier entamé
           if (dmgAffiche > 0) ajouterFlottant(`-${dmgAffiche}`, u.ecran.cx, u.ecran.sommet, "#ffe27a");
         }
       }
@@ -1106,14 +1115,14 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       if (!sonJoue) { jouerSonPierre(); sonJoue = true; }
     }
     if (combat.hate > hateAvant) {
-      ajouterFlottant(`⚡ ${combat.hate}`, heroEcran.cx, heroEcran.sommet, "#dff4ff");
+      ajouterFlottant(`[ico:eclair] ${combat.hate}`, heroEcran.cx, heroEcran.sommet, "#dff4ff");
       if (!sonJoue) jouerSonSortilege();
     }
     // Soin : afficher le soin brut (over-heal inclus) s'il vient d'une carte.
     if (combat.dernierSoinCarte > 0) {
-      ajouterFlottant(`💚+${combat.dernierSoinCarte}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82");
+      ajouterFlottant(`[ico:coeur]+${combat.dernierSoinCarte}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82");
     } else if (combat.pvHeros > pvHerosAvant) { // soin induit (ex. set Sang vampirique via regen)
-      ajouterFlottant(`💚+${combat.pvHeros - pvHerosAvant}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82");
+      ajouterFlottant(`[ico:coeur]+${combat.pvHeros - pvHerosAvant}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82");
     }
     // (Pas de rafraichir() ici : la main a déjà été re-rendue juste après le jeu de
     // la carte. Un 2e rafraichir recréerait le DOM → la carte survolée « resauterait ».)
@@ -1273,7 +1282,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       const gain = e.feu - feuAvants[idx];
       if (gain > 0) {
         u.secousse = 0.3;
-        ajouterFlottant(`🔥+${gain}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c");
+        ajouterFlottant(`[ico:flamme]+${gain}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c");
         propage = true;
       }
     });
@@ -1389,16 +1398,16 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
   // Statuts du héros au début de SON tour (surchauffe / poison / feu).
   function animerDebutTourHeros() {
     if (combat.derniereBrulure > 0) { secousseHeros = 0.3; pulserJauge(); }
-    if (combat.dernierPoisonHeros > 0) { secousseHeros = 0.3; ajouterFlottant(`☠${combat.dernierPoisonHeros}`, heroEcran.cx, heroEcran.sommet - 32, "#7ec850"); }
-    if (combat.dernierFeuHeros > 0) { secousseHeros = 0.3; ajouterFlottant(`🔥${combat.dernierFeuHeros}`, heroEcran.cx, heroEcran.sommet - 48, "#ff8a2c"); }
-    if (combat.dernierSoin > 0) ajouterFlottant(`❤+${combat.dernierSoin}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82"); // régénération
-    if (combat.dernierGainPierrePerm > 0) ajouterFlottant(`🛡+${combat.dernierGainPierrePerm}`, heroEcran.cx, heroEcran.sommet - 64, "#ffd24a"); // pierre permanente par tour (armures lourdes)
+    if (combat.dernierPoisonHeros > 0) { secousseHeros = 0.3; ajouterFlottant(`[ico:crane]${combat.dernierPoisonHeros}`, heroEcran.cx, heroEcran.sommet - 32, "#7ec850"); }
+    if (combat.dernierFeuHeros > 0) { secousseHeros = 0.3; ajouterFlottant(`[ico:flamme]${combat.dernierFeuHeros}`, heroEcran.cx, heroEcran.sommet - 48, "#ff8a2c"); }
+    if (combat.dernierSoin > 0) ajouterFlottant(`[ico:coeur]+${combat.dernierSoin}`, heroEcran.cx, heroEcran.sommet - 16, "#7edf82"); // régénération
+    if (combat.dernierGainPierrePerm > 0) ajouterFlottant(`[ico:armures]+${combat.dernierGainPierrePerm}`, heroEcran.cx, heroEcran.sommet - 64, "#ffd24a"); // pierre permanente par tour (armures lourdes)
   }
 
   // Glace brisée sur le HÉROS : il a atteint 8 stacks de Gel → dégâts + tour sauté.
   function animerGelExplosionHeros() {
     secousseHeros = 0.4;
-    ajouterFlottant(`❄💥 -${combat.gelExplosionHeros}`, heroEcran.cx, heroEcran.sommet - 48, "#9fdfff");
+    ajouterFlottant(`[ico:explosion] -${combat.gelExplosionHeros}`, heroEcran.cx, heroEcran.sommet - 48, "#9fdfff");
     jouerSonCoup();
   }
 
@@ -1409,20 +1418,20 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     if (!u) return;
     // Hâte à 10 : l'ennemi rejoue tout de suite (ses stacks de Hâte sont consommés).
     if (evt.doubleTour) ajouterFlottant("⏩ x2", u.ecran.cx, u.ecran.sommet - 64, "#ffe9a8");
-    if (evt.poison > 0) { u.secousse = 0.3; ajouterFlottant(`☠${evt.poison}`, u.ecran.cx, u.ecran.sommet, "#7ec850"); }
-    if (evt.feu > 0) { u.secousse = 0.3; ajouterFlottant(`🔥${evt.feu}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c"); }
-    if (evt.sang > 0) { u.secousse = 0.3; ajouterFlottant(`🩸${evt.sang}`, u.ecran.cx, u.ecran.sommet - 32, "#e05a5a"); }
+    if (evt.poison > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:crane]${evt.poison}`, u.ecran.cx, u.ecran.sommet, "#7ec850"); }
+    if (evt.feu > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:flamme]${evt.feu}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c"); }
+    if (evt.sang > 0) { u.secousse = 0.3; ajouterFlottant(`[ico:sang]${evt.sang}`, u.ecran.cx, u.ecran.sommet - 32, "#e05a5a"); }
     // Glace brisée : 8 stacks de Gel atteints → l'ennemi se brise (dégâts + tour sauté).
     if (evt.gelExplosion > 0) {
       u.secousse = 0.4;
-      ajouterFlottant(`❄💥 -${evt.gelExplosion}`, u.ecran.cx, u.ecran.sommet - 48, "#9fdfff");
+      ajouterFlottant(`[ico:explosion] -${evt.gelExplosion}`, u.ecran.cx, u.ecran.sommet - 48, "#9fdfff");
       jouerSonCoup();
     }
     if (evt.soin > 0) ajouterFlottant(`+${evt.soin}`, heroEcran.cx, heroEcran.sommet - 16, "#86e08a");
     // GOBELIN KABOOM — la mèche brûle (télégraphe) : petite secousse + étincelle, rien d'autre.
     if (evt.mecheCharge >= 0) {
       u.secousse = 0.3;
-      ajouterFlottant("🧨", u.ecran.cx, u.ecran.sommet - 8, "#ffb03a");
+      ajouterFlottant("[ico:bombe]", u.ecran.cx, u.ecran.sommet - 8, "#ffb03a");
       jouerSonSortilege();
       return;
     }
@@ -1431,8 +1440,8 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       if (!u.mort.actif && !u.partis) exploser(u); // détonation + il meurt
       secousseHeros = 0.4;
       poufImpact(heroEcran.cx, heroEcran.sol);
-      if (evt.attaque > 0) ajouterFlottant(`💥 -${evt.attaque}`, heroEcran.cx, heroEcran.sommet, "#ff7a4a");
-      else if (evt.armureAbsorbe > 0) ajouterFlottant(`💥 -${evt.armureAbsorbe}`, heroEcran.cx, heroEcran.sommet, "#9cd3ff");
+      if (evt.attaque > 0) ajouterFlottant(`[ico:explosion] -${evt.attaque}`, heroEcran.cx, heroEcran.sommet, "#ff7a4a");
+      else if (evt.armureAbsorbe > 0) ajouterFlottant(`[ico:explosion] -${evt.armureAbsorbe}`, heroEcran.cx, heroEcran.sommet, "#9cd3ff");
       jouerSonCoup();
       return;
     }
@@ -1458,9 +1467,9 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
             else if (dernier && evt.attaque === 0) ajouterFlottant(`-${evt.armureAbsorbe}`, heroEcran.cx, heroEcran.sommet, "#9cd3ff");
             if (pierreAvantTour > 0) jouerSonCoupArmure(); else jouerSonHerosTouche();
             if (dernier) {
-              if (evt.poisonHero > 0) ajouterFlottant(`☠${evt.poisonHero}`, heroEcran.cx, heroEcran.sommet - 26, "#7ec850");
-              if (evt.brulureRetour > 0) ajouterFlottant(`🔥${evt.brulureRetour}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c");
-              if (evt.confusionRetour > 0) ajouterFlottant(`✨${evt.confusionRetour}`, u.ecran.cx, u.ecran.sommet - 32, "#ffe9a8");
+              if (evt.poisonHero > 0) ajouterFlottant(`[ico:crane]${evt.poisonHero}`, heroEcran.cx, heroEcran.sommet - 26, "#7ec850");
+              if (evt.brulureRetour > 0) ajouterFlottant(`[ico:flamme]${evt.brulureRetour}`, u.ecran.cx, u.ecran.sommet - 16, "#ff8a2c");
+              if (evt.confusionRetour > 0) ajouterFlottant(`[ico:etoile]${evt.confusionRetour}`, u.ecran.cx, u.ecran.sommet - 32, "#ffe9a8");
             }
           }, delaiImpact);
         }, h * ecart);
@@ -1477,7 +1486,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         if (combat.ennemis[evt.idxAttaqueAllie]?.pv <= 0) exploser(victime);
         else jouerAnim(victime, "touche");
         ajouterFlottant(`-${evt.attaqueAllie}`, victime.ecran.cx, victime.ecran.sommet, "#ff7a7a");
-        ajouterFlottant(`✨`, u.ecran.cx, u.ecran.sommet - 16, "#ffe9a8"); // signale la frappe confuse
+        ajouterFlottant(`[ico:etoile]`, u.ecran.cx, u.ecran.sommet - 16, "#ffe9a8"); // signale la frappe confuse
       }
       jouerSonCoup();
     }
@@ -1489,7 +1498,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       const versHeros = evt.soin_heros > 0;
       const realEcran = versHeros ? heroEcran : (ennemisUI[evt.idx_soin]?.ecran ?? u.ecran);
       const valeur = versHeros ? evt.soin_heros : evt.soin_allie;
-      const floater = () => ajouterFlottant(`💚+${valeur}`, realEcran.cx, realEcran.sommet - (versHeros ? 16 : 0), "#7edf82");
+      const floater = () => ajouterFlottant(`[ico:coeur]+${valeur}`, realEcran.cx, realEcran.sommet - (versHeros ? 16 : 0), "#7edf82");
       if (evt.confus) {
         const prevu = ennemisUI[evt.idx_soin_prevu]?.ecran ?? realEcran;
         lancerLienConfus(i, u.ecran, prevu, realEcran, "#7edf82");
@@ -1508,24 +1517,24 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
         const valeur = versHeros ? evt.haste_heros : evt.haste_allie;
         lancerLienConfus(i, u.ecran, null, realEcran, "#dff4ff");
         setTimeout(() => {
-          ajouterFlottant(`⚡×${valeur}`, realEcran.cx, realEcran.sommet, "#dff4ff");
-          if (versHeros) ajouterFlottant("✨", u.ecran.cx, u.ecran.sommet - 16, "#ffe9a8");
+          ajouterFlottant(`[ico:eclair]×${valeur}`, realEcran.cx, realEcran.sommet, "#dff4ff");
+          if (versHeros) ajouterFlottant("[ico:etoile]", u.ecran.cx, u.ecran.sommet - 16, "#ffe9a8");
           jouerSonSortilege();
         }, (LC_VISE + LC_DEVIE) * 1000);
       } else {
-        ajouterFlottant(`⚡×${evt.haste_allie}`, u.ecran.cx, u.ecran.sommet, "#dff4ff");
+        ajouterFlottant(`[ico:eclair]×${evt.haste_allie}`, u.ecran.cx, u.ecran.sommet, "#dff4ff");
         jouerSonSortilege();
       }
     }
     // PORTE-ÉTENDARD : en plus de la Hâte, il renforce les DÉGÂTS des alliés (floater doré).
     if (evt.buffDegats > 0) {
       jouerAnim(u, "attaque");
-      ajouterFlottant(`⚔+${evt.buffDegats}`, u.ecran.cx, u.ecran.sommet - 18, "#ffcf57");
+      ajouterFlottant(`[ico:armes]+${evt.buffDegats}`, u.ecran.cx, u.ecran.sommet - 18, "#ffcf57");
     }
     // GOBELIN DÉFENSEUR : il donne du BOUCLIER à ses alliés (floater bleu bouclier).
     if (evt.bouclier_allie > 0) {
       jouerAnim(u, "attaque");
-      ajouterFlottant(`🛡+${evt.bouclier_allie}`, u.ecran.cx, u.ecran.sommet, "#9cd3ff");
+      ajouterFlottant(`[ico:armures]+${evt.bouclier_allie}`, u.ecran.cx, u.ecran.sommet, "#9cd3ff");
       jouerSonSortilege();
     }
     // evt.stun → on n'affiche AUCUNE animation
@@ -1610,7 +1619,7 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
       // reste (les calculs ci-dessous lisent u.spr / u.e.pv du nouveau stade).
       if ((u.e.evolue || 0) !== u.evoCount) {
         reconstruireVisuelEnnemi(u);
-        ajouterFlottant("✨", u.ecran.cx, u.ecran.sommet - 20, "#ffffff");
+        ajouterFlottant("[ico:etoile]", u.ecran.cx, u.ecran.sommet - 20, "#ffffff");
         jouerSonSortilege?.();
       }
       if (u.flashEvo > 0) u.flashEvo = Math.max(0, u.flashEvo - dt / 0.5); // flash ~0,5 s
@@ -1680,30 +1689,30 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
   // HAUT) ou "malus" (debuff, pastille rouge, rangée du BAS) — cf. dessinerEtats.
   function etatsHeros() {
     const l = [];
-    if (combat.hate > 0) l.push({ texte: `⚡${combat.hate}`, couleur: "#dff4ff", nature: "buff" });
-    if (combat.hatePerm > 0) l.push({ texte: `⚡+${combat.hatePerm}`, couleur: "#b0e8ff", nature: "buff" }); // Hâte permanente (Long Run)
-    if (combat.force > 0) l.push({ texte: `💪${combat.force}`, couleur: "#ffb070", nature: "buff" });
-    if (combat.regen > 0) l.push({ texte: `❤${combat.regen}`, couleur: "#7edf82", nature: "buff" });
-    if (combat.riposte > 0) l.push({ texte: `🛡${combat.riposte}`, couleur: "#c0e0ff", nature: "buff" }); // Riposte : renvoie les dégâts de mêlée
-    if (combat.toursBonus > 0) l.push({ texte: `⏩${combat.toursBonus}`, couleur: "#ffe9a8", nature: "buff" }); // Tours bonus (Unstoppable)
-    if (combat.poisonHeros > 0) l.push({ texte: `☠${combat.poisonHeros}`, couleur: "#7ec850", nature: "malus" });
-    if (combat.feuHeros > 0) l.push({ texte: `🔥${combat.feuHeros}`, couleur: "#ff8a2c", nature: "malus" });
-    if (combat.gelHeros > 0) l.push({ texte: combat.gelHeros >= GEL_EXPLOSION ? `❄💥${combat.gelHeros}` : `❄${combat.gelHeros}`, couleur: "#9fdfff", nature: "malus" });
+    if (combat.hate > 0) l.push({ texte: `[ico:eclair]${combat.hate}`, couleur: "#dff4ff", nature: "buff" });
+    if (combat.hatePerm > 0) l.push({ texte: `[ico:eclair]+${combat.hatePerm}`, couleur: "#b0e8ff", nature: "buff" }); // Hâte permanente (Long Run)
+    if (combat.force > 0) l.push({ texte: `[ico:force]${combat.force}`, couleur: "#ffb070", nature: "buff" });
+    if (combat.regen > 0) l.push({ texte: `[ico:coeur]${combat.regen}`, couleur: "#7edf82", nature: "buff" });
+    if (combat.riposte > 0) l.push({ texte: `[ico:armures]${combat.riposte}`, couleur: "#c0e0ff", nature: "buff" }); // Riposte : renvoie les dégâts de mêlée
+    if (combat.toursBonus > 0) l.push({ texte: `[ico:rapide]${combat.toursBonus}`, couleur: "#ffe9a8", nature: "buff" }); // Tours bonus (Unstoppable)
+    if (combat.poisonHeros > 0) l.push({ texte: `[ico:crane]${combat.poisonHeros}`, couleur: "#7ec850", nature: "malus" });
+    if (combat.feuHeros > 0) l.push({ texte: `[ico:flamme]${combat.feuHeros}`, couleur: "#ff8a2c", nature: "malus" });
+    if (combat.gelHeros > 0) l.push({ texte: combat.gelHeros >= GEL_EXPLOSION ? `[ico:explosion]${combat.gelHeros}` : `[ico:gel]${combat.gelHeros}`, couleur: "#9fdfff", nature: "malus" });
     return l;
   }
   function etatsEnnemi(e) {
     const l = [];
-    if (e.haste > 0) l.push({ texte: `⚡${e.haste}`, couleur: "#dff4ff", nature: "buff" }); // Hâte (+30% vitesse)
-    if (e.poison > 0) l.push({ texte: `☠${e.poison}`, couleur: "#7ec850", nature: "malus" });
-    if (e.feu > 0) l.push({ texte: `🔥${e.feu}`, couleur: "#ff8a2c", nature: "malus" });
-    if (e.sang > 0) l.push({ texte: `🩸${e.sang}`, couleur: "#e05a5a", nature: "malus" });
-    if (e.stun > 0) l.push({ texte: `💫${e.stun}`, couleur: "#ffd966", nature: "malus" }); // tours d'étourdissement restants
+    if (e.haste > 0) l.push({ texte: `[ico:eclair]${e.haste}`, couleur: "#dff4ff", nature: "buff" }); // Hâte (+30% vitesse)
+    if (e.poison > 0) l.push({ texte: `[ico:crane]${e.poison}`, couleur: "#7ec850", nature: "malus" });
+    if (e.feu > 0) l.push({ texte: `[ico:flamme]${e.feu}`, couleur: "#ff8a2c", nature: "malus" });
+    if (e.sang > 0) l.push({ texte: `[ico:sang]${e.sang}`, couleur: "#e05a5a", nature: "malus" });
+    if (e.stun > 0) l.push({ texte: `[ico:etourdi]${e.stun}`, couleur: "#ffd966", nature: "malus" }); // tours d'étourdissement restants
     // Gel (−30% vitesse) ; à 8 stacks la glace va se briser au prochain tour → 💥 télégraphe.
-    if (e.gel > 0) l.push({ texte: e.gel >= GEL_EXPLOSION ? `❄💥${e.gel}` : `❄${e.gel}`, couleur: "#9fdfff", nature: "malus" });
-    if (e.confusion > 0) l.push({ texte: `✨${e.confusion}`, couleur: "#ffe9a8", nature: "malus" }); // Confusion (frappe au hasard)
+    if (e.gel > 0) l.push({ texte: e.gel >= GEL_EXPLOSION ? `[ico:explosion]${e.gel}` : `[ico:gel]${e.gel}`, couleur: "#9fdfff", nature: "malus" });
+    if (e.confusion > 0) l.push({ texte: `[ico:etoile]${e.confusion}`, couleur: "#ffe9a8", nature: "malus" }); // Confusion (frappe au hasard)
     // JUGEMENT (set béni par Dunïr) : +N à CHAQUE blessure subie. Ne s'écoule pas,
     // d'où la balance plutôt qu'un compte à rebours.
-    if (e.jugement > 0) l.push({ texte: `⚖${e.jugement}`, couleur: "#ffd76a", nature: "malus" });
+    if (e.jugement > 0) l.push({ texte: `[ico:banque]${e.jugement}`, couleur: "#ffd76a", nature: "malus" });
     return l;
   }
 
@@ -2022,9 +2031,10 @@ export function demarrerCombat({ ctx, heros, inventaire, planches, ennemis, mait
     for (const f of flottants) {
       ctx.globalAlpha = Math.max(0, Math.min(1, f.t));
       const y = f.y - (1 - f.t) * 20;
-      ctx.strokeText(f.texte, f.x, y);
       ctx.fillStyle = f.couleur;
-      ctx.fillText(f.texte, f.x, y);
+      // Le liseré noir est dessiné par le helper, texte par texte : une icône
+      // posée au milieu du mot doit garder le même détourage que les chiffres.
+      dessinerTexteIcone(ctx, f.texte, f.x, y, TAILLE_ICO_COMBAT, true);
     }
     ctx.globalAlpha = 1;
     ctx.textAlign = "left";
@@ -2576,10 +2586,10 @@ function dessinerIntention(ctx, intention, cx, y) {
   // EXPLOSION (Gobelin Kaboom) : télégraphe la grosse détonation + le compte à rebours
   // de la mèche (nombre de tours restants), qui vire au « ! » juste avant le boum.
   if (intention.type === "explosion") {
-    const meche = intention.charge > 0 ? ` 🧨${intention.charge}` : " ‼";
+    const meche = intention.charge > 0 ? ` [ico:bombe]${intention.charge}` : " ‼";
     ctx.fillStyle = intention.charge > 0 ? "#ffb03a" : "#ff4d3a";
     ctx.textAlign = "center";
-    ctx.fillText(`💣 ${intention.valeur}${meche}`, cx, y);
+    dessinerTexteIcone(ctx, `[ico:bombe] ${intention.valeur}${meche}`, cx, y, TAILLE_ICO_COMBAT);
     ctx.textAlign = "left";
     return;
   }
@@ -2588,30 +2598,30 @@ function dessinerIntention(ctx, intention, cx, y) {
   if (intention.type === "renforts") {
     ctx.fillStyle = "#ffcf57";
     ctx.textAlign = "center";
-    ctx.fillText("📯", cx, y);
+    dessinerTexteIcone(ctx, "[ico:cor]", cx, y, TAILLE_ICO_COMBAT);
     ctx.textAlign = "left";
     return;
   }
-  let icone = "⚔", couleur = "#ff8a5b";
-  if (intention.type === "soigner") { icone = "💚"; couleur = "#7edf82"; }
-  else if (intention.type === "haste-allie") { icone = "⚡"; couleur = "#dff4ff"; }
-  else if (intention.type === "buff-allie") { icone = "🚩"; couleur = "#ffcf57"; }
-  else if (intention.type === "bouclier-allie") { icone = "🛡"; couleur = "#9cd3ff"; }
+  let icone = "[ico:armes]", couleur = "#ff8a5b";
+  if (intention.type === "soigner") { icone = "[ico:coeur]"; couleur = "#7edf82"; }
+  else if (intention.type === "haste-allie") { icone = "[ico:eclair]"; couleur = "#dff4ff"; }
+  else if (intention.type === "buff-allie") { icone = "[ico:drapeau]"; couleur = "#ffcf57"; }
+  else if (intention.type === "bouclier-allie") { icone = "[ico:armures]"; couleur = "#9cd3ff"; }
   // Attaque multi-coups (ex. Skirmisher) : affichée « N×V » + ☠ si elle empoisonne.
-  const poison = intention.poison > 0 ? " ☠" : "";
+  const poison = intention.poison > 0 ? " [ico:crane]" : "";
   const txt = (intention.hits > 1 ? `${icone} ${intention.hits}×${intention.valeur}` : `${icone} ${intention.valeur}`) + poison;
   ctx.fillStyle = couleur;
   if (SORTS_GROUPE.has(intention.type)) {
     // Icône + valeur, puis une petite case « ALL » à droite (bloc centré sur cx).
-    const wTxt = ctx.measureText(txt).width;
+    const wTxt = largeurTexteIcone(ctx, txt, TAILLE_ICO_COMBAT);
     const wBadge = 21, gap = 4, total = wTxt + gap + wBadge;
     const gauche = cx - total / 2;
     ctx.textAlign = "left";
-    ctx.fillText(txt, gauche, y);
+    dessinerTexteIcone(ctx, txt, gauche, y, TAILLE_ICO_COMBAT);
     dessinerBadgeAll(ctx, gauche + wTxt + gap, y, wBadge);
   } else {
     ctx.textAlign = "center";
-    ctx.fillText(txt, cx, y);
+    dessinerTexteIcone(ctx, txt, cx, y, TAILLE_ICO_COMBAT);
   }
   ctx.textAlign = "left";
 }
@@ -2677,7 +2687,7 @@ function dessinerEtats(ctx, etats, cx, y) {
     ctx.strokeStyle = buff ? "#5fd06e" : "#e36a6a";
     ctx.stroke();
     ctx.fillStyle = etat.couleur;
-    ctx.fillText(etat.texte, bx, y + 0.5);
+    dessinerTexteIcone(ctx, etat.texte, bx, y + 0.5, TAILLE_ICO_ETAT);
   });
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";

@@ -5,6 +5,7 @@
 // (SVG) de prérequis à nœud. Couleur : débloqué / disponible / bloqué.
 
 import { TALENTS, TALENT_GRILLE, BRANCHES, descEffet, talentsVisibles } from "../data/talents.js";
+import { poserTexte } from "./icones.js";
 import { t } from "../systems/langue.js";
 import { jouerSonClic } from "../core/sons.js";
 import { etatNoeud, debloquer, activerOuBasculer } from "../systems/talents.js";
@@ -21,18 +22,22 @@ import { xpPourNiveau } from "../systems/progression.js";
 const COL_W = 118, ROW_H = 72, NODE = 46;
 const HEADER_H = 30;                      // bande d'en-têtes des branches (en haut)
 
-// Une petite icône selon le 1er effet du nœud.
+// Une petite icône selon le 1er effet du nœud. Renvoie un MARQUEUR `[ico:…]` :
+// c'est `poserTexte` qui le change en vrai dessin (cf. jeu/ui/icones.js). Jamais
+// d'emoji — ils ne se ressemblent pas d'un système à l'autre, et certains
+// manquent carrément.
 function iconeNoeud(n) {
-  if (n.action) return "😇";     // talent de TEST « action » (God Mode)
-  if (n.legendaire) return "✦";
+  if (n.action) return "[ico:etoile]";       // talent de TEST « action » (God Mode)
+  if (n.legendaire) return "[ico:etoile]";
   const k = Object.keys(n.effet || {})[0];
-  return {
-    pvMax: "❤", vitesse: "👟", pioche: "🃏", agilite: "⚡", evasion: "🐾",
-    chaleurSeuil: "🔥", chaleurMax: "🔥", chaleurDepart: "🔥", chaleurRecharge: "🔥",
-    artisanat: "⚒", sacSecondaire: "🎒", noblesse: "👑", sansRencontre: "🚫",
-    choixProfondeur: "⛏", citoyen: "🪪", descenteBonus: "🕳", visionMine: "🔦", etageChance: "✨",
-    pileStack: "📦",
-  }[k] || "★";
+  const nom = {
+    pvMax: "coeur", vitesse: "botte", pioche: "deck", agilite: "eclair", evasion: "patte",
+    chaleurSeuil: "flamme", chaleurMax: "flamme", chaleurDepart: "flamme", chaleurRecharge: "flamme",
+    artisanat: "enclume", sacSecondaire: "sac", noblesse: "couronne", sansRencontre: "interdit",
+    choixProfondeur: "pioche", citoyen: "ticket", descenteBonus: "trou", visionMine: "lanterne",
+    etageChance: "etoile", pileStack: "coffre",
+  }[k] || "etoile";
+  return `[ico:${nom}]`;
 }
 
 export function installerTalents({ heros, surChangement, surFermer, surAction }) {
@@ -63,7 +68,7 @@ export function installerTalents({ heros, surChangement, surFermer, surAction })
     elArbre.insertBefore(fond, elArbre.firstChild);
     const tete = document.createElement("div");
     tete.className = "tal-branche-tete";
-    tete.textContent = `${b.icone} ${b.nom}`;
+    poserTexte(tete, `[ico:${b.icone}] ${b.nom}`);
     tete.style.cssText = `left:${x}px;top:4px;width:${w}px;color:${b.couleur};`;
     elArbre.appendChild(tete);
   }
@@ -177,7 +182,7 @@ export function installerTalents({ heros, surChangement, surFermer, surAction })
       b.style.top = (c.y - NODE / 2) + "px";
       b.style.width = NODE + "px";
       b.style.height = NODE + "px";
-      b.textContent = iconeNoeud(n);
+      poserTexte(b, iconeNoeud(n));
       // Talent à rangs : pastille du rang courant en bas à droite (ex. « 2/3 »).
       const rang = heros.talents?.[n.id] || 0;
       if ((n.rangMax || 1) > 1 && rang > 0) {

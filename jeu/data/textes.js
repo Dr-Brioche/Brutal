@@ -188,6 +188,11 @@ export const TEXTES = {
   "inv.lire":        { fr: "[ico:parchemins] Lire", en: "[ico:parchemins] Read" },
   "inv.vendre":      { fr: "Vendre — {prix} [piece]", en: "Sell — {prix} [piece]" },
   "inv.jeter":       { fr: "Jeter", en: "Discard" },
+  // ⚠ Ces deux-là étaient écrits EN DUR, en anglais, à QUATRE endroits.
+  "inv.videRangsBonus": { fr: "Vide les rangées supplémentaires du sac avant de retirer ce sac.",
+                          en: "Empty the extra bag rows before removing this bag." },
+  "inv.sacPleinDesequipe": { fr: "Sac plein — fais de la place avant de déséquiper.",
+                             en: "Bag is full \u2014 make some room before unequipping." },
   "inv.sacPleinEchange": { fr: "Sac plein — fais de la place avant d'échanger ton équipement.", en: "Bag is full — make some room before swapping gear." },
   "inv.deuxMainsTalent": { fr: "⚠ Les armes à deux mains nécessitent le talent Poigne du géant pour être maniées.", en: "⚠ Two-handed weapons need the Giant's Grip talent before you can wield them." },
   "inv.deuxMainsOccupe": { fr: "⚠ Ton arme à deux mains occupe les deux mains — déséquipe-la d'abord.", en: "⚠ Your two-handed weapon occupies both hands — unequip it first." },
@@ -223,6 +228,11 @@ export const TEXTES = {
   "forge.feuTitre":   { fr: "Nourris le feu avec du charbon ou du bois. Plus l'objet est rare, plus il en faut (1 charbon = 2 bois). Clic : +1 · Clic droit : −1", en: "Feed the fire with coal or wood. The rarer the item, the more it needs (1 coal = 2 wood). Click: +1 · Right-click: −1" },
   "forge.feu":        { fr: "Feu", en: "Fire" },
   "forge.vider":      { fr: "Vider", en: "Clear" },
+  // ⚠ Ces deux-là étaient écrits EN DUR, en français, donc illisibles en anglais.
+  "forge.feuFaible":  { fr: "Feu trop faible — il faut {n} charbon (le bois vaut ½ : 1 charbon = 2 bois).",
+                        en: "Fire too weak \u2014 you need {n} coal (wood counts \u00bd: 1 coal = 2 wood)." },
+  "forge.sacPlein":   { fr: "Sac plein — fais de la place avant de forger (rien n'est consommé).",
+                        en: "Bag full \u2014 make room before forging (nothing is consumed)." },
   "forge.forger":     { fr: "[ico:enclume] Forger", en: "[ico:enclume] Forge" },
   "forge.livre":      { fr: "[ico:livre] Livre d'artisanat", en: "[ico:livre] Craft Book" },
   "forge.livreTitre": { fr: "Ouvrir le Livre d'artisanat (L)", en: "Open the Craft Book (L)" },
@@ -242,6 +252,11 @@ export const TEXTES = {
   // ---- Deck ----
   "deck.cartes":      { fr: "cartes", en: "cards" },
   "deck.maitrise":    { fr: "Maîtrise ancestrale", en: "Ancestral Mastery" },
+  // Les trois sections du deck. ⚠ Écrites en dur, en anglais, avec des emoji.
+  "deck.typeAttaque": { fr: "[ico:armes] Attaque", en: "[ico:armes] Attack" },
+  "deck.typeDefense": { fr: "[ico:armures] Défense", en: "[ico:armures] Defense" },
+  "deck.typeBuff":    { fr: "[ico:etoile] Bonus", en: "[ico:etoile] Buff" },
+  "deck.typeAutre":   { fr: "Autres", en: "Other" },
   "deck.maitriseVerrou": { fr: "Maîtrise ancestrale [ico:cadenas]", en: "Ancestral Mastery [ico:cadenas]" },
   "deck.aide":        { fr: "Ton deck reflète ton équipement · non affiché en combat — retiens-le ! · [N] fermer", en: "Your deck mirrors your gear · not shown in combat — remember it! · [N] to close" },
   "deck.retirer":     { fr: "Retirer du deck", en: "Remove from deck" },
@@ -465,6 +480,7 @@ export const TEXTES = {
   "bat.fermer":       { fr: "Fermer", en: "Close" },
   "bat.aideAchat":    { fr: "[Espace] acheter · [Échap] partir · clique dehors pour fermer", en: "[Space] buy · [Esc] leave · click outside to close" },
   "bat.revenuAttente": { fr: "+{revenu} [piece]{plus} <small>dans {temps} de jeu</small>", en: "+{revenu} [piece]{plus} <small>in {temps} of play</small>" },
+  "bat.rienACollecter": { fr: "Rien à encaisser pour l'instant", en: "Nothing to collect yet" },
   "bat.collecter":    { fr: "Encaisser {or} [piece]{stock}", en: "Collect {or} [piece]{stock}" },
   "bat.achat":        { fr: "La {nom} est à toi ! Premier versement dans 1 h de jeu.", en: "The {nom} is yours! First payout in 1 h of play." },
   "bat.pasAssez":     { fr: "Pas assez d'or — ça coûte {prix} [piece] et tu as {or} [piece].", en: "Not enough gold — it costs {prix} [piece] and you have {or} [piece]." },

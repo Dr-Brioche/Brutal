@@ -125,7 +125,8 @@ export function installerCoffre() {
       if (i !== -1) { src.objets.splice(i, 1); dst.objets.push({ ...tenu.objet, x, y, sac: dstTab }); ok = true; }
     } else {
       ok = transfererObjet(src, dst, tenu.objet);                 // case prise → rangé auto
-      if (!ok) montrerToast(nom === "sac" ? "🎒 Bag is full." : "📦 Chest is full.");
+      // ⚠ Deuxième exemplaire du même message écrit EN DUR, en anglais.
+    if (!ok) montrerToast(t(nom === "sac" ? "coffre.sacPlein" : "coffre.coffrePlein"));
     }
     if (ok && surChangement) surChangement();
   }

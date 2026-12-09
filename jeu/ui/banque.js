@@ -84,7 +84,7 @@ export function installerBanque() {
     c.innerHTML =
       `<div class="banque-carte-titre">${t("banque.vault")}</div>` +
       `<div class="banque-carte-sous">${t("banque.vaultSous")}</div>` +
-      `<div class="banque-carte-valeur">${or(solde)} 🪙</div>`;
+      `<div class="banque-carte-valeur">${or(solde)} [piece]</div>`;
     const dep = document.createElement("div"); dep.className = "banque-op";
     dep.innerHTML = `<span class="banque-op-label">${t("banque.deposer")}</span>`;
     dep.append(ligneMontants((m) => deposer(banque, inv, m === "all" ? inv.or : m), inv.or, t("banque.tout")));
@@ -131,7 +131,7 @@ export function installerBanque() {
       else {
         const delta = Math.round(s.apres - s.avant);
         const kr = s.krachs ? t(s.krachs > 1 ? "banque.resKrachN" : "banque.resKrach1", { n: s.krachs }) : "";
-        bouts.push(`${soc.nom} ${delta >= 0 ? "+" : ""}${or(delta)} 🪙${kr}`);
+        bouts.push(`${soc.nom} ${delta >= 0 ? "+" : ""}${or(delta)} [piece]${kr}`);
       }
     }
     const jrs = t("banque.resJours",{jours: resume.jours, s: resume.jours > 1 ? "s" : ""});

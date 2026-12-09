@@ -193,10 +193,14 @@ const TRACES = {
     <circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/>`,
 
   // SCIE : la scierie (bâtiment à revenus).
+  // LA SCIERIE : une BÛCHE, pas une scie. ⚠ Deux essais de scie avant d'y
+  // renoncer : lame en biais + manche = un crayon ; lame dentée + poignée
+  // ronde = une clé. L'outil est trop fin pour 22 px ; son PRODUIT, lui, se
+  // reconnaît tout de suite.
   scie: `
-    <path d="M3.5 15.5 13 6l4.5 4.5L8 20z"/>
-    <path d="M13 6l3-2.5 5 5-2.5 3"/>
-    <path d="M3.5 15.5 2 20l4.5-1.5"/>`,
+    <path d="M7 4.5h9a7.5 7.5 0 0 1 0 15H7"/>
+    <ellipse cx="7" cy="12" rx="3.3" ry="7.5"/>
+    <ellipse cx="7" cy="12" rx="1.3" ry="3"/>`,
 
   // BOTTE : la tannerie (bâtiment à revenus).
   botte: `
@@ -217,6 +221,124 @@ const TRACES = {
     <path d="M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>`,
   lune: `
     <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>`,
+
+  // ---- Le combat et les talents -------------------------------------------
+  // Ces icônes-là sont surtout dessinées AU CANVAS (nombres flottants, intentions
+  // des monstres, arbre de talents) : elles doivent rester lisibles à 14 px, au
+  // milieu de l'action, sur un fond quelconque. D'où des formes très franches.
+  // ÉTOILE : le légendaire, et le repli quand rien d'autre ne colle.
+  etoile: `
+    <path d="M12 3 14.6 9.2 21 9.8l-4.8 4.3 1.4 6.4L12 17.2 6.4 20.5l1.4-6.4L3 9.8l6.4-.6z"/>`,
+  // CŒUR : la vie, et les soins.
+  coeur: `
+    <path d="M12 20.5S3.5 15.2 3.5 9.6a4.6 4.6 0 0 1 8.5-2.5 4.6 4.6 0 0 1 8.5 2.5c0 5.6-8.5 10.9-8.5 10.9z"/>`,
+  // ÉCLAIR : l'agilité, la hâte.
+  eclair: `
+    <path d="M13.5 2.5 5 13.5h5.5L10 21.5 19 10h-5.5z"/>`,
+  // FLAMME : la Chaleur de forge.
+  flamme: `
+    <path d="M12 2.8c3.5 4 6.2 6.6 6.2 10.3A6.2 6.2 0 0 1 12 21.3a6.2 6.2 0 0 1-6.2-8.2C5.8 9.4 8.5 6.8 12 2.8z"/>
+    <path d="M12 21.3a2.8 2.8 0 0 1-2.8-3.7c0-1.6 1.2-2.8 2.8-4.6 1.6 1.8 2.8 3 2.8 4.6a2.8 2.8 0 0 1-2.8 3.7z"/>`,
+  // FORCE : un marteau. ⚠ Première version, un bras replié : à 22 px ce n'était
+  // plus rien du tout, juste une forme. Un marteau dit « force » d'un coup d'œil,
+  // et il est chez lui dans une cité de forgerons.
+  force: `
+    <path d="M7 21 15.5 12.5"/>
+    <path d="M12.5 3.5 20.5 11.5 17.5 14.5 9.5 6.5z"/>`,
+  // CRÂNE : le poison, la mort.
+  crane: `
+    <path d="M12 2.8c4.5 0 7.5 3 7.5 7.2 0 2.6-1.2 4-2.4 5-0.6.5-1 1-1 1.8v1.7h-8.2v-1.7c0-.8-.4-1.3-1-1.8-1.2-1-2.4-2.4-2.4-5C4.5 5.8 7.5 2.8 12 2.8z"/>
+    <circle cx="9" cy="10.5" r="1.8" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="10.5" r="1.8" fill="currentColor" stroke="none"/>
+    <path d="M8.5 18.5v2.7M12 18.5v2.7M15.5 18.5v2.7"/>`,
+  // GOUTTE DE SANG : le saignement. (Volontairement plus petite que `goutte`,
+  // qui sert à la fontaine : les deux ne se croisent jamais à l'écran.)
+  sang: `
+    <path d="M12 4.5c2.8 3.4 4.8 5.8 4.8 8.2a4.8 4.8 0 0 1-9.6 0c0-2.4 2-4.8 4.8-8.2z" fill="currentColor" stroke="none"/>`,
+  // FLOCON : le gel.
+  gel: `
+    <path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8"/>
+    <path d="M9.4 4.6 12 7.2l2.6-2.6M9.4 19.4 12 16.8l2.6 2.6"/>`,
+  // ÉTOURDISSEMENT : les oiseaux qui tournent.
+  // Trois étoiles en arc au-dessus d'une tête : la convention de la bande
+  // dessinée, comprise sans légende. ⚠ Deux volutes ne l'étaient pas du tout.
+  etourdi: `
+    <path d="M4.5 9.3 5.4 11.2 7.3 12.1 5.4 13 4.5 14.9 3.6 13 1.7 12.1 3.6 11.2z" fill="currentColor" stroke="none"/>
+    <path d="M12 3.6 13.1 6 15.5 7.1 13.1 8.2 12 10.6 10.9 8.2 8.5 7.1 10.9 6z" fill="currentColor" stroke="none"/>
+    <path d="M19.5 9.3 20.4 11.2 22.3 12.1 20.4 13 19.5 14.9 18.6 13 16.7 12.1 18.6 11.2z" fill="currentColor" stroke="none"/>
+    <path d="M7.8 20a4.5 4.5 0 0 1 8.4 0"/>`,
+  // EXPLOSION : l'éclat de gel, les gros coups.
+  explosion: `
+    <path d="M12 2.5 14 8l5.5-2.5L17 11l5 2-5 2 2.5 5.5L14 18l-2 5.5"/>
+    <path d="M12 2.5 10 8 4.5 5.5 7 11l-5 2 5 2-2.5 5.5L10 18l2 5.5"/>`,
+  // BOMBE : la mèche allumée du monstre qui va sauter.
+  // ⚠ DEUX versions ratées avant celle-ci, et toutes deux pour la même raison :
+  // une bille avec quelque chose qui sort en haut À DROITE, c'est le symbole ♂,
+  // et l'œil ne voit que ça. Ce qui règle le problème : le BOUCHON posé droit
+  // sur le dessus, et la mèche qui part VERTICALEMENT avant de s'incurver.
+  bombe: `
+    <circle cx="11.5" cy="16" r="5.8"/>
+    <path d="M9.7 8.8h3.6v2.6H9.7z"/>
+    <path d="M11.5 8.6c0-2.2 1.5-3.8 3.6-4"/>
+    <path d="M15.1 4.6c1.5-.1 2.6.6 3.1 1.5"/>
+    <path d="M19.6 2.6 20.3 4.5 22.2 5.2 20.3 5.9 19.6 7.8 18.9 5.9 17 5.2 18.9 4.5z" fill="currentColor" stroke="none"/>`,
+  // COR : l'appel aux renforts.
+  // LE COR, pour l'appel aux renforts : un tube fermé à gauche, un pavillon qui
+  // s'évase à droite. ⚠ Deux essais avant : une volute (on lisait une spirale)
+  // puis un tube ouvert des deux côtés (un simple rond barré). Celui-ci tire un
+  // peu sur le porte-voix, et c'est très bien : ce qu'il doit dire, c'est « on
+  // appelle du monde ».
+  cor: `
+    <path d="M3.5 12a5.5 5.5 0 0 1 5.5-5.5h4v11H9A5.5 5.5 0 0 1 3.5 12z"/>
+    <path d="M13 6.5 20.5 3v18L13 17.5z"/>`,
+  // DRAPEAU : le monstre qui renforce ses alliés.
+  drapeau: `
+    <path d="M6 21.5V3"/>
+    <path d="M6 4.5h12l-2.5 4 2.5 4H6z"/>`,
+  // DÉ : le hasard (la carte « Dés », le Fou du roi).
+  de: `
+    <rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3"/>
+    <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/>
+    <circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>`,
+  // CHAMPIGNON : le bonus de force du champignon.
+  champignon: `
+    <path d="M3.8 11.5c0-4.3 3.7-7.7 8.2-7.7s8.2 3.4 8.2 7.7z"/>
+    <path d="M9.5 11.5v6.2a2.5 2.5 0 0 0 5 0v-6.2"/>
+    <path d="M9.5 20.5h5"/>`,
+  // PATTE : l'évasion, la fuite.
+  patte: `
+    <ellipse cx="12" cy="16" rx="4.6" ry="3.8"/>
+    <ellipse cx="6" cy="10.5" rx="2" ry="2.6"/>
+    <ellipse cx="18" cy="10.5" rx="2" ry="2.6"/>
+    <ellipse cx="9.5" cy="6.5" rx="2" ry="2.6"/>
+    <ellipse cx="14.5" cy="6.5" rx="2" ry="2.6"/>`,
+  // COURONNE : la noblesse.
+  couronne: `
+    <path d="M3.5 7.5 7 13l5-8 5 8 3.5-5.5v10.5h-17z"/>
+    <path d="M3.5 20.5h17"/>`,
+  // INTERDIT : ce qui est coupé (les rencontres, par exemple).
+  interdit: `
+    <circle cx="12" cy="12" r="8.8"/>
+    <path d="M5.8 5.8 18.2 18.2"/>`,
+  // TROU : le puits, la descente.
+  // ⚠ Première version : une ellipse et deux flancs — un BOL. Le disque sombre
+  // à l'intérieur fait le trou.
+  trou: `
+    <ellipse cx="12" cy="8.5" rx="8.5" ry="3.5"/>
+    <ellipse cx="12" cy="9.2" rx="5" ry="2" fill="currentColor" stroke="none"/>
+    <path d="M3.5 8.5c0 5 3.8 12 8.5 12s8.5-7 8.5-12"/>`,
+  // LANTERNE : la vision dans la mine.
+  lanterne: `
+    <path d="M9 3.5h6"/>
+    <path d="M12 3.5v3"/>
+    <path d="M6.5 8.5a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5l1 10a1.8 1.8 0 0 1-1.8 2h-9.4a1.8 1.8 0 0 1-1.8-2z"/>
+    <path d="M12 11v6"/>`,
+
+  // RAPIDE : les tours bonus (double chevron, comme une avance rapide).
+  rapide: `
+    <path d="M4 5.5 11.5 12 4 18.5z"/>
+    <path d="M12.5 5.5 20 12l-7.5 6.5z"/>`,
 
   // PARCHEMINS : un rouleau.
   parchemins: `
@@ -319,6 +441,61 @@ export function dessinerIcone(ctx, nom, x, y, taille, couleur) {
   for (const p of c.pleins) ctx.fill(p);
   for (const p of c.traits) ctx.stroke(p);
   ctx.restore();
+}
+
+// Dessine, AU CANVAS, un texte qui contient des marqueurs `[ico:nom]` — le
+// pendant exact de `enrichir` pour les nombres flottants du combat et les
+// intentions des monstres. Le bloc entier (icônes + texte) est aligné selon
+// `ctx.textAlign` courant, donc un « ⚔ 12 » centré reste centré.
+//
+// `contour` rejoue le `strokeText` du jeu (le liseré noir qui détache les
+// nombres sur un fond chargé) : on le passe quand l'appelant en faisait un.
+function decouperMarqueurs(texte) {
+  const morceaux = [];
+  let reste = String(texte), m;
+  const re = /\[ico:([a-z]+)\]/;
+  while ((m = re.exec(reste))) {
+    if (m.index > 0) morceaux.push({ txt: reste.slice(0, m.index) });
+    morceaux.push({ ico: m[1] });
+    reste = reste.slice(m.index + m[0].length);
+  }
+  if (reste) morceaux.push({ txt: reste });
+  return morceaux;
+}
+
+// La largeur que prendra ce texte-là, icônes comprises. Sert aux mises en page
+// qui centrent ou alignent à la main (le badge « ALL » des sorts de groupe).
+export function largeurTexteIcone(ctx, texte, taille) {
+  let largeur = 0;
+  for (const p of decouperMarqueurs(texte)) {
+    largeur += p.ico ? taille : ctx.measureText(p.txt).width;
+  }
+  return largeur;
+}
+
+export function dessinerTexteIcone(ctx, texte, x, y, taille, contour = false) {
+  const morceaux = decouperMarqueurs(texte);
+  const largeur = largeurTexteIcone(ctx, texte, taille);
+  const align = ctx.textAlign;
+  let cx = align === "center" ? x - largeur / 2 : align === "right" ? x - largeur : x;
+  ctx.textAlign = "left";
+  for (const p of morceaux) {
+    if (p.ico) {
+      // L'icône est posée sur la ligne de base du texte : son bas tombe un poil
+      // au-dessus, comme une majuscule.
+      // On suit la LIGNE DE BASE demandée par l'appelant : « middle » centre
+      // l'icône sur y (les pastilles d'état du combat), sinon elle se pose sur
+      // la ligne de base comme une majuscule.
+      const haut = ctx.textBaseline === "middle" ? y - taille / 2 : y - taille * 0.84;
+      dessinerIcone(ctx, p.ico, cx, haut, taille, ctx.fillStyle);
+      cx += taille;
+    } else {
+      if (contour) ctx.strokeText(p.txt, cx, y);
+      ctx.fillText(p.txt, cx, y);
+      cx += ctx.measureText(p.txt).width;
+    }
+  }
+  ctx.textAlign = align;
 }
 
 // Remplit tous les `<… data-icone="nom">` d'un morceau de page. À rappeler sur

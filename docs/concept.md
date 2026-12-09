@@ -2316,9 +2316,27 @@ un **cadenas**, et le **minerai** à un deuxième **diamant** — indiscernable 
 « trésors » dans la même liste. Un dessin illisible en petit est trop détaillé :
 le simplifier, pas l'agrandir.
 
-**Reste à convertir** : les emoji qui traînent dans les **messages** de
-`jeu/data/textes.js` (toasts de vente, d'équipement, de craft…) et quelques
-libellés de menus secondaires. Même règle, au fil de l'eau.
+**La conversion est COMPLÈTE** (décembre) : barre du bas, marchand, messages,
+hôtel des ventes, banque, enchères, bâtiments, coffre, horloge du HUD, **arbre de
+talents** et **combat** — intentions des monstres, nombres flottants, pastilles
+d'état. Plus un seul caractère dessiné par le système là où le joueur regarde.
+
+Deux mécanismes, une seule bibliothèque de dessins :
+- en **HTML**, `poserTexte` / `poserHtml` convertissent les marqueurs ;
+- au **CANVAS**, `dessinerTexteIcone` retrace les mêmes chemins avec `Path2D` et
+  aligne le bloc (icône + chiffres) comme un seul texte.
+
+**Ce qui reste volontairement** : les signes **typographiques** (`⚠ ✓ ✗ ✦ ♾ ← →
+▶ ·`), qui viennent de la police du texte et pas d'une table d'emoji en couleur —
+ils sont stables partout et font partie du look ; et les `⛔` des messages de
+console, qui s'adressent au développeur.
+
+**Sept textes écrits EN DUR ont été trouvés pendant cette passe**, et corrigés :
+la barre jour/nuit du HUD et « Bag is full » / « Chest is full » du coffre
+(×2 endroits) étaient en **anglais** ; « Recette apprise », les deux messages de
+la forge, les deux du sac et le bouton « Rien à encaisser » étaient dans **une
+seule langue**. Une icône mal rangée est un détail ; un écran qui ne se traduit
+pas, non.
 
 ## L'ÉCHELLE DES PERSONNAGES — une règle, en pixels (09/12/2026)
 
