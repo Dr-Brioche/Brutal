@@ -2079,9 +2079,10 @@ génération, pas à l'import.**
 | **Humain adulte** | ~70 px | PNJ élancés à venir |
 | **Grande créature** | 90-110 px | boss de ville, créatures |
 
-État réel mesuré : héros **59**, moine **59**, les cinq PNJ de métier **83**
-(trop grands — ils écrasent le héros, à refaire quand Brioche régénérera leur
-planche).
+État réel mesuré (09/12/2026) : héros **58**, moine **59**, les cinq PNJ de
+métier **61** — tout le monde est enfin à la même échelle. Reste **le forgeron
+à 82 px**, dernier survivant de l'ancienne fournée : il écrase ses voisins, à
+régénérer.
 
 **Comment obtenir la bonne hauteur dans PixelLab** (découvert le 09/12/2026, à
 ne pas repayer) :
