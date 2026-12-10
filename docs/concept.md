@@ -1759,6 +1759,13 @@ Données dans `data/talents.js` (`branche` + `BRANCHES`) ; l'écran teinte chaqu
 colonne et l'intitule. *(1er jet : XP/niveau/points sauvegardés, rangs multiples
 supportés — cf. Master Craftsman ×3. À venir : plus de nœuds Forge/Commerce.)*
 
+**Compteur de rangs TOUJOURS visible (10/12/2026)** : un talent à paliers porte en
+bas à droite de son icône un petit compteur — **gris `0/3`** tant qu'on n'a rien
+pris, **doré `1/3`** en cours, **vert `3/3`** une fois au max. Il s'affiche même
+sur un talent encore hors de portée : savoir qu'un nœud se prend **cinq fois**
+change la façon de dépenser ses points, et c'est une information qu'il faut avoir
+**avant** d'arriver dessus, pas après le premier achat.
+
 **Courbe de progression (validée 17/06/2026)** : les 3 premiers niveaux sont
 rapides (récompense dès les premiers combats) ; à partir du niveau 4, la courbe
 devient exponentielle — chaque level up est un vrai événement.
