@@ -73,7 +73,14 @@ export const TUILES = {
   },
   ",": {
     id: "sol-caverne", nom: "Cavern floor", solide: false, rencontre: true,
-    planche: "images/tuiles/sol-caverne.png", variantes: true,
+    // TEXTURE CONTINUE (et non une planche d'autotuilage) : le sol des mines
+    // est une étendue SANS bord, qu'on parcourt longtemps. Une planche
+    // recompose chaque case à partir des mêmes six carrés — au bout de dix
+    // cases, l'œil a repéré le motif. Ici on découpe la case dans une image
+    // raccordable de 128×128 à la position de la case DANS LE MONDE : la
+    // roche court d'une case à l'autre, et le motif ne revient que tous les
+    // 4 pas. (L'ancienne planche reste dans images/tuiles/sol-caverne.png.)
+    texture: "images/tuiles/sol-mine.png",
     style: "sol",
     couleurs: { damier: ["#2a2520", "#241f1b"], gravats: "#3a332b", veine: "#9a6b2f" },
   },

@@ -5,7 +5,7 @@
 
 import { TUILES, tuileDef, estSolide, memeGroupe } from "../data/tuiles.js";
 import {
-  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur,
+  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
 
@@ -507,6 +507,16 @@ function masqueOuvert(carte, c, l) {
 // rue, par exemple : il doit se raccorder aux sols voisins, pas au mur).
 function dessinerMatiere(ctx, carte, c, l, def, x, y, carMasque = null) {
   const k = def.couleurs;
+
+  // TEXTURE CONTINUE : une étendue sans bord ni répétition (le sol des mines).
+  // Elle prime sur tout le reste — c'est le cas le plus simple : on découpe la
+  // case dans l'image à la position de la case dans le monde.
+  const texture = def.texture ? plancheDe(def.texture) : null;
+  if (texture) {
+    dessinerTextureSol(ctx, texture, x, y, TUILE, c, l);
+    if (def.style === "mur" || def.style === "sol") peindreTheme(ctx, carte, c, l, x, y, def.style);
+    return;
+  }
 
   // Une image existe pour cette matière ? Elle prime sur la peinture au code.
   const planche = def.planche ? plancheDe(def.planche) : null;

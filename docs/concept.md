@@ -142,6 +142,14 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   (planche de 2 tuiles × 3 ; la taille de tuile est libre, déduite de l'image).
   Mécanisme : `jeu/world/tileset.js` ; format côté dessin :
   `images/tuiles/LISEZMOI.md`.
+  - **TEXTURE CONTINUE (10/12/2026)** : le `sol de mine` n'est plus autotuilé.
+    Une planche recompose chaque case à partir des mêmes six carrés, et dans
+    une galerie qu'on parcourt longtemps l'œil repère le motif en dix cases.
+    Il déclare donc une `texture` : une image carrée **raccordable** (128×128)
+    où l'on découpe la case à la position de la case **dans le monde**. La
+    roche court d'une case à l'autre et le motif ne revient que tous les
+    4 pas. Pas de bords — un sol de caverne n'en a pas besoin, c'est la roche
+    qui dessine les siens.
   - `groupe` dit quelles tuiles se **fondent** l'une dans l'autre (bordure ou
     pas) ; le groupe `"*"` est neutre (portes, entrées de mine).
   - `variantes: true` : la planche fournit un 2ᵉ remplissage, tiré au hasard
