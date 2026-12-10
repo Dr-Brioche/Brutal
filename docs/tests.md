@@ -22,6 +22,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | Le rendu d'une carte (écussons, texte, illustration) | `outils/apercu-cartes.py` |
 | Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
 | Les chemins pavés (raccords, coudes, culs-de-sac) | `outils/test-routes.html` |
+| Les murs hauts des bâtiments (angles, L, T, cour) | `outils/test-murs.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
 | Les 3 paiements du Fou et son cadeau | le Maître d'arène + God Mode (§3) |
@@ -55,6 +56,19 @@ parchemin depuis cette page, **fermer le livre d'abord** (Échap).
 `outils/test-forge.html` ouvre maintenant la forge avec une **bibliothèque
 complète**, sinon le bouton « Livre d'artisanat » reste caché et on ne peut pas
 voir la recette-modèle affichée en référence.
+
+`outils/test-murs.html` : les MURS HAUTS (bâtiments vus en 3/4). En haut, les
+**17 cases de la bande étiquetées** par leur masque d'OUVERTURE (1 N · 2 E ·
+4 S · 8 O, plus le remplissage) ; en dessous, un quartier d'épreuve dessiné par
+le VRAI moteur de carte : bloc isolé, mur d'une case d'épaisseur, angles, L, T,
+cour fermée. Expose `window.__dessinerMurs()`.
+⚠ Un mur haut DÉBORDE de sa case (vers le haut surtout). `dessinerCarte` élargit
+pour ça la zone qu'elle redessine (cf. `debordMur`) : sans ça, un bâtiment juste
+sous le bas de l'écran ne peindrait pas la part de sa façade qui, elle, est à
+l'écran — et le mur apparaîtrait d'un coup en avançant.
+⚠ Deux familles d'angles dans un kit : `corner_*` (angles INTÉRIEURS d'une
+salle) et `outer_corner_*` (angles SAILLANTS d'un bloc). Pour des bâtiments, la
+seconde ; avec la première un îlot 2×2 se dessine en quatre « U » disjoints.
 
 `outils/test-inventaire.html` : ouvre la fiche avec un sac **rempli** et de
 l'équipement porté (menus : langue, sac vide / à moitié / plein). Un sac vide ne

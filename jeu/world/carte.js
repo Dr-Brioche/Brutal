@@ -5,7 +5,7 @@
 
 import { TUILES, tuileDef, estSolide, memeGroupe } from "../data/tuiles.js";
 import {
-  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute,
+  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
 
@@ -100,10 +100,23 @@ export function tuileSousLesPieds(carte, heros) {
 // selon sa définition (jeu/data/tuiles.js) — le jour où `couleurs` devient une
 // planche d'images, seul dessinerTuile() change, pas le reste.
 export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
-  const c0 = Math.max(0, Math.floor(camera.x / TUILE));
+  // Les MURS HAUTS débordent de leur case : une façade monte au-dessus d'elle
+  // et ses contreforts dépassent un peu sur les côtés. On élargit donc la zone
+  // redessinée — sinon un bâtiment juste SOUS le bas de l'écran ne peindrait
+  // pas la part de sa façade qui, elle, est à l'écran (et on verrait un mur
+  // apparaître d'un coup en avançant).
+  let sousLesPieds = 0, surLesCotes = 0;
+  for (const def of Object.values(TUILES)) {
+    const img = def.mur ? plancheDe(def.mur) : null;
+    if (!img) continue;
+    const d = debordMur(img, TUILE);
+    sousLesPieds = Math.max(sousLesPieds, d.haut);
+    surLesCotes = Math.max(surLesCotes, d.cotes);
+  }
+  const c0 = Math.max(0, Math.floor(camera.x / TUILE) - surLesCotes);
   const l0 = Math.max(0, Math.floor(camera.y / TUILE));
-  const c1 = Math.min(carte.largeur - 1, Math.ceil((camera.x + largeurVue) / TUILE));
-  const l1 = Math.min(carte.hauteur - 1, Math.ceil((camera.y + hauteurVue) / TUILE));
+  const c1 = Math.min(carte.largeur - 1, Math.ceil((camera.x + largeurVue) / TUILE) + surLesCotes);
+  const l1 = Math.min(carte.hauteur - 1, Math.ceil((camera.y + hauteurVue) / TUILE) + sousLesPieds);
 
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
@@ -406,8 +419,8 @@ function peindreTheme(ctx, carte, c, l, x, y, style) {
 // Le mécanisme complet est expliqué en tête de world/tileset.js.
 
 // Les 8 voisins d'une case, en bits : lesquels sont de la MÊME matière ?
-function masqueVoisins(carte, c, l) {
-  const moi = tuile(carte, c, l);
+function masqueVoisins(carte, c, l, carMoi = null) {
+  const moi = carMoi ?? tuile(carte, c, l);
   const pareil = (dc, dl) => memeGroupe(moi, tuile(carte, c + dc, l + dl));
   return (pareil(0, -1) ? V_N : 0) | (pareil(1, 0) ? V_E : 0)
     | (pareil(0, 1) ? V_S : 0) | (pareil(-1, 0) ? V_O : 0)
@@ -452,7 +465,7 @@ function dessinerTuile(ctx, carte, c, l) {
   if (def.route) {
     const chemin = def.route;
     const sous = TUILES[def.dessous];
-    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y);
+    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, def.dessous);
     const img = plancheDe(chemin);
     if (img) {
       dessinerRoute(ctx, img, x, y, TUILE,
@@ -461,12 +474,38 @@ function dessinerTuile(ctx, carte, c, l) {
     }
     if (sous) return;   // image pas encore là : le sol seul fait illusion
   }
+
+  // MUR HAUT : une façade vue en 3/4, qui monte au-dessus de sa case. Le sol
+  // passe dessous (une façade ne remplit pas sa case : elle monte).
+  if (def.mur) {
+    const img = plancheDe(def.mur);
+    if (img) {
+      const sous = TUILES[def.dessous];
+      if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, def.dessous);
+      dessinerMurHaut(ctx, img, x, y, TUILE, masqueOuvert(carte, c, l));
+      return;
+    }
+  }
   dessinerMatiere(ctx, carte, c, l, def, x, y);
+}
+
+// Les 4 bits des côtés OUVERTS d'une case de mur (1 = N, 2 = E, 4 = S, 8 = O) :
+// un côté est ouvert quand le voisin n'est pas du mur. C'est ça qui décide de
+// ce qu'on voit — une façade, un angle, ou le cœur du bloc. Hors carte = mur
+// (le bord du monde est plein, on ne lui dessine pas de façade vers le vide).
+function masqueOuvert(carte, c, l) {
+  const moi = tuileDef(tuile(carte, c, l)).mur;
+  const ouvert = (dc, dl) => tuileDef(tuile(carte, c + dc, l + dl)).mur !== moi;
+  return (ouvert(0, -1) ? 1 : 0) | (ouvert(1, 0) ? 2 : 0)
+    | (ouvert(0, 1) ? 4 : 0) | (ouvert(-1, 0) ? 8 : 0);
 }
 
 // Le dessin d'une MATIÈRE (sol, mur, porte…) à une case donnée : planche
 // d'autotuilage si elle existe, peinture au code sinon.
-function dessinerMatiere(ctx, carte, c, l, def, x, y) {
+// `carMasque` : le caractère à prendre pour calculer le voisinage, quand la
+// matière dessinée n'est pas celle de la case (un sol posé SOUS un mur ou une
+// rue, par exemple : il doit se raccorder aux sols voisins, pas au mur).
+function dessinerMatiere(ctx, carte, c, l, def, x, y, carMasque = null) {
   const k = def.couleurs;
 
   // Une image existe pour cette matière ? Elle prime sur la peinture au code.
@@ -477,7 +516,7 @@ function dessinerMatiere(ctx, carte, c, l, def, x, y) {
     // Ne pas monter beaucoup plus haut : la variante porte souvent un détail
     // (fissure, caillou) TOUJOURS LE MÊME — trop fréquent, il redevient un motif.
     const varier = def.variantes === true && alea(c, l, 88) < 0.22;
-    dessinerAutotuile(ctx, planche, x, y, TUILE, masqueVoisins(carte, c, l), varier);
+    dessinerAutotuile(ctx, planche, x, y, TUILE, masqueVoisins(carte, c, l, carMasque), varier);
     // Les thèmes d'étage (cristal/glace/lave) se posent PAR-DESSUS l'image,
     // exactement comme par-dessus la peinture.
     if (def.style === "mur" || def.style === "sol") {

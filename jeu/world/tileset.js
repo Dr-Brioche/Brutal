@@ -109,11 +109,16 @@ export function chargerPlanche(chemin, format = "autotuile") {
   img.onload = () => {
     // Garde-fou : une planche mal découpée dessinerait n'importe quoi. Mieux
     // vaut la refuser (retour au rendu peint) que d'afficher de la bouillie.
-    const ok = format === "bande"
+    const ok = format === "mur"
+      ? img.width % 17 === 0
+      : format === "bande"
       ? img.width % img.height === 0 && img.width >= img.height * 16
       : img.width % 4 === 0 && img.height % 6 === 0 && img.width / 4 === img.height / 6;
     if (ok) {
       e.pret = true;
+    } else if (format === "mur") {
+      console.warn(`[tuiles] ${chemin} : un mur doit être une rangée de 17 cases `
+        + `(ici ${img.width}×${img.height}). Ignoré.`);
     } else if (format === "bande") {
       console.warn(`[tuiles] ${chemin} : un chemin doit être une rangée d'au moins `
         + `16 cases carrées collées (ici ${img.width}×${img.height}). Ignoré.`);
@@ -147,6 +152,7 @@ export function prechargerTuiles(tuiles) {
   for (const def of Object.values(tuiles)) {
     if (def.planche) chargerPlanche(def.planche);
     if (def.route) chargerPlanche(def.route, "bande");
+    if (def.mur) chargerPlanche(def.mur, "mur");
   }
 }
 
@@ -202,4 +208,38 @@ export function dessinerRoute(ctx, img, x, y, taille, masque, pleine = false) {
   let index = pleine && n > 16 ? 16 : (masque & 15);
   if (index >= n) index = n - 1;
   ctx.drawImage(img, index * T, 0, T, T, x, y, taille, taille);
+}
+
+// ---- Les MURS HAUTS (bâtiments vus en 3/4) ----------------------------------
+//
+// Les murs du décor étaient peints à plat : une case de pierre vue de dessus.
+// Un vrai bâtiment, lui, a une HAUTEUR — on voit sa façade, pas son toit. Le
+// dessin d'une case de mur déborde donc largement au-dessus de sa case (et un
+// peu sur les côtés, pour les contreforts d'angle).
+//
+// Ce que montre une case de mur dépend de ses côtés OUVERTS (ceux qui donnent
+// sur le vide) : ouverte au sud → sa façade ; ouverte au nord et à l'ouest →
+// un angle ; fermée des 4 côtés → elle est au cœur du bloc, rien que de la
+// pierre. La bande (cf. outils/importer_mur.py) range les 16 cas dans l'ordre
+// de ce masque, plus une 17ᵉ case de REMPLISSAGE posée dessous pour boucher
+// les trous que les pièces d'angle laissent.
+//
+// Calage : la bande est recadrée pour que le BAS de l'empreinte au sol touche
+// le bas de l'image. On pose donc simplement ce bas sur le bas de la case, et
+// le mur monte tout seul. La case de la bande est plus large que la tuile :
+// le débord est centré.
+export function dessinerMurHaut(ctx, img, x, y, taille, masqueOuvert) {
+  const L = img.width / 17, H = img.height;
+  const px = x + (taille - L) / 2, py = y + taille - H;
+  ctx.drawImage(img, 16 * L, 0, L, H, px, py, L, H);            // le remplissage
+  ctx.drawImage(img, (masqueOuvert & 15) * L, 0, L, H, px, py, L, H);
+}
+
+// De combien de cases le dessin d'un mur déborde VERS LE HAUT et sur les CÔTÉS.
+// Le moteur de carte s'en sert pour élargir la zone qu'il redessine : sans ça,
+// un bâtiment juste sous le bas de l'écran ne peindrait pas la partie de sa
+// façade qui, elle, est à l'écran.
+export function debordMur(img, taille) {
+  const L = img.width / 17;
+  return { haut: Math.ceil((img.height - taille) / taille), cotes: Math.ceil((L - taille) / 2 / taille) };
 }

@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  Montre les MURS HAUTS (bâtiments vus en 3/4) : les 17 cases de la bande
+  étiquetées par leur masque d'OUVERTURE, puis un quartier d'épreuve dessiné
+  par le VRAI moteur de carte, qui contient exprès tous les cas — bloc 1×1,
+  mur d'une case d'épaisseur, angles, L, T, escaliers, cour fermée.
+
+  C'est la page à ouvrir quand on monte un nouveau kit de murs : un angle à
+  l'envers s'y voit tout de suite, alors qu'en ville il faut marcher jusqu'au
+  bon bâtiment pour tomber dessus.
+
+  Ouvrir : outils/test-murs.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des murs</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  #barre { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
+           background: #1e1a14; border-bottom: 1px solid #3a3227; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 4px 8px; background: #2a241b; color: #e8e0cc;
+                   border: 1px solid #52463433; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; }
+  #etat { font-size: 12px; opacity: .8; margin-left: auto; font-family: ui-monospace, monospace; }
+  h2 { font-size: 14px; margin: 14px 14px 6px; letter-spacing: .08em; text-transform: uppercase; color: #c8a86a; }
+  canvas { image-rendering: pixelated; display: block; margin: 0 14px; }
+</style>
+
+<div id="barre">
+  <label>Zoom
+    <select id="sel-zoom"><option>2</option><option selected>3</option><option>4</option></select>
+  </label>
+  <button id="go">Redessiner</button>
+  <span id="etat"></span>
+</div>
+
+<h2>Les 17 cases (index = côtés OUVERTS · 1 N · 2 E · 4 S · 8 O · 16 = remplissage)</h2>
+<canvas id="bande"></canvas>
+
+<h2>Un quartier, dessiné par le vrai moteur de carte</h2>
+<canvas id="plan"></canvas>
+
+<script type="module">
+  import { TUILES } from "./jeu/data/tuiles.js";
+  import { creerCarte, dessinerCarte, TUILE } from "./jeu/world/carte.js";
+  import { attendreTuiles, plancheDe, dessinerMurHaut } from "./jeu/world/tileset.js";
+
+  const etat = document.getElementById("etat");
+  // Le premier mur déclaré au catalogue (aujourd'hui il n'y en a qu'un).
+  const CHEMIN = Object.values(TUILES).map((d) => d.mur).find(Boolean);
+
+  // Un quartier d'épreuve : bloc isolé, mur d'une case, angles, L, T, cour.
+  const PLAN = [
+    "....................",
+    "..H....HHHH....HH...",
+    ".......H..H....HH...",
+    "..HHH..HHHH....HH...",
+    "..H.................",
+    "..H....HH.....HHHH..",
+    "..HHHH.HH.....H.....",
+    ".......HH.....H..HH.",
+    "..............H..HH.",
+    "....HHHHHHHHHHH.....",
+    "....................",
+  ];
+
+  const cBande = document.getElementById("bande");
+  const cPlan = document.getElementById("plan");
+
+  async function dessiner() {
+    await attendreTuiles();
+    const Z = Number(document.getElementById("sel-zoom").value);
+    const img = plancheDe(CHEMIN);
+    if (!img) { etat.textContent = `planche absente : ${CHEMIN}`; return; }
+    const L = img.width / 17, H = img.height;
+
+    // --- la bande : les 17 cases, étiquetées, posées sur un sol clair
+    cBande.width = 17 * (L + 6) * Z; cBande.height = (H + 20) * Z;
+    const b = cBande.getContext("2d");
+    b.imageSmoothingEnabled = false; b.scale(Z, Z);
+    b.fillStyle = "#6a6a66"; b.fillRect(0, 0, cBande.width, cBande.height);
+    b.font = "8px ui-monospace, monospace"; b.textAlign = "center";
+    for (let i = 0; i < 17; i++) {
+      const x = i * (L + 6) + 3;
+      b.fillStyle = "#8d8d88";                        // l'empreinte au sol
+      b.fillRect(x + (L - TUILE) / 2, H + 10 - TUILE, TUILE, TUILE);
+      // on dessine la case i SANS le remplissage pour la voir seule, puis avec
+      b.drawImage(img, i * L, 0, L, H, x, 10, L, H);
+      b.fillStyle = "#1a1a18";
+      b.fillText(i === 16 ? "fond" : String(i), x + L / 2, 7);
+    }
+
+    // --- le quartier, par le vrai moteur
+    const carte = creerCarte({ nom: "test", depart: { colonne: 1, ligne: 1 }, plan: PLAN });
+    cPlan.width = carte.largeurPx * Z; cPlan.height = carte.hauteurPx * Z;
+    const p = cPlan.getContext("2d");
+    p.imageSmoothingEnabled = false; p.scale(Z, Z);
+    dessinerCarte(p, carte, { x: 0, y: 0 }, carte.largeurPx, carte.hauteurPx);
+    etat.textContent = `${CHEMIN} · ${img.width}×${img.height} · case ${L}×${H} · tuile ${TUILE}`;
+  }
+
+  document.getElementById("go").addEventListener("click", dessiner);
+  document.getElementById("sel-zoom").addEventListener("change", dessiner);
+  window.__dessinerMurs = dessiner;   // pilotable depuis un script de capture
+  dessiner();
+</script>
