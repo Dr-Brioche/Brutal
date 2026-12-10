@@ -92,7 +92,12 @@ const QUADRANTS = [
 
 const planches = new Map(); // chemin → { img, pret }
 
-export function chargerPlanche(chemin) {
+// `format` dit à quoi doit ressembler l'image — deux familles seulement :
+//   "autotuile" : 2 tuiles de large × 3 de haut (le découpage en quarts) ;
+//   "bande"     : une rangée de cases carrées collées (les chemins).
+// Le garde-fou n'est pas du zèle : une planche au mauvais format dessinerait
+// de la bouillie sans rien dire, et on chercherait le bug ailleurs.
+export function chargerPlanche(chemin, format = "autotuile") {
   let e = planches.get(chemin);
   if (e) return e;
   const img = new Image();
@@ -104,9 +109,14 @@ export function chargerPlanche(chemin) {
   img.onload = () => {
     // Garde-fou : une planche mal découpée dessinerait n'importe quoi. Mieux
     // vaut la refuser (retour au rendu peint) que d'afficher de la bouillie.
-    if (img.width % 4 === 0 && img.height % 6 === 0
-        && img.width / 4 === img.height / 6) {
+    const ok = format === "bande"
+      ? img.width % img.height === 0 && img.width >= img.height * 16
+      : img.width % 4 === 0 && img.height % 6 === 0 && img.width / 4 === img.height / 6;
+    if (ok) {
       e.pret = true;
+    } else if (format === "bande") {
+      console.warn(`[tuiles] ${chemin} : un chemin doit être une rangée d'au moins `
+        + `16 cases carrées collées (ici ${img.width}×${img.height}). Ignoré.`);
     } else {
       console.warn(`[tuiles] ${chemin} : la planche doit faire 2 tuiles de large `
         + `× 3 de haut (ici ${img.width}×${img.height}). Ignorée.`);
@@ -134,7 +144,10 @@ export function plancheDe(chemin) {
 // Appelé au démarrage (principal.js) pour qu'aucune case n'apparaisse « peinte »
 // puis « en image » sous les yeux du joueur.
 export function prechargerTuiles(tuiles) {
-  for (const def of Object.values(tuiles)) if (def.planche) chargerPlanche(def.planche);
+  for (const def of Object.values(tuiles)) {
+    if (def.planche) chargerPlanche(def.planche);
+    if (def.route) chargerPlanche(def.route, "bande");
+  }
 }
 
 // ---- Dessin -----------------------------------------------------------------
@@ -161,4 +174,32 @@ export function dessinerAutotuile(ctx, img, x, y, taille, masque, varier = false
       x + z.dx * q, y + z.dy * q, q, q
     );
   }
+}
+
+// ---- Les CHEMINS (routes pavées, passerelles de planches…) -------------------
+//
+// Un chemin ne se découpe PAS en quarts : c'est un ruban. Ce qui compte n'est
+// pas « de quelle matière sont mes 8 voisins », mais « vers lesquels de mes 4
+// côtés est-ce que je continue » — et le dessin change du tout au tout (un
+// cul-de-sac finit en rond, un T s'évase). L'artiste dessine donc les 16 cas
+// à la main, et le code n'a plus qu'à choisir le bon.
+//
+// La planche produite par `outils/importer_route.py` est une BANDE de 17 cases
+// carrées collées, à lire comme un tableau indexé par le masque :
+//
+//   index 0..15 : bit 1 = nord, 2 = est, 4 = sud, 8 = ouest
+//                 (0 = bout de chemin isolé, 15 = croisée)
+//   index 16    : la case ENTIÈREMENT pavée, posée quand les 8 voisins sont du
+//                 chemin — une croisée garde ses 4 coins de pierre, ce qui
+//                 ferait un damier au milieu d'une place.
+//
+// Le chemin est DÉCOUPÉ (fond transparent) : il se pose PAR-DESSUS le sol, qui
+// continue dessous. C'est ce qui permet de tracer une rue sur les pavés de la
+// ville sans que le sol change de matière autour.
+export function dessinerRoute(ctx, img, x, y, taille, masque, pleine = false) {
+  const T = img.height;                  // côté d'une case dans la planche
+  const n = Math.round(img.width / T);   // 17 normalement
+  let index = pleine && n > 16 ? 16 : (masque & 15);
+  if (index >= n) index = n - 1;
+  ctx.drawImage(img, index * T, 0, T, T, x, y, taille, taille);
 }

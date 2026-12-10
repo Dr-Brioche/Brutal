@@ -168,3 +168,73 @@ script — c'est ce qui a été fait pour `sol-ville`, qui vient maintenant de
 planche : leur rendu actuel est calculé en coordonnées du monde, donc il ne se
 répète jamais, ce qu'une planche ne sait pas faire. Le jour où tu dessines une
 vraie paroi, il suffira d'ajouter la ligne `planche:` dans `jeu/data/tuiles.js`.
+
+---
+
+# Les CHEMINS (routes, passerelles) — un autre format
+
+Une rue n'est pas une matière de sol : c'est un **ruban** posé **par-dessus** le
+sol, qui continue dessous. Et ce qui compte, pour une case de rue, n'est pas « de
+quelle matière sont mes 8 voisins » mais « vers lesquels de mes **4 côtés**
+est-ce que je continue » — un cul-de-sac finit en rond, un T s'évase. Le
+découpage en quarts ne sait pas faire ça : les 16 cas sont donc **dessinés à la
+main**.
+
+## Ce que la planche d'origine doit contenir
+
+Une grille de tuiles carrées (avec ou sans gouttière d'un pixel), dans
+**n'importe quel ordre**, qui couvre :
+
+- les **4 culs-de-sac** (nord, est, sud, ouest),
+- les **2 droits** (horizontal, vertical),
+- les **4 coudes**,
+- les **4 « T »**,
+- la **croisée**,
+
+plus, en bonus :
+
+- une ou deux cases **sans chemin du tout** → c'est le sol sur lequel l'artiste
+  a dessiné ; il est rangé dans `sources/` mais **le jeu ne s'en sert pas** ;
+- une case **entièrement pavée** → posée quand les **8** voisins sont du chemin
+  (au milieu d'une place, la croisée garderait ses 4 coins de pierre, ce qui
+  ferait un damier).
+
+## L'importer
+
+```bash
+python3.13 outils/importer_route.py <source.png> <nom>
+python3.13 outils/importer_route.py <source.png> <nom> --verifier   # ne rien écrire
+```
+
+Il **regarde** chaque tuile (par quels bords le chemin sort) et en déduit sa
+place : aucun ordre imposé. Il produit `images/tuiles/<nom>.png`, une **bande de
+17 cases** indexée par le masque (1 = nord, 2 = est, 4 = sud, 8 = ouest), la
+17ᵉ étant la case pleine. L'index EST le masque : rien à maintenir côté code.
+
+⚠ **Le sol d'origine est découpé.** La planche dessine le chemin sur sa propre
+pierre ; le jeu le pose sur le sol de la ville. L'importer efface donc tout ce
+qui est « froid » (gris/bleu) et garde ce qui est « chaud » (le pavé et son
+liseré sombre). Les deux familles de couleurs ne se touchent pas dans la
+palette, donc la découpe est nette.
+
+## Le brancher
+
+Dans `jeu/data/tuiles.js`, une entrée avec `route:` (la bande), `dessous:` (le
+caractère du sol qu'elle recouvre) et `groupe:` (celui de ce sol, pour que
+l'autotuilage du sol passe dessous sans couture) :
+
+```js
+"=": {
+  id: "route", nom: "Paved road", solide: false,
+  route: "images/tuiles/route.png", dessous: ".", groupe: "sol-ville",
+  style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },  // filet de sécurité
+},
+```
+
+Puis on pose le caractère dans le plan d'une zone (`jeu/data/zones.js`).
+**À vérifier dans `outils/test-routes.html`** : la page montre les 17 cases
+étiquetées et un quartier d'épreuve qui contient tous les cas.
+
+Deux chemins de planches **différentes** ne se raccordent pas : chacun s'arrête
+proprement en cul-de-sac. C'est voulu — une rue pavée qui se greffe sur des
+vieilles planches ferait un dessin impossible.
