@@ -21,6 +21,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | L'inventaire avec un SAC PLEIN (mise en page) | `outils/test-inventaire.html` |
 | Le rendu d'une carte (écussons, texte, illustration) | `outils/apercu-cartes.py` |
 | Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
+| Les chemins pavés (raccords, coudes, culs-de-sac) | `outils/test-routes.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
 | Les 3 paiements du Fou et son cadeau | le Maître d'arène + God Mode (§3) |
@@ -74,6 +75,18 @@ seconde ; la chercher en jeu coûte dix fois plus. Expose `window.__dessinerTuil
 rendu peint au code. Pour refaire une planche à partir d'un carré dessiné :
 `python3 outils/planche_depuis_carre.py <matière> <carré.png> [variante.png]` ;
 pour les matières encore fabriquées au code : `python3 outils/generer_tuiles.py`.
+
+`outils/test-routes.html` : les CHEMINS (rues pavées, passerelles). En haut, les
+**17 cases de la bande étiquetées par leur masque** (1 nord · 2 est · 4 sud ·
+8 ouest, plus la case pleine) ; en dessous, un quartier d'épreuve dessiné par le
+VRAI moteur de carte, qui contient exprès croisée, place, les 4 « T », les
+coudes, les culs-de-sac et un tronçon isolé. Expose `window.__dessinerRoutes()`.
+⚠ Un chemin n'est PAS une planche d'autotuilage : c'est une **bande** de 17
+cases carrées (`chargerPlanche(chemin, "bande")`). Une bande passée au garde-fou
+des autotuiles serait refusée — et le chemin disparaîtrait sans message visible
+autre qu'un `console.warn`. Monter la bande :
+`python3.13 outils/importer_route.py <source.png> <nom>` (cf.
+`images/tuiles/LISEZMOI.md`, section « Les CHEMINS »).
 
 `outils/test-lueurs.html` : aligne les **17 minerais** sur un fond de caverne et
 les dessine avec le VRAI code (`jeu/world/veines.js`). Le menu **Brouillard**

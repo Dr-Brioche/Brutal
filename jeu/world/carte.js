@@ -5,7 +5,7 @@
 
 import { TUILES, tuileDef, estSolide, memeGroupe } from "../data/tuiles.js";
 import {
-  plancheDe, prechargerTuiles, dessinerAutotuile,
+  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
 
@@ -415,11 +415,58 @@ function masqueVoisins(carte, c, l) {
     | (pareil(-1, 1) ? V_SO : 0) | (pareil(-1, -1) ? V_NO : 0);
 }
 
+// Un CHEMIN (route pavée, passerelle…) se raccorde à ses 4 voisins orthogonaux.
+// Deux cases ne se raccordent que si elles usent de la MÊME planche : une rue
+// pavée qui rencontre un passage de planches s'arrête proprement en cul-de-sac
+// plutôt que de se greffer sur un dessin qui n'a rien à voir.
+function routeIci(carte, c, l, chemin) {
+  return tuileDef(tuile(carte, c, l)).route === chemin;
+}
+// Les 4 bits du raccord (1 = N, 2 = E, 4 = S, 8 = O).
+function masqueRoute(carte, c, l, chemin) {
+  return (routeIci(carte, c, l - 1, chemin) ? 1 : 0)
+    | (routeIci(carte, c + 1, l, chemin) ? 2 : 0)
+    | (routeIci(carte, c, l + 1, chemin) ? 4 : 0)
+    | (routeIci(carte, c - 1, l, chemin) ? 8 : 0);
+}
+// Au MILIEU d'une place (les 8 voisins sont du chemin), la croisée garderait ses
+// quatre coins de pierre : on pose la case entièrement pavée à la place.
+function routeEntouree(carte, c, l, chemin) {
+  for (let dl = -1; dl <= 1; dl++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if ((dc || dl) && !routeIci(carte, c + dc, l + dl, chemin)) return false;
+    }
+  }
+  return true;
+}
+
 // Peint UNE tuile d'après sa définition (style + couleurs) et ses voisins.
 function dessinerTuile(ctx, carte, c, l) {
   const car = tuile(carte, c, l);
   const def = tuileDef(car);
   const x = c * TUILE, y = l * TUILE;
+
+  // CHEMIN : on peint d'abord le sol qu'il recouvre (`dessous`), puis le ruban
+  // par-dessus. Le sol, lui, est autotuilé normalement — et comme la case de
+  // chemin appartient à son groupe, il passe dessous sans la moindre couture.
+  if (def.route) {
+    const chemin = def.route;
+    const sous = TUILES[def.dessous];
+    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y);
+    const img = plancheDe(chemin);
+    if (img) {
+      dessinerRoute(ctx, img, x, y, TUILE,
+        masqueRoute(carte, c, l, chemin), routeEntouree(carte, c, l, chemin));
+      return;
+    }
+    if (sous) return;   // image pas encore là : le sol seul fait illusion
+  }
+  dessinerMatiere(ctx, carte, c, l, def, x, y);
+}
+
+// Le dessin d'une MATIÈRE (sol, mur, porte…) à une case donnée : planche
+// d'autotuilage si elle existe, peinture au code sinon.
+function dessinerMatiere(ctx, carte, c, l, def, x, y) {
   const k = def.couleurs;
 
   // Une image existe pour cette matière ? Elle prime sur la peinture au code.

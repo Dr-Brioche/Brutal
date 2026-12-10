@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  Montre les CHEMINS (routes pavées, passerelles…) : les 16 raccords de la
+  planche l'un à côté de l'autre, puis un petit plan de ville dessiné par le
+  VRAI moteur de carte (`dessinerCarte`), chemin posé sur le sol de la ville.
+
+  C'est la page à ouvrir quand on intègre une nouvelle planche de chemin : un
+  coude à l'envers ou un cul-de-sac manquant s'y voit en une seconde, alors
+  qu'en jeu il faudrait traverser la ville pour tomber dessus.
+
+  Ouvrir : outils/test-routes.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des chemins</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  #barre { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
+           background: #1e1a14; border-bottom: 1px solid #3a3227; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 4px 8px; background: #2a241b; color: #e8e0cc;
+                   border: 1px solid #52463433; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; }
+  #etat { font-size: 12px; opacity: .8; margin-left: auto; font-family: ui-monospace, monospace; }
+  h2 { font-size: 14px; margin: 14px 14px 6px; letter-spacing: .08em; text-transform: uppercase; color: #c8a86a; }
+  canvas { image-rendering: pixelated; display: block; margin: 0 14px; }
+</style>
+
+<div id="barre">
+  <label>Chemin
+    <select id="sel-chemin"></select>
+  </label>
+  <label>Zoom
+    <select id="sel-zoom"><option>2</option><option selected>3</option><option>4</option></select>
+  </label>
+  <button id="go">Redessiner</button>
+  <span id="etat"></span>
+</div>
+
+<h2>Les 16 raccords (index = masque · 1 N · 2 E · 4 S · 8 O) + la case pleine</h2>
+<canvas id="bande"></canvas>
+
+<h2>Un quartier, dessiné par le vrai moteur de carte</h2>
+<canvas id="plan"></canvas>
+
+<script type="module">
+  import { TUILES } from "./jeu/data/tuiles.js";
+  import { creerCarte, dessinerCarte, TUILE } from "./jeu/world/carte.js";
+  import { attendreTuiles, plancheDe, dessinerRoute } from "./jeu/world/tileset.js";
+
+  const etat = document.getElementById("etat");
+
+  // Les chemins déclarés dans le catalogue (une entrée par planche distincte).
+  const chemins = [...new Set(Object.values(TUILES).map((d) => d.route).filter(Boolean))];
+  const sel = document.getElementById("sel-chemin");
+  for (const c of chemins) {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c.replace("images/tuiles/", "");
+    sel.append(o);
+  }
+
+  // Le caractère de plan qui correspond à la planche choisie.
+  const carDe = (chemin) =>
+    Object.entries(TUILES).find(([, d]) => d.route === chemin)?.[0] ?? "=";
+
+  // Un quartier d'épreuve qui contient EXPRÈS tous les cas : croisée, place
+  // (cases entourées → pavé plein), T dans les 4 sens, coudes, culs-de-sac,
+  // tronçon isolé, et une rue qui longe un mur.
+  function plan(R) {
+    const L = (s) => s.replaceAll("=", R);
+    return [
+      "HHHHHHHHHHHHHHHHHH",
+      "H................H",
+      "H...=...=====....H",
+      "H...=...=...=....H",
+      "H.===========.=..H",
+      "H...=...=...=....H",
+      "H...=...===.=....H",
+      "H...=.......=....H",
+      "H..====.===...=..H",
+      "H...=...=...====.H",
+      "H...=...=........H",
+      "H................H",
+      "HHHHHHHHHHHHHHHHHH",
+    ].map(L);
+  }
+
+  const cBande = document.getElementById("bande");
+  const cPlan = document.getElementById("plan");
+
+  async function dessiner() {
+    await attendreTuiles();
+    const chemin = sel.value;
+    const Z = Number(document.getElementById("sel-zoom").value);
+    const img = plancheDe(chemin);
+    if (!img) { etat.textContent = `planche absente : ${chemin}`; return; }
+
+    // --- la bande : les 17 cases, étiquetées
+    const T = TUILE, N = 17;
+    cBande.width = N * (T + 6) * Z; cBande.height = (T + 14) * Z;
+    const b = cBande.getContext("2d");
+    b.imageSmoothingEnabled = false;
+    b.scale(Z, Z);
+    b.fillStyle = "#2b2a28"; b.fillRect(0, 0, cBande.width, cBande.height);
+    b.font = "8px ui-monospace, monospace"; b.textAlign = "center";
+    for (let i = 0; i < N; i++) {
+      const x = i * (T + 6) + 3;
+      b.fillStyle = "#3a3733"; b.fillRect(x, 10, T, T);   // un sol neutre dessous
+      dessinerRoute(b, img, x, 10, T, i, i === 16);
+      b.fillStyle = "#9a9188";
+      b.fillText(i === 16 ? "plein" : String(i), x + T / 2, 7);
+    }
+
+    // --- le quartier, par le vrai moteur
+    const carte = creerCarte({ nom: "test", depart: { colonne: 1, ligne: 1 }, plan: plan(carDe(chemin)) });
+    cPlan.width = carte.largeurPx * Z; cPlan.height = carte.hauteurPx * Z;
+    const p = cPlan.getContext("2d");
+    p.imageSmoothingEnabled = false;
+    p.scale(Z, Z);
+    dessinerCarte(p, carte, { x: 0, y: 0 }, carte.largeurPx, carte.hauteurPx);
+    etat.textContent = `${chemin} · ${img.width}×${img.height} · ${carte.largeur}×${carte.hauteur} cases`;
+  }
+
+  document.getElementById("go").addEventListener("click", dessiner);
+  sel.addEventListener("change", dessiner);
+  document.getElementById("sel-zoom").addEventListener("change", dessiner);
+  window.__dessinerRoutes = dessiner;   // pilotable depuis un script de capture
+  dessiner();
+</script>

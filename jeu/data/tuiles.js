@@ -68,6 +68,19 @@ export const TUILES = {
     style: "sol",
     couleurs: { damier: ["#2a2520", "#241f1b"], gravats: "#3a332b", veine: "#9a6b2f" },
   },
+  "=": {
+    id: "route", nom: "Paved road", solide: false,
+    // UN CHEMIN N'EST PAS UNE MATIÈRE DE SOL : c'est un ruban POSÉ DESSUS. La
+    // case garde donc le sol de la ville (`dessous`), qui continue sans couture
+    // sous la rue, et le pavé se dessine par-dessus, découpé.
+    // `groupe` le confirme à l'autotuilage : pour le sol, une case de route
+    // EST une case de sol — sinon un liseré se dessinerait tout autour.
+    route: "images/tuiles/route.png",
+    dessous: ".",
+    groupe: "sol-ville",
+    // Filet de sécurité si l'image manque : on repeint le sol de la ville.
+    style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
+  },
   "P": {
     id: "porte", nom: "Gate", solide: false, porte: true, groupe: "*",
     style: "porte", couleurs: { fond: "#1a120c", cadre: "#7a6f60", lueur: "#b9692e" },
