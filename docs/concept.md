@@ -50,7 +50,15 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   découpé en **zones**, reliées par des **portes** : marcher sur une porte fait
   passer dans la zone voisine (court fondu au noir). *(fait)*
 - **La ville Brütàl** se parcourt à pied ; les bâtiments des factions sont
-  les **entrées** vers les écrans d'activité.
+  les **entrées** vers les écrans d'activité. Elle est traversée de **RUES
+  PAVÉES** (10/12/2026) : une grande avenue d'est en ouest qui part de la porte,
+  un axe nord-sud au centre, et un anneau autour du quartier des boutiques. Elles
+  ne changent **rien** au jeu — on y marche comme sur le reste du sol — mais elles
+  donnent sa forme à la ville et **guident l'œil** vers les PNJ et la sortie, au
+  lieu d'une grande dalle uniforme où tout se vaut. Techniquement, un chemin est
+  un **ruban posé par-dessus le sol** (le pavé de la ville continue dessous), avec
+  ses 16 raccords dessinés à la main : cf. `images/tuiles/LISEZMOI.md`, section
+  « Les CHEMINS ».
 - **PNJ de ville** : personnages d'ambiance. Près d'eux, *[Space] Talk* ouvre un
   **dialogue** (texte + choix, navigable au clavier — Z/S, Espace). Le *fanatique*
   propose de **soigner** le héros (ou de l'envoyer balader). À terme : vraies
