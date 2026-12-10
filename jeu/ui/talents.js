@@ -183,14 +183,18 @@ export function installerTalents({ heros, surChangement, surFermer, surAction })
       b.style.width = NODE + "px";
       b.style.height = NODE + "px";
       poserTexte(b, iconeNoeud(n));
-      // Talent à rangs : pastille du rang courant en bas à droite (ex. « 2/3 »).
+      // Talent à RANGS : compteur en bas à droite du nœud (ex. « 2/3 »).
+      // TOUJOURS affiché, même à 0 : c'est l'information qui dit « ce talent-là se
+      // prend plusieurs fois », et il faut la voir AVANT de dépenser ses points,
+      // pas seulement une fois le premier rang acheté (décision Brioche 10/12/2026).
+      // Trois états : vide (gris, 0/3), en cours (doré), plein (vert).
+      const rmaxN = n.rangMax || 1;
       const rang = heros.talents?.[n.id] || 0;
-      if ((n.rangMax || 1) > 1 && rang > 0) {
+      if (rmaxN > 1) {
         const badge = document.createElement("span");
-        badge.textContent = `${rang}/${n.rangMax}`;
-        badge.style.cssText =
-          "position:absolute;right:-4px;bottom:-4px;font-size:10px;font-weight:700;" +
-          "background:#1c1a16;color:#e0b64e;border-radius:8px;padding:0 3px;line-height:14px;";
+        badge.className = "tal-rang"
+          + (rang === 0 ? " tal-rang--vide" : rang >= rmaxN ? " tal-rang--plein" : "");
+        badge.textContent = `${rang}/${rmaxN}`;
         b.appendChild(badge);
       }
       b.addEventListener("mouseenter", () => decrire(n));

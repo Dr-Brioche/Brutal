@@ -2310,6 +2310,17 @@
     }
     .tal-bloque { opacity: 0.5; cursor: default; }
     .tal-noeud--sel { outline: 3px solid #ffcf57; outline-offset: 3px; } /* curseur clavier */
+    /* Compteur de rangs d'un talent à paliers (« 0/3 »), toujours visible :
+       gris tant qu'on n'a rien pris, doré en cours, vert une fois au max. */
+    .tal-rang {
+      position: absolute; right: -5px; bottom: -5px;
+      font-size: 10px; font-weight: 700; line-height: 14px;
+      padding: 0 4px; border-radius: var(--rayon, 8px);
+      background: #1c1a16; color: #e0b64e;
+      border: 1px solid #4a3f2a; pointer-events: none;
+    }
+    .tal-rang--vide  { color: #8a8070; border-color: #3a352c; }
+    .tal-rang--plein { color: #7fd48a; border-color: #3f6b46; }
     @keyframes tal-pulse {
       0%, 100% { box-shadow: 0 0 7px rgba(176, 123, 224, 0.4); }
       50%      { box-shadow: 0 0 16px rgba(176, 123, 224, 0.85); }
