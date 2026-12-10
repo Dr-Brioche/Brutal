@@ -23,6 +23,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
 | Les chemins pavés (raccords, coudes, culs-de-sac) | `outils/test-routes.html` |
 | Les murs hauts des bâtiments (angles, L, T, cour) | `outils/test-murs.html` |
+| Le sol continu des mines (répétition du motif) | `outils/test-tuiles.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
 | Les 3 paiements du Fou et son cadeau | le Maître d'arène + God Mode (§3) |
@@ -95,6 +96,11 @@ pour les matières encore fabriquées au code : `python3 outils/generer_tuiles.p
 8 ouest, plus la case pleine) ; en dessous, un quartier d'épreuve dessiné par le
 VRAI moteur de carte, qui contient exprès croisée, place, les 4 « T », les
 coudes, les culs-de-sac et un tronçon isolé. Expose `window.__dessinerRoutes()`.
+⚠ **Les fentes entre les cases.** Les planches de chemin dessinent un liseré
+d'un pixel autour de chaque case ; une fois le sol découpé il devient
+transparent, et la rue se retrouve hachurée de fentes claires tous les 32 px.
+L'importer pousse maintenant le chemin jusqu'au bord **du côté où il continue**.
+Si une nouvelle planche refait des fentes, c'est là qu'il faut regarder.
 ⚠ Un chemin n'est PAS une planche d'autotuilage : c'est une **bande** de 17
 cases carrées (`chargerPlanche(chemin, "bande")`). Une bande passée au garde-fou
 des autotuiles serait refusée — et le chemin disparaîtrait sans message visible
