@@ -206,6 +206,96 @@ python3.13 outils/importer_route.py <source.png> <nom>
 python3.13 outils/importer_route.py <source.png> <nom> --verifier   # ne rien écrire
 ```
 
+### Les options, et quand il faut s'en servir
+
+| option | à quoi ça sert |
+|---|---|
+| `--sol=0,1` | quelles cases de la planche sont le SOL SEUL (défaut : les deux premières). C'est d'elles qu'on déduit les teintes à découper. |
+| `--opaque` | **ne rien découper** : le chemin garde le sol de sa planche. À utiliser quand le chemin et son sol partagent leur palette — alors aucun tri par couleur ne marche. |
+| `--etirer` | le dessin d'une case fait 32 × 24 (bande transparente en haut et en bas, le générateur visait une vue 3/4) : on l'étire sur toute la hauteur. Indispensable avec `--opaque`, sinon chaque joint est un trou. |
+| `--masques=1,8,4,…` | **l'ordre des pièces, déclaré à la main**, quand la reconnaissance automatique se trompe. La liste commence à la première case qui n'est pas un sol, et la DERNIÈRE case de la planche est la « pleine ». |
+
+⚠ **L'ordre des pièces n'est PAS fixe d'une planche à l'autre**, même sorties du
+même générateur : la rue pavée a son cul-de-sac EST en 4ᵉ case, les vieilles
+planches ont leur cul-de-sac OUEST au même endroit. Quand la reconnaissance
+marche (chemin et sol de teintes distinctes), elle **regarde** et ne se trompe
+pas. Quand elle ne peut pas (`--opaque`), on déclare avec `--masques`, après
+avoir regardé la planche case par case.
+
+Les deux chemins du jeu aujourd'hui :
+
+```bash
+python3.13 outils/importer_route.py images/tuiles/sources/route-source.png route
+python3.13 outils/importer_route.py images/tuiles/sources/planches-source.png planches \
+    --opaque --etirer --masques=1,8,4,2,10,5,6,12,3,9,14,13,11,7,15
+```
+
+Il **regarde** chaque tuile (par quels bords le chemin sort) et en déduit sa
+place : aucun ordre imposé. Il produit `images/tuiles/<nom>.png`, une **bande de
+17 cases** indexée par le masque (1 = nord, 2 = est, 4 = sud, 8 = ouest), la
+17ᵉ étant la case pleine. L'index EST le masque : rien à maintenir côté code.
+
+⚠ **Le sol d'origine est découpé.** La planche dessine le chemin sur sa propre
+pierre ; le jeu le pose sur le sol de la ville. L'importer efface donc tout ce
+qui est « froid » (gris/bleu) et garde ce qui est « chaud » (le pavé et son
+liseré sombre). Les deux familles de couleurs ne se touchent pas dans la
+palette, donc la découpe est nette.
+
+## Le brancher
+
+Dans `jeu/data/tuiles.js`, une entrée avec `route:` (la bande), `dessous:` (le
+caractère du sol qu'elle recouvre) et `groupe:` (celui de ce sol, pour que
+l'autotuilage du sol passe dessous sans couture) :
+
+```js
+"=": {
+  id: "route", nom: "Paved road", solide: false,
+  route: "images/tuiles/route.png", dessous: ".", groupe: "sol-ville",
+  style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },  // filet de sécurité
+},
+```
+
+Puis on pose le caractère dans le plan d'une zone (`jeu/data/zones.js`).
+**À vérifier dans `outils/test-routes.html`** : la page montre les 17 cases
+étiquetées et un quartier d'épreuve qui contient tous les cas.
+
+Deux chemins de planches **différentes** ne se raccordent pas : chacun s'arrête
+proprement en cul-de-sac. C'est voulu — une rue pavée qui se greffe sur des
+vieilles planches ferait un dessin impossible.
+
+---
+
+# Les MURS HAUTS (bâtiments vus en 3/4) — un troisième format
+
+Un mur peint à plat, c'est un dessus de pierre : la ville ressemble à un plan.
+Un vrai bâtiment a une **hauteur** — on voit sa **façade**, pas son toit. Le
+dessin d'une case de mur **déborde donc largement au-dessus de sa case** (et un
+peu sur les côtés, pour les contreforts d'angle).
+
+## Ce que montre une case
+
+Pas ses voisins pleins, mais ses côtés **OUVERTS** (ceux qui donnent sur le
+vide) :
+
+- ouverte au **sud** → sa **façade**, celle qu'on voit depuis la rue ;
+- ouverte au **nord et à l'ouest** → un **angle** ;
+- fermée des **4** côtés → elle est au cœur du bloc : rien que de la pierre.
+
+Soit 16 cas, rangés dans l'ordre du masque **1 nord · 2 est · 4 sud · 8 ouest**,
+plus une **17ᵉ case de remplissage** posée SOUS chaque pièce. Sans elle, les
+pièces d'angle laissent voir le sol par les trous que le kit réserve au plancher
+des salles — ça faisait des fentes claires en travers des bâtiments.
+
+## Monter un kit
+
+Les kits du commerce (ou générés) arrivent en dossier `map_tiles/` de pièces
+**nommées** (`01_wall_N.png`, `10_outer_corner_SE.png`…) + un `kit.json`. On le
+dépose dans `images/tuiles/sources/<nom>-kit/` et :
+
+```bash
+python3.13 outils/importer_mur.py images/tuiles/sources/<nom>-kit <nom>
+```
+
 Il produit `images/tuiles/<nom>.png`, une bande de 17 cases **recadrées** pour
 que le bas de l'empreinte au sol touche le bas de l'image — le code n'a plus
 qu'à poser ce bas sur le bas de la tuile, et le mur monte tout seul.
