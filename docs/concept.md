@@ -58,7 +58,10 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   lieu d'une grande dalle uniforme où tout se vaut. Techniquement, un chemin est
   un **ruban posé par-dessus le sol** (le pavé de la ville continue dessous), avec
   ses 16 raccords dessinés à la main : cf. `images/tuiles/LISEZMOI.md`, section
-  « Les CHEMINS ».
+  « Les CHEMINS ». Le coin **nord-ouest** — celui du clochard — a sa **ruelle de
+  vieilles planches** jetées sur la terre battue (10/12/2026) : le quartier
+  pauvre ne se pave pas. Les deux chemins ne se raccordent pas l'un à l'autre,
+  c'est voulu : les planches s'arrêtent là où la rue commence.
 - **Les bâtiments ont une HAUTEUR** (10/12/2026) : les murs ne sont plus un
   dessus de pierre à plat (ça donnait un plan, pas une ville) mais des **façades
   vues en 3/4**, avec leurs fenêtres et leurs contreforts d'angle, qui montent

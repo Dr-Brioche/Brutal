@@ -84,6 +84,18 @@ export const TUILES = {
     style: "sol",
     couleurs: { damier: ["#2a2520", "#241f1b"], gravats: "#3a332b", veine: "#9a6b2f" },
   },
+  "w": {
+    id: "planches", nom: "Plank walkway", solide: false,
+    // Les ruelles du quartier pauvre : de vieilles planches jetées sur la
+    // terre battue. ⚠ Contrairement à la rue pavée, ce chemin est OPAQUE — il
+    // apporte son propre sol de roche brune. Le bois et la roche de la planche
+    // d'origine partagent presque toute leur palette : impossible de découper
+    // l'un de l'autre. C'est tant mieux : une ruelle en terre battue au milieu
+    // des pavés, c'est exactement ce qu'on veut voir d'un quartier pauvre.
+    route: "images/tuiles/planches.png",
+    dessous: ".",
+    groupe: "sol-ville",
+  },
   "=": {
     id: "route", nom: "Paved road", solide: false,
     // UN CHEMIN N'EST PAS UNE MATIÈRE DE SOL : c'est un ruban POSÉ DESSUS. La
