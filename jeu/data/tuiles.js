@@ -48,6 +48,15 @@ export const TUILES = {
   },
   "H": {
     id: "mur-taille", nom: "Cut stone wall", solide: true,
+    // MUR HAUT : on ne voit plus un dessus de pierre à plat, mais une FAÇADE
+    // vue en 3/4, qui monte au-dessus de sa case (cf. dessinerMurHaut). La case
+    // choisit sa pièce d'après ses côtés OUVERTS : façade au sud, angle, cœur
+    // de bloc… Monté par `outils/importer_mur.py` depuis le kit rangé dans
+    // `images/tuiles/sources/mur-ville-kit/`.
+    mur: "images/tuiles/mur-ville.png",
+    // Le sol passe SOUS le mur : une façade ne remplit pas toute sa case (elle
+    // monte), et sans sol dessous on verrait le vide à ses pieds.
+    dessous: ".",
     groupe: "roche",   // idem : maçonnerie peinte au code, continue d'une case à l'autre
     // PIERRE TAILLÉE grise claire (murs de la VILLE) : blocs d'appareil réguliers
     // (façon maçonnerie), joints de mortier, biseau taillé. Distincte de la roche

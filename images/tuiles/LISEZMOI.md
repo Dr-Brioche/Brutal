@@ -238,3 +238,65 @@ Puis on pose le caractère dans le plan d'une zone (`jeu/data/zones.js`).
 Deux chemins de planches **différentes** ne se raccordent pas : chacun s'arrête
 proprement en cul-de-sac. C'est voulu — une rue pavée qui se greffe sur des
 vieilles planches ferait un dessin impossible.
+
+---
+
+# Les MURS HAUTS (bâtiments vus en 3/4) — un troisième format
+
+Un mur peint à plat, c'est un dessus de pierre : la ville ressemble à un plan.
+Un vrai bâtiment a une **hauteur** — on voit sa **façade**, pas son toit. Le
+dessin d'une case de mur **déborde donc largement au-dessus de sa case** (et un
+peu sur les côtés, pour les contreforts d'angle).
+
+## Ce que montre une case
+
+Pas ses voisins pleins, mais ses côtés **OUVERTS** (ceux qui donnent sur le
+vide) :
+
+- ouverte au **sud** → sa **façade**, celle qu'on voit depuis la rue ;
+- ouverte au **nord et à l'ouest** → un **angle** ;
+- fermée des **4** côtés → elle est au cœur du bloc : rien que de la pierre.
+
+Soit 16 cas, rangés dans l'ordre du masque **1 nord · 2 est · 4 sud · 8 ouest**,
+plus une **17ᵉ case de remplissage** posée SOUS chaque pièce. Sans elle, les
+pièces d'angle laissent voir le sol par les trous que le kit réserve au plancher
+des salles — ça faisait des fentes claires en travers des bâtiments.
+
+## Monter un kit
+
+Les kits du commerce (ou générés) arrivent en dossier `map_tiles/` de pièces
+**nommées** (`01_wall_N.png`, `10_outer_corner_SE.png`…) + un `kit.json`. On le
+dépose dans `images/tuiles/sources/<nom>-kit/` et :
+
+```bash
+python3.13 outils/importer_mur.py images/tuiles/sources/<nom>-kit <nom>
+```
+
+Il produit `images/tuiles/<nom>.png`, une bande de 17 cases **recadrées** pour
+que le bas de l'empreinte au sol touche le bas de l'image — le code n'a plus
+qu'à poser ce bas sur le bas de la tuile, et le mur monte tout seul.
+
+⚠ **Choisir la bonne famille de pièces.** Un kit de donjon contient souvent
+DEUX familles d'angles : les `corner_*` sont les angles **intérieurs** d'une
+salle (ils s'ouvrent vers le dedans), les `outer_corner_*` sont les angles
+**saillants** d'un bloc. Pour des bâtiments vus de l'extérieur, c'est la
+seconde. Avec la première, un îlot 2×2 se dessine en quatre « U » qui ne se
+touchent pas — l'erreur est spectaculaire, et elle m'a coûté trois essais. La
+table est en tête de `outils/importer_mur.py`, commentée case par case.
+
+## Le brancher
+
+Dans `jeu/data/tuiles.js`, `mur:` (la bande) et `dessous:` (le caractère du sol
+qui passe sous la façade — une façade ne remplit pas sa case, elle monte) :
+
+```js
+"H": {
+  id: "mur-taille", nom: "Cut stone wall", solide: true,
+  mur: "images/tuiles/mur-ville.png", dessous: ".",
+  groupe: "roche",
+  style: "pierre-taillee", couleurs: { … },   // filet de sécurité
+},
+```
+
+**À vérifier dans `outils/test-murs.html`** : les 17 cases étiquetées + un
+quartier d'épreuve (bloc isolé, mur d'une case, angles, L, T, cour fermée).
