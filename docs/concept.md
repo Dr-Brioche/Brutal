@@ -59,6 +59,13 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   un **ruban posé par-dessus le sol** (le pavé de la ville continue dessous), avec
   ses 16 raccords dessinés à la main : cf. `images/tuiles/LISEZMOI.md`, section
   « Les CHEMINS ».
+- **Les bâtiments ont une HAUTEUR** (10/12/2026) : les murs ne sont plus un
+  dessus de pierre à plat (ça donnait un plan, pas une ville) mais des **façades
+  vues en 3/4**, avec leurs fenêtres et leurs contreforts d'angle, qui montent
+  au-dessus de leur case. Et les îlots ne sont plus des **carrés** : ce sont des
+  L, des T, des corps décalés, des rectangles ébréchés — une ville naine s'est
+  construite par agrandissements successifs, pas au cordeau. Détail du format :
+  `images/tuiles/LISEZMOI.md`, section « Les MURS HAUTS ».
 - **PNJ de ville** : personnages d'ambiance. Près d'eux, *[Space] Talk* ouvre un
   **dialogue** (texte + choix, navigable au clavier — Z/S, Espace). Le *fanatique*
   propose de **soigner** le héros (ou de l'envoyer balader). À terme : vraies
