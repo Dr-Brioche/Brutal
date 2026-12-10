@@ -109,13 +109,18 @@ export function chargerPlanche(chemin, format = "autotuile") {
   img.onload = () => {
     // Garde-fou : une planche mal découpée dessinerait n'importe quoi. Mieux
     // vaut la refuser (retour au rendu peint) que d'afficher de la bouillie.
-    const ok = format === "mur"
+    const ok = format === "texture"
+      ? img.width === img.height && img.width % 32 === 0
+      : format === "mur"
       ? img.width % 17 === 0
       : format === "bande"
       ? img.width % img.height === 0 && img.width >= img.height * 16
       : img.width % 4 === 0 && img.height % 6 === 0 && img.width / 4 === img.height / 6;
     if (ok) {
       e.pret = true;
+    } else if (format === "texture") {
+      console.warn(`[tuiles] ${chemin} : une texture continue doit être un carré `
+        + `multiple de 32 (ici ${img.width}×${img.height}). Ignorée.`);
     } else if (format === "mur") {
       console.warn(`[tuiles] ${chemin} : un mur doit être une rangée de 17 cases `
         + `(ici ${img.width}×${img.height}). Ignoré.`);
@@ -153,6 +158,7 @@ export function prechargerTuiles(tuiles) {
     if (def.planche) chargerPlanche(def.planche);
     if (def.route) chargerPlanche(def.route, "bande");
     if (def.mur) chargerPlanche(def.mur, "mur");
+    if (def.texture) chargerPlanche(def.texture, "texture");
   }
 }
 
@@ -180,6 +186,24 @@ export function dessinerAutotuile(ctx, img, x, y, taille, masque, varier = false
       x + z.dx * q, y + z.dy * q, q, q
     );
   }
+}
+
+// ---- Les TEXTURES CONTINUES (sol de mine) -----------------------------------
+//
+// Une planche d'autotuilage recompose une case à partir de six carrés : c'est
+// parfait pour une matière qui a des BORDS (un sol qui s'arrête contre la
+// roche), mais ça se répète — on reconnaît le motif au bout de dix cases.
+//
+// Pour un sol de caverne, ce qu'on veut est l'inverse : une étendue SANS bord
+// et sans répétition visible. On prend donc une image carrée RACCORDABLE (ses
+// bords gauche/droit et haut/bas se collent) et on y découpe la case à la
+// position de la case DANS LE MONDE. Deux cases voisines prennent deux
+// morceaux voisins de l'image : la texture continue à travers la carte, et le
+// motif ne revient que tous les `image / 32` cases.
+export function dessinerTextureSol(ctx, img, x, y, taille, c, l) {
+  const sx = ((c * taille) % img.width + img.width) % img.width;
+  const sy = ((l * taille) % img.height + img.height) % img.height;
+  ctx.drawImage(img, sx, sy, taille, taille, x, y, taille, taille);
 }
 
 // ---- Les CHEMINS (routes pavées, passerelles de planches…) -------------------
