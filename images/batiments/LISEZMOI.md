@@ -242,3 +242,40 @@ côte à côte avec un nain, et on regarde.** Dix minutes, et le doute est levé
 Les deux relevés ci-dessus viennent de là. C'est le seul cas où la mesure ne
 tranche pas toute seule — et il n'arrive que quand le dessin lui-même est
 incohérent.
+
+
+---
+
+## L'EMPREINTE : seul le SOCLE bloque
+
+Un bâtiment ne bloque PAS toute la boîte de son dessin. Seul son **socle** est
+solide — le bas, là où les murs touchent le sol. **Deux rangées au-dessus
+restent praticables** : on passe derrière le bâtiment, il nous cache, et c'est
+ça qui donne de la profondeur à une ville vue de dessus (décision Brioche,
+14/12). Au-dessus encore, on remet du solide : sinon on se promènerait
+invisible dans dix rangées de toiture, ce qui n'est plus de la profondeur mais
+un trou dans le décor.
+
+En pratique, dans le générateur de plan : on tamponne la boîte entière en `B`,
+puis on **creuse** une bande de 2 rangées juste au-dessus du socle (4 à 5
+rangées selon le bâtiment). Les deux bouts de la bande doivent déboucher sur
+une rue, sinon elle n'est accessible par personne.
+
+## Où poser une PORTE
+
+**Au BORD de la carte, jamais au milieu.** Un corps de garde planté sur une
+place n'a pas de sens : on sort par le bord. Et la vue à choisir dépend du bord :
+
+| bord | vue à poser | comment on l'aborde |
+|---|---|---|
+| SUD | la face (`porte-x.png`) | **par en dessous**, en laissant une ruelle sous elle |
+| NORD | le dos (`-dos`) | par en dessous aussi : on monte dans son pied |
+| EST / OUEST | un flanc (`-flanc-g` / `-flanc-d`) | de côté, sur la dernière colonne praticable |
+
+⚠ **Une porte au bord SUD ne se colle PAS au mur du fond.** Collée, il faudrait
+l'aborder par le haut, donc traverser tout le corps du dessin — et le héros
+disparaîtrait sept rangées avant de basculer. On laisse une ruelle d'une rangée
+sous elle, et on y entre par en dessous.
+
+⚠ **Les seuils font TROIS cases de large.** Une porte d'une seule case, on la
+rate en marchant.

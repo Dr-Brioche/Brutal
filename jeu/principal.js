@@ -8,7 +8,7 @@ import { avancerLueurs } from "./core/lueur.js";
 import { creerCamera, mettreAJourCamera } from "./core/camera.js";
 import { creerHeros, mettreAJourHeros, dessinerHeros,
          construireSequenceMinage, dessinerHerosMinage } from "./entities/heros.js";
-import { creerCarte, dessinerCarte, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
+import { creerCarte, dessinerCarte, dessinerSeuils, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
 import { prechargerBatiments, acteursBatiments } from "./world/batiments.js";
 import { genererMine } from "./world/mine.js";
 import { dessinerVeine } from "./world/veines.js";
@@ -306,10 +306,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   const forgeron = creerPnj({
     modele: FORGERON,
     zone: "forges",
-    x: 18 * TUILE - 36,
-    y: 24 * TUILE - 72,
-    xMin: 18 * TUILE - 36,
-    xMax: 18 * TUILE - 36,
+    x: 16 * TUILE - 36,
+    y: 28 * TUILE - 72,
+    xMin: 16 * TUILE - 36,
+    xMax: 16 * TUILE - 36,
     planche: planches.get(FORGERON.planche),
   });
   // Baldrik le courtier (HÔTEL DES VENTES), STATIONNAIRE sur la rangée 11 — la
@@ -372,17 +372,17 @@ export async function demarrerJeu(donneesInitiales = null) {
     modele: GARDE,
     planche: planches.get(GARDE.planche),
     x: 44 * TUILE - 36,
-    y: 15 * TUILE - 72,
+    y: 16 * TUILE - 72,
     xMin: 44 * TUILE - 36,
     xMax: 44 * TUILE - 36,
   });
   const gardeBas = creerPnj({
     modele: GARDE,
     planche: planches.get(GARDE.planche),
-    x: 48 * TUILE - 36,
-    y: 15 * TUILE - 72,
-    xMin: 48 * TUILE - 36,
-    xMax: 48 * TUILE - 36,
+    x: 47 * TUILE - 36,
+    y: 16 * TUILE - 72,
+    xMin: 47 * TUILE - 36,
+    xMax: 47 * TUILE - 36,
   });
 
   // LES GARDES DU QUARTIER DES FORGES, au pied de leur poste, qui donne sur
@@ -400,29 +400,29 @@ export async function demarrerJeu(donneesInitiales = null) {
   const gardeForgePorte = creerPnj({
     modele: GARDE, zone: "forges",
     planche: planches.get(GARDE.planche),
-    x: 37 * TUILE - 36, y: 17 * TUILE - 72,
-    xMin: 37 * TUILE - 36, xMax: 37 * TUILE - 36,
+    x: 34 * TUILE - 36, y: 20 * TUILE - 72,
+    xMin: 34 * TUILE - 36, xMax: 34 * TUILE - 36,
   });
   const gardeForgeTour = creerPnj({
     modele: GARDE, zone: "forges",
     planche: planches.get(GARDE.planche),
-    x: 30 * TUILE - 36, y: 17 * TUILE - 72,
-    xMin: 30 * TUILE - 36, xMax: 30 * TUILE - 36,
+    x: 24 * TUILE - 36, y: 20 * TUILE - 72,
+    xMin: 24 * TUILE - 36, xMax: 24 * TUILE - 36,
   });
   const gardeForgeRonde = creerPnj({
     modele: GARDE, zone: "forges",
     planche: planches.get(GARDE.planche),
-    x: 26 * TUILE - 36, y: 14 * TUILE - 72,
-    xMin: 26 * TUILE - 36, xMax: 26 * TUILE - 36,
+    x: 29 * TUILE - 36, y: 20 * TUILE - 72,
+    xMin: 29 * TUILE - 36, xMax: 29 * TUILE - 36,
     errance: {
       // L'esplanade entre la guilde et la tour : large, dégagée, et elle laisse
       // de la marge autour des deux gardes plantés (colonnes 30 et 37) — un
       // flâneur qui démarre dans le corps d'un autre PNJ reste coincé, c'est le
       // piège payé avec le moine en décembre.
-      xMin: 20 * TUILE - 36, xMax: 27 * TUILE - 36,
-      yMin: 13 * TUILE - 72, yMax: 15 * TUILE - 72,
+      xMin: 27 * TUILE - 36, xMax: 31 * TUILE - 36,
+      yMin: 20 * TUILE - 72, yMax: 20 * TUILE - 72,
       // Sa HALTE : il revient se planter face à la porte et la surveille.
-      halte: { x: 27 * TUILE - 36, y: 15 * TUILE - 72, chance: 0.25, pause: [3, 8] },
+      halte: { x: 29 * TUILE - 36, y: 20 * TUILE - 72, chance: 0.25, pause: [3, 8] },
     },
   });
 
@@ -1493,6 +1493,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   // ville est découpée, vérifier un bâtiment demandait de marcher d'un bout à
   // l'autre et de franchir une porte — c'est exactement le genre de voyage que
   // docs/tests.md interdit. `__allerZone("forges", 19, 22)`.
+  window.__heros = heros;
   window.__allerZone = (id, colonne, ligne) => {
     const zone = ZONES[id];
     if (!zone) return `zone inconnue : ${id} (${Object.keys(ZONES).join(", ")})`;
@@ -2858,6 +2859,9 @@ export async function demarrerJeu(donneesInitiales = null) {
         );
         acteurs.sort((a, b) => a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
+        // Le SEUIL des portes, EN DERNIER et en transparence : il doit se voir
+        // par-dessus le corps de garde qui recouvre la case (cf. world/carte.js).
+        dessinerSeuils(ctx, carte, camera, VUE.l, VUE.h);
       } else if (veines.length || caches.length) {
         // En mine : veines + caches + héros, triés par profondeur (pieds) pour le
         // chevauchement. Un élément encore sous le brouillard n'est pas dessiné
