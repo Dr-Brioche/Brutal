@@ -2843,7 +2843,7 @@ export async function demarrerJeu(donneesInitiales = null) {
           // entrent dans le MÊME tri que les PNJ, c'est ce qui permet de passer
           // derrière eux. Cf. jeu/world/batiments.js.
           // (la nuit, leurs feux éclairent plus fort)
-          ...acteursBatiments(ctx, zoneCourante, phase(temps) === "nuit"),
+          ...acteursBatiments(ctx, zoneCourante, phase(temps) === "nuit", carte),
           ...pnjsIci().map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
           { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];

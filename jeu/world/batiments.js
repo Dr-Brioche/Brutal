@@ -184,6 +184,43 @@ function flouter(src, facteur, marge) {
   return { canvas: courant, marge };
 }
 
+// ---- LA FUMÉE ---------------------------------------------------------------
+// La fumée des cheminées est peinte dans le dessin, comme les flammes. Mais
+// contrairement à une flamme, une fumée IMMOBILE se remarque tout de suite :
+// elle est censée monter et se dissiper.
+//
+// L'importeur en sort un calque à part (`<nom>-fumee.png`, cf.
+// outils/importer_batiment.py). Le jeu le dessine DEUX FOIS, décalés d'une
+// demi-période, chacun qui MONTE, DÉRIVE un peu de côté, GROSSIT et S'EFFACE.
+// Chaque bouffée naît transparente juste au-dessus du conduit : elle ne double
+// donc jamais la fumée peinte, elle en sort.
+const FUMEE = {
+  periode: 5.2,   // secondes pour un cycle complet
+  montee: 26,     // de combien elle s'élève, en pixels
+  derive: 9,      // et de combien elle part sur le côté (le vent de la cité)
+  grossit: 0.18,  // elle s'étale en montant
+  force: 0.5,     // opacité maximale
+};
+
+function dessinerFumee(ctx, image, x, haut, decalage) {
+  const t = tempsLueurs() + decalage;
+  ctx.save();
+  for (let i = 0; i < 2; i++) {
+    const p = ((t / FUMEE.periode) + i * 0.5) % 1;      // 0 → 1 sur un cycle
+    // Enveloppe : née de rien, pleine au tiers du trajet, éteinte en haut.
+    const a = Math.sin(Math.PI * Math.min(1, p * 1.15)) ** 1.4;
+    if (a <= 0.01) continue;
+    const k = 1 + FUMEE.grossit * p;
+    const L = image.naturalWidth * k, H = image.naturalHeight * k;
+    ctx.globalAlpha = FUMEE.force * a;
+    ctx.drawImage(image,
+      x - (L - image.naturalWidth) / 2 + FUMEE.derive * p,
+      haut - (H - image.naturalHeight) / 2 - FUMEE.montee * p,
+      L, H);
+  }
+  ctx.restore();
+}
+
 // Trois oscillations de périodes incommensurables : jamais deux battements
 // identiques, donc l'œil n'y voit pas de boucle.
 function flamme(decalage) {
@@ -247,7 +284,21 @@ export function prechargerBatiments(zone) {
 // GAUCHE du dessin : son bord gauche épouse le bord gauche de la colonne, et sa
 // ligne de base le BAS de la rangée. Un bâtiment se place donc en montrant du
 // doigt sa dernière rangée d'empreinte — celle contre laquelle on vient buter.
-export function acteursBatiments(ctx, zone, nuit = false) {
+// ⚠ TOUT EST ROGNÉ À LA CARTE. Une porte latérale se pose À CHEVAL sur le bord
+// pour avoir l'air ACCROCHÉE à la muraille plutôt que posée à côté : sa moitié
+// extérieure doit donc être coupée net par le bord du monde, exactement comme
+// le sont les tuiles. Sans ce rognage, on verrait un bout de corps de garde
+// flotter dans le noir hors de la carte.
+function bornerALaCarte(ctx, carte) {
+  if (!carte) return false;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, carte.largeurPx, carte.hauteurPx);
+  ctx.clip();
+  return true;
+}
+
+export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
   const acteurs = [];
   const force = nuit ? 1 : 0.62;   // le même feu ; c'est la nuit qui change
   for (const pose of zone?.batiments ?? []) {
@@ -268,18 +319,25 @@ export function acteursBatiments(ctx, zone, nuit = false) {
     // Avec des couches, le fond part TOUT AU FOND (ligne de base = son haut) :
     // tout ce qui marche à l'intérieur du dessin passe devant lui.
     acteurs.push({ pieds: couches.length ? haut : bas, dessiner: () => {
+      const borne = bornerALaCarte(ctx, carte);
       ctx.drawImage(fond.img, x, haut);
       dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
+      if (borne) ctx.restore();
     } });
     couches.forEach((couche, i) => {
       const image = imageDe(couche.fichier);
       if (!image.pret) return;
       const pieds = couche.base == null ? bas : haut + couche.base;
       acteurs.push({ pieds, dessiner: () => {
-        ctx.drawImage(image.img, x, haut);
-        // Les braseros du muret, la lanterne du pupitre : leur lumière est sur
-        // LEUR couche, sinon elle passerait derrière ce qu'elle éclaire.
-        dessinerFeux(ctx, couche.fichier, image.img, x, haut, dephasage + 1.3 * (i + 1), force);
+        const borne = bornerALaCarte(ctx, carte);
+        if (couche.fumee) dessinerFumee(ctx, image.img, x, haut, dephasage);
+        else {
+          ctx.drawImage(image.img, x, haut);
+          // Les braseros du muret, la lanterne du pupitre : leur lumière est sur
+          // LEUR couche, sinon elle passerait derrière ce qu'elle éclaire.
+          dessinerFeux(ctx, couche.fichier, image.img, x, haut, dephasage + 1.3 * (i + 1), force);
+        }
+        if (borne) ctx.restore();
       } });
     });
   }

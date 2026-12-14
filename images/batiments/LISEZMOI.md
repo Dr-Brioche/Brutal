@@ -47,7 +47,7 @@ dans `docs/prompts-images.md`.
 | `hotel-ventes.png` | 12,5 × 13,7 | son tonneau (115 px), recoupé sur sa double porte |
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 | `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
-| `taverne.png` (+ `-tables`, `-devant`) | 17,5 × 11,47 | sa porte (140 px) |
+| `taverne.png` (+ `-comptoir`, `-devant`, `-fumee`) | 18,6 × 14,4 | sa porte (120 px) |
 | `maison.png` | 9,2 × 12,1 | **sa silhouette**, pas sa porte — voir ci-dessous |
 | `taudis.png` | 9,9 × 10,2 | **sa silhouette**, pas sa porte |
 
@@ -209,14 +209,14 @@ L'échelle est calée sur l'ARCHE : 80 px de large (2,5 cases), de quoi
 franchir à l'aise — le héros en fait 42.
 
 
-**La taverne (14/12)**, elle aussi en TROIS couches (coordonnées de
-`sources/taverne.webp`, image 1536 × 1024) :
+**La taverne (14/12, 2ᵉ dessin)**, en TROIS couches + sa fumée (coordonnées de
+`sources/taverne.webp`, image 1448 × 1086) :
 
-- les **tables** de la terrasse : colonnes `x` 735 → 1500, lignes `y` 580 →
-  775. On part du DESSUS des tables, pas du haut de la terrasse : le tenancier
-  doit dépasser par-dessus. Sa `base` en jeu vaut 265.
+- le **comptoir** du fond : colonnes `x` 740 → 1340, lignes `y` 420 → 612. Le
+  tenancier se poste DERRIÈRE, on vient boire devant. Sa `base` en jeu vaut 262.
 - le **garde-corps** et le soubassement de pierre : tout ce qui est sous la
-  ligne `y` 775, **moins l'escalier central** (colonnes `x` 1030 → 1130).
+  ligne `y` 870, **moins l'escalier central** (colonnes `x` 930 → 1080).
+- la **fumée** : `--fumee=640,0,840,180` à l'import.
 
 ⚠ **Les terrasses et les estrades sont PEU PROFONDES.** En élévation, le
 plancher de la taverne ne fait qu'une poignée de pixels de haut : il n'y a
@@ -279,3 +279,36 @@ sous elle, et on y entre par en dessous.
 
 ⚠ **Les seuils font TROIS cases de large.** Une porte d'une seule case, on la
 rate en marchant.
+
+
+---
+
+## La FUMÉE des cheminées
+
+Une fumée immobile se remarque tout de suite : elle est censée monter. L'importeur
+la sort donc à part — `python3.13 outils/importer_batiment.py … --fumee=x0,y0,x1,y1`
+écrit un `<nom>-fumee.png`, et le catalogue le déclare en couche avec
+`fumee: true`. Le jeu la dessine alors deux fois, décalées d'une demi-période,
+chacune qui monte, dérive, grossit et s'efface.
+
+Le rectangle ne sert qu'à CHERCHER au bon endroit : dedans, on ne garde que ce
+qui est à la fois très **clair** et peu **saturé**, ce qui écarte la tuile rouge
+du toit et la pierre de la cheminée.
+
+⚠ **La fumée reste AUSSI dans le dessin de base, et c'est voulu.** Les bouffées
+du bas chevauchent le toit : les effacer y ferait un trou. Celle qui bouge s'y
+ajoute, en naissant transparente juste au-dessus du conduit — elle ne double
+donc jamais la fumée peinte, elle en sort.
+
+⚠ **Pour la juger, il faut que ça bouge.** `outils/test-batiments.html` anime
+désormais feux et fumée (case « Animer ») : sur une image fixe, on ne juge rien.
+
+---
+
+## Une porte à CHEVAL sur le bord
+
+Une porte latérale (ou de dos) se pose **débordant du bord de la carte**, pour
+avoir l'air accrochée à la muraille plutôt que posée à côté. Sa moitié
+extérieure est coupée net par le bord du monde : tous les bâtiments sont rognés
+à la carte (`bornerALaCarte`, dans jeu/world/batiments.js). Sans ce rognage, on
+verrait un bout de corps de garde flotter dans le noir hors de la carte.

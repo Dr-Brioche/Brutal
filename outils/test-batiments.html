@@ -46,6 +46,7 @@
   <label>Couverture <input type="range" id="sel-couv" min="5" max="95" step="5" value="50"><span id="val-couv">50 %</span></label>
   <label><input type="checkbox" id="sel-empreinte" checked> Montrer l'empreinte</label>
   <label><input type="checkbox" id="sel-grille" checked> Montrer la grille</label>
+  <label><input type="checkbox" id="sel-anim" checked> Animer (feux, fumée)</label>
   <span id="etat"></span>
 </div>
 
@@ -60,6 +61,7 @@
   import { creerCarte, dessinerCarte, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
   import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+  import { avancerLueurs } from "./jeu/core/lueur.js";
 
   const MARGE = 3;              // cases de rue autour du bâtiment
   const etat = document.getElementById("etat");
@@ -201,6 +203,21 @@
   }
   // Pilotable depuis un script de capture : le nain se pose aux coordonnées
   // MONDE données (ses pieds), sans passer par la souris.
+  // LA BOUCLE D'ANIMATION. Sans elle, l'horloge des lueurs ne tourne pas et on
+  // juge un feu et une fumée SUR UNE IMAGE FIXE — c'est-à-dire qu'on n'en juge
+  // rien. Elle avance la même horloge que le jeu (core/lueur.js).
+  let precedent = 0;
+  function battre(t) {
+    const dt = precedent ? (t - precedent) / 1000 : 0;
+    precedent = t;
+    if (document.getElementById("sel-anim").checked) {
+      avancerLueurs(Math.min(dt, 0.1));
+      dessiner();
+    }
+    requestAnimationFrame(battre);
+  }
+  requestAnimationFrame(battre);
+
   window.__poserBatiment = dessiner;
   window.__poserNain = (x, y) => { souris = (x == null ? null : { x, y }); return dessiner(); };
   nain.onload = dessiner;
