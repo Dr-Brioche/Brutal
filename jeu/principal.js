@@ -400,6 +400,15 @@ export async function demarrerJeu(donneesInitiales = null) {
   // PNJ : l'invite « parler » et l'aiguillage d'Action.
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
                      banquier, maitreArene, gardeHaut, gardeBas, clochardPnj];
+  // LA VILLE EST DÉCOUPÉE EN QUARTIERS, reliés par des portes. Chaque PNJ dit
+  // dans lequel il vit (`zone`, cf. entities/pnj.js) : il n'est mis à jour,
+  // dessiné et abordable que là. Tout le reste du code parle de `pnjsIci()`,
+  // jamais de `pnjsVille` — c'est ce qui évite qu'un garde de la Haute Ville
+  // bloque le passage dans la Grand-Rue, invisible.
+  const pnjsIci = () => pnjsVille.filter((p) => p.zone === zoneActuelle);
+  // Est-on dans un quartier de la ville (par opposition aux souterrains et aux
+  // mines) ? C'est la zone qui le déclare (`ville: true` dans data/zones.js).
+  const enVille = () => zoneCourante?.ville === true;
   // Deux PNJ plantés au même endroit, et celui qui erre reste coincé dedans :
   // le contrôle le crie en console au lieu de laisser chercher (cf. pnj.js).
   verifierPlacements(pnjsVille);
@@ -445,9 +454,13 @@ export async function demarrerJeu(donneesInitiales = null) {
   // `sauf` : un PNJ à NE PAS inclure — quand on teste si LUI peut avancer, sa
   // propre boîte le bloquerait évidemment partout.
   function obstaclesVille(sauf = null) {
-    if (zoneActuelle !== "city") return [];
+    if (!enVille()) return [];
+    // Les PNJ du quartier où l'on se trouve, toujours. Le mobilier fixe
+    // (fontaine, coffre, panneaux) n'existe que dans le quartier d'arrivée.
+    const boites = pnjsIci().filter((p) => p !== sauf).map(boitePnj);
+    if (zoneActuelle !== "city") return boites;
     return [
-      ...pnjsVille.filter((p) => p !== sauf).map(boitePnj),
+      ...boites,
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },
       // Le coffre : caisse solide au sol, on ne la traverse pas.
       { x: coffreObjet.cx - 18, y: coffreObjet.solY - 18, w: 36, h: 20 },
@@ -1206,6 +1219,12 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (donnees.zone && ZONES[donnees.zone] && donnees.zone !== zoneActuelle) {
       carte = creerCarte(ZONES[donnees.zone]);
       zoneActuelle = donnees.zone;
+      // ⚠ `zoneCourante` AUSSI — c'est l'OBJET zone, celui qui porte les portes,
+      // les monstres, les bâtiments et le drapeau `ville`. Il était oublié ici :
+      // une partie reprise dans les souterrains gardait l'objet de la VILLE, donc
+      // ses portails et ses PNJ.
+      zoneCourante = ZONES[donnees.zone];
+      prechargerBatiments(zoneCourante);
       rencontres = creerRencontres();
     }
     if (
@@ -1840,6 +1859,11 @@ export async function demarrerJeu(donneesInitiales = null) {
     caches = zone.estMine ? spawnerCaches() : []; // caches de butin perdu (mine seulement)
     cacheProche = null;
     minage = null; veineProche = null;
+    // ⚠ On RANGE les PNJ du quartier qu'on quitte. `proche` n'est remis à jour
+    // que pour les PNJ du quartier où l'on est : sans ce coup de torchon, un
+    // forgeron qu'on vient de quitter resterait « à portée » pour toujours, et
+    // Action lui parlerait depuis l'autre bout de la ville.
+    for (const p of pnjsVille) p.proche = false;
     surPorte = true;                 // on arrive : ne pas re-déclencher une porte…
     surEntreeMine = true;            // … ni une entrée de mine si on atterrit dessus
     surDescente = true;              // … ni un passage de descente
@@ -2671,12 +2695,12 @@ export async function demarrerJeu(donneesInitiales = null) {
         if (mc) jouerMusiqueFichier(mc);
         declencherRencontre();
       }
+      // Les PNJ du quartier où l'on est — dans N'IMPORTE quel quartier. Seul le
+      // moine erre : les autres sont plantés, d'où le terrain en plus pour lui.
+      for (const p of pnjsIci()) {
+        mettreAJourPnj(p, dt, heros, p === fanatique ? terrainLibrePourMoine : null);
+      }
       if (zoneActuelle === "city") {
-        // Seul le moine erre : les autres sont plantés, d'où le terrain en plus
-        // pour lui seul.
-        for (const p of pnjsVille) {
-          mettreAJourPnj(p, dt, heros, p === fanatique ? terrainLibrePourMoine : null);
-        }
         fontaine.t += dt;
         fontaine.proche =
           Math.abs((heros.x + 32) - fontaine.cx) < 46 &&
@@ -2702,8 +2726,11 @@ export async function demarrerJeu(donneesInitiales = null) {
       // L'invite « parler » s'affiche quand on est à portée d'un PNJ / de la
       // fontaine / du panneau de la scierie (où « Read » remplace « Talk »). En mine,
       // elle s'affiche aussi à portée d'une cache de butin perdu (« Take »).
-      const presPnj = pnjsVille.some((p) => p.proche) || fontaine.proche;
-      const inviteVille = zoneActuelle === "city" && (presPnj || coffreObjet.proche || panneauScierie.proche || panneauTannerie.proche);
+      const presPnj = pnjsIci().some((p) => p.proche)
+        || (zoneActuelle === "city" && fontaine.proche);
+      const inviteVille = enVille()
+        && (presPnj || (zoneActuelle === "city"
+            && (coffreObjet.proche || panneauScierie.proche || panneauTannerie.proche)));
       invite.hidden = !(inviteVille || cacheProche);
       if (!invite.hidden) {
         invite.textContent = cacheProche ? "[Space] Take"
@@ -2736,14 +2763,19 @@ export async function demarrerJeu(donneesInitiales = null) {
       // Tout est dessiné dans le repère du monde, décalé par la caméra
       ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
       dessinerCarte(ctx, carte, camera, VUE.l, VUE.h);
-      // Les PNJ n'existent que dans la ville. Profondeur : on dessine héros et
-      // PNJ du plus « haut » (pieds les plus en arrière) au plus « bas ».
-      if (zoneActuelle === "city") {
+      // En VILLE (n'importe quel quartier). Profondeur : on dessine du plus
+      // « haut » (pieds les plus en arrière) au plus « bas ».
+      if (enVille()) {
         const acteurs = [
           // Les grands dessins posés sur la carte (images/batiments/) : ils
           // entrent dans le MÊME tri que les PNJ, c'est ce qui permet de passer
           // derrière eux. Cf. jeu/world/batiments.js.
           ...acteursBatiments(ctx, zoneCourante),
+          ...pnjsIci().map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
+          { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
+        ];
+        // Le mobilier du quartier d'arrivée : il n'existe que là.
+        if (zoneActuelle === "city") acteurs.push(
           // Les façades couvrent leur bloc de murs ; le panneau est devant.
           { pieds: SCIERIE_BLOC.y + SCIERIE_BLOC.h, dessiner: () => dessinerScierie(ctx) },
           { pieds: panneauScierie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauScierie, "scierie", "SAWMILL") },
@@ -2751,9 +2783,7 @@ export async function demarrerJeu(donneesInitiales = null) {
           { pieds: panneauTannerie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauTannerie, "tannerie", "TANNERY") },
           { pieds: fontaine.solY, dessiner: () => dessinerFontaine(ctx, fontaine) },
           { pieds: coffreObjet.solY, dessiner: () => dessinerCoffre(ctx, coffreObjet) },
-          ...pnjsVille.map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
-          { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
-        ];
+        );
         acteurs.sort((a, b) => a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
       } else if (veines.length || caches.length) {

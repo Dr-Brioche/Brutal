@@ -47,9 +47,13 @@ function tirerAttente(p) {
 // sprite). `xMin`/`xMax` : bornes du va-et-vient. `y` : rangée (fixe).
 // `errance` (facultatif) : { xMin, xMax, yMin, yMax } en pixels — le rectangle
 // dans lequel le PNJ flâne. Il remplace alors le va-et-vient `xMin`/`xMax`.
-export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null }) {
+// `zone` : l'id du QUARTIER où ce PNJ vit (cf. ZONES dans data/zones.js). La
+// ville est découpée en plusieurs zones reliées par des portes ; un PNJ n'est
+// mis à jour, dessiné et abordable que dans la sienne. Par défaut "city" — le
+// quartier d'arrivée, celui qui existait quand il n'y en avait qu'un.
+export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zone = "city" }) {
   const pnj = {
-    modele, planche, x, y, xMin, xMax, errance,
+    modele, planche, x, y, xMin, xMax, errance, zone,
     reste: 0,              // ce qu'il reste à parcourir sur la portion en cours
     direction: "droite",   // sens de MARCHE : "gauche" | "droite"
     regard: "bas",         // sens du REGARD face au héros : bas|haut|gauche|droite
@@ -145,6 +149,10 @@ export function boitePnj(pnj) {
 export function verifierPlacements(pnjs) {
   for (let i = 0; i < pnjs.length; i++) {
     for (let j = i + 1; j < pnjs.length; j++) {
+      // Deux PNJ de QUARTIERS DIFFÉRENTS ne se voient jamais : qu'ils soient aux
+      // mêmes coordonnées n'est pas une erreur, c'est même le cas courant (deux
+      // places de marché se ressemblent).
+      if (pnjs[i].zone !== pnjs[j].zone) continue;
       const a = boitePnj(pnjs[i]), b = boitePnj(pnjs[j]);
       const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
       const dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
