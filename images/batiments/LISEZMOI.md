@@ -30,8 +30,37 @@ dans `docs/prompts-images.md`.
 | `entrepot.png` | 10 × 9,6 | ses tonneaux — sa porte de chargement est surdimensionnée |
 | `magasin-general.png` | 9,9 × 5 | sa porte (266 px) |
 | `guilde.png` | 16,4 × 10,9 | sa porte (149 px), recoupé sur les tonneaux |
+| `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
 le héros passe devant si ses pieds sont plus bas, derrière sinon. D'où la
 consigne de cadrage côté dessin : rien ne doit être coupé par le bord bas.
+
+
+---
+
+## Les bâtiments à DEUX COUCHES
+
+Un bâtiment avec une cour se découpe en **deux images** :
+
+- `<nom>.png` : tout le bâtiment, dessiné **derrière** le héros ;
+- `<nom>-devant.png` : la part qui doit passer **par-dessus** lui — le muret de
+  devant et ses piliers. Même taille, même calage : on les superpose.
+
+Le jeu dessine alors : la couche du fond, puis les personnages (triés par la
+hauteur de leurs pieds), puis la couche de devant. Résultat : on entre dans la
+cour par l'ouverture du muret, et quand on longe le muret par l'intérieur, il
+nous cache les jambes.
+
+**La forge (14/12)**, découpée ainsi dans le dessin d'origine (coordonnées de
+`sources/forge-cour.webp`, image 1536 × 1024) :
+
+- la bande du **muret** : lignes `y` 840 → 948 ;
+- **moins l'ouverture** : colonnes `x` 940 → 1133 (le passage entre les deux
+  braseros, par où l'on entre) ;
+- **plus les deux piliers à brasero**, qui montent plus haut : colonnes
+  `x` 865 → 940 et 1133 → 1218, à partir de la ligne `y` 745.
+
+La terre battue sous le muret (`y` > 948) reste dans la couche du FOND : on
+marche dessus, donc elle doit passer derrière le héros.
