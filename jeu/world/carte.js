@@ -8,6 +8,7 @@ import {
   plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
+import { cheminArrondi } from "../core/style.js";
 
 // Lance le chargement des planches de tuiles dès l'import du moteur de carte.
 // Tant qu'une planche n'est pas arrivée (ou n'existe pas), la case est peinte
@@ -538,15 +539,35 @@ function dessinerMatiere(ctx, carte, c, l, def, x, y, carMasque = null) {
   if (def.style === "mur") { dessinerRoche(ctx, carte, c, l, x, y, k); peindreTheme(ctx, carte, c, l, x, y, "mur"); return; }
   if (def.style === "pierre-taillee") { dessinerPierreTaillee(ctx, carte, c, l, x, y, k); return; }
 
+  // LE SEUIL DE SORTIE. Une porte ne se peint plus comme un trou noir dans un
+  // cadre : c'est maintenant un TAPIS DE DALLES CLAIRES posé par terre, sur
+  // lequel on marche — exactement le repère des vieux Pokémon, où l'on voit du
+  // premier coup d'œil par où l'on sort de la carte.
+  //
+  // Pourquoi ce changement : les portes sont désormais de GRANDS DESSINS
+  // (images/batiments/porte-*.png) posés par-dessus. Un trou noir peint
+  // dessous ne se verrait pas sous l'arche, et surtout il ne dirait rien là où
+  // le dessin ne montre AUCUNE ouverture — une porte vue de profil ou de dos.
+  // Le tapis, lui, se voit toujours : c'est lui qui dit « on marche là ».
+  //
+  // Il est peint par-dessus le sol de la zone (`dessous`), pas à la place :
+  // sans ça, un seuil posé sur la rue couperait le pavé.
   if (def.style === "porte") {
-    ctx.fillStyle = k.fond;
-    ctx.fillRect(x, y, TUILE, TUILE);
-    ctx.fillStyle = k.cadre;
-    ctx.fillRect(x, y, TUILE, 6);              // linteau
-    ctx.fillRect(x, y, 6, TUILE);              // montant gauche
-    ctx.fillRect(x + TUILE - 6, y, 6, TUILE);  // montant droit
+    const sous = def.dessous ?? ".";
+    dessinerMatiere(ctx, carte, c, l, tuileDef(sous), x, y, sous);
+    const m = 3;                                // marge : le tapis ne touche pas le bord
+    ctx.save();
+    cheminArrondi(ctx, x + m, y + m, TUILE - 2 * m, TUILE - 2 * m);
+    ctx.fillStyle = k.fond;                     // dalle claire
+    ctx.fill();
+    ctx.strokeStyle = k.cadre;                  // liseré de pierre taillée
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    // Deux rainures : ça se lit comme un pavage, pas comme une plaque.
     ctx.fillStyle = k.lueur;
-    ctx.fillRect(x + 10, y + TUILE - 9, TUILE - 20, 6); // lueur au seuil
+    ctx.fillRect(x + m + 2, y + TUILE / 2 - 1, TUILE - 2 * m - 4, 2);
+    ctx.fillRect(x + TUILE / 2 - 1, y + m + 2, 2, TUILE - 2 * m - 4);
     return;
   }
 

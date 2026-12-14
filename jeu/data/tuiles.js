@@ -130,7 +130,15 @@ export const TUILES = {
   },
   "P": {
     id: "porte", nom: "Gate", solide: false, porte: true, groupe: "*",
-    style: "porte", couleurs: { fond: "#1a120c", cadre: "#7a6f60", lueur: "#b9692e" },
+    // LE SEUIL DE SORTIE : un tapis de dalles claires posé sur le sol, celui
+    // qu'on voit dans les vieux Pokémon à l'endroit où l'on quitte la carte.
+    // C'est le seul repère qui marche sous TOUTES les portes dessinées : sous
+    // l'arche d'une porte vue de face, mais aussi devant une porte vue de
+    // profil ou de dos, où le dessin ne montre aucune ouverture. Sans lui, le
+    // joueur n'aurait aucune raison d'aller buter dans ce mur-là.
+    // `dessous` : le sol de la ville continue sous le tapis.
+    dessous: ".",
+    style: "porte", couleurs: { fond: "#b9ae97", cadre: "#6f6554", lueur: "#8f8673" },
   },
   "M": {
     id: "mine", nom: "Mine entrance", solide: false, groupe: "*",
