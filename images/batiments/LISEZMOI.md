@@ -274,7 +274,13 @@ c'est vrai des portes.
 |---|---|---|
 | NORD | la FACE (`porte-x.png`) | on voit son arche ; on monte dedans |
 | SUD | le DESSUS (`-dos`) | elle SORT DU CADRE par le bas, il n'en reste que deux ou trois rangées de toiture ; **DEUX** seuils, centrés sur le dessin et posés sur sa PREMIÈRE rangée |
-| EST / OUEST | un FLANC (`-flanc-g` / `-flanc-d`) | à cheval sur le bord, coupée net ; on sort par le côté |
+| EST / OUEST | un FLANC (`-flanc-g` / `-flanc-d`) | à cheval sur le bord, coupée net ; **DEUX** seuils, centrés et posés sur sa PREMIÈRE colonne visible |
+
+⚠ **La vue de flanc est la plus faible des trois.** Elle ne montre qu'un pan de
+muraille avec sa lanterne et sa bannière : rien n'y dit « passage ». Ce sont
+les deux seuils, posés dessus, qui portent toute l'information. Si on veut que
+ça saute aux yeux, il faudra un dessin de flanc avec une **ouverture sombre
+visible de biais** — le reste (face, dessus) se lit tout seul.
 
 ⚠ **On n'entre JAMAIS par l'arrière d'une porte.** La vue « de dos » n'est pas
 une porte qu'on prendrait à revers : c'est simplement ce qu'on voit d'un corps

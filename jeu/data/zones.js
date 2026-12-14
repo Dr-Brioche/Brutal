@@ -55,15 +55,15 @@ export const CITY = {
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
-    "H...........=...........=................=......BBBB",
-    "H...........=...........=................=......BBBB",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
-    "H=================================================PH",
-    "H...........=...........=................=........PH",
-    "H...........=...........=..........BB.BB.=........PH",
+    "H...........=...........=................=.........H",
+    "H...........=...........=................=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.......BBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.......BBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.......PBB",
+    "H================================================PBB",
+    "H...........=...........=................=.......BBB",
+    "H...........=...........=..........BB.BB.=.......BBB",
     "H...........=...........=..........BB.BB.=BBBBBBBBBH",
     "H...........=...........=................=BBBBBBBBBH",
     "H...........=...........=................=BBBBBBBBBH",
@@ -86,11 +86,11 @@ export const CITY = {
     //
     // LA PORTE DE LA CITÉ, bord EST, vue DE PROFIL : son dessin ne montre
     // aucune ouverture (de côté, le passage s'enfonce dans l'écran), c'est le
-    // SEUIL au sol qui dit qu'on sort par là. On marche vers l'est, on pose le
-    // pied sur la dernière colonne, on y est.
-    { colonne: 50, ligne: 14, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    { colonne: 50, ligne: 15, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    { colonne: 50, ligne: 16, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    // SEUIL au sol qui dit qu'on sort par là. Même règle que la porte du bas :
+    // DEUX seuils, centrés sur le dessin et posés sur sa PREMIÈRE COLONNE
+    // visible. Posés à côté, ils avaient l'air de deux dalles perdues.
+    { colonne: 49, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    { colonne: 49, ligne: 14, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
     // LA PORTE DES FORGES, bord SUD, vue DE DESSUS. Elle porte l'emblème du
     // quartier où elle MÈNE (le marteau et l'enclume) : on sait où l'on va
     // avant d'y entrer. Elle sort du cadre par le bas — il n'en reste que
@@ -107,7 +107,7 @@ export const CITY = {
     { id: "maison",          colonne: 2,  ligne: 13 },
     { id: "drapier",         colonne: 13, ligne: 13 },
     { id: "marche-couvert",  colonne: 25, ligne: 13 },
-    { id: "porte-grand-rue-flanc-g", colonne: 48, ligne: 13 },
+    { id: "porte-grand-rue-flanc-g", colonne: 49, ligne: 16 },
     { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
     { id: "magasin-general", colonne: 13, ligne: 30 },
     // Vue DE DESSUS, et elle SORT DU CADRE par le bas : il n'en reste que deux
@@ -254,7 +254,7 @@ export const EASTERN_UNDER_TUNNELS = {
     "############################################",
   ],
   portails: [
-    { colonne: 1, ligne: 13, vers: "city", entree: { colonne: 49, ligne: 15 } },
+    { colonne: 1, ligne: 13, vers: "city", entree: { colonne: 48, ligne: 14 } },
   ],
 };
 
