@@ -241,10 +241,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   const fanatique = creerPnj({
     modele: FANATIQUE,
     planche: planches.get(FANATIQUE.planche),
-    x: 38 * TUILE - 20,
-    y: 15 * TUILE - 49,
-    xMin: 38 * TUILE - 20,
-    xMax: 38 * TUILE - 20,
+    x: 30 * TUILE - 20,
+    y: 20 * TUILE - 49,
+    xMin: 30 * TUILE - 20,
+    xMax: 30 * TUILE - 20,
     errance: {
       // ⚠ SA ZONE S'ARRÊTE EN COLONNE 39, LOIN DE LA PORTE. Elle allait jusqu'à
       // la colonne 42 : le jour où les gardes s'y sont plantés, le moine a
@@ -254,12 +254,12 @@ export async function demarrerJeu(donneesInitiales = null) {
       // une zone d'errance doit laisser de la marge autour des PNJ plantés, et
       // un contrôle au démarrage (verifierPlacements, plus bas) le crie
       // maintenant au lieu de laisser deviner.
-      xMin: 30 * TUILE - 20, xMax: 39 * TUILE - 20,
-      yMin: 14 * TUILE - 49, yMax: 20 * TUILE - 49,
+      xMin: 26 * TUILE - 20, xMax: 33 * TUILE - 20,
+      yMin: 18 * TUILE - 49, yMax: 22 * TUILE - 49,
       // Sa HALTE : il s'arrête face à la sortie et la CONTEMPLE de loin — un
       // fanatique qui guette ceux qui descendent. De loin : il ne bouche rien,
       // et il ne vient plus se frotter aux gardes.
-      halte: { x: 39 * TUILE - 20, y: 14 * TUILE - 49, chance: 0.22, pause: [4, 9] },
+      halte: { x: 33 * TUILE - 20, y: 18 * TUILE - 49, chance: 0.22, pause: [4, 9] },
     },
   });
   // Le terrain est-il praticable pour CE PNJ en (x, y) ? Murs + obstacles de la
@@ -287,10 +287,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   const marchand = creerPnj({
     modele: MARCHAND,
     planche: planches.get(MARCHAND.planche),
-    x: 38 * TUILE - 36,
-    y: 11 * TUILE - 72,
-    xMin: 38 * TUILE - 36,
-    xMax: 38 * TUILE - 36,
+    x: 27 * TUILE - 36,
+    y: 17 * TUILE - 72,
+    xMin: 27 * TUILE - 36,
+    xMax: 27 * TUILE - 36,
   });
   // Ferran le forgeron, STATIONNAIRE (rangée 11, à droite du marchand). Lui parler
   // ouvre la FORGE (nouvel arc de gameplay). Même sprite/offsets que le marchand.
@@ -318,10 +318,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   const courtier = creerPnj({
     modele: COURTIER,
     planche: planches.get(COURTIER.planche),
-    x: 26 * TUILE - 36,
-    y: 11 * TUILE - 72,
-    xMin: 26 * TUILE - 36,
-    xMax: 26 * TUILE - 36,
+    x: 30 * TUILE - 36,
+    y: 17 * TUILE - 72,
+    xMin: 30 * TUILE - 36,
+    xMax: 30 * TUILE - 36,
   });
   // Magnar le commissaire-priseur (VENTE AUX ENCHÈRES du soir), STATIONNAIRE
   // (rangée 11, à gauche du courtier — le coin chic de la place du marché).
@@ -329,30 +329,30 @@ export async function demarrerJeu(donneesInitiales = null) {
   const commissaire = creerPnj({
     modele: COMMISSAIRE,
     planche: planches.get(COMMISSAIRE.planche),
-    x: 21 * TUILE - 36,
-    y: 11 * TUILE - 72,
-    xMin: 21 * TUILE - 36,
-    xMax: 21 * TUILE - 36,
+    x: 33 * TUILE - 36,
+    y: 17 * TUILE - 72,
+    xMin: 33 * TUILE - 36,
+    xMax: 33 * TUILE - 36,
   });
   // Grimbrück le banquier (BANQUE : coffre-fort + investissements), STATIONNAIRE
   // (rangée 11, à droite du courtier). Accès libre (pas de titre requis).
   const banquier = creerPnj({
     modele: BANQUIER,
     planche: planches.get(BANQUIER.planche),
-    x: 31 * TUILE - 36,
-    y: 11 * TUILE - 72,
-    xMin: 31 * TUILE - 36,
-    xMax: 31 * TUILE - 36,
+    x: 16 * TUILE - 36,
+    y: 17 * TUILE - 72,
+    xMin: 16 * TUILE - 36,
+    xMax: 16 * TUILE - 36,
   });
   // ⚠ Maître d'arène (PNJ de TEST) : plus HAUT dans la salle (rangée 3, dégagée).
   // Lui parler ouvre le SIMULATEUR DE COMBAT (choix de monstres → combat sans enjeu).
   const maitreArene = creerPnj({
     modele: MAITRE_ARENE,
     planche: planches.get(MAITRE_ARENE.planche),
-    x: 21 * TUILE - 36,
-    y: 3 * TUILE - 72,
-    xMin: 21 * TUILE - 36,
-    xMax: 21 * TUILE - 36,
+    x: 19 * TUILE - 36,
+    y: 17 * TUILE - 72,
+    xMin: 19 * TUILE - 36,
+    xMax: 19 * TUILE - 36,
   });
   // LES DEUX GARDES DE LA PORTE. La sortie est de la ville est en (42, 13) ;
   // ils encadrent le passage, un au-dessus et un en dessous, sur la même colonne
@@ -371,18 +371,18 @@ export async function demarrerJeu(donneesInitiales = null) {
   const gardeHaut = creerPnj({
     modele: GARDE,
     planche: planches.get(GARDE.planche),
-    x: 42 * TUILE - 36,
-    y: 12 * TUILE - 72,
-    xMin: 42 * TUILE - 36,
-    xMax: 42 * TUILE - 36,
+    x: 44 * TUILE - 36,
+    y: 15 * TUILE - 72,
+    xMin: 44 * TUILE - 36,
+    xMax: 44 * TUILE - 36,
   });
   const gardeBas = creerPnj({
     modele: GARDE,
     planche: planches.get(GARDE.planche),
-    x: 42 * TUILE - 36,
-    y: 16 * TUILE - 72,
-    xMin: 42 * TUILE - 36,
-    xMax: 42 * TUILE - 36,
+    x: 48 * TUILE - 36,
+    y: 15 * TUILE - 72,
+    xMin: 48 * TUILE - 36,
+    xMax: 48 * TUILE - 36,
   });
 
   // LES GARDES DU QUARTIER DES FORGES, au pied de leur poste, qui donne sur
@@ -435,7 +435,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     modele: CLOCHARD,
     planche: planches.get(CLOCHARD.planche),
     x: 2 * TUILE - 36,
-    y: 2 * TUILE - 72,
+    y: 17 * TUILE - 72,
     xMin: 2 * TUILE - 36,
     xMax: 2 * TUILE - 36,
   });
@@ -466,8 +466,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   // FONTAINE (build de TEST) : près de la porte de sortie. On lui parle
   // pour gagner 1 niveau d'un coup → tester l'arbre de talents sans farmer.
   const fontaine = {
-    cx: 35 * TUILE + TUILE / 2, // centre x (monde)
-    solY: 12 * TUILE,           // base/pieds (profondeur + dessin)
+    cx: 36 * TUILE + TUILE / 2, // centre x (monde)
+    solY: 21 * TUILE,           // base/pieds (profondeur + dessin)
     proche: false,
     t: 0,
   };
@@ -476,8 +476,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   // zone dégagée). On marche dessus et on ouvre avec Action (Space) / clic. Son
   // contenu est PERSISTANT (sauvegarde). Cf. systems/coffre.js + ui/coffre.js.
   const coffreObjet = {
-    cx: 22 * TUILE + TUILE / 2,
-    solY: 14 * TUILE + 8,
+    cx: 39 * TUILE + TUILE / 2,
+    solY: 21 * TUILE + 8,
     proche: false,
     t: 0,
   };
@@ -486,16 +486,16 @@ export async function demarrerJeu(donneesInitiales = null) {
   // 9-10 lui sert de corps (le vrai visuel viendra plus tard — on dessine une
   // façade placeholder par-dessus). Devant, un PANNEAU planté au sol : c'est LUI
   // qu'on lit ([Space]) pour acheter le bâtiment, puis pour récolter le revenu.
-  const SCIERIE_BLOC = { x: 15 * TUILE, y: 9 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
+  const SCIERIE_BLOC = { x: 35 * TUILE, y: 16 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
   const panneauScierie = {
-    cx: 16 * TUILE,             // centré sous la façade
-    solY: 11 * TUILE + 14,      // pieds du poteau (profondeur + dessin)
+    cx: 36 * TUILE,             // centré sous la façade
+    solY: 18 * TUILE + 14,      // pieds du poteau (profondeur + dessin)
     proche: false,
     t: 0,                       // anime la pastille « or à récolter »
   };
   // La TANNERIE : même principe, bloc de murs symétrique de l'autre côté de la place.
-  const TANNERIE_BLOC = { x: 28 * TUILE, y: 9 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
-  const panneauTannerie = { cx: 29 * TUILE, solY: 11 * TUILE + 14, proche: false, t: 0 };
+  const TANNERIE_BLOC = { x: 38 * TUILE, y: 16 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
+  const panneauTannerie = { cx: 39 * TUILE, solY: 18 * TUILE + 14, proche: false, t: 0 };
 
   // Obstacles PLEINS de la ville : on ne traverse pas les PNJ ni la fontaine.
   // Chaque boîte est au niveau des PIEDS (on peut donc chevaucher les têtes en
