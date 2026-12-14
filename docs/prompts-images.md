@@ -353,6 +353,11 @@ C'est exactement le format que j'ai branché pour le sol des mines.
   Posé sur les pavés, ça marche très bien — c'est la convention de beaucoup de
   jeux vus de dessus. **Ce qui compte, c'est que TOUS les bâtiments soient vus
   pareil.** Choisis une fois, puis ne change plus.
+- **Une perspective qui paraît « trop de face » À 100 % DE ZOOM.** L'arène du
+  14/12 semblait plate quand on la regardait en grand ; réduite à sa taille de
+  jeu, sa courbe se lit très bien et on voit un amphithéâtre. C'est exactement
+  pourquoi le test à 12 % existe (§5) : **on ne juge pas un asset à la taille
+  où on le dessine.**
 - **Le dessin n'est pas sur une vraie grille de pixels.** ChatGPT sort des
   bords adoucis et 90 000 couleurs là où on en demandait 24. Comme l'image fait
   dix fois la taille d'arrivée, la réduction écrase tout ça proprement : le
