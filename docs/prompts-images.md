@@ -401,7 +401,19 @@ plus agréable si chacune a sa couleur. Refais le même prompt en changeant la
 dernière ligne de `STYLE` :
 
 | quartier | à mettre à la place de « crossed hammers » et du gris | 
-|---|---|
+|✔ **Prompt validé le 14/12**, et les quatre quartiers sont en jeu. Deux
+remarques pour la suite :
+
+- le générateur a livré **quatre vues** de chaque porte (face, deux flancs,
+  dos). **Seule la face sert de porte** : de côté le passage s'enfonce dans
+  l'écran, de dos on voit le toit — aucun joueur ne devinerait qu'on peut y
+  entrer. Les trois autres font un très bon décor de muraille, mais ne les
+  redemande pas pour une porte : en élévation stricte, toutes les façades
+  regardent la caméra, donc la vue de face va sur n'importe quel bord de carte.
+- l'**arche est l'étalon** de ce dessin-là, pas la porte d'homme : on la cale à
+  80 px de large (2,5 cases), de quoi passer à l'aise — le héros en fait 42.
+
+---|---|
 | la Grand-Rue | *a merchant's scales* — pierre claire, bannières rouges |
 | le quartier des Forges | *a hammer and anvil* — pierre noircie de suie, cuivre |
 | la Haute Ville | *a crown* — pierre blanche, or, bannières bleues |

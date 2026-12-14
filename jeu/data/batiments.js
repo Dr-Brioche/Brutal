@@ -52,6 +52,40 @@ export const BATIMENTS = {
   // --- Culte ---------------------------------------------------------------
   "temple":           { fichier: "images/batiments/temple.png" },
 
+  // --- Les PORTES DE QUARTIER ----------------------------------------------
+  // Le petit corps de garde qu'on traverse pour passer d'un quartier à l'autre.
+  // Un par quartier, reconnaissable à son emblème : la balance pour la
+  // Grand-Rue, le marteau et l'enclume pour les Forges, la couronne pour la
+  // Haute Ville, la chope pour les Bas-Fonds.
+  //
+  // ⚠ SEULE LA VUE DE FACE EST UNE PORTE. Les trois autres vues de la planche
+  // (`-flanc-g`, `-flanc-d`, `-dos`) ne montrent AUCUNE ouverture : de côté, le
+  // passage s'enfonce dans l'écran, et de dos on voit le toit. Le joueur ne
+  // devinerait pas qu'on peut y entrer. Elles servent donc de DÉCOR DE MURAILLE
+  // — on les pose à côté de la porte pour habiller la muraille, pas pour la
+  // traverser. En élévation stricte, toutes les façades regardent la caméra :
+  // la vue de face convient donc à n'importe quel bord de carte.
+  //
+  // La porte n'a pas besoin d'être dans la muraille du bord : c'est un corps de
+  // garde qui se pose où l'on veut, et c'est la tuile `P` du plan, sous son
+  // arche, qui fait passer dans l'autre quartier.
+  "porte-grand-rue":            { fichier: "images/batiments/porte-grand-rue.png" },
+  "porte-grand-rue-flanc-g":    { fichier: "images/batiments/porte-grand-rue-flanc-g.png" },
+  "porte-grand-rue-flanc-d":    { fichier: "images/batiments/porte-grand-rue-flanc-d.png" },
+  "porte-grand-rue-dos":        { fichier: "images/batiments/porte-grand-rue-dos.png" },
+  "porte-forges":               { fichier: "images/batiments/porte-forges.png" },
+  "porte-forges-flanc-g":       { fichier: "images/batiments/porte-forges-flanc-g.png" },
+  "porte-forges-flanc-d":       { fichier: "images/batiments/porte-forges-flanc-d.png" },
+  "porte-forges-dos":           { fichier: "images/batiments/porte-forges-dos.png" },
+  "porte-haute-ville":          { fichier: "images/batiments/porte-haute-ville.png" },
+  "porte-haute-ville-flanc-g":  { fichier: "images/batiments/porte-haute-ville-flanc-g.png" },
+  "porte-haute-ville-flanc-d":  { fichier: "images/batiments/porte-haute-ville-flanc-d.png" },
+  "porte-haute-ville-dos":      { fichier: "images/batiments/porte-haute-ville-dos.png" },
+  "porte-bas-fonds":            { fichier: "images/batiments/porte-bas-fonds.png" },
+  "porte-bas-fonds-flanc-g":    { fichier: "images/batiments/porte-bas-fonds-flanc-g.png" },
+  "porte-bas-fonds-flanc-d":    { fichier: "images/batiments/porte-bas-fonds-flanc-d.png" },
+  "porte-bas-fonds-dos":        { fichier: "images/batiments/porte-bas-fonds-dos.png" },
+
   // --- Garde ---------------------------------------------------------------
   // LA MÊME TOUR, DESSINÉE SOUS QUATRE ANGLES. On choisit celui qui correspond
   // à l'endroit : contre le bord nord de la carte on voit sa FACE, contre le
