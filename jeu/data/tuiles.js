@@ -132,11 +132,23 @@ export const TUILES = {
     id: "porte", nom: "Gate", solide: false, porte: true, groupe: "*",
     // LE SEUIL DE SORTIE : un tapis de dalles claires posé sur le sol, celui
     // qu'on voit dans les vieux Pokémon à l'endroit où l'on quitte la carte.
-    // C'est le seul repère qui marche sous TOUTES les portes dessinées : sous
-    // l'arche d'une porte vue de face, mais aussi devant une porte vue de
-    // profil ou de dos, où le dessin ne montre aucune ouverture. Sans lui, le
-    // joueur n'aurait aucune raison d'aller buter dans ce mur-là.
+    // Il sert aux portes dont le dessin NE MONTRE AUCUNE OUVERTURE — une porte
+    // vue de profil, ou vue de dessus parce qu'elle sort du cadre par le bas.
+    // Sans lui, le joueur n'aurait aucune raison d'aller buter dans ce mur-là.
+    // Il est peint par-dessus TOUT le décor, en transparence (dessinerSeuils,
+    // dans jeu/world/carte.js).
     // `dessous` : le sol de la ville continue sous le tapis.
+    dessous: ".",
+    style: "porte", couleurs: { fond: "#b9ae97", cadre: "#6f6554", lueur: "#8f8673" },
+  },
+  "p": {
+    id: "porte-visible", nom: "Open gate", solide: false, porte: true, groupe: "*",
+    // LA MÊME PORTE, SANS REPÈRE AU SOL. Quand on voit clairement l'arche
+    // ouverte — une porte de FACE —, le tapis n'apprend rien et se remarque :
+    // il ne s'aligne jamais tout à fait avec les pierres du passage dessiné.
+    // On le supprime (décision Brioche, 14/12) : un indice qui dit ce que le
+    // dessin dit déjà est du bruit.
+    repere: false,
     dessous: ".",
     style: "porte", couleurs: { fond: "#b9ae97", cadre: "#6f6554", lueur: "#8f8673" },
   },
@@ -173,3 +185,9 @@ export function memeGroupe(a, b) {
 export function estSolide(caractere) { return tuileDef(caractere).solide === true; }
 export function estRencontre(caractere) { return tuileDef(caractere).rencontre === true; }
 export function estPorte(caractere) { return tuileDef(caractere).porte === true; }
+// Cette porte montre-t-elle un REPÈRE au sol ? Non quand son arche se voit
+// déjà (cf. la tuile `p`).
+export function porteAvecRepere(caractere) {
+  const d = tuileDef(caractere);
+  return d.porte === true && d.repere !== false;
+}
