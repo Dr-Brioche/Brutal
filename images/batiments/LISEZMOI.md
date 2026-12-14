@@ -48,6 +48,8 @@ dans `docs/prompts-images.md`.
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 | `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
 | `taverne.png` (+ `-tables`, `-devant`) | 17,5 × 11,47 | sa porte (140 px) |
+| `maison.png` | 9,2 × 12,1 | **sa silhouette**, pas sa porte — voir ci-dessous |
+| `taudis.png` | 9,9 × 10,2 | **sa silhouette**, pas sa porte |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
@@ -223,3 +225,20 @@ garde-corps — celle dont les pieds tombent juste au-dessus de la bande du
 garde-corps. Plus bas d'une rangée, on ne voit plus que son casque. Ça se
 repère en deux minutes avec `outils/test-batiments.html`, et ça doit se
 décider AVANT de tracer l'empreinte `B` du quartier.
+
+
+---
+
+## Quand la PORTE est dessinée trop petite
+
+La maison et le taudis (14/12) ont une porte qui ne fait qu'un dixième de leur
+hauteur, là où les autres bâtiments sont à un sixième. Calés dessus, ils
+devenaient des tours de 17 cases : plus hauts que le poste de garde, pour une
+chaumière d'une pièce. Leur tonneau disait l'inverse — 8 cases — et c'était
+trop petit, le nain dépassait la porte.
+
+Dans ce cas-là, ni l'un ni l'autre : **on met le bâtiment à trois échelles
+côte à côte avec un nain, et on regarde.** Dix minutes, et le doute est levé.
+Les deux relevés ci-dessus viennent de là. C'est le seul cas où la mesure ne
+tranche pas toute seule — et il n'arrive que quand le dessin lui-même est
+incohérent.
