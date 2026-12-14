@@ -318,6 +318,17 @@ STYLE — match the dwarven buildings already made, but RICHER:
 OUTPUT: square image, 1024 x 1024.
 ```
 
+✔ **Prompt validé le 14/12.** Le dessin est en jeu
+(`images/batiments/porte-royale.png`, 13 × 12,45 cases). Le contraste avec
+l'arène fonctionne : l'une s'enfonce dans le noir, l'autre est close et dorée.
+
+Et il a donné **un étalon bien meilleur que la porte** : les deux petits
+**gardes dans leurs niches**. Un personnage dessiné, c'est la mesure directe —
+pas besoin de passer par un objet. Continue d'en mettre un ou deux au pied des
+gros bâtiments, c'est ce qui me cale le plus vite et le plus sûrement.
+
+---
+
 **B. LA BANQUE** — *6 portes* — pour le banquier
 `SUBJECT: a dwarven bank, an iron-bound vault door behind the entrance, gold scales and a ledger desk`
 `SHAPE: a narrow, severe block with no decoration on the ground floor, four heavy stone columns across the front carrying a plain triangular pediment, and a single row of small barred windows very high up`
@@ -585,6 +596,7 @@ Relevé des deux premiers, pour mémoire :
 | guilde à double corps | 149 px | 10,1 portes | 525 × 349 px = 16,4 × 10,9 cases |
 | forge à cour fermée | 156 px | 9,8 portes | 509 × 323 px = 15,9 × 10,1 cases |
 | porte de l'arène | *portail* | — | 427 × 392 px = 13,35 × 12,25 cases (calé sur les tonneaux, 67 px) |
+| porte de la citadelle royale | *portail* | — | 416 × 398 px = 13 × 12,45 cases (calé sur **ses gardes**) |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
