@@ -69,15 +69,15 @@ export const CITY = {
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=BBBBBBBBB.......=.........H",
-    "H...........=...........=BBBBBBBBB.......=.........H",
-    "H...........=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBPPPBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=................=.........H",
+    "H...........=...........=................=.........H",
+    "H...........=BBBBBBBBBB.=................=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H..BBBBBBB..=BBBBBBBBBB.=..PPP...........=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHHHH",
   ],
   portails: [
     // LES DEUX PORTES SONT AU BORD DE LA CARTE. Un corps de garde planté au
@@ -90,14 +90,15 @@ export const CITY = {
     { colonne: 50, ligne: 14, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
     { colonne: 50, ligne: 15, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
     { colonne: 50, ligne: 16, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    // LA PORTE DES FORGES, bord SUD, vue DE FACE. Elle porte l'emblème du
+    // LA PORTE DES FORGES, bord SUD, vue DE DESSUS. Elle porte l'emblème du
     // quartier où elle MÈNE (le marteau et l'enclume) : on sait où l'on va
-    // avant d'y entrer. ⚠ On l'aborde PAR LE BAS, par la ruelle de la rangée
-    // 30 — collée au mur du fond, il faudrait traverser tout le corps du
-    // dessin pour l'atteindre, et le héros disparaîtrait sept rangées.
-    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    // avant d'y entrer. Elle sort du cadre par le bas — il n'en reste que
+    // deux ou trois rangées de toiture — et ses seuils sont DEVANT elle. On
+    // descend dessus, on sort. ⚠ On n'entre JAMAIS par l'arrière d'une porte :
+    // la vue de dessus est celle d'un bâtiment situé EN BAS de l'écran.
+    { colonne: 27, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 28, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 29, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
@@ -106,7 +107,11 @@ export const CITY = {
     { id: "porte-grand-rue-flanc-g", colonne: 48, ligne: 13 },
     { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
     { id: "magasin-general", colonne: 13, ligne: 30 },
-    { id: "porte-forges",    colonne: 25, ligne: 29 },
+    // Vue DE DESSUS, et elle SORT DU CADRE par le bas : il n'en reste que deux
+    // ou trois rangées de toiture, et les seuils sont devant elle. C'est le
+    // bon sens de lecture — un bâtiment en bas de l'écran montre son toit,
+    // un bâtiment en haut montre sa façade.
+    { id: "porte-forges-dos", colonne: 25, ligne: 34 },
     { id: "poste-garde",     colonne: 42, ligne: 30 },
   ],
 };
@@ -138,11 +143,11 @@ export const FORGES = {
   // (rangées 28-29, colonnes 14-17) et l'ouverture de son muret (rangées
   // 30-31, colonnes 15-16).
   plan: [
-    "HHHHHHHHHBBBBBBBBHHHHHHHHHHHHHHHHHHHHHHH",
-    "H........BBBBBBBB....=............=....H",
-    "H........BBBBBBBB....=............=....H",
-    "H........BBBBBBBB....=............=....H",
-    "H........BBBPPPBB....=............=....H",
+    "HHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHHHHHHHH",
+    "H........BBBBBBBBB...=............=....H",
+    "H........BBBBBBBBB...=............=....H",
+    "H........BBBBBBBBB...=............=....H",
+    "H........BBBPPPBBB...=............=....H",
     "H....................=...BBBBBBBBB=....H",
     "H....................=...BBBBBBBBB=....H",
     "H....................=...BBBBBBBBB=....H",
@@ -178,16 +183,16 @@ export const FORGES = {
     // et sa muraille — parce qu'on l'aborde par-derrière. Aucune arche
     // visible : c'est le SEUIL au sol, par-dessus le dessin, qui dit qu'on
     // sort par là.
-    { id: "porte-grand-rue-dos", colonne: 9,  ligne: 4 },
+    { id: "porte-grand-rue", colonne: 9,  ligne: 4 },
     { id: "guilde",              colonne: 1,  ligne: 18 },
     { id: "poste-garde",         colonne: 25, ligne: 18 },
     { id: "forge-cour",          colonne: 5,  ligne: 31 },
     { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
   portails: [
-    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
+    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
+    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
   ],
 };
 
