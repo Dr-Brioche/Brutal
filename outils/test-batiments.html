@@ -1,0 +1,208 @@
+<!doctype html>
+<!--
+  ⚠ PAGE DE TEST (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  POSER UN BÂTIMENT ILLUSTRÉ. Choisis-en un dans la liste : il est dessiné par
+  le VRAI moteur (jeu/world/batiments.js) sur un sol de ville, avec la grille
+  des cases par-dessus.
+
+  Elle sert à deux choses, qui sont tout le travail de pose :
+
+  1. TROUVER L'EMPREINTE. Le bâtiment ne bloque rien par lui-même : c'est le
+     plan de la zone, avec ses `B`, qui décide de ce qu'on traverse. La page
+     propose une empreinte en regardant où le dessin couvre vraiment la case
+     (curseur « couverture »), l'affiche en rouge, et écrit en bas le bloc de
+     `B` prêt à coller dans jeu/data/zones.js. ⚠ Un toit DÉBORDE : la
+     proposition bloque toujours trop haut, c'est à la main qu'on la rogne.
+
+  2. VÉRIFIER LA PROFONDEUR. Un nain suit la souris. Promène-le autour du
+     bâtiment : plus bas que la ligne de base, il passe devant ; plus haut,
+     derrière. Sur un bâtiment à DEUX COUCHES (forge à cour, porte d'arène),
+     entre dans la cour : le muret doit lui couper les jambes.
+
+  Ouvrir : outils/test-batiments.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — pose des bâtiments</title>
+<style>
+  body { margin: 0; background: #14110d; color: #e8e0cc; font-family: system-ui, sans-serif; }
+  #barre { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
+           background: #1e1a14; border-bottom: 1px solid #3a3227; }
+  label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  select, button, input[type=range] { font: inherit; padding: 4px 8px; background: #2a241b;
+           color: #e8e0cc; border: 1px solid #52463433; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; }
+  #etat { font-size: 12px; opacity: .8; margin-left: auto; font-family: ui-monospace, monospace; }
+  h2 { font-size: 14px; margin: 14px 14px 6px; letter-spacing: .08em; text-transform: uppercase; color: #c8a86a; }
+  canvas { image-rendering: pixelated; display: block; margin: 0 14px; cursor: none; }
+  pre { margin: 0 14px 20px; padding: 10px 12px; background: #1e1a14; border: 1px solid #3a3227;
+        border-radius: 8px; font-size: 12px; line-height: 1.35; overflow-x: auto; color: #d9c89a; }
+</style>
+
+<div id="barre">
+  <label>Bâtiment <select id="sel-bat"></select></label>
+  <label>Zoom <select id="sel-zoom"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <label>Couverture <input type="range" id="sel-couv" min="5" max="95" step="5" value="50"><span id="val-couv">50 %</span></label>
+  <label><input type="checkbox" id="sel-empreinte" checked> Montrer l'empreinte</label>
+  <label><input type="checkbox" id="sel-grille" checked> Montrer la grille</label>
+  <span id="etat"></span>
+</div>
+
+<h2>Le bâtiment posé — promène le nain autour (il suit la souris)</h2>
+<canvas id="vue"></canvas>
+
+<h2>L'empreinte proposée, à coller dans le plan de la zone</h2>
+<pre id="plan"></pre>
+
+<script type="module">
+  import { BATIMENTS } from "./jeu/data/batiments.js";
+  import { creerCarte, dessinerCarte, TUILE } from "./jeu/world/carte.js";
+  import { attendreTuiles } from "./jeu/world/tileset.js";
+  import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+
+  const MARGE = 3;              // cases de rue autour du bâtiment
+  const etat = document.getElementById("etat");
+  const canvas = document.getElementById("vue");
+  const ctx = canvas.getContext("2d");
+
+  const selBat = document.getElementById("sel-bat");
+  for (const id of Object.keys(BATIMENTS)) {
+    selBat.appendChild(Object.assign(document.createElement("option"), { value: id, textContent: id }));
+  }
+
+  // Le nain qui suit la souris, pour juger la profondeur.
+  const nain = new Image(); nain.src = "images/heros/nain.png";
+  let souris = null;            // { x, y } en pixels MONDE (ses pieds)
+
+  // Mesure, case par case, la part du dessin qui la couvre vraiment.
+  // Sert à proposer une empreinte : une case peu couverte (un bout de toit qui
+  // déborde, l'ombre d'un auvent) n'a aucune raison de bloquer le passage.
+  function couverture(img, cols, lignes) {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height).data;
+    const part = Array.from({ length: lignes }, () => Array(cols).fill(0));
+    for (let l = 0; l < lignes; l++) {
+      for (let co = 0; co < cols; co++) {
+        let plein = 0, total = 0;
+        for (let y = l * TUILE; y < Math.min((l + 1) * TUILE, c.height); y++) {
+          for (let x = co * TUILE; x < Math.min((co + 1) * TUILE, c.width); x++) {
+            total++;
+            if (px[(y * c.width + x) * 4 + 3] > 128) plein++;
+          }
+        }
+        part[l][co] = total ? plein / total : 0;
+      }
+    }
+    return part;
+  }
+
+  let cacheImg = null, cacheId = null, cachePart = null;
+
+  async function dessiner() {
+    await attendreTuiles();
+    const id = selBat.value;
+    const Z = Number(document.getElementById("sel-zoom").value);
+    const seuil = Number(document.getElementById("sel-couv").value) / 100;
+    document.getElementById("val-couv").textContent = `${Math.round(seuil * 100)} %`;
+
+    // L'image : chargée une fois, gardée tant qu'on ne change pas de bâtiment.
+    if (cacheId !== id) {
+      cacheImg = new Image();
+      cacheImg.src = BATIMENTS[id].fichier;
+      await cacheImg.decode().catch(() => {});
+      cacheId = id; cachePart = null;
+    }
+    const img = cacheImg;
+    if (!img.naturalWidth) { etat.textContent = `image absente : ${BATIMENTS[id].fichier}`; return; }
+
+    const cols = Math.ceil(img.naturalWidth / TUILE);
+    const rangs = Math.ceil(img.naturalHeight / TUILE);
+    if (!cachePart) cachePart = couverture(img, cols, rangs);
+
+    // Une zone jetable : du sol de ville, et l'empreinte proposée en `B`.
+    const L = cols + 2 * MARGE, H = rangs + 2 * MARGE;
+    const plan = [];
+    for (let l = 0; l < H; l++) {
+      let ligne = "";
+      for (let c = 0; c < L; c++) {
+        const dl = l - MARGE, dc = c - MARGE;
+        const dedans = dl >= 0 && dl < rangs && dc >= 0 && dc < cols;
+        ligne += dedans && cachePart[dl][dc] >= seuil ? "B" : ".";
+      }
+      plan.push(ligne);
+    }
+    const zone = {
+      nom: "test", depart: { colonne: 1, ligne: 1 }, plan,
+      batiments: [{ id, colonne: MARGE, ligne: MARGE + rangs - 1 }],
+    };
+    const carte = creerCarte(zone);
+    await prechargerBatiments(zone);
+
+    canvas.width = carte.largeurPx * Z;
+    canvas.height = carte.hauteurPx * Z;
+    ctx.imageSmoothingEnabled = false;
+    ctx.setTransform(Z, 0, 0, Z, 0, 0);
+    dessinerCarte(ctx, carte, { x: 0, y: 0 }, carte.largeurPx, carte.hauteurPx);
+
+    // Le tri par profondeur, exactement comme dans le jeu : bâtiments + nain.
+    const acteurs = acteursBatiments(ctx, zone);
+    if (souris && nain.complete) {
+      const px = souris.x - 32, py = souris.y - 58;
+      acteurs.push({ pieds: souris.y, dessiner: () => ctx.drawImage(nain, 0, 0, 64, 64, Math.round(px), Math.round(py), 64, 64) });
+    }
+    acteurs.sort((a, b) => a.pieds - b.pieds);
+    for (const a of acteurs) a.dessiner();
+
+    // Les repères, par-dessus tout.
+    if (document.getElementById("sel-empreinte").checked) {
+      ctx.fillStyle = "rgba(220,60,50,.30)";
+      ctx.strokeStyle = "rgba(255,120,100,.55)"; ctx.lineWidth = 1;
+      for (let l = 0; l < rangs; l++) for (let c = 0; c < cols; c++) {
+        if (cachePart[l][c] < seuil) continue;
+        const x = (MARGE + c) * TUILE, y = (MARGE + l) * TUILE;
+        ctx.fillRect(x, y, TUILE, TUILE);
+        ctx.strokeRect(x + .5, y + .5, TUILE - 1, TUILE - 1);
+      }
+    }
+    if (document.getElementById("sel-grille").checked) {
+      ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1;
+      for (let c = 0; c <= L; c++) { ctx.beginPath(); ctx.moveTo(c * TUILE + .5, 0); ctx.lineTo(c * TUILE + .5, carte.hauteurPx); ctx.stroke(); }
+      for (let l = 0; l <= H; l++) { ctx.beginPath(); ctx.moveTo(0, l * TUILE + .5); ctx.lineTo(carte.largeurPx, l * TUILE + .5); ctx.stroke(); }
+    }
+    // La LIGNE DE BASE : la profondeur du bâtiment, en jaune.
+    const basY = (MARGE + rangs) * TUILE;
+    ctx.strokeStyle = "rgba(255,210,90,.9)"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, basY + .5); ctx.lineTo(carte.largeurPx, basY + .5); ctx.stroke();
+    ctx.setLineDash([]);
+
+    document.getElementById("plan").textContent =
+      plan.map((l) => `    "${l}",`).join("\n")
+      + `\n\n  batiments: [\n    { id: "${id}", colonne: ${MARGE}, ligne: ${MARGE + rangs - 1} },\n  ],`;
+
+    const cases = (img.naturalWidth / TUILE).toFixed(2) + " × " + (img.naturalHeight / TUILE).toFixed(2);
+    etat.textContent = `${img.naturalWidth}×${img.naturalHeight} px = ${cases} cases`
+      + (BATIMENTS[id].devant ? " · DEUX COUCHES" : "");
+  }
+
+  canvas.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    const Z = Number(document.getElementById("sel-zoom").value);
+    souris = { x: (e.clientX - r.left) / (r.width / canvas.width) / Z,
+               y: (e.clientY - r.top) / (r.height / canvas.height) / Z };
+    dessiner();
+  });
+  canvas.addEventListener("pointerleave", () => { souris = null; dessiner(); });
+  for (const id of ["sel-bat", "sel-zoom", "sel-couv", "sel-empreinte", "sel-grille"]) {
+    document.getElementById(id).addEventListener("input", dessiner);
+  }
+  // Pilotable depuis un script de capture : le nain se pose aux coordonnées
+  // MONDE données (ses pieds), sans passer par la souris.
+  window.__poserBatiment = dessiner;
+  window.__poserNain = (x, y) => { souris = (x == null ? null : { x, y }); return dessiner(); };
+  nain.onload = dessiner;
+  dessiner();
+</script>

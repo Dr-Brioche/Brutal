@@ -9,6 +9,7 @@ import { creerCamera, mettreAJourCamera } from "./core/camera.js";
 import { creerHeros, mettreAJourHeros, dessinerHeros,
          construireSequenceMinage, dessinerHerosMinage } from "./entities/heros.js";
 import { creerCarte, dessinerCarte, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
+import { prechargerBatiments, acteursBatiments } from "./world/batiments.js";
 import { genererMine } from "./world/mine.js";
 import { dessinerVeine } from "./world/veines.js";
 import { CITY, ZONES } from "./data/zones.js";
@@ -164,6 +165,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   let rencontres = creerRencontres();
   prechargerFonds(zoneActuelle, zoneCourante);  // fonds de combat prêts en cache
   prechargerMusiquesCombat(zoneActuelle);       // musiques de combat prêtes en cache
+  prechargerBatiments(zoneCourante);            // les grands dessins posés sur la carte
   if (CITY.musique) jouerMusique(CITY.musique); // ambiance ville dès le lancement
   const camera = creerCamera();
   const heros = creerHeros();
@@ -1830,6 +1832,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     zoneCourante = zone;
     prechargerFonds(assetZone, zone);    // télécharge les fonds (biome/profondeur) pendant l'explo
     prechargerMusiquesCombat(assetZone); // idem pour les musiques de combat
+    prechargerBatiments(zone);           // les grands dessins posés sur la carte
     poserHeros(heros, entree.colonne, entree.ligne);
     revelerAutour(carte, entree.colonne, entree.ligne, RAYON_VUE + (heros.visionMine ?? 0)); // découvre le point d'arrivée (mine)
     rencontres = creerRencontres();  // période de grâce fraîche dans la zone
@@ -2737,6 +2740,10 @@ export async function demarrerJeu(donneesInitiales = null) {
       // PNJ du plus « haut » (pieds les plus en arrière) au plus « bas ».
       if (zoneActuelle === "city") {
         const acteurs = [
+          // Les grands dessins posés sur la carte (images/batiments/) : ils
+          // entrent dans le MÊME tri que les PNJ, c'est ce qui permet de passer
+          // derrière eux. Cf. jeu/world/batiments.js.
+          ...acteursBatiments(ctx, zoneCourante),
           // Les façades couvrent leur bloc de murs ; le panneau est devant.
           { pieds: SCIERIE_BLOC.y + SCIERIE_BLOC.h, dessiner: () => dessinerScierie(ctx) },
           { pieds: panneauScierie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauScierie, "scierie", "SAWMILL") },

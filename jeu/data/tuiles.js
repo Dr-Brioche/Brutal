@@ -71,6 +71,25 @@ export const TUILES = {
     // avec les deux le remettra à true.
     style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
   },
+  "B": {
+    id: "empreinte", nom: "Building footprint", solide: true,
+    // L'EMPREINTE D'UN BÂTIMENT ILLUSTRÉ (cf. jeu/world/batiments.js) : une
+    // case qui BLOQUE le passage mais ne dessine QUE LE SOL — l'illustration,
+    // posée par-dessus, la recouvre entièrement.
+    //
+    // Pourquoi pas `H` ? Parce qu'un mur haut monte AU-DESSUS de sa case : sous
+    // un dessin, ce bout de façade peinte dépasserait par le haut. Et parce que
+    // séparer les deux est ce qui permet de ne PAS faire coïncider le blocage
+    // avec le dessin — laisser marcher le joueur sous un auvent, derrière un
+    // pilier, dans une cour.
+    //
+    // `groupe: "sol-ville"` : pour l'autotuilage, c'est du sol de ville comme
+    // un autre. Sans ça, un liseré se dessinerait tout autour de l'empreinte —
+    // et il se verrait partout où l'illustration ne couvre pas tout à fait.
+    planche: "images/tuiles/sol-ville.png",
+    groupe: "sol-ville",
+    style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
+  },
   ",": {
     id: "sol-caverne", nom: "Cavern floor", solide: false, rencontre: true,
     // TEXTURE CONTINUE (et non une planche d'autotuilage) : le sol des mines
