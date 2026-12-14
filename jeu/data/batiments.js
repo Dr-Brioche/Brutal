@@ -49,6 +49,19 @@ export const BATIMENTS = {
     ],
   },
 
+  // --- Boire ---------------------------------------------------------------
+  // TROIS COUCHES, comme l'hôtel des ventes : la terrasse est jouable. Le
+  // tenancier se tient DERRIÈRE ses tables, on vient boire DEVANT, et le
+  // garde-corps passe encore devant nous. On monte sur la terrasse par
+  // l'escalier central.
+  "taverne": {
+    fichier: "images/batiments/taverne.png",
+    couches: [
+      { fichier: "images/batiments/taverne-tables.png", base: 265 },
+      { fichier: "images/batiments/taverne-devant.png" },
+    ],
+  },
+
   // --- Culte ---------------------------------------------------------------
   "temple":           { fichier: "images/batiments/temple.png" },
 

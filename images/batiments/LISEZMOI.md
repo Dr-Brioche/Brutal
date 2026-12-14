@@ -47,6 +47,7 @@ dans `docs/prompts-images.md`.
 | `hotel-ventes.png` | 12,5 × 13,7 | son tonneau (115 px), recoupé sur sa double porte |
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 | `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
+| `taverne.png` (+ `-tables`, `-devant`) | 17,5 × 11,47 | sa porte (140 px) |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
@@ -204,3 +205,21 @@ passer, c'est la tuile `P` du plan, placée sous son arche. Aux Forges, l'arche
 couvre les colonnes 22-24 de la rangée 15, et les trois `P` sont là.
 L'échelle est calée sur l'ARCHE : 80 px de large (2,5 cases), de quoi
 franchir à l'aise — le héros en fait 42.
+
+
+**La taverne (14/12)**, elle aussi en TROIS couches (coordonnées de
+`sources/taverne.webp`, image 1536 × 1024) :
+
+- les **tables** de la terrasse : colonnes `x` 735 → 1500, lignes `y` 580 →
+  775. On part du DESSUS des tables, pas du haut de la terrasse : le tenancier
+  doit dépasser par-dessus. Sa `base` en jeu vaut 265.
+- le **garde-corps** et le soubassement de pierre : tout ce qui est sous la
+  ligne `y` 775, **moins l'escalier central** (colonnes `x` 1030 → 1130).
+
+⚠ **Les terrasses et les estrades sont PEU PROFONDES.** En élévation, le
+plancher de la taverne ne fait qu'une poignée de pixels de haut : il n'y a
+qu'UNE rangée où le héros tient debout sans disparaître derrière le
+garde-corps — celle dont les pieds tombent juste au-dessus de la bande du
+garde-corps. Plus bas d'une rangée, on ne voit plus que son casque. Ça se
+repère en deux minutes avec `outils/test-batiments.html`, et ça doit se
+décider AVANT de tracer l'empreinte `B` du quartier.
