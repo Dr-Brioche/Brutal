@@ -30,6 +30,11 @@
 export const CITY = {
   nom: "Brütàl — the City",
   musique: "ambiance-city",
+  // `ville: true` : c'est un QUARTIER de la cité, pas un souterrain. C'est ce
+  // drapeau qui décide qu'on y dessine les PNJ et les bâtiments illustrés, et
+  // qu'on n'y croise pas de monstres. La ville en comptera plusieurs, reliés
+  // par des portes.
+  ville: true,
   depart: { colonne: 37, ligne: 14 },
   // Aucun `monstres` : la ville est un havre, pas de combat.
   // Murs en `H` (pierre taillée grise claire) — distincts de la roche brute `#`
