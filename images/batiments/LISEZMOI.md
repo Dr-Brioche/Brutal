@@ -31,6 +31,7 @@ dans `docs/prompts-images.md`.
 | `magasin-general.png` | 9,9 × 5 | sa porte (266 px) |
 | `guilde.png` | 16,4 × 10,9 | sa porte (149 px), recoupé sur les tonneaux |
 | `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
+| `arene.png` | 26,1 × 8,5 | ses tonneaux — son arche est un portail, pas une porte |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
