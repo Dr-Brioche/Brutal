@@ -246,8 +246,12 @@ et je réduis tout pour que cette porte fasse la même largeur en jeu. C'est ce
 qui garantit que deux bâtiments posés côte à côte sont à la même échelle, même
 s'ils sont sortis de deux générations différentes.
 
-**Et quand il n'y a pas de porte ?** (un marché ouvert, une halle, un pont) :
-je me rabats sur les **tonneaux et les caisses**. Tous tes bâtiments en ont au
+**Et quand la porte ment ?** Deux cas où l'étalon ne vaut rien : quand il n'y a
+pas de porte du tout (marché ouvert, halle, pont), et quand la porte n'est PAS
+une porte d'homme — l'entrepôt a une double porte de chargement, large comme
+quatre portes normales. Calé dessus, il devenait plus petit que la forge.
+
+Dans ces deux cas je me rabats sur les **tonneaux et les caisses**. Tous tes bâtiments en ont au
 pied, c'est devenu un étalon de secours très fiable — un tonneau fait la même
 taille partout. Continue d'en mettre.
 
@@ -281,6 +285,7 @@ Relevé des deux premiers, pour mémoire :
 | échoppe à auvent (2ᵉ version) | 118 px | 5,6 portes | 291 × 529 px = 9 × **16,5** cases ⚠ |
 | marché couvert | *pas de porte* | — | 512 × 205 px = 16 × 6,5 cases |
 | drapier à auvent et estrade | 214 px | 5,7 portes | 294 × 291 px = 9 × 9 cases ✔ |
+| entrepôt à poulie | 305 px ⚠ | 4,0 portes | **10 × 9,6 cases** (calé sur les tonneaux, pas sur la porte) |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
