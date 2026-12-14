@@ -29,10 +29,14 @@ deux cases passerait là-dedans ?**
 C'est ce qu'il me faut pour que le héros passe derrière. Un bâtiment par image,
 seul, fond transparent.
 
-⚠ **Le bloc CAMERA est calé sur la FORGE du 14/12**, le premier bâtiment
-réussi. Ne le change pas : c'est lui qui garantit que tous les bâtiments de la
-ville seront vus du même œil. Si un jour tu veux changer d'angle, il faudra
-tout refaire.
+⚠ **Le bloc CAMERA est calé sur la MAISON DE COMMERCE (2ᵉ version) et le
+COMPTOIR À TOUR**, les deux meilleurs du 14/12 : façade de face, mais toit vu
+légèrement d'en haut, ce qui donne du relief sans casser l'alignement. Ne le
+change plus — c'est lui qui garantit que toute la ville sera vue du même œil.
+
+*(La toute première forge est en façade STRICTE, sans toit vu d'en haut : c'est
+la plus plate des quatre. Elle passe encore, mais si un jour il faut en
+refaire une, c'est elle.)*
 
 ```
 Pixel-art building asset for a top-down RPG, to be cut out and placed on a game map.
@@ -40,9 +44,11 @@ Pixel-art building asset for a top-down RPG, to be cut out and placed on a game 
 SUBJECT: <a dwarven stone forge with a chimney and a glowing furnace door>
 
 CAMERA — do not change this, every building in the game must match it:
-- Straight-on FRONT ELEVATION, eye level, like a building seen from the street.
-- The facade faces the viewer squarely. We see the gable end of the roof above
-  it, and the roof slopes away left and right from a central ridge.
+- The facade faces the viewer squarely, as if seen from the street — but the
+  camera is slightly ABOVE, so the roof is seen a little from above: we read
+  its slope and its tiles as a surface, not just as an edge.
+- Same camera for every building, always. Never tilt it further than that:
+  no isometric view, no side wall of the building visible.
 - ORTHOGRAPHIC: no vanishing point, no perspective convergence. Vertical edges
   stay perfectly vertical and parallel, horizontal ones perfectly horizontal.
 - No ground plane, no floor seen from above, no isometric tilt.
@@ -249,13 +255,13 @@ Relevé des deux premiers, pour mémoire :
 | bâtiment | porte | largeur | en jeu (porte de 52 px) |
 |---|---|---|---|
 | forge | 265 px | 4,3 portes | 222 px = 7 cases |
-| maison de commerce | 217 px | 5,6 portes | 294 px = 9 cases de large |
+| maison de commerce (2ᵉ version) | 169 px | 7,2 portes | 373 × 346 px = 12 × 11 cases |
 | échoppe à pignon en escalier | 197 px | 3,3 portes | 170 × 311 px = 5 × 10 cases |
 | comptoir à tour d'angle | 156 px | 7,6 portes | 397 × 392 px = 12 × 12 cases |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
-Mis bout à bout, les quatre premiers font **34 cases de large**. L'intérieur de
+Mis bout à bout, les quatre premiers font **36 cases de large**. L'intérieur de
 la ville en fait 42. Autrement dit : quatre bâtiments et la ville est pleine.
 
 Ce n'est pas un défaut des dessins — ils sont à la bonne échelle par rapport au
