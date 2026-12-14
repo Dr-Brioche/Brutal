@@ -6,6 +6,9 @@ par case.
 
 - `sources/` : les dessins d'origine, tels que Brioche les a générés. **On n'y
   touche pas** : c'est la matière première, on peut toujours re-caler autrement.
+  (`sources/arene.webp` n'a pas de version de jeu : c'est l'amphithéâtre vu de
+  face du 14/12, abandonné au profit de la **porte** de l'arène. On le garde au
+  cas où.)
 - la racine : les versions **à la taille du jeu**, prêtes à poser.
 
 Monter un bâtiment :
@@ -31,7 +34,7 @@ dans `docs/prompts-images.md`.
 | `magasin-general.png` | 9,9 × 5 | sa porte (266 px) |
 | `guilde.png` | 16,4 × 10,9 | sa porte (149 px), recoupé sur les tonneaux |
 | `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
-| `arene.png` | 26,1 × 8,5 | ses tonneaux — son arche est un portail, pas une porte |
+| `porte-arene.png` + `porte-arene-devant.png` | 13,35 × 12,25 | ses tonneaux (67 px) — son arche est un portail, pas une porte |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
@@ -65,3 +68,20 @@ nous cache les jambes.
 
 La terre battue sous le muret (`y` > 948) reste dans la couche du FOND : on
 marche dessus, donc elle doit passer derrière le héros.
+
+**La porte de l'arène (14/12)**, découpée de même (coordonnées de
+`sources/porte-arene.webp`, image 1254 × 1254). Ici le muret n'est pas droit :
+il descend en biais aux deux coins et deux piliers à chapiteau d'or le
+dépassent. La ligne de coupe suit donc son arête, colonne par colonne :
+
+| colonnes `x` | ligne `y` de coupe | quoi |
+|---|---|---|
+| 0 → 88 | 1060 → 1095 (en biais) | chanfrein de gauche |
+| 88 → 158 | 1070 | pilier gauche (il dépasse) |
+| 158 → 402 | 1110 | muret |
+| **402 → 858** | *rien* | **l'escalier : on entre par là** |
+| 858 → 1095 | 1110 | muret |
+| 1095 → 1160 | 1070 | pilier droit |
+| 1160 → 1254 | 1095 → 1060 (en biais) | chanfrein de droite |
+
+L'escalier et le parvis pavé restent dans la couche du FOND : on marche dessus.
