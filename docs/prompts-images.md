@@ -157,9 +157,79 @@ Pas des bâtiments « en général » : ceux que le jeu réclame. La ville a dé
 PNJ, et chacun travaille quelque part — le maître d'arène n'a pas d'arène, le
 banquier pas de banque, le moine pas de temple. C'est ça qui manque.
 
-**A. L'ARÈNE** — *14 portes* — pour le maître d'arène
-`SUBJECT: a dwarven fighting arena, weapon racks and a notice board of challengers by the entrance`
-`SHAPE: a very wide, massive curved wall of huge stone blocks, far lower than it is long, with a deep arched tunnel entrance in the middle and tiered seating visible above the wall; two squat towers flank the tunnel`
+**A. LA PORTE DE L'ARÈNE** — *10 portes* — pour le maître d'arène
+
+⚠ **Ne PAS dessiner l'arène elle-même.** Une arène est ronde : en élévation
+stricte — la règle du projet — on ne peut pas montrer sa rondeur sans point de
+fuite, et avec un point de fuite elle jure avec tous les autres bâtiments. Le
+premier essai (14/12) était correct mais faisait 26 cases de large pour un
+bâtiment où l'on n'entre jamais vraiment.
+
+La bonne idée est de n'en montrer que **l'entrée** : un portail monumental
+taillé dans la roche, collé contre le bord de la carte, qui descend vers une
+arène **enterrée**. On s'en approche, on entre, l'écran change. Il a son prompt
+à lui, sans toit ni bâtiment :
+
+```
+Pixel-art monumental gateway carved into rock, for a top-down RPG,
+to be cut out and placed against the edge of a game map.
+
+SUBJECT: the entrance to a dwarven fighting arena dug UNDER the mountain.
+A huge arched portal cut into the rock face. Through the arch, a broad
+stairway descends into darkness, lit by torches that get smaller and dimmer
+as they go down. Carved into the stone above the arch: crossed hammers and a
+row of helmeted dwarf faces. Weapon racks, a notice board of challengers, a
+pair of burning braziers and some barrels stand on the landing in front.
+
+THIS IS NOT A BUILDING — IT IS A WALL:
+- No roof, no tiles, no chimney, no building behind it. Nothing sticks up
+  above the top edge: the stone simply continues upward and is cut off square
+  by the top of the image, as if the mountain went on.
+- The whole thing is a flat upright face of rock and cut stone. The ONLY depth
+  in the picture is inside the arch, where the stairway goes down.
+- Flat straight top edge and flat straight sides, so it can be butted against
+  a wall.
+
+LAYOUT:
+- The arch is in the middle, about THREE doorways wide and four tall, its
+  opening pitch black at the bottom of the steps.
+- A massive carved stone surround frames it: square jambs, a heavy lintel,
+  and a pair of tall dwarf statues standing in niches on either side.
+- At the bottom, in front of the arch, a PAVED LANDING a couple of steps
+  below the gate — the flat ground the hero stands on. It runs the full
+  width and its bottom edge is straight.
+
+CAMERA — do not change this, every building in the game must match it:
+- Straight-on elevation, the rock face square to the viewer, camera very
+  slightly above. ORTHOGRAPHIC: no vanishing point, no perspective
+  convergence, no isometric tilt. Vertical edges stay vertical and parallel.
+- The ONLY converging lines in the whole picture are the steps and walls
+  inside the arch, which narrow as they descend.
+
+SCALE:
+- The ARCH is three doorways wide — a doorway being as wide as the hero is
+  tall. The statues are three heroes tall. The braziers reach his chest.
+- The whole gateway is about 10 doorways wide.
+
+FRAMING:
+- Nothing but the gateway and its landing, centred, with an empty margin on
+  the LEFT, RIGHT and BOTTOM. Nothing cut off by those three edges.
+- The TOP edge is the exception: there the stone is cut off square on purpose.
+- Fully TRANSPARENT background outside the rock face. No sky, no street, no
+  cast shadow on the ground outside, no scenery, no border, no text.
+
+STYLE — match the dwarven buildings already made:
+- Chunky pixel art, hard square pixels, crisp outlines. No blur, no airbrush,
+  no soft gradients. 16-bit era look.
+- Dark grey cut stone against rough brown rock, heavy lintels, gold-coloured
+  ornaments, knotwork carvings, red banners, warm orange torchlight.
+- Light comes from the UPPER LEFT. Shadows fall to the lower right.
+
+OUTPUT: square image, 1024 x 1024.
+```
+
+**Le même patron resservira** pour toute entrée qui mène ailleurs : l'entrée de
+la mine, la descente vers les souterrains, la crypte du temple.
 
 **B. LA BANQUE** — *6 portes* — pour le banquier
 `SUBJECT: a dwarven bank, an iron-bound vault door behind the entrance, gold scales and a ledger desk`
