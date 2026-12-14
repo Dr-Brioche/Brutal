@@ -3,7 +3,7 @@
 // Ce que SIGNIFIE et à quoi RESSEMBLE chaque tuile est décrit dans le
 // catalogue jeu/data/tuiles.js (ce moteur ne fait que l'appliquer).
 
-import { TUILES, tuileDef, estSolide, estPorte, memeGroupe } from "../data/tuiles.js";
+import { TUILES, tuileDef, estSolide, estPorte, porteAvecRepere, memeGroupe } from "../data/tuiles.js";
 import {
   plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
@@ -150,7 +150,7 @@ export function dessinerSeuils(ctx, carte, camera, largeurVue, hauteurVue) {
   ctx.save();
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
-      if (!estPorte(carte.lignes[l][c])) continue;
+      if (!porteAvecRepere(carte.lignes[l][c])) continue;
       const x = c * TUILE, y = l * TUILE, m = 3;
       cheminArrondi(ctx, x + m, y + m, TUILE - 2 * m, TUILE - 2 * m);
       ctx.fillStyle = `rgba(236, 226, 198, ${0.17 + 0.05 * battement})`;

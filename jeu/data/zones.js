@@ -5,7 +5,8 @@
 //   .  sol de la ville (dallage, aucune rencontre)
 //   ,  sol des souterrains (roche brute — les monstres peuvent attaquer)
 //   M  entrée de mine (point d'intérêt, plus tard : la Profondeur)
-//   P  porte / passage entre deux zones
+//   P  porte / passage entre deux zones, AVEC son repère au sol
+//   p  idem, SANS repère : pour une porte vue de face, dont l'arche se voit
 //   B  empreinte d'un BÂTIMENT ILLUSTRÉ : ça bloque, et ça ne dessine que le
 //      sol — le dessin posé par-dessus la recouvre (voir `batiments` ci-dessous)
 //
@@ -147,7 +148,7 @@ export const FORGES = {
     "H........BBBBBBBBB...=............=....H",
     "H........BBBBBBBBB...=............=....H",
     "H........BBBBBBBBB...=............=....H",
-    "H........BBBPPPBBB...=............=....H",
+    "H........BBBpppBBB...=............=....H",
     "H....................=...BBBBBBBBB=....H",
     "H....................=...BBBBBBBBB=....H",
     "H....................=...BBBBBBBBB=....H",

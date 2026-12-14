@@ -281,8 +281,12 @@ une porte qu'on prendrait à revers : c'est simplement ce qu'on voit d'un corps
 de garde situé **en bas** de l'écran. Les seuils sont DEVANT lui, donc
 au-dessus, et c'est là qu'on marche.
 
-⚠ **Dans les trois cas, ce sont les SEUILS qui disent qu'on sort par là**, pas
-le dessin : de dessus comme de profil, aucune ouverture n'est visible.
+⚠ **Le repère au sol ne sert QUE quand le dessin ne montre pas l'ouverture** —
+de dessus et de profil. Devant une porte vue de FACE, l'arche se voit : le
+tapis n'apprend rien, et il se remarque, parce qu'il ne s'aligne jamais tout à
+fait avec les pierres du passage dessiné. Deux tuiles pour ça dans le plan :
+`P` (avec repère) et `p` (sans). Un indice qui répète ce que le dessin dit
+déjà est du bruit.
 
 ⚠ **Les seuils font TROIS cases de large.** Une porte d'une seule case, on la
 rate en marchant.
