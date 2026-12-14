@@ -2861,7 +2861,8 @@ export async function demarrerJeu(donneesInitiales = null) {
         for (const a of acteurs) a.dessiner();
         // Le SEUIL des portes, EN DERNIER et en transparence : il doit se voir
         // par-dessus le corps de garde qui recouvre la case (cf. world/carte.js).
-        dessinerSeuils(ctx, carte, camera, VUE.l, VUE.h);
+        dessinerSeuils(ctx, carte, camera, VUE.l, VUE.h,
+                       { x: heros.x + 32, y: heros.y + 54 });
       } else if (veines.length || caches.length) {
         // En mine : veines + caches + héros, triés par profondeur (pieds) pour le
         // chevauchement. Un élément encore sous le brouillard n'est pas dessiné

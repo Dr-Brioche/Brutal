@@ -147,6 +147,12 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     toutes les portes dessinées — y compris celles vues de profil ou de dos,
     qui ne montrent aucune ouverture. Les arches font TROIS cases de large :
     une porte d'une seule case, on la rate en marchant.
+    **Il ne s'allume qu'à l'approche** : invisible à neuf cases, il monte en
+    transparence à mesure qu'on s'en rapproche et n'est franc qu'à quatre. Une
+    ville constellée de dalles clignotantes ressemble à un plateau de jeu ;
+    allumé au dernier moment, le seuil dit « on passe par là » juste quand la
+    question se pose. **Une porte vue DE FACE n'en a pas** : son arche ouverte
+    se voit, l'indice ferait doublon et s'alignait mal sur le dessin.
   - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
     déménagé dans sa cour, aux Forges.
   - **UN POSTE DE GARDE À CHAQUE PORTE (14/12/2026)**, avec sa garnison : deux

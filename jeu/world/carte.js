@@ -134,14 +134,23 @@ export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
 // raisons, et elles comptent toutes les deux :
 //   · une porte est recouverte d'un grand dessin (corps de garde, arche…) :
 //     un repère peint avec les tuiles passerait DESSOUS et ne se verrait pas ;
-//   · une porte LATÉRALE ou vue de dos ne montre aucune ouverture. Sans ce
+//   · une porte LATÉRALE ou vue de dessus ne montre aucune ouverture. Sans ce
 //     carré, rien ne dirait au joueur qu'on sort par là.
 // En transparence, il se lit comme un marquage au sol posé sur le décor, et
 // non comme une dalle qui remplacerait le pavé.
 //
+// ⚠ ET IL NE S'ALLUME QU'EN APPROCHANT. De loin, une ville constellée de
+// carrés clignotants ressemble à un tableau de bord : le repère doit se
+// MÉRITER, apparaître quand on arrive à portée, comme un panneau qu'on finit
+// par distinguer. Il naît à PORTEE_SEUIL cases et atteint sa pleine force à
+// PORTEE_SEUIL_NET.
+//
 // Son liseré respire doucement (même horloge que les lueurs, cf. core/lueur.js) :
 // un repère qui bouge un peu attire l'œil sans crier.
-export function dessinerSeuils(ctx, carte, camera, largeurVue, hauteurVue) {
+const PORTEE_SEUIL = 9;      // en cases : au-delà, on ne voit rien
+const PORTEE_SEUIL_NET = 4;  // en deçà, il est à pleine force
+
+export function dessinerSeuils(ctx, carte, camera, largeurVue, hauteurVue, regard = null) {
   const c0 = Math.max(0, Math.floor(camera.x / TUILE));
   const l0 = Math.max(0, Math.floor(camera.y / TUILE));
   const c1 = Math.min(carte.largeur - 1, Math.ceil((camera.x + largeurVue) / TUILE));
@@ -152,10 +161,21 @@ export function dessinerSeuils(ctx, carte, camera, largeurVue, hauteurVue) {
     for (let c = c0; c <= c1; c++) {
       if (!porteAvecRepere(carte.lignes[l][c])) continue;
       const x = c * TUILE, y = l * TUILE, m = 3;
+      // Proximité : 0 au loin, 1 à portée. Sans point de regard (page de test),
+      // on montre tout.
+      let proche = 1;
+      if (regard) {
+        const d = Math.hypot((x + TUILE / 2 - regard.x) / TUILE,
+                             (y + TUILE / 2 - regard.y) / TUILE);
+        proche = (PORTEE_SEUIL - d) / (PORTEE_SEUIL - PORTEE_SEUIL_NET);
+        proche = Math.min(1, Math.max(0, proche));
+        if (proche <= 0) continue;
+        proche *= proche;          // il sort du noir doucement, puis s'affirme
+      }
       cheminArrondi(ctx, x + m, y + m, TUILE - 2 * m, TUILE - 2 * m);
-      ctx.fillStyle = `rgba(236, 226, 198, ${0.17 + 0.05 * battement})`;
+      ctx.fillStyle = `rgba(236, 226, 198, ${proche * (0.17 + 0.05 * battement)})`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(255, 238, 196, ${0.45 + 0.25 * battement})`;
+      ctx.strokeStyle = `rgba(255, 238, 196, ${proche * (0.45 + 0.25 * battement)})`;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
