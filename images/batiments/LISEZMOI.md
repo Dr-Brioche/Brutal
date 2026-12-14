@@ -17,6 +17,13 @@ Monter un bâtiment :
 python3.13 outils/importer_batiment.py images/batiments/sources/<nom>.webp <nom> <L>x<H>
 ```
 
+Et quand le générateur a dessiné **un bout de rue sous le bâtiment** (ça
+arrive, la consigne du prompt n'y suffit pas toujours), on ajoute `--sol=<y>` :
+il jette tout ce qui est sous cette ligne de la source. Laissée là, la bande de
+pavés dessinée ferait une tache rectangulaire au milieu des vraies tuiles du
+jeu. On coupe à l'endroit où les murs touchent le sol — juste **sous** les
+tonneaux et les caisses posés au pied, pas au ras du mur.
+
 `<L>x<H>` est la taille voulue **en cases de 32 px**. On ne la devine pas : on
 mesure un détail dont on connaît la taille (la porte, ou les tonneaux quand la
 porte ment). Le relevé de tous les bâtiments déjà calés, avec la méthode, est
@@ -36,6 +43,7 @@ dans `docs/prompts-images.md`.
 | `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
 | `porte-arene.png` + `porte-arene-devant.png` | 13,35 × 12,25 | ses tonneaux (67 px) — son arche est un portail, pas une porte |
 | `porte-royale.png` | 13 × 12,45 | **ses deux gardes** (172 px du casque aux pieds) — pas de porte d'homme |
+| `banque.png` | 15,8 × 7,7 | son tonneau (128 px) ; **sol dessiné coupé à `y` 833** |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —

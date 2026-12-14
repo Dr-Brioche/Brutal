@@ -503,9 +503,10 @@ C'est exactement le format que j'ai branché pour le sol des mines.
 2. **Les pixels sont mous.** Dégradés doux, bords flous, détails plus fins que
    le pixel : à la réduction tout devient de la bouillie grise. Il faut des
    carrés francs.
-3. **Le sol est dessiné avec.** Un bout de pavé ou une ombre portée collés sous
-   le bâtiment feront une tache rectangulaire sur la rue. L'ombre, c'est le jeu
-   qui la dessine.
+3. **Une OMBRE PORTÉE dessinée sous le bâtiment.** Elle fera une tache sombre
+   sur la rue, toujours du même côté, même quand le bâtiment sera entouré
+   d'autres choses. L'ombre, c'est le jeu qui la dessine.
+   *(Le sol pavé, lui, ne me gêne plus : voir ci-dessous.)*
 4. **Le bâtiment touche le bord de l'image.** Il me faut sa ligne de base —
    l'endroit où les murs rencontrent le sol — pour savoir à quelle profondeur
    le poser. Si le bas est coupé, le bâtiment aura l'air enfoncé dans la rue.
@@ -526,6 +527,12 @@ C'est exactement le format que j'ai branché pour le sol des mines.
   jeu, sa courbe se lit très bien et on voit un amphithéâtre. C'est exactement
   pourquoi le test à 12 % existe (§5) : **on ne juge pas un asset à la taille
   où on le dessine.**
+- **Un bout de rue pavée dessiné sous le bâtiment.** La banque du 14/12 en a
+  une bande sur toute sa largeur, alors que le prompt dit « no street ». Ce
+  n'est plus un refus : l'importeur a maintenant `--sol=<y>`, je coupe la bande
+  et la ligne de base retombe pile où les murs touchent le sol. **Mais** garde
+  la consigne dans le prompt — plus il y a de sol dessiné, plus le risque est
+  grand qu'il mange le bas des murs et que je ne puisse plus couper proprement.
 - **Le dessin n'est pas sur une vraie grille de pixels.** ChatGPT sort des
   bords adoucis et 90 000 couleurs là où on en demandait 24. Comme l'image fait
   dix fois la taille d'arrivée, la réduction écrase tout ça proprement : le
@@ -597,6 +604,7 @@ Relevé des deux premiers, pour mémoire :
 | forge à cour fermée | 156 px | 9,8 portes | 509 × 323 px = 15,9 × 10,1 cases |
 | porte de l'arène | *portail* | — | 427 × 392 px = 13,35 × 12,25 cases (calé sur les tonneaux, 67 px) |
 | porte de la citadelle royale | *portail* | — | 416 × 398 px = 13 × 12,45 cases (calé sur **ses gardes**) |
+| banque à colonnes et fronton | *double porte* | — | 506 × 246 px = 15,8 × 7,7 cases (calé sur son tonneau) |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
