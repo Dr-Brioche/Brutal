@@ -772,6 +772,7 @@ export const TEXTES = {
 
   // ---- Noms de zones (message d'entrée) ----
   "zone.Brütàl — the City":      { fr: "Brütàl — la Cité", en: "Brütàl — the City" },
+  "zone.The Forge Quarter":      { fr: "Le quartier des Forges", en: "The Forge Quarter" },
   "zone.Eastern Under-tunnels":  { fr: "Souterrains de l'Est", en: "Eastern Under-tunnels" },
   "zone.The Depths":             { fr: "Les Profondeurs", en: "The Depths" },
   "zone.Crystal Depths":         { fr: "Profondeurs de cristal", en: "Crystal Depths" },
