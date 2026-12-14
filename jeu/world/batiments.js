@@ -10,19 +10,26 @@
 // déjà en place dans jeu/principal.js — on se contente de lui fournir des
 // entrées de plus.
 //
-// ── LES BÂTIMENTS À DEUX COUCHES ────────────────────────────────────────────
+// ── LES BÂTIMENTS À PLUSIEURS COUCHES ───────────────────────────────────────
 // Une forge avec sa cour, une porte d'arène avec son parvis : il y a un bout
 // de SOL JOUABLE à l'intérieur du dessin, et un muret devant. Il faut donc
-// deux entrées dans le tri :
+// plusieurs entrées dans le tri :
 //
 //   la couche de FOND  → ligne de base = le HAUT de l'image
 //                        (tout ce qui marche dans la cour passe devant elle)
-//   la couche de DEVANT → ligne de base = le BAS de l'image
-//                        (elle recouvre tout ce qui est plus haut qu'elle)
+//   chaque couche POSÉE → ligne de base = celle qu'elle déclare (`base`), ou
+//                        le BAS de l'image par défaut — le cas du muret, qui
+//                        recouvre tout ce qui est plus haut que lui.
 //
 // Un héros dans la cour tombe ENTRE les deux : dessiné après le fond, avant le
 // muret — le muret lui cache les jambes. Un héros dans la rue, plus bas, est
 // dessiné après les deux : il passe devant tout.
+//
+// DEUX NE SUFFISENT PAS dès qu'un MEUBLE se tient au milieu du décor. Le
+// pupitre de l'hôtel des ventes en est le cas d'école : le commissaire doit se
+// poster DERRIÈRE lui, et le joueur venir DEVANT. Il faut donc une couche de
+// plus, entre les deux personnages — d'où `couches`, une liste, et plus un
+// simple drapeau.
 //
 // Un bâtiment d'un seul tenant n'a qu'une entrée, à sa ligne de base : on ne
 // peut pas entrer dedans, il n'y a donc rien à trancher.
@@ -61,6 +68,30 @@ function imageDe(chemin) {
 // Le chemin de la couche de devant : `forge-cour.png` → `forge-cour-devant.png`.
 function cheminDevant(fichier) {
   return fichier.replace(/\.png$/, "-devant.png");
+}
+
+// ---- LES COUCHES D'UN BÂTIMENT ----------------------------------------------
+// Un bâtiment peut être découpé en PLUSIEURS calques, chacun avec SA PROPRE
+// profondeur. Deux suffisaient pour une cour (le fond, puis le muret) ; il en
+// faut trois dès qu'un MEUBLE se tient au milieu du décor — le pupitre de
+// l'hôtel des ventes, derrière lequel le commissaire doit se poster :
+//
+//      le fond (le bâtiment et son estrade)      ← tout au fond
+//      le COMMISSAIRE
+//      le pupitre                                 ← il lui cache les jambes
+//      LE HÉROS, venu lui parler
+//      le garde-corps de l'estrade                ← il cache les jambes du héros
+//
+// `couches` liste les calques POSÉS PAR-DESSUS le fond, du plus lointain au
+// plus proche. Chacun donne sa `base` : la ligne, EN PIXELS DE L'IMAGE DU
+// BÂTIMENT (comptés depuis son haut), à laquelle il se trie. Sans `base`, c'est
+// le bas du dessin — le cas du muret, qui passe devant tout.
+//
+// `devant: true` reste le raccourci de l'ancien cas à deux couches.
+function couchesDe(def) {
+  if (def.couches) return def.couches;
+  if (def.devant) return [{ fichier: cheminDevant(def.fichier) }];
+  return [];
 }
 
 // ---- LES FEUX ---------------------------------------------------------------
@@ -203,7 +234,7 @@ export function prechargerBatiments(zone) {
     const def = batimentDef(pose.id);
     if (!def) { console.error("⛔ bâtiment inconnu dans le plan :", pose.id); continue; }
     attentes.push(imageDe(def.fichier).promesse);
-    if (def.devant) attentes.push(imageDe(cheminDevant(def.fichier)).promesse);
+    for (const c of couchesDe(def)) attentes.push(imageDe(c.fichier).promesse);
   }
   return Promise.all(attentes);
 }
@@ -231,28 +262,26 @@ export function acteursBatiments(ctx, zone, nuit = false) {
     // clignotent ensemble, ça fait une guirlande, pas du feu.
     const dephasage = (pose.colonne * 0.37 + pose.ligne * 0.91) % 10;
 
-    if (!def.devant) {
-      acteurs.push({ pieds: bas, dessiner: () => {
-        ctx.drawImage(fond.img, x, haut);
-        dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
-      } });
-      continue;
-    }
-    // Deux couches : le fond part tout au fond (ligne de base = son haut), la
-    // couche de devant garde la vraie ligne de base du bâtiment.
-    acteurs.push({ pieds: haut, dessiner: () => {
+    const couches = couchesDe(def);
+    // Sans couche posée par-dessus, le bâtiment est d'un seul tenant : il se
+    // trie à sa vraie ligne de base, et personne ne peut passer dedans.
+    // Avec des couches, le fond part TOUT AU FOND (ligne de base = son haut) :
+    // tout ce qui marche à l'intérieur du dessin passe devant lui.
+    acteurs.push({ pieds: couches.length ? haut : bas, dessiner: () => {
       ctx.drawImage(fond.img, x, haut);
       dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
     } });
-    const chemin = cheminDevant(def.fichier);
-    const devant = imageDe(chemin);
-    if (devant.pret) {
-      acteurs.push({ pieds: bas, dessiner: () => {
-        ctx.drawImage(devant.img, x, haut);
-        // Les braseros du muret sont sur CETTE couche : leur lumière aussi.
-        dessinerFeux(ctx, chemin, devant.img, x, haut, dephasage + 1.3, force);
+    couches.forEach((couche, i) => {
+      const image = imageDe(couche.fichier);
+      if (!image.pret) return;
+      const pieds = couche.base == null ? bas : haut + couche.base;
+      acteurs.push({ pieds, dessiner: () => {
+        ctx.drawImage(image.img, x, haut);
+        // Les braseros du muret, la lanterne du pupitre : leur lumière est sur
+        // LEUR couche, sinon elle passerait derrière ce qu'elle éclaire.
+        dessinerFeux(ctx, couche.fichier, image.img, x, haut, dephasage + 1.3 * (i + 1), force);
       } });
-    }
+    });
   }
   return acteurs;
 }

@@ -56,7 +56,7 @@ consigne de cadrage côté dessin : rien ne doit être coupé par le bord bas.
 
 ---
 
-## Les bâtiments à DEUX COUCHES
+## Les bâtiments à PLUSIEURS COUCHES
 
 Un bâtiment avec une cour se découpe en **deux images** :
 
@@ -68,6 +68,48 @@ Le jeu dessine alors : la couche du fond, puis les personnages (triés par la
 hauteur de leurs pieds), puis la couche de devant. Résultat : on entre dans la
 cour par l'ouverture du muret, et quand on longe le muret par l'intérieur, il
 nous cache les jambes.
+
+Côté code, ça se déclare `devant: true` dans `jeu/data/batiments.js`.
+
+### Trois couches, ou plus : quand un MEUBLE est au milieu
+
+Deux ne suffisent plus dès qu'un personnage doit se tenir **derrière un
+meuble** qui est lui-même **devant le mur**. Le cas d'école est le pupitre de
+l'hôtel des ventes : le commissaire se poste derrière, on vient lui parler
+devant. Il faut alors une couche **entre les deux personnages** :
+
+```
+le fond (le bâtiment et son estrade)   ← tout au fond
+le COMMISSAIRE
+le pupitre                              ← il lui cache les jambes
+LE HÉROS, venu lui parler
+le garde-corps de l'estrade             ← il cache les jambes du héros
+```
+
+On déclare donc une **liste** `couches` au lieu du drapeau `devant` :
+
+```js
+"hotel-ventes": {
+  fichier: "images/batiments/hotel-ventes.png",
+  couches: [
+    { fichier: "…-pupitre.png", base: 335 },   // se trie à cette ligne
+    { fichier: "…-devant.png" },               // pas de `base` = le bas du dessin
+  ],
+},
+```
+
+**`base` est une ligne EN PIXELS DE L'IMAGE DU BÂTIMENT**, comptée depuis son
+haut. C'est la hauteur à laquelle la couche « pose les pieds ». On ne la devine
+pas, on la choisit entre deux valeurs connues : **plus bas que les pieds du PNJ
+qu'elle doit cacher, plus haut que ceux du joueur qui vient devant.** Pour le
+pupitre : le commissaire a les pieds à 320, le joueur à 342 → 335 convient.
+`outils/test-batiments.html` sert à vérifier : on promène le nain et on regarde
+à partir d'où il passe devant.
+
+⚠ Une couche se découpe **au rectangle**, pas au contour : elle emporte donc un
+bout du plancher autour du meuble. Ce n'est pas un défaut — ces pixels sont
+identiques à ceux du fond, on ne les voit pas, et ils servent d'écran à ce qui
+se tient derrière.
 
 **La forge (14/12)**, découpée ainsi dans le dessin d'origine (coordonnées de
 `sources/forge-cour.webp`, image 1536 × 1024) :
@@ -121,3 +163,13 @@ fois le même bâtiment au pixel près) ; les caler sur un tonneau donnait quatr
 tours de hauteurs différentes, ce qui se voit tout de suite. Une tour, l'œil la
 mesure en hauteur d'abord : on fixe donc la même hauteur en jeu pour les quatre
 (ici 13,34 cases = 427 px) et on laisse les largeurs varier de quelques pixels.
+
+**L'hôtel des ventes (14/12)**, découpé en TROIS couches (coordonnées de
+`sources/hotel-ventes.webp`, image 1199 × 1312) :
+
+- le **pupitre** : colonnes `x` 422 → 800, lignes `y` **862** → 1035. On part
+  de son PLATEAU (862), pas plus haut : sinon il cacherait aussi la tête du
+  commissaire, et tout l'intérêt tombe. Sa `base` en jeu vaut 335.
+- le **garde-corps** et tout ce qui est devant (balustrade, tentures,
+  soubassement de bois) : tout ce qui est sous la ligne `y` 1050, **moins
+  l'escalier central**, colonnes `x` 508 → 698, par où l'on monte sur l'estrade.
