@@ -171,6 +171,12 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   séparément dans le plan (caractère `B`), ce qui permet de laisser marcher le
   joueur dans une cour ou sous un auvent. Cf. `images/batiments/LISEZMOI.md` et
   `docs/prompts-images.md` (comment on fabrique et on cale ces dessins).
+- **LES FUMÉES MONTENT (14/12/2026).** La fumée des cheminées est peinte dans
+  les illustrations, comme les flammes — mais une fumée immobile se remarque
+  tout de suite. L'importeur la sort à part, et le jeu en dessine deux copies
+  décalées d'une demi-période, chacune qui monte, dérive, grossit et s'efface.
+  La fumée peinte reste dessous : la bouffée mobile en sort, elle ne la double
+  pas.
 - **LES FEUX RESPIRENT (14/12/2026).** Flammes, lanternes, fenêtres éclairées et
   coulées de lave sont peintes **dans** les illustrations : elles ne bougent
   pas. Le jeu leur ajoute par-dessus une **lumière qui vit**, relevée
