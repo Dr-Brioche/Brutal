@@ -239,12 +239,18 @@ maison de commerce) l'ont, et ils s'accordent parfaitement. Le jour où un
 bâtiment arrive avec une porte deux fois plus large « parce que c'est une
 halle », c'est tout l'immeuble qui rapetissera pour compenser.
 
+Corollaire rassurant : **le nombre de portes de large n'a pas besoin d'être
+respecté au pixel près.** L'échoppe « 2 portes » est sortie à 3,3 — aucune
+importance, puisque c'est la porte qui fixe l'échelle, pas la largeur. La
+consigne sert seulement à orienter la forme (étroite / large).
+
 Relevé des deux premiers, pour mémoire :
 
 | bâtiment | porte | largeur | en jeu (porte de 52 px) |
 |---|---|---|---|
 | forge | 265 px | 4,3 portes | 222 px = 7 cases |
-| maison de commerce | 217 px | 5,6 portes | 294 px = 9 cases |
+| maison de commerce | 217 px | 5,6 portes | 294 px = 9 cases de large |
+| échoppe à pignon en escalier | 197 px | 3,3 portes | 170 × 311 px = 5 × 10 cases |
 
 ## 6. Ce que j'en fais ensuite
 
