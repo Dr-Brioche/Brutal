@@ -173,3 +173,34 @@ mesure en hauteur d'abord : on fixe donc la même hauteur en jeu pour les quatre
 - le **garde-corps** et tout ce qui est devant (balustrade, tentures,
   soubassement de bois) : tout ce qui est sous la ligne `y` 1050, **moins
   l'escalier central**, colonnes `x` 508 → 698, par où l'on monte sur l'estrade.
+
+---
+
+## Les PORTES DE QUARTIER (14/12)
+
+Le petit corps de garde qu'on traverse pour passer d'un quartier à l'autre. Il
+en existe un par quartier, reconnaissable à son emblème : la **balance** pour
+la Grand-Rue, le **marteau et l'enclume** pour les Forges, la **couronne** pour
+la Haute Ville, la **chope** pour les Bas-Fonds. Tous découpés d'une seule
+planche, `sources/portes-quartiers.webp` (4 quartiers × 4 vues).
+
+| fichier | cases | ce que c'est |
+|---|---|---|
+| `porte-<quartier>.png` | 8,25 × 6 | la PORTE, vue de face : l'arche, les lanternes, l'emblème |
+| `porte-<quartier>-flanc-g.png` | 4,2 × 5,3 | le corps de garde vu de son côté gauche |
+| `porte-<quartier>-flanc-d.png` | 4,25 × 5,4 | … et de son côté droit |
+| `porte-<quartier>-dos.png` | 8 × 5,7 | vu de dos : le toit et la muraille, pas d'arche |
+
+⚠ **SEULE LA VUE DE FACE EST UNE PORTE.** Les trois autres ne montrent aucune
+ouverture : de côté, le passage s'enfonce dans l'écran ; de dos, on voit le
+toit. Un joueur ne devinerait jamais qu'on peut y entrer. Elles servent de
+**décor de muraille** — on les pose À CÔTÉ de la porte pour habiller le mur.
+Ce n'est pas une perte : en élévation stricte, toutes les façades regardent la
+caméra, donc la vue de face convient à n'importe quel bord de carte.
+
+⚠ **Une porte n'a pas besoin d'être dans la muraille du bord.** C'est un
+bâtiment comme un autre, posé où l'on veut dans le quartier ; ce qui fait
+passer, c'est la tuile `P` du plan, placée sous son arche. Aux Forges, l'arche
+couvre les colonnes 22-24 de la rangée 15, et les trois `P` sont là.
+L'échelle est calée sur l'ARCHE : 80 px de large (2,5 cases), de quoi
+franchir à l'aise — le héros en fait 42.

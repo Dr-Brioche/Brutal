@@ -76,7 +76,7 @@ export const CITY = {
   portails: [
     { colonne: 42, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
     // À l'OUEST, au bout de la grande avenue : la porte du quartier des Forges.
-    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 38, ligne: 16 } },
+    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 23, ligne: 17 } },
   ],
   batiments: [],
 };
@@ -94,7 +94,7 @@ export const FORGES = {
   nom: "The Forge Quarter",
   musique: "ambiance-city",
   ville: true,
-  depart: { colonne: 38, ligne: 16 },
+  depart: { colonne: 23, ligne: 17 },
   // Aucun `monstres` : on est en ville.
   // ⚠ RÈGLE APPRISE EN TRAÇANT CE PLAN : toute case couverte par un dessin et
   // située AU-DESSUS de sa ligne de base doit être SOLIDE. Sinon le héros y
@@ -113,14 +113,14 @@ export const FORGES = {
     "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
     "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
     "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H......................=.....BBBBBBBBB.H",
-    "H......................=.....BBBBBBBBB.H",
-    "H......................=.....BBBBBBBBB.H",
-    "H======================================P",
-    "H......................=...............H",
+    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
+    "H..................BBBBBBBBB.BBBBBBBBB.H",
+    "H..................BBBBBBBBB.BBBBBBBBB.H",
+    "H..................BBBPPPBBB.BBBBBBBBB.H",
+    "H======================================H",
+    "H......................................H",
     "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
     "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
     "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
@@ -140,11 +140,18 @@ export const FORGES = {
     // l'avenue, à deux pas du passage vers la Grand-Rue. C'est sa FACE qu'on
     // voit (il regarde le sud) ; ailleurs on posera `-dos` ou un profil.
     { id: "poste-garde", colonne: 29, ligne: 15 },
+    // LA PORTE vers la Grand-Rue : un corps de garde posé au milieu du
+    // quartier, pas un trou dans la muraille. Son arche est au-dessus des trois
+    // `P` du plan (colonnes 22-24, rangée 15) — on entre dedans, l'écran fond
+    // au noir, on est dans l'autre quartier.
+    { id: "porte-forges", colonne: 19, ligne: 15 },
     { id: "forge-cour",  colonne: 7,  ligne: 27 },
     { id: "entrepot",    colonne: 25, ligne: 27 },
   ],
   portails: [
-    { colonne: 39, ligne: 16, vers: "city", entree: { colonne: 1, ligne: 13 } },
+    { colonne: 22, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
+    { colonne: 23, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
+    { colonne: 24, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
   ],
 };
 
