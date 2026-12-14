@@ -231,6 +231,17 @@ OUTPUT: square image, 1024 x 1024.
 **Le même patron resservira** pour toute entrée qui mène ailleurs : l'entrée de
 la mine, la descente vers les souterrains, la crypte du temple.
 
+✔ **Prompt validé le 14/12.** Le dessin obtenu est en jeu
+(`images/batiments/porte-arene.png`, 13,35 × 12,25 cases). Deux remarques pour
+les prochains portails de cette famille :
+
+- le générateur a ajouté de lui-même un **muret bas avec un escalier central**
+  devant le parvis. C'est une bonne surprise : ça donne la **deuxième couche**
+  (on entre par l'escalier, et quand on longe le muret il nous cache les
+  jambes). À redemander explicitement pour la citadelle ;
+- il a bien respecté « pas de toit » : la roche est coupée net en haut, donc la
+  porte se colle au bord de la carte sans rien qui dépasse.
+
 ---
 
 **A bis. LA PORTE DE LA CITADELLE ROYALE** — *12 portes*
@@ -572,6 +583,8 @@ Relevé des deux premiers, pour mémoire :
 | entrepôt à poulie | 305 px ⚠ | 4,0 portes | **10 × 9,6 cases** (calé sur les tonneaux, pas sur la porte) |
 | magasin général à toit en croupe | 266 px | 6,1 portes | 317 × 160 px = 9,9 × 5 cases ✔ |
 | guilde à double corps | 149 px | 10,1 portes | 525 × 349 px = 16,4 × 10,9 cases |
+| forge à cour fermée | 156 px | 9,8 portes | 509 × 323 px = 15,9 × 10,1 cases |
+| porte de l'arène | *portail* | — | 427 × 392 px = 13,35 × 12,25 cases (calé sur les tonneaux, 67 px) |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
