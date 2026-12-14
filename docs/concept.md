@@ -133,9 +133,20 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   des zones qui existait déjà pour les souterrains, réemployé à l'intérieur de
   la cité.
   - **La Grand-Rue** est la plaque tournante : on y arrive des souterrains, et
-    elle mène aux autres. Prévus : le quartier des **Forges** *(fait)*, la
-    **Haute Ville** (banque, hôtel des ventes, porte royale), les **Bas-Fonds**
-    (taverne, taudis, porte de l'arène).
+    elle mène aux autres. *(Retracée le 14/12 — 52 × 32 cases, une grande
+    avenue et trois rues transversales, ses vrais commerces et ses deux
+    portes.)* Prévus : le quartier des **Forges** *(fait)*, la **Haute Ville**
+    (banque, hôtel des ventes, porte royale), les **Bas-Fonds** (taverne,
+    taudis, porte de l'arène).
+  - **Chaque porte porte l'emblème du quartier où elle MÈNE**, pas celui d'où
+    l'on est : la balance pour la cité, le marteau et l'enclume pour les
+    Forges, la couronne pour la Haute Ville, la chope pour les Bas-Fonds. On
+    sait donc où l'on va avant d'y entrer.
+  - **Le SEUIL** (14/12) : une porte se signale au sol par un tapis de dalles
+    claires, celui des vieux Pokémon. C'est le seul repère qui marche sous
+    toutes les portes dessinées — y compris celles vues de profil ou de dos,
+    qui ne montrent aucune ouverture. Les arches font TROIS cases de large :
+    une porte d'une seule case, on la rate en marchant.
   - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
     déménagé dans sa cour, aux Forges.
   - **UN POSTE DE GARDE À CHAQUE PORTE (14/12/2026)**, avec sa garnison : deux
