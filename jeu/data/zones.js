@@ -35,7 +35,7 @@ export const CITY = {
   // qu'on n'y croise pas de monstres. La ville en comptera plusieurs, reliés
   // par des portes.
   ville: true,
-  depart: { colonne: 37, ligne: 14 },
+  depart: { colonne: 46, ligne: 15 },
   // Aucun `monstres` : la ville est un havre, pas de combat.
   // Murs en `H` (pierre taillée grise claire) — distincts de la roche brute `#`
   // des mines. Les `##` intérieurs sont des bâtiments/blocs décoratifs.
@@ -46,39 +46,62 @@ export const CITY = {
   // qui part de la porte (ligne 13), un axe nord-sud au centre, et un anneau
   // qui fait le tour du quartier central en passant devant les boutiques.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H..........................................H",
-    "H.wwww...HHHHH..HHH........HHHH...HHHH.....H",
-    "H....w...HHHHH..HHHH....=..HHHH...HHHH.....H",
-    "H....w...HHHHH...HHH....=....HHH..HH.......H",
-    "H....wwwwHH.............=....HHH..HH.......H",
-    "H........HH.............=..................H",
-    "H.....=================================....H",
-    "H.....=..........HH.....=...H....HHHH.=....H",
-    "H.....=..HHHHH.HHHH.....=...HH...HHHH.=....H",
-    "H.....=....HH..HHHH.....=...HH...HHHH.=....H",
-    "H.....=....HH...........=........HH...=....H",
-    "H.....=....HH...........=.............=....H",
-    "P..=======================================PH",
-    "H.....=.HHHHH...........=.............=....H",
-    "H.....=.HHHHH...HHH.....=.HHH.........=....H",
-    "H.....=.HHH....HHHHH....=.HHH.........=....H",
-    "H.....=.HHH....HHHHH....=.HH..........=....H",
-    "H.....=.........HHHH....=.............=....H",
-    "H.....=================================....H",
-    "H.................HHH...=..................H",
-    "H.........HHHHH..HHHH...=..HHHHH...HHH.....H",
-    "H........HHHHHH..HHH....=..HHHHH..HHHHH....H",
-    "H........HHHH...........=..HHH....HHHH.....H",
-    "H..........................HHH.............H",
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H.BBBBBBBBBB=...........=................=.........H",
+    "H.BBBBBBBBBB=...........=................=.........H",
+    "H.BBBBBBBBBB=...........=................=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBPPPBBBH",
+    "H==================================================H",
+    "H...........=...........=................=.........H",
+    "H...........=...........=..........BB.BB.=.........H",
+    "H...........=...........=..........BB.BB.=BBBBBBBBBH",
+    "H...........=...........=................=BBBBBBBBBH",
+    "H...........=...........=................=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBPPPBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   ],
   portails: [
-    { colonne: 42, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    // À l'OUEST, au bout de la grande avenue : la porte du quartier des Forges.
-    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 23, ligne: 17 } },
+    // LA PORTE DE LA CITÉ, à l'est : trois cases sous son arche (c'est large
+    // exprès — une porte d'une seule case, on la rate en marchant).
+    { colonne: 45, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    { colonne: 46, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    { colonne: 47, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    // LA PORTE DES FORGES, en bas. Elle porte l'emblème du quartier où elle
+    // MÈNE (le marteau et l'enclume), pas celui d'où l'on est : c'est ce qui
+    // permet de savoir où l'on va avant d'y entrer.
+    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
+    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
+    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
   ],
-  batiments: [],
+  batiments: [
+    { id: "maison",          colonne: 2,  ligne: 13 },
+    { id: "drapier",         colonne: 13, ligne: 13 },
+    { id: "marche-couvert",  colonne: 25, ligne: 13 },
+    { id: "porte-grand-rue", colonne: 42, ligne: 13 },
+    { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
+    { id: "magasin-general", colonne: 13, ligne: 30 },
+    { id: "porte-forges",    colonne: 25, ligne: 29 },
+    { id: "poste-garde",     colonne: 42, ligne: 30 },
+  ],
 };
 
 // ----- Le quartier des Forges (cité, sûr) ----------------------------------
@@ -144,14 +167,14 @@ export const FORGES = {
     // quartier, pas un trou dans la muraille. Son arche est au-dessus des trois
     // `P` du plan (colonnes 22-24, rangée 15) — on entre dedans, l'écran fond
     // au noir, on est dans l'autre quartier.
-    { id: "porte-forges", colonne: 19, ligne: 15 },
+    { id: "porte-grand-rue", colonne: 19, ligne: 15 },
     { id: "forge-cour",  colonne: 7,  ligne: 27 },
     { id: "entrepot",    colonne: 25, ligne: 27 },
   ],
   portails: [
-    { colonne: 22, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
-    { colonne: 23, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
-    { colonne: 24, ligne: 15, vers: "city", entree: { colonne: 1, ligne: 13 } },
+    { colonne: 22, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 23, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 24, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
   ],
 };
 
