@@ -35,7 +35,19 @@ export const BATIMENTS = {
   "magasin-general":  { fichier: "images/batiments/magasin-general.png" },
   "guilde":           { fichier: "images/batiments/guilde.png" },
   "banque":           { fichier: "images/batiments/banque.png" },
-  "hotel-ventes":     { fichier: "images/batiments/hotel-ventes.png" },
+  // TROIS COUCHES. L'estrade de vente est jouable : le commissaire se poste
+  // DERRIÈRE son pupitre, on vient lui parler DEVANT. Le pupitre doit donc se
+  // trier ENTRE les deux — d'où une couche intermédiaire, `base: 335` (en
+  // pixels de l'image, comptés depuis son haut). Le garde-corps, lui, passe
+  // devant tout le monde (pas de `base` = le bas du dessin).
+  // On monte sur l'estrade par l'escalier central.
+  "hotel-ventes": {
+    fichier: "images/batiments/hotel-ventes.png",
+    couches: [
+      { fichier: "images/batiments/hotel-ventes-pupitre.png", base: 335 },
+      { fichier: "images/batiments/hotel-ventes-devant.png" },
+    ],
+  },
 
   // --- Culte ---------------------------------------------------------------
   "temple":           { fichier: "images/batiments/temple.png" },
