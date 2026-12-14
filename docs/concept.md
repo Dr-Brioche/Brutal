@@ -138,6 +138,12 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     (taverne, taudis, porte de l'arène).
   - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
     déménagé dans sa cour, aux Forges.
+  - **UN POSTE DE GARDE À CHAQUE PORTE (14/12/2026)**, avec sa garnison : deux
+    factionnaires plantés de part et d'autre du passage, et un troisième qui
+    fait les cent pas devant la tour. C'est celui qui marche qui fait la
+    différence — deux gardes immobiles font un décor, un qui patrouille fait
+    une garnison. La tour est dessinée sous **quatre angles** (face, dos, deux
+    profils) : on pose celui qui correspond au bord de carte où elle se trouve.
   - Une zone déclare `ville: true` : c'est ce drapeau, et pas son nom, qui dit
     qu'on y dessine les PNJ et les bâtiments, et qu'on n'y croise pas de
     monstres. Passer d'un quartier à l'autre n'est **pas** quitter la cité (la
