@@ -155,12 +155,20 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     se voit, l'indice ferait doublon et s'alignait mal sur le dessin.
   - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
     déménagé dans sa cour, aux Forges.
-  - **UN POSTE DE GARDE À CHAQUE PORTE (14/12/2026)**, avec sa garnison : deux
-    factionnaires plantés de part et d'autre du passage, et un troisième qui
-    fait les cent pas devant la tour. C'est celui qui marche qui fait la
-    différence — deux gardes immobiles font un décor, un qui patrouille fait
-    une garnison. La tour est dessinée sous **quatre angles** (face, dos, deux
-    profils) : on pose celui qui correspond au bord de carte où elle se trouve.
+  - **DEUX FACTIONNAIRES À CHAQUE PORTE, D'OFFICE (14/12/2026)** : un de chaque
+    côté du passage, et **chacun tourné vers ce passage** — celui de gauche
+    regarde à droite, celui du haut regarde la porte. C'est une règle
+    systématique : toute porte ouverte plus tard reçoit sa paire dans le même
+    mouvement. Une porte déserte fait décor ; deux gardes plantés dessus font
+    une ville qui se surveille. *(Côté code : helper `gardeDePorte` dans
+    `jeu/principal.js`, et `regardRepos` réglable PNJ par PNJ — sans ça les deux
+    gardes d'une porte tournaient la tête du même côté.)*
+  - **UN POSTE DE GARDE PRÈS DE CHAQUE PORTE (14/12/2026)**, avec sa garnison :
+    deux factionnaires plantés de part et d'autre de l'esplanade, et un
+    troisième qui fait les cent pas devant la tour. C'est celui qui marche qui
+    fait la différence — deux gardes immobiles font un décor, un qui patrouille
+    fait une garnison. La tour est dessinée sous **quatre angles** (face, dos,
+    deux profils) : on pose celui qui correspond au bord de carte où elle est.
   - Une zone déclare `ville: true` : c'est ce drapeau, et pas son nom, qui dit
     qu'on y dessine les PNJ et les bâtiments, et qu'on n'y croise pas de
     monstres. Passer d'un quartier à l'autre n'est **pas** quitter la cité (la

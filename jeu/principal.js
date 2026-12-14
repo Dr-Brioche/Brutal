@@ -354,49 +354,57 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMin: 19 * TUILE - 36,
     xMax: 19 * TUILE - 36,
   });
-  // LES DEUX GARDES DE LA PORTE. La sortie est de la ville est en (42, 13) ;
-  // ils encadrent le passage, un au-dessus et un en dessous, sur la même colonne
-  // que la porte, et laissent la rangée 13 entièrement libre : on passe tout
-  // droit entre eux.
-  // ⚠ LE `y` EST DÉCALÉ D'UNE RANGÉE, comme pour tous les PNJ : la formule
-  // `ligne * TUILE - 72` pose les pieds sur le BAS de la rangée précédente. Un
-  // garde écrit en `ligne 14` se tient donc en rangée 13 — c'est-à-dire PILE
-  // DEVANT LA PORTE, qu'il cache. D'où 12 et 16 ici, pour occuper 11 et 15 :
-  // collés de part et d'autre (13 et 15) ils étaient corrects mais leurs corps,
-  // hauts de 59 px pour des tuiles de 32, mordaient encore sur l'encadrement.
-  // Une rangée de plus et la porte se voit entièrement entre eux.
-  // Au repos ils regardent vers la place (`regardRepos: "gauche"` sur le modèle).
-  // Ils tournent la tête quand on se colle à eux, ils sont solides, et ils ont
-  // quatre répliques en magasin (cf. parlerAuGarde, plus bas).
-  const gardeHaut = creerPnj({
-    modele: GARDE,
+  // ----- LES GARDES DES PORTES ---------------------------------------------
+  // RÈGLE : TOUTE PORTE DE QUARTIER A DEUX FACTIONNAIRES, un de chaque côté de
+  // son passage, et CHACUN REGARDE LE PASSAGE. Une porte déserte fait décor ;
+  // deux gardes plantés dessus font une ville qui se surveille. C'est une règle
+  // systématique (décision de Brioche, 14/12) : toute porte ajoutée plus tard
+  // reçoit sa paire au même moment, avec ce même helper.
+  //
+  // ⚠ LE `y` D'UN PNJ N'EST PAS CELUI DE SA RANGÉE. La formule historique
+  // `ligne * TUILE - 72` pose sa boîte de blocage À CHEVAL sur la limite : 10 px
+  // dans la rangée du dessus, 8 px dans la sienne. Un garde posé en rangée 16
+  // mordait donc de 2 px sur la rangée 15 — et le héros qui longeait la rangée
+  // 15 se retrouvait bloqué net, sans rien voir qui le gêne. D'où `- 62` ici :
+  // la boîte tient ENTIÈREMENT dans la rangée demandée, et les rangées voisines
+  // restent franchissables. Pour un garde planté au bord d'un passage, c'est la
+  // différence entre « il encadre la porte » et « il la bouche ».
+  const gardeDePorte = (zone, colonne, ligne, regard) => creerPnj({
+    modele: GARDE, zone,
     planche: planches.get(GARDE.planche),
-    x: 44 * TUILE - 36,
-    y: 16 * TUILE - 72,
-    xMin: 44 * TUILE - 36,
-    xMax: 44 * TUILE - 36,
-  });
-  const gardeBas = creerPnj({
-    modele: GARDE,
-    planche: planches.get(GARDE.planche),
-    x: 47 * TUILE - 36,
-    y: 16 * TUILE - 72,
-    xMin: 47 * TUILE - 36,
-    xMax: 47 * TUILE - 36,
+    x: colonne * TUILE - 36,
+    y: ligne * TUILE - 62,
+    xMin: colonne * TUILE - 36,
+    xMax: colonne * TUILE - 36,
+    regardRepos: regard,
   });
 
-  // LES GARDES DU QUARTIER DES FORGES, au pied de leur poste, qui donne sur
-  // l'avenue à deux pas de la porte. Deux plantés de part et d'autre du
-  // passage, un troisième qui FAIT LES CENT PAS sur l'esplanade devant la
-  // tour : c'est lui qui rend le coin vivant — deux factionnaires immobiles
-  // font un décor, un qui marche fait une garnison.
-  //
-  // ⚠ SON PAS NE S'ANIME PAS ENCORE. La planche des gardes est un tour sur
-  // soi-même de 4 vues, pas un cycle de marche : il se tourne dans le bon sens
-  // et le rebond de `mettreAJourPnj` lui donne le mouvement, mais ses jambes
-  // ne bougent pas. Le jour où Brioche fournit le GIF de marche, il n'y a
-  // RIEN à changer ici : ça se branche dans `anims` du modèle GARDE
-  // (jeu/data/pnj.js), comme pour le moine.
+  // PORTE EST DE LA GRAND-RUE (vers les souterrains), vue de PROFIL : son
+  // passage est HORIZONTAL (colonne 49, rangées 14-15). Les deux gardes se
+  // tiennent donc au-dessus et en dessous de ce couloir, une colonne en retrait
+  // pour ne pas se faire recouvrir par la maçonnerie dessinée, et tous deux
+  // tournés vers la DROITE : ils regardent la porte.
+  const gardeHaut = gardeDePorte("city", 48, 13, "droite");
+  const gardeBas  = gardeDePorte("city", 48, 16, "droite");
+  // PORTE SUD DE LA GRAND-RUE (vers les Forges), vue de DESSUS : son passage est
+  // VERTICAL (colonnes 28-29, rangée 29). Les gardes l'encadrent à gauche et à
+  // droite, chacun tourné vers le passage.
+  const gardeSudGauche = gardeDePorte("city", 27, 28, "droite");
+  const gardeSudDroite = gardeDePorte("city", 30, 28, "gauche");
+
+  // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
+  // est VERTICAL (colonnes 12-14, rangée 4). Même règle, ses deux gardes
+  // l'encadrent et la regardent.
+  const gardeForgeNordG = gardeDePorte("forges", 11, 5, "droite");
+  const gardeForgeNordD = gardeDePorte("forges", 15, 5, "gauche");
+
+  // LA GARNISON DU POSTE DE GARDE DES FORGES, au pied de sa tour, sur
+  // l'esplanade de l'avenue. Rien à voir avec les factionnaires de la porte
+  // ci-dessus : ceux-là tiennent leur caserne. Deux plantés de part et d'autre
+  // de l'esplanade, un troisième qui FAIT LES CENT PAS entre eux — c'est lui
+  // qui rend le coin vivant : deux factionnaires immobiles font un décor, un
+  // qui marche fait une garnison. (Son cycle de marche est branché dans `anims`
+  // du modèle GARDE, cf. jeu/data/pnj.js.)
   const gardeForgePorte = creerPnj({
     modele: GARDE, zone: "forges",
     planche: planches.get(GARDE.planche),
@@ -447,9 +455,14 @@ export async function demarrerJeu(donneesInitiales = null) {
   // maître d'arène est devenu invisible le 09/12. Un PNJ ajouté ici est vu
   // partout. Ce qui reste nominatif, et doit le rester, c'est ce qui dépend du
   // PNJ : l'invite « parler » et l'aiguillage d'Action.
+  // LES GARDES, à part : ils sortent tous du même moule et ils répondent tous
+  // par `parlerAuGarde`. Les lister ici évite d'avoir à ajouter une ligne
+  // nominative dans l'aiguillage de la touche Action à chaque porte ouverte.
+  const gardes = [gardeHaut, gardeBas, gardeSudGauche, gardeSudDroite,
+                  gardeForgeNordG, gardeForgeNordD,
+                  gardeForgePorte, gardeForgeTour, gardeForgeRonde];
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
-                     banquier, maitreArene, gardeHaut, gardeBas, clochardPnj,
-                     gardeForgePorte, gardeForgeTour, gardeForgeRonde];
+                     banquier, maitreArene, clochardPnj, ...gardes];
   // LA VILLE EST DÉCOUPÉE EN QUARTIERS, reliés par des portes. Chaque PNJ dit
   // dans lequel il vit (`zone`, cf. entities/pnj.js) : il n'est mis à jour,
   // dessiné et abordable que là. Tout le reste du code parle de `pnjsIci()`,
@@ -1795,11 +1808,9 @@ export async function demarrerJeu(donneesInitiales = null) {
     else if (commissaire.proche) { e.preventDefault(); parlerAuCommissaire(); }
     else if (banquier.proche) { e.preventDefault(); parlerAuBanquier(); }
     else if (maitreArene.proche) { e.preventDefault(); parlerAuMaitreArene(); }
-    else if (gardeHaut.proche) { e.preventDefault(); parlerAuGarde(gardeHaut); }
-    else if (gardeBas.proche) { e.preventDefault(); parlerAuGarde(gardeBas); }
-    else if (gardeForgePorte.proche) { e.preventDefault(); parlerAuGarde(gardeForgePorte); }
-    else if (gardeForgeTour.proche) { e.preventDefault(); parlerAuGarde(gardeForgeTour); }
-    else if (gardeForgeRonde.proche) { e.preventDefault(); parlerAuGarde(gardeForgeRonde); }
+    else if (gardes.some((g) => g.proche)) {
+      e.preventDefault(); parlerAuGarde(gardes.find((g) => g.proche));
+    }
     else if (clochardPnj.proche) { e.preventDefault(); parlerAuClochard(); }
     else if (fontaine.proche) { e.preventDefault(); parlerALaFontaine(); }
     else if (coffreObjet.proche) { e.preventDefault(); ouvrirCoffreVille(); }

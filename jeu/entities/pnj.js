@@ -51,7 +51,8 @@ function tirerAttente(p) {
 // ville est découpée en plusieurs zones reliées par des portes ; un PNJ n'est
 // mis à jour, dessiné et abordable que dans la sienne. Par défaut "city" — le
 // quartier d'arrivée, celui qui existait quand il n'y en avait qu'un.
-export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zone = "city" }) {
+export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zone = "city",
+                           regardRepos = undefined }) {
   const pnj = {
     modele, planche, x, y, xMin, xMax, errance, zone,
     reste: 0,              // ce qu'il reste à parcourir sur la portion en cours
@@ -80,7 +81,13 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zo
   // qui regardent tous le joueur, et ça donne l'impression qu'il vaque à ses
   // affaires. `regardRepos` (sur le MODÈLE, pas sur le sprite partagé) dit vers
   // où il regarde quand il ne se passe rien.
-  const repos = modele.regardRepos;
+  //
+  // On peut le RÉGLER PNJ PAR PNJ en passant `regardRepos` ici : c'est
+  // indispensable pour les gardes, qui sortent tous du même modèle mais doivent
+  // regarder le passage qu'ils gardent — celui de gauche vers la droite, celui
+  // de droite vers la gauche. Sans ça, les deux factionnaires d'une porte
+  // tournaient la tête du même côté et l'un montrait sa nuque au joueur.
+  const repos = regardRepos !== undefined ? regardRepos : modele.regardRepos;
   if (repos !== undefined && modele.sprite?.regard?.[repos] === undefined) {
     console.error(`⛔ PNJ « ${modele.id} » : regardRepos « ${repos} » n'existe pas dans `
       + `sprite.regard (${Object.keys(modele.sprite?.regard ?? {}).join(", ")}). Il restera de face.`);
