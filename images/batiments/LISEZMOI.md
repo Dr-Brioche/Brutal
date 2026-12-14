@@ -35,6 +35,7 @@ dans `docs/prompts-images.md`.
 | `guilde.png` | 16,4 × 10,9 | sa porte (149 px), recoupé sur les tonneaux |
 | `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
 | `porte-arene.png` + `porte-arene-devant.png` | 13,35 × 12,25 | ses tonneaux (67 px) — son arche est un portail, pas une porte |
+| `porte-royale.png` | 13 × 12,45 | **ses deux gardes** (172 px du casque aux pieds) — pas de porte d'homme |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
