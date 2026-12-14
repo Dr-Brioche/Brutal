@@ -246,6 +246,11 @@ et je réduis tout pour que cette porte fasse la même largeur en jeu. C'est ce
 qui garantit que deux bâtiments posés côte à côte sont à la même échelle, même
 s'ils sont sortis de deux générations différentes.
 
+**Et quand il n'y a pas de porte ?** (un marché ouvert, une halle, un pont) :
+je me rabats sur les **tonneaux et les caisses**. Tous tes bâtiments en ont au
+pied, c'est devenu un étalon de secours très fiable — un tonneau fait la même
+taille partout. Continue d'en mettre.
+
 Pour que ça marche, **dessine toujours la même porte** : même arc, mêmes
 proportions, même encadrement de pierre. Les deux premiers bâtiments (forge et
 maison de commerce) l'ont, et ils s'accordent parfaitement. Le jour où un
@@ -273,6 +278,7 @@ Relevé des deux premiers, pour mémoire :
 | échoppe à pignon en escalier | 197 px | 3,3 portes | 170 × 311 px = 5 × 10 cases |
 | comptoir à tour d'angle | 156 px | 7,6 portes | 397 × 392 px = 12 × 12 cases |
 | échoppe à auvent (2ᵉ version) | 118 px | 5,6 portes | 291 × 529 px = 9 × **16,5** cases ⚠ |
+| marché couvert | *pas de porte* | — | 512 × 205 px = 16 × 6,5 cases |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
