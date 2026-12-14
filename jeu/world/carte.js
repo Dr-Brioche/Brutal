@@ -3,12 +3,13 @@
 // Ce que SIGNIFIE et à quoi RESSEMBLE chaque tuile est décrit dans le
 // catalogue jeu/data/tuiles.js (ce moteur ne fait que l'appliquer).
 
-import { TUILES, tuileDef, estSolide, memeGroupe } from "../data/tuiles.js";
+import { TUILES, tuileDef, estSolide, estPorte, memeGroupe } from "../data/tuiles.js";
 import {
   plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
 import { cheminArrondi } from "../core/style.js";
+import { pulsation } from "../core/lueur.js";
 
 // Lance le chargement des planches de tuiles dès l'import du moteur de carte.
 // Tant qu'une planche n'est pas arrivée (ou n'existe pas), la case est peinte
@@ -124,6 +125,42 @@ export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
       dessinerTuile(ctx, carte, c, l);
     }
   }
+}
+
+// LE SEUIL DES PORTES — le carré qu'on voit au sol là où l'on quitte la carte,
+// comme dans les vieux Pokémon.
+//
+// ⚠ IL SE DESSINE EN DERNIER, PAR-DESSUS TOUT, ET EN TRANSPARENCE. Deux
+// raisons, et elles comptent toutes les deux :
+//   · une porte est recouverte d'un grand dessin (corps de garde, arche…) :
+//     un repère peint avec les tuiles passerait DESSOUS et ne se verrait pas ;
+//   · une porte LATÉRALE ou vue de dos ne montre aucune ouverture. Sans ce
+//     carré, rien ne dirait au joueur qu'on sort par là.
+// En transparence, il se lit comme un marquage au sol posé sur le décor, et
+// non comme une dalle qui remplacerait le pavé.
+//
+// Son liseré respire doucement (même horloge que les lueurs, cf. core/lueur.js) :
+// un repère qui bouge un peu attire l'œil sans crier.
+export function dessinerSeuils(ctx, carte, camera, largeurVue, hauteurVue) {
+  const c0 = Math.max(0, Math.floor(camera.x / TUILE));
+  const l0 = Math.max(0, Math.floor(camera.y / TUILE));
+  const c1 = Math.min(carte.largeur - 1, Math.ceil((camera.x + largeurVue) / TUILE));
+  const l1 = Math.min(carte.hauteur - 1, Math.ceil((camera.y + hauteurVue) / TUILE));
+  const battement = 0.5 + 0.5 * pulsation(2.4);
+  ctx.save();
+  for (let l = l0; l <= l1; l++) {
+    for (let c = c0; c <= c1; c++) {
+      if (!estPorte(carte.lignes[l][c])) continue;
+      const x = c * TUILE, y = l * TUILE, m = 3;
+      cheminArrondi(ctx, x + m, y + m, TUILE - 2 * m, TUILE - 2 * m);
+      ctx.fillStyle = `rgba(236, 226, 198, ${0.17 + 0.05 * battement})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255, 238, 196, ${0.45 + 0.25 * battement})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // Brouillard de guerre LISSE. On peint un masque basse résolution (1 px = 1 case)
@@ -539,35 +576,14 @@ function dessinerMatiere(ctx, carte, c, l, def, x, y, carMasque = null) {
   if (def.style === "mur") { dessinerRoche(ctx, carte, c, l, x, y, k); peindreTheme(ctx, carte, c, l, x, y, "mur"); return; }
   if (def.style === "pierre-taillee") { dessinerPierreTaillee(ctx, carte, c, l, x, y, k); return; }
 
-  // LE SEUIL DE SORTIE. Une porte ne se peint plus comme un trou noir dans un
-  // cadre : c'est maintenant un TAPIS DE DALLES CLAIRES posé par terre, sur
-  // lequel on marche — exactement le repère des vieux Pokémon, où l'on voit du
-  // premier coup d'œil par où l'on sort de la carte.
-  //
-  // Pourquoi ce changement : les portes sont désormais de GRANDS DESSINS
-  // (images/batiments/porte-*.png) posés par-dessus. Un trou noir peint
-  // dessous ne se verrait pas sous l'arche, et surtout il ne dirait rien là où
-  // le dessin ne montre AUCUNE ouverture — une porte vue de profil ou de dos.
-  // Le tapis, lui, se voit toujours : c'est lui qui dit « on marche là ».
-  //
-  // Il est peint par-dessus le sol de la zone (`dessous`), pas à la place :
-  // sans ça, un seuil posé sur la rue couperait le pavé.
+  // LES PORTES ne peignent plus RIEN d'elles-mêmes : juste le sol de la zone.
+  // Leur repère au sol — le SEUIL — est dessiné à part, PAR-DESSUS tout le
+  // décor, par `dessinerSeuils` (plus bas). Il le faut : une porte est
+  // maintenant recouverte d'un grand dessin de corps de garde, et un tapis
+  // peint ici disparaîtrait dessous.
   if (def.style === "porte") {
     const sous = def.dessous ?? ".";
     dessinerMatiere(ctx, carte, c, l, tuileDef(sous), x, y, sous);
-    const m = 3;                                // marge : le tapis ne touche pas le bord
-    ctx.save();
-    cheminArrondi(ctx, x + m, y + m, TUILE - 2 * m, TUILE - 2 * m);
-    ctx.fillStyle = k.fond;                     // dalle claire
-    ctx.fill();
-    ctx.strokeStyle = k.cadre;                  // liseré de pierre taillée
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-    // Deux rainures : ça se lit comme un pavage, pas comme une plaque.
-    ctx.fillStyle = k.lueur;
-    ctx.fillRect(x + m + 2, y + TUILE / 2 - 1, TUILE - 2 * m - 4, 2);
-    ctx.fillRect(x + TUILE / 2 - 1, y + m + 2, 2, TUILE - 2 * m - 4);
     return;
   }
 

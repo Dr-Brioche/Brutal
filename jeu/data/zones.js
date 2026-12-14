@@ -35,7 +35,7 @@ export const CITY = {
   // qu'on n'y croise pas de monstres. La ville en comptera plusieurs, reliés
   // par des portes.
   ville: true,
-  depart: { colonne: 46, ligne: 15 },
+  depart: { colonne: 47, ligne: 15 },
   // Aucun `monstres` : la ville est un havre, pas de combat.
   // Murs en `H` (pierre taillée grise claire) — distincts de la roche brute `#`
   // des mines. Les `##` intérieurs sont des bâtiments/blocs décoratifs.
@@ -54,15 +54,15 @@ export const CITY = {
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=BBBPPPBBBH",
-    "H==================================================H",
-    "H...........=...........=................=.........H",
-    "H...........=...........=..........BB.BB.=.........H",
+    "H...........=...........=................=....BBBBBH",
+    "H...........=...........=................=....BBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
+    "H=================================================PH",
+    "H...........=...........=................=........PH",
+    "H...........=...........=..........BB.BB.=........PH",
     "H...........=...........=..........BB.BB.=BBBBBBBBBH",
     "H...........=...........=................=BBBBBBBBBH",
     "H...........=...........=................=BBBBBBBBBH",
@@ -70,9 +70,9 @@ export const CITY = {
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=BBBBBBBBB.......=.........H",
+    "H...........=...........=BBBBBBBBB.......=.........H",
+    "H...........=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=BBBPPPBBB.......=BBBBBBBBBH",
@@ -80,23 +80,30 @@ export const CITY = {
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   ],
   portails: [
-    // LA PORTE DE LA CITÉ, à l'est : trois cases sous son arche (c'est large
-    // exprès — une porte d'une seule case, on la rate en marchant).
-    { colonne: 45, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    { colonne: 46, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    { colonne: 47, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
-    // LA PORTE DES FORGES, en bas. Elle porte l'emblème du quartier où elle
-    // MÈNE (le marteau et l'enclume), pas celui d'où l'on est : c'est ce qui
-    // permet de savoir où l'on va avant d'y entrer.
-    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
-    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
-    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 23, ligne: 17 } },
+    // LES DEUX PORTES SONT AU BORD DE LA CARTE. Un corps de garde planté au
+    // milieu d'une place n'a pas de sens : on sort par le bord.
+    //
+    // LA PORTE DE LA CITÉ, bord EST, vue DE PROFIL : son dessin ne montre
+    // aucune ouverture (de côté, le passage s'enfonce dans l'écran), c'est le
+    // SEUIL au sol qui dit qu'on sort par là. On marche vers l'est, on pose le
+    // pied sur la dernière colonne, on y est.
+    { colonne: 50, ligne: 14, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    { colonne: 50, ligne: 15, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    { colonne: 50, ligne: 16, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    // LA PORTE DES FORGES, bord SUD, vue DE FACE. Elle porte l'emblème du
+    // quartier où elle MÈNE (le marteau et l'enclume) : on sait où l'on va
+    // avant d'y entrer. ⚠ On l'aborde PAR LE BAS, par la ruelle de la rangée
+    // 30 — collée au mur du fond, il faudrait traverser tout le corps du
+    // dessin pour l'atteindre, et le héros disparaîtrait sept rangées.
+    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
+    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
+    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
     { id: "drapier",         colonne: 13, ligne: 13 },
     { id: "marche-couvert",  colonne: 25, ligne: 13 },
-    { id: "porte-grand-rue", colonne: 42, ligne: 13 },
+    { id: "porte-grand-rue-flanc-g", colonne: 46, ligne: 13 },
     { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
     { id: "magasin-general", colonne: 13, ligne: 30 },
     { id: "porte-forges",    colonne: 25, ligne: 29 },
@@ -117,64 +124,70 @@ export const FORGES = {
   nom: "The Forge Quarter",
   musique: "ambiance-city",
   ville: true,
-  depart: { colonne: 23, ligne: 17 },
+  depart: { colonne: 13, ligne: 7 },
   // Aucun `monstres` : on est en ville.
-  // ⚠ RÈGLE APPRISE EN TRAÇANT CE PLAN : toute case couverte par un dessin et
-  // située AU-DESSUS de sa ligne de base doit être SOLIDE. Sinon le héros y
-  // marche, son tri de profondeur le met derrière l'image… et il DISPARAÎT.
-  // L'empreinte est donc la boîte entière du dessin, moins les intérieurs
-  // réellement jouables — ici la cour de la forge (rangées 24-25, colonnes
-  // 16-19) et l'ouverture de son muret (rangées 26-27, colonnes 17-18).
+  // ⚠ L'EMPREINTE NE COUVRE PAS TOUTE LA BOÎTE DU DESSIN. Seul le SOCLE bloque
+  // — le bas du bâtiment, là où les murs touchent le sol. Deux rangées
+  // au-dessus restent PRATICABLES : on passe DERRIÈRE le bâtiment, il nous
+  // cache, et c'est ça qui donne de la profondeur à la ville (décision Brioche,
+  // 14/12). Au-dessus encore, c'est solide à nouveau — sinon on se promènerait
+  // invisible dans dix rangées de toiture, ce qui n'est plus de la profondeur
+  // mais un trou dans le décor.
+  //
+  // S'ajoutent les intérieurs réellement jouables : ici la cour de la forge
+  // (rangées 28-29, colonnes 14-17) et l'ouverture de son muret (rangées
+  // 30-31, colonnes 15-16).
   plan: [
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H......................=...............H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBB.H",
-    "H..................BBBBBBBBB.BBBBBBBBB.H",
-    "H..................BBBBBBBBB.BBBBBBBBB.H",
-    "H..................BBBPPPBBB.BBBBBBBBB.H",
+    "H........BBBBBBBB....=............=....H",
+    "H........BBBBBBBB....=............=....H",
+    "H........BBBBBBBB....=............=....H",
+    "H........BBBBBBBB....=............=....H",
+    "H........BBBBBBBB....=...BBBBBBBBB=....H",
+    "H........BBBPPPBB....=...BBBBBBBBB=....H",
+    "H....................=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=............=....H",
+    "H....................=............=....H",
+    "H....................=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
     "H======================================H",
-    "H......................................H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBB....BBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBB....BBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBB..BBBB=.BBBBBBBBBB....H",
-    "H......BBBBBBBBBB..BBBB=.BBBBBBBBBB....H",
+    "H....................=............=....H",
+    "H....BBBBBBBBBBBBBBBB=............=....H",
+    "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBBBBBBBB=............=....H",
+    "H....BBBBBBBBBBBBBBBB=............=....H",
+    "H....BBBBBBBBB....BBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBB....BBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBB..BBBB=..BBBBBBBBBB=....H",
+    "H....BBBBBBBBBB..BBBB=..BBBBBBBBBB=....H",
     "H======================================H",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   ],
   batiments: [
-    { id: "guilde",      colonne: 2,  ligne: 12 },
-    // Le poste de garde est collé À LA PORTE : sa propre porte donne sur
-    // l'avenue, à deux pas du passage vers la Grand-Rue. C'est sa FACE qu'on
-    // voit (il regarde le sud) ; ailleurs on posera `-dos` ou un profil.
-    { id: "poste-garde", colonne: 29, ligne: 15 },
-    // LA PORTE vers la Grand-Rue : un corps de garde posé au milieu du
-    // quartier, pas un trou dans la muraille. Son arche est au-dessus des trois
-    // `P` du plan (colonnes 22-24, rangée 15) — on entre dedans, l'écran fond
-    // au noir, on est dans l'autre quartier.
-    { id: "porte-grand-rue", colonne: 19, ligne: 15 },
-    { id: "forge-cour",  colonne: 7,  ligne: 27 },
-    { id: "entrepot",    colonne: 25, ligne: 27 },
+    // LA PORTE vers la Grand-Rue, au bord NORD. On la voit DE DOS — son toit
+    // et sa muraille — parce qu'on l'aborde par-derrière. Aucune arche
+    // visible : c'est le SEUIL au sol, par-dessus le dessin, qui dit qu'on
+    // sort par là.
+    { id: "porte-grand-rue-dos", colonne: 9,  ligne: 6 },
+    { id: "guilde",              colonne: 1,  ligne: 18 },
+    { id: "poste-garde",         colonne: 25, ligne: 18 },
+    { id: "forge-cour",          colonne: 5,  ligne: 31 },
+    { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
   portails: [
-    { colonne: 22, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 23, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 24, ligne: 15, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 12, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 13, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 14, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
   ],
 };
 
@@ -233,7 +246,7 @@ export const EASTERN_UNDER_TUNNELS = {
     "############################################",
   ],
   portails: [
-    { colonne: 1, ligne: 13, vers: "city", entree: { colonne: 41, ligne: 13 } },
+    { colonne: 1, ligne: 13, vers: "city", entree: { colonne: 49, ligne: 15 } },
   ],
 };
 
