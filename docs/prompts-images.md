@@ -361,10 +361,11 @@ Relevé des deux premiers, pour mémoire :
 | marché couvert | *pas de porte* | — | 512 × 205 px = 16 × 6,5 cases |
 | drapier à auvent et estrade | 214 px | 5,7 portes | 294 × 291 px = 9 × 9 cases ✔ |
 | entrepôt à poulie | 305 px ⚠ | 4,0 portes | **10 × 9,6 cases** (calé sur les tonneaux, pas sur la porte) |
+| magasin général à toit en croupe | 266 px | 6,1 portes | 317 × 160 px = 9,9 × 5 cases ✔ |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
-Mis bout à bout, les **six** premiers font **62 cases de large**. L'intérieur de
+Mis bout à bout, les **huit** premiers font **83 cases de large**. L'intérieur de
 la ville en fait 42. Autrement dit : quatre bâtiments et la ville est pleine.
 
 Ce n'est pas un défaut des dessins — ils sont à la bonne échelle par rapport au

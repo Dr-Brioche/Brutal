@@ -28,6 +28,7 @@ dans `docs/prompts-images.md`.
 | `marche-couvert.png` | 16 × 6,4 | ses tonneaux — pas de porte, c'est une halle ouverte |
 | `drapier.png` | 9,2 × 9,1 | sa porte (214 px) |
 | `entrepot.png` | 10 × 9,6 | ses tonneaux — sa porte de chargement est surdimensionnée |
+| `magasin-general.png` | 9,9 × 5 | sa porte (266 px) |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
