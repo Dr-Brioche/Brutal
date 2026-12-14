@@ -49,6 +49,10 @@ export const BATIMENTS = {
     ],
   },
 
+  // --- Habiter -------------------------------------------------------------
+  "maison":           { fichier: "images/batiments/maison.png" },
+  "taudis":           { fichier: "images/batiments/taudis.png" },
+
   // --- Boire ---------------------------------------------------------------
   // TROIS COUCHES, comme l'hôtel des ventes : la terrasse est jouable. Le
   // tenancier se tient DERRIÈRE ses tables, on vient boire DEVANT, et le
