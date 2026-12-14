@@ -64,6 +64,13 @@ SCALE — one single rule, and everything else follows:
 - The whole building is about <5> doorways wide.
 - Windows, steps and railings all follow that same yardstick.
 
+PROPORTIONS — check these before drawing, they drift easily:
+- The ROOF takes AT MOST ONE THIRD of the total height of the building.
+- From the ground up to the eaves, the walls are exactly <2> storeys, and each
+  storey is about twice the height of the doorway.
+- The doorway must stay BIG: a stranger looking at the picture should be able
+  to tell the building's size just by looking at its door.
+
 FRAMING:
 - ONE building only, centred, nothing else in the image.
 - The WHOLE building must fit inside the frame, with an empty margin on all
@@ -86,7 +93,7 @@ OUTPUT: square image, 1024 x 1024.
 ```
 
 **Ce qu'il faut changer d'une image à l'autre** : la ligne `SUBJECT`, le bloc
-`SHAPE`, et le nombre de portes de large (`about <5> doorways wide`) — 3 pour
+`SHAPE`, le nombre d'étages dans `PROPORTIONS`, et le nombre de portes de large (`about <5> doorways wide`) — 3 pour
 une échoppe, 5 pour une forge, 8 pour une halle. **Tout le reste ne bouge
 jamais.**
 
@@ -245,6 +252,13 @@ maison de commerce) l'ont, et ils s'accordent parfaitement. Le jour où un
 bâtiment arrive avec une porte deux fois plus large « parce que c'est une
 halle », c'est tout l'immeuble qui rapetissera pour compenser.
 
+⚠ **Ce qui, en revanche, casse tout : une porte dessinée trop petite.** La 2ᵉ
+échoppe (14/12) a une porte qui ne fait qu'un DIXIÈME de sa hauteur, là où les
+autres sont à un sixième — et son toit mange 45 % du dessin. Mise à l'échelle
+par sa porte, elle devient une tour de 16 cases qui écrase toute la rue. D'où
+le bloc `PROPORTIONS` du prompt : le toit prend au plus un tiers de la hauteur,
+et un étage vaut deux portes.
+
 Corollaire rassurant : **le nombre de portes de large n'a pas besoin d'être
 respecté au pixel près.** L'échoppe « 2 portes » est sortie à 3,3 — aucune
 importance, puisque c'est la porte qui fixe l'échelle, pas la largeur. La
@@ -258,6 +272,7 @@ Relevé des deux premiers, pour mémoire :
 | maison de commerce (2ᵉ version) | 169 px | 7,2 portes | 373 × 346 px = 12 × 11 cases |
 | échoppe à pignon en escalier | 197 px | 3,3 portes | 170 × 311 px = 5 × 10 cases |
 | comptoir à tour d'angle | 156 px | 7,6 portes | 397 × 392 px = 12 × 12 cases |
+| échoppe à auvent (2ᵉ version) | 118 px | 5,6 portes | 291 × 529 px = 9 × **16,5** cases ⚠ |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
