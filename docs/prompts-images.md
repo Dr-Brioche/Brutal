@@ -251,6 +251,18 @@ Relevé des deux premiers, pour mémoire :
 | forge | 265 px | 4,3 portes | 222 px = 7 cases |
 | maison de commerce | 217 px | 5,6 portes | 294 px = 9 cases de large |
 | échoppe à pignon en escalier | 197 px | 3,3 portes | 170 × 311 px = 5 × 10 cases |
+| comptoir à tour d'angle | 156 px | 7,6 portes | 397 × 392 px = 12 × 12 cases |
+
+## 5 ter. ⚠ Ces bâtiments sont GRANDS
+
+Mis bout à bout, les quatre premiers font **34 cases de large**. L'intérieur de
+la ville en fait 42. Autrement dit : quatre bâtiments et la ville est pleine.
+
+Ce n'est pas un défaut des dessins — ils sont à la bonne échelle par rapport au
+nain. C'est la **ville** qui a été tracée pour des îlots de 2×2 cases. Il faudra
+trancher avant d'en intégrer beaucoup : agrandir la ville, la découper en
+quartiers reliés par des portes, ou poser les bâtiments plus petits. Tant que
+ce n'est pas décidé, inutile d'en générer trente.
 
 ## 6. Ce que j'en fais ensuite
 
