@@ -23,6 +23,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | Les lueurs des minerais (couleur, intensité, distance) | `outils/test-lueurs.html` |
 | Les chemins pavés (raccords, coudes, culs-de-sac) | `outils/test-routes.html` |
 | Les murs hauts des bâtiments (angles, L, T, cour) | `outils/test-murs.html` |
+| Poser un bâtiment illustré (empreinte, profondeur) | `outils/test-batiments.html` |
 | Le sol continu des mines (répétition du motif) | `outils/test-tuiles.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
@@ -70,6 +71,24 @@ l'écran — et le mur apparaîtrait d'un coup en avançant.
 ⚠ Deux familles d'angles dans un kit : `corner_*` (angles INTÉRIEURS d'une
 salle) et `outer_corner_*` (angles SAILLANTS d'un bloc). Pour des bâtiments, la
 seconde ; avec la première un îlot 2×2 se dessine en quatre « U » disjoints.
+
+`outils/test-batiments.html` : POSER un bâtiment illustré. Un menu déroulant,
+et le bâtiment est dessiné par le vrai moteur (`jeu/world/batiments.js`) sur un
+sol de ville, avec la grille des cases. Elle répond aux deux seules questions
+que pose une pose :
+- **l'empreinte** (ce qui bloque) : la page la propose en mesurant, case par
+  case, la part du dessin qui la couvre (curseur « couverture »), l'affiche en
+  rouge et écrit le bloc de `B` prêt à coller dans `jeu/data/zones.js` ;
+- **la profondeur** : un nain suit la souris. Plus bas que la ligne de base
+  (pointillé jaune), il passe devant ; plus haut, derrière. Sur un bâtiment à
+  deux couches, entrer dans la cour doit lui couper les jambes.
+Expose `window.__poserBatiment()` et `window.__poserNain(x, y)` — ce dernier
+pose le nain aux coordonnées MONDE sans passer par la souris. **Pour une
+capture, utiliser `__poserNain`** : `locator.screenshot()` fait défiler la page
+avant de capturer, ce qui envoie un `pointerleave` au canevas et fait
+disparaître le nain.
+⚠ L'empreinte proposée **bloque toujours trop** : un toit déborde, une cour est
+jouable. C'est un point de départ qu'on rogne à la main, pas un résultat.
 
 `outils/test-inventaire.html` : ouvre la fiche avec un sac **rempli** et de
 l'équipement porté (menus : langue, sac vide / à moitié / plein). Un sac vide ne

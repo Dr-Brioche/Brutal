@@ -6,6 +6,14 @@
 //   ,  sol des souterrains (roche brute — les monstres peuvent attaquer)
 //   M  entrée de mine (point d'intérêt, plus tard : la Profondeur)
 //   P  porte / passage entre deux zones
+//   B  empreinte d'un BÂTIMENT ILLUSTRÉ : ça bloque, et ça ne dessine que le
+//      sol — le dessin posé par-dessus la recouvre (voir `batiments` ci-dessous)
+//
+// `batiments` pose les grands dessins de images/batiments/ sur la zone :
+//   { id, colonne, ligne }  avec id pris dans jeu/data/batiments.js, et
+//   colonne/ligne = la case du COIN BAS GAUCHE du dessin (sa dernière rangée).
+// Le dessin ne bloque RIEN par lui-même : c'est l'empreinte `B` du plan qui
+// décide de ce qu'on peut traverser. Cf. jeu/world/batiments.js.
 //
 // `portails` relie chaque porte 'P' à sa destination :
 //   { colonne, ligne } = la case de la porte
