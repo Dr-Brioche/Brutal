@@ -273,7 +273,7 @@ c'est vrai des portes.
 | bord | vue à poser | comment ça se lit |
 |---|---|---|
 | NORD | la FACE (`porte-x.png`) | on voit son arche ; on monte dedans |
-| SUD | le DESSUS (`-dos`) | elle SORT DU CADRE par le bas, il n'en reste que deux ou trois rangées de toiture ; on descend sur ses seuils |
+| SUD | le DESSUS (`-dos`) | elle SORT DU CADRE par le bas, il n'en reste que deux ou trois rangées de toiture ; **DEUX** seuils, centrés sur le dessin et posés sur sa PREMIÈRE rangée |
 | EST / OUEST | un FLANC (`-flanc-g` / `-flanc-d`) | à cheval sur le bord, coupée net ; on sort par le côté |
 
 ⚠ **On n'entre JAMAIS par l'arrière d'une porte.** La vue « de dos » n'est pas

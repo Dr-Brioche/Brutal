@@ -75,8 +75,8 @@ export const CITY = {
     "H...........=...........=................=.........H",
     "H...........=BBBBBBBBBB.=................=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=..PPP...........=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
+    "H..BBBBBBB..=BBBBBBBBBB.=BBBPPBBBB.......=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
     "HHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHHHH",
   ],
@@ -97,9 +97,11 @@ export const CITY = {
     // deux ou trois rangées de toiture — et ses seuils sont DEVANT elle. On
     // descend dessus, on sort. ⚠ On n'entre JAMAIS par l'arrière d'une porte :
     // la vue de dessus est celle d'un bâtiment situé EN BAS de l'écran.
-    { colonne: 27, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    { colonne: 28, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    { colonne: 29, ligne: 28, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    // DEUX seuils, CENTRÉS sur le dessin et posés sur sa PREMIÈRE RANGÉE :
+    // trois débordaient du passage, et un cran plus haut ils flottaient
+    // devant la porte au lieu d'être dedans.
+    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
@@ -191,9 +193,9 @@ export const FORGES = {
     { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
   portails: [
-    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
-    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
-    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 27 } },
+    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
+    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
+    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
   ],
 };
 
