@@ -2793,7 +2793,8 @@ export async function demarrerJeu(donneesInitiales = null) {
           // Les grands dessins posés sur la carte (images/batiments/) : ils
           // entrent dans le MÊME tri que les PNJ, c'est ce qui permet de passer
           // derrière eux. Cf. jeu/world/batiments.js.
-          ...acteursBatiments(ctx, zoneCourante),
+          // (la nuit, leurs feux éclairent plus fort)
+          ...acteursBatiments(ctx, zoneCourante, phase(temps) === "nuit"),
           ...pnjsIci().map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
           { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];

@@ -123,6 +123,42 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   monte avec la profondeur, période de grâce après un combat. Le talent
   **Tunnel Sense** (branche forge) le réduit déjà de 35 % ; d'autres objets/
   talents pourront s'y ajouter (nourrit la progression).
+- **LA VILLE SE DÉCOUPE EN QUARTIERS (décidé le 14/12/2026).** Une fois les
+  bâtiments dessinés à la main, le compte est tombé : les vingt et un bâtiments
+  prévus font plus de 250 cases de façade, et l'intérieur de la ville n'en
+  faisait que 42. Trois sorties possibles — agrandir la ville, rapetisser les
+  bâtiments, ou la découper. **Brioche a tranché pour le découpage** : plusieurs
+  quartiers, reliés par de **petites portes dessinées dans le décor**. On s'en
+  approche, fondu au noir, on est dans le quartier d'à côté. C'est le mécanisme
+  des zones qui existait déjà pour les souterrains, réemployé à l'intérieur de
+  la cité.
+  - **La Grand-Rue** est la plaque tournante : on y arrive des souterrains, et
+    elle mène aux autres. Prévus : le quartier des **Forges** *(fait)*, la
+    **Haute Ville** (banque, hôtel des ventes, porte royale), les **Bas-Fonds**
+    (taverne, taudis, porte de l'arène).
+  - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
+    déménagé dans sa cour, aux Forges.
+  - Une zone déclare `ville: true` : c'est ce drapeau, et pas son nom, qui dit
+    qu'on y dessine les PNJ et les bâtiments, et qu'on n'y croise pas de
+    monstres. Passer d'un quartier à l'autre n'est **pas** quitter la cité (la
+    sauvegarde auto ne se déclenche pas).
+- **LES BÂTIMENTS ILLUSTRÉS (14/12/2026)** : à côté des murs en tuiles, de
+  grands **dessins entiers** posés sur la carte, triés par profondeur avec le
+  héros et les PNJ — on passe donc derrière eux. Un bâtiment n'a qu'un chiffre
+  qui compte : sa **ligne de base**, le bas de son image. Certains ont **deux
+  couches** (la forge et sa cour, la porte de l'arène et son parvis) : le fond
+  derrière le héros, le muret par-dessus lui. Ce qui bloque le passage est écrit
+  séparément dans le plan (caractère `B`), ce qui permet de laisser marcher le
+  joueur dans une cour ou sous un auvent. Cf. `images/batiments/LISEZMOI.md` et
+  `docs/prompts-images.md` (comment on fabrique et on cale ces dessins).
+- **LES FEUX RESPIRENT (14/12/2026).** Flammes, lanternes, fenêtres éclairées et
+  coulées de lave sont peintes **dans** les illustrations : elles ne bougent
+  pas. Le jeu leur ajoute par-dessus une **lumière qui vit**, relevée
+  automatiquement dans le dessin (les pixels à la fois très clairs et très
+  chauds), floutée, puis posée en lumière ajoutée avec deux battements — un
+  halo large et lent, un cœur serré et nerveux. Aucun relevé à la main : un
+  bâtiment neuf s'allume tout seul. L'effet est **volontairement discret** (le
+  premier essai faisait clignoter des bâtiments entiers) et **monte la nuit**.
 - **Les 3 piliers (combat, forge, marché) = écrans dédiés plein écran.**
   La carte sert à circuler, explorer et déclencher — l'activité prend tout
   l'écran.
