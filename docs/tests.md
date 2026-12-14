@@ -147,6 +147,17 @@ passés avant d'être corrigés, et les deux paraissaient très bien agrandis : 
 et le **minerai** à un deuxième **diamant**, impossible à distinguer de « trésors »
 dans la même liste. La colonne 64 px ne sert qu'à vérifier le tracé.
 
+Monter la planche d'un PNJ (orientations + cycles de marche) :
+`python3.13 outils/importer_pnj.py <nom> --verifier`. Il imprime les lignes
+d'`anims` à recopier dans `jeu/data/pnj.js` — **ne jamais les écrire à la
+main**, les numéros de cases bougent dès qu'on ajoute une direction. Les GIF
+de marche (`marche-bas/haut/gauche/droite.gif`) sont facultatifs : sans eux le
+PNJ reste stationnaire. `--verifier` relit la planche et crie si les pieds ne
+sont pas tous sur la même ligne.
+⚠ Un PNJ qui gagne un cycle de marche doit avoir SON PROPRE bloc `sprite` :
+`SPRITE_TOUR_4` est partagé par cinq PNJ qui n'ont que 4 cases, et un numéro
+de case hors planche ne dessine RIEN sans lever d'erreur.
+
 `outils/test-pnj.html` : montre un PNJ **dans ses quatre regards d'un coup** (de
 face, les deux profils, de dos), fabriqué par le VRAI `creerPnj()` et dessiné par
 le VRAI `dessinerPnj()`, ombre comprise. Un menu pour choisir le bonhomme, un pour
