@@ -82,6 +82,10 @@ que pose une pose :
 - **la profondeur** : un nain suit la souris. Plus bas que la ligne de base
   (pointillé jaune), il passe devant ; plus haut, derrière. Sur un bâtiment à
   deux couches, entrer dans la cour doit lui couper les jambes.
+La page **ANIME** feux et fumée (case « Animer ») : sur une image fixe, un feu
+et une fumée ne se jugent pas. Elle avance pour ça la même horloge que le jeu
+(`avancerLueurs`, core/lueur.js) — sans elle, l'horloge ne tourne pas hors du
+jeu et tout paraît figé.
 Expose `window.__poserBatiment()` et `window.__poserNain(x, y)` — ce dernier
 pose le nain aux coordonnées MONDE sans passer par la souris. **Pour une
 capture, utiliser `__poserNain`** : `locator.screenshot()` fait défiler la page

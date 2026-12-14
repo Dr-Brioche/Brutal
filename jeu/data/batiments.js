@@ -50,8 +50,14 @@ export const BATIMENTS = {
   },
 
   // --- Habiter -------------------------------------------------------------
-  "maison":           { fichier: "images/batiments/maison.png" },
-  "taudis":           { fichier: "images/batiments/taudis.png" },
+  "maison": {
+    fichier: "images/batiments/maison.png",
+    couches: [{ fichier: "images/batiments/maison-fumee.png", fumee: true, base: 0 }],
+  },
+  "taudis": {
+    fichier: "images/batiments/taudis.png",
+    couches: [{ fichier: "images/batiments/taudis-fumee.png", fumee: true, base: 0 }],
+  },
 
   // --- Boire ---------------------------------------------------------------
   // TROIS COUCHES, comme l'hôtel des ventes : la terrasse est jouable. Le
@@ -61,7 +67,10 @@ export const BATIMENTS = {
   "taverne": {
     fichier: "images/batiments/taverne.png",
     couches: [
-      { fichier: "images/batiments/taverne-tables.png", base: 265 },
+      // La fumée de sa cheminée : elle monte et se dissipe (cf. world/batiments.js).
+      { fichier: "images/batiments/taverne-fumee.png", fumee: true, base: 0 },
+      // Le COMPTOIR : le tenancier se poste derrière, on vient boire devant.
+      { fichier: "images/batiments/taverne-comptoir.png", base: 262 },
       { fichier: "images/batiments/taverne-devant.png" },
     ],
   },

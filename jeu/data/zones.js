@@ -54,12 +54,12 @@ export const CITY = {
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
-    "H...........=...........=................=....BBBBBH",
-    "H...........=...........=................=....BBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=....BBBBBH",
+    "H...........=...........=................=......BBBB",
+    "H...........=...........=................=......BBBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=......BBBB",
     "H=================================================PH",
     "H...........=...........=................=........PH",
     "H...........=...........=..........BB.BB.=........PH",
@@ -95,15 +95,15 @@ export const CITY = {
     // avant d'y entrer. ⚠ On l'aborde PAR LE BAS, par la ruelle de la rangée
     // 30 — collée au mur du fond, il faudrait traverser tout le corps du
     // dessin pour l'atteindre, et le héros disparaîtrait sept rangées.
-    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
-    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
-    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 7 } },
+    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 30, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
     { id: "drapier",         colonne: 13, ligne: 13 },
     { id: "marche-couvert",  colonne: 25, ligne: 13 },
-    { id: "porte-grand-rue-flanc-g", colonne: 46, ligne: 13 },
+    { id: "porte-grand-rue-flanc-g", colonne: 48, ligne: 13 },
     { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
     { id: "magasin-general", colonne: 13, ligne: 30 },
     { id: "porte-forges",    colonne: 25, ligne: 29 },
@@ -124,7 +124,7 @@ export const FORGES = {
   nom: "The Forge Quarter",
   musique: "ambiance-city",
   ville: true,
-  depart: { colonne: 13, ligne: 7 },
+  depart: { colonne: 13, ligne: 5 },
   // Aucun `monstres` : on est en ville.
   // ⚠ L'EMPREINTE NE COUVRE PAS TOUTE LA BOÎTE DU DESSIN. Seul le SOCLE bloque
   // — le bas du bâtiment, là où les murs touchent le sol. Deux rangées
@@ -138,13 +138,13 @@ export const FORGES = {
   // (rangées 28-29, colonnes 14-17) et l'ouverture de son muret (rangées
   // 30-31, colonnes 15-16).
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHBBBBBBBBHHHHHHHHHHHHHHHHHHHHHHH",
     "H........BBBBBBBB....=............=....H",
     "H........BBBBBBBB....=............=....H",
     "H........BBBBBBBB....=............=....H",
-    "H........BBBBBBBB....=............=....H",
-    "H........BBBBBBBB....=...BBBBBBBBB=....H",
-    "H........BBBPPPBB....=...BBBBBBBBB=....H",
+    "H........BBBPPPBB....=............=....H",
+    "H....................=...BBBBBBBBB=....H",
+    "H....................=...BBBBBBBBB=....H",
     "H....................=...BBBBBBBBB=....H",
     "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
     "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
@@ -178,16 +178,16 @@ export const FORGES = {
     // et sa muraille — parce qu'on l'aborde par-derrière. Aucune arche
     // visible : c'est le SEUIL au sol, par-dessus le dessin, qui dit qu'on
     // sort par là.
-    { id: "porte-grand-rue-dos", colonne: 9,  ligne: 6 },
+    { id: "porte-grand-rue-dos", colonne: 9,  ligne: 4 },
     { id: "guilde",              colonne: 1,  ligne: 18 },
     { id: "poste-garde",         colonne: 25, ligne: 18 },
     { id: "forge-cour",          colonne: 5,  ligne: 31 },
     { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
   portails: [
-    { colonne: 12, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 13, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
-    { colonne: 14, ligne: 6, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
+    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 29, ligne: 30 } },
   ],
 };
 
