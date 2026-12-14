@@ -29,55 +29,68 @@ deux cases passerait là-dedans ?**
 C'est ce qu'il me faut pour que le héros passe derrière. Un bâtiment par image,
 seul, fond transparent.
 
+⚠ **Le bloc CAMERA est calé sur la FORGE du 14/12**, le premier bâtiment
+réussi. Ne le change pas : c'est lui qui garantit que tous les bâtiments de la
+ville seront vus du même œil. Si un jour tu veux changer d'angle, il faudra
+tout refaire.
+
 ```
 Pixel-art building asset for a top-down RPG, to be cut out and placed on a game map.
 
 SUBJECT: <a dwarven stone forge with a chimney and a glowing furnace door>
 
-CAMERA — this is the most important rule:
-- Fixed three-quarter top-down view, about 50 degrees above the horizon.
-- ORTHOGRAPHIC projection: no vanishing point, no perspective convergence.
-  Vertical edges stay perfectly vertical and parallel. The roof is seen from
-  the same angle as the walls.
-- We look at the building from the SOUTH: its front facade faces the viewer
-  (towards the bottom of the image), and we also see part of the roof.
+CAMERA — do not change this, every building in the game must match it:
+- Straight-on FRONT ELEVATION, eye level, like a building seen from the street.
+- The facade faces the viewer squarely. We see the gable end of the roof above
+  it, and the roof slopes away left and right from a central ridge.
+- ORTHOGRAPHIC: no vanishing point, no perspective convergence. Vertical edges
+  stay perfectly vertical and parallel, horizontal ones perfectly horizontal.
+- No ground plane, no floor seen from above, no isometric tilt.
 
 SCALE — one single rule, and everything else follows:
 - THE DOORWAY IS AS WIDE AS THE HERO IS TALL, and clearly taller than him.
-  Imagine a stocky dwarf standing in the doorway: his head must stay well
-  below the arch, and his shoulders must not touch the sides.
-- The building is about <5> doorways wide in total.
-- Windows, steps, railings and railings all follow that same yardstick.
+  Imagine a stocky dwarf standing in the doorway: his head must stay well below
+  the arch, and his shoulders must not touch the sides.
+- The whole building is about <5> doorways wide.
+- Windows, steps and railings all follow that same yardstick.
 
 FRAMING:
 - ONE building only, centred, nothing else in the image.
-- The WHOLE building must fit inside the frame, with a small empty margin on
-  all four sides. Nothing may be cut off by the edges — the bottom of the
-  door and the line where the walls meet the ground must both be visible.
+- The WHOLE building must fit inside the frame, with an empty margin on all
+  four sides. Nothing may be cut off by the edges — the bottom of the door and
+  the line where the walls meet the ground must both be clearly visible,
+  with empty space below them.
 - Fully TRANSPARENT background (PNG with alpha). No ground, no cobblestones,
   no grass, no dirt, no cast shadow on the ground, no scenery, no border,
   no frame, no text, no watermark.
 
-STYLE:
-- Pixel art with HARD square pixels: no anti-aliasing, no blur, no soft
-  gradients, no airbrush. Think 16-bit era, readable at 100% zoom.
-- The artwork must read as a true 128 x 160 pixel grid, scaled up 8x with sharp
-  square pixels.
-- Limited palette, around 24 colours.
-- Dwarven architecture: dark grey cut stone, heavy lintels, iron brackets,
-  deep red tiled roofs, warm orange lamplight glowing from the windows.
+STYLE — match the dwarven forge already made:
+- Chunky pixel art, hard square pixels, crisp outlines. No blur, no airbrush,
+  no soft gradients, no fine sub-pixel detail. 16-bit era look.
+- Dark grey cut stone with heavy lintels and iron brackets, deep red tiled
+  roof, gold-coloured ornaments, knotwork carvings, warm orange lamplight
+  glowing out of the windows.
 - Light comes from the UPPER LEFT. Shadows fall to the lower right.
 
 OUTPUT: square image, 1024 x 1024.
 ```
 
-**Ce qu'il faut changer d'une image à l'autre** : la ligne `SUBJECT`, et les
-deux tailles (`about <128> pixels wide`, `128 x 160 pixel grid`). Tout le reste
-ne bouge jamais — c'est ce qui garantit que les bâtiments iront ensemble.
+**Ce qu'il faut changer d'une image à l'autre** : la ligne `SUBJECT`, et le
+nombre de portes de large (`about <5> doorways wide`) — 3 pour une échoppe,
+5 pour une forge, 8 pour une halle. **Tout le reste ne bouge jamais.**
 
-**Pour enchaîner plusieurs bâtiments** : reste dans la MÊME conversation ChatGPT
-et demande « same style, same camera angle and same palette as the previous
-image » en plus du prompt. Le style dérive beaucoup moins.
+**Pour enchaîner plusieurs bâtiments** : reste dans la MÊME conversation
+ChatGPT et ajoute « same style, same camera angle and same palette as the
+forge » au prompt. Le style dérive beaucoup moins.
+
+**Quelques SUBJECT pour la ville** (il manque surtout ça) :
+
+- `a dwarven stone merchant shop with an awning and crates of goods outside`
+- `a dwarven stone tavern with a hanging sign and lit windows`
+- `a dwarven stone bank with a heavy vault door and columns`
+- `a dwarven stone guild hall with a balcony and banners`
+- `a small poor dwarven house of rough stone with a patched wooden roof`
+- `a dwarven stone warehouse with wide double doors and a loading platform`
 
 ---
 
