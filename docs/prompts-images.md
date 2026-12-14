@@ -153,6 +153,81 @@ asymétrie vaut dix détails de façade.
 
 ---
 
+## 1 bis. Un bâtiment AVEC SA COUR (la forge)
+
+Un atelier où l'artisan travaille dehors : une cour fermée d'un muret, les
+outils du métier posés dedans, et le bâtiment au fond. **C'est le plus beau cas
+pour le jeu** — le héros entre vraiment dans la cour, passe entre l'enclume et
+l'abreuvoir, et le muret de devant lui arrive à la taille.
+
+Deux contraintes de jeu en plus du prompt habituel, et elles comptent :
+
+- **le milieu de la cour doit rester VIDE** — c'est là que le héros marche ;
+  les outils vont sur les côtés et au fond ;
+- **le muret de devant doit être une bande horizontale nette, en bas de
+  l'image, que rien ne chevauche.** C'est lui que je découpe pour le dessiner
+  PAR-DESSUS le héros : sans ça, pas de « derrière le muret ».
+
+```
+Pixel-art building asset with its working yard, for a top-down RPG,
+to be cut out and placed on a game map.
+
+SUBJECT: a dwarven stone forge with its open working yard, as if the smith
+works outside. In the yard: an anvil on a block, a stone grindstone wheel, a
+water quenching trough, a rack of hammers and tongs, a pile of coal, an open
+barrel, a stack of iron bars. The forge building stands at the back, its
+furnace door glowing orange.
+
+LAYOUT — read this as a stage seen from the street:
+- FRONT (bottom of the image): a LOW stone wall, knee-high, running straight
+  across the full width, with a wide GAP in the middle as the entrance.
+  Draw it as a clean horizontal band that nothing overlaps or hides.
+- MIDDLE: the yard floor, packed earth and flagstones, seen flat FROM ABOVE.
+  Its CENTRE MUST STAY EMPTY — a clear path from the gap in the front wall to
+  the forge door. All the tools are pushed to the LEFT and RIGHT sides.
+- BACK (top of the image): the forge building itself, seen as a facade with
+  its roof slightly from above, chimney smoking.
+- Low stone walls close the yard on the left and right too.
+
+CAMERA — do not change this, every building in the game must match it:
+- The facade faces the viewer squarely, as if seen from the street — but the
+  camera is slightly ABOVE, so the roof is seen a little from above.
+- The yard floor is seen flat from above. Nothing isometric, no tilt, no
+  vanishing point. Vertical edges stay vertical and parallel.
+
+SCALE:
+- THE DOORWAY OF THE FORGE IS AS WIDE AS THE HERO IS TALL.
+- The anvil comes up to the hero's waist. The front wall is knee-high — a
+  stocky dwarf standing behind it is visible from the waist up.
+- The whole thing is about 8 doorways wide and 5 doorways deep.
+
+PROPORTIONS:
+- The forge building takes the TOP THIRD of the image, the yard the rest.
+- Its roof takes at most one third of the building's own height.
+
+FRAMING:
+- Nothing but the forge and its yard, centred, with an empty margin on all
+  four sides. Nothing cut off by the edges.
+- Fully TRANSPARENT background outside the yard walls. No street, no
+  cobblestones around it, no cast shadow on the ground outside, no scenery,
+  no border, no frame, no text, no watermark.
+
+STYLE — match the dwarven buildings already made:
+- Chunky pixel art, hard square pixels, crisp outlines. No blur, no airbrush,
+  no soft gradients. 16-bit era look.
+- Dark grey cut stone, heavy lintels, iron brackets, deep red tiled roof,
+  gold-coloured ornaments, knotwork carvings, warm orange furnace light.
+- Light comes from the UPPER LEFT. Shadows fall to the lower right.
+
+OUTPUT: wide image, 1536 x 1024.
+```
+
+**Le même patron marche pour d'autres métiers** — il suffit de changer la
+cour : un tanneur et ses cuves, un charpentier et ses rondins, un brasseur et
+ses tonneaux, un tailleur de pierre et ses blocs à moitié taillés.
+
+---
+
 ## 2. Si le fond transparent ne marche pas
 
 ChatGPT rate souvent la transparence. Dans ce cas, remplace le bloc
