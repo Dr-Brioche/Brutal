@@ -217,11 +217,32 @@ export const FORGERON = {
 // repos ils regardent vers la GAUCHE, c'est-à-dire vers la place : un garde de
 // porte surveille sa ville, pas le mur dans son dos. Un seul modèle pour les
 // deux : c'est la même tenue réglementaire, et rien ne distingue deux factionnaires.
+// ⚠ LE GARDE A SA PROPRE GÉOMÉTRIE, il ne partage PLUS `SPRITE_TOUR_4`.
+// Depuis le 14/12 il a un CYCLE DE MARCHE dans les quatre directions (24 cases
+// de plus derrière les 4 orientations), parce qu'il PATROUILLE devant son poste.
+// Les cinq autres PNJ de métier n'ont toujours que 4 cases : leur donner ces
+// numéros de cases pointerait HORS de leur image, et un sprite hors image ne
+// dessine rien du tout, sans la moindre erreur en console — c'est le bug du
+// 09/12 qui avait rendu le maître d'arène invisible.
+//
+// Les numéros ci-dessous sont IMPRIMÉS par outils/importer_pnj.py. Ne pas les
+// réécrire à la main : ils bougent dès qu'on ajoute une direction.
 export const GARDE = {
   id: "garde",
   nom: "Guard of Brütàl",   // nom COMMUN → traduit (clé `pnj.garde`), cf. i18n_donnees.js
   planche: "images/pnj/garde.png",
-  sprite: SPRITE_TOUR_4,
+  sprite: {
+    caseL: 104,
+    caseH: 88,
+    regard: { bas: 0, droite: 1, haut: 2, gauche: 3 },
+    anims: {
+      debout: { frames: [0], ips: 1, boucle: true },
+      marcheBas: { frames: [4, 5, 6, 7, 8, 9], ips: 5, boucle: true },
+      marcheHaut: { frames: [10, 11, 12, 13, 14, 15], ips: 5, boucle: true },
+      marcheGauche: { frames: [16, 17, 18, 19, 20, 21], ips: 5, boucle: true },
+      marcheDroite: { frames: [22, 23, 24, 25, 26, 27], ips: 5, boucle: true },
+    },
+  },
   regardRepos: "gauche",
 };
 
