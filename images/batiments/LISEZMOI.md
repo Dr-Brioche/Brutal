@@ -266,16 +266,23 @@ une rue, sinon elle n'est accessible par personne.
 **Au BORD de la carte, jamais au milieu.** Un corps de garde planté sur une
 place n'a pas de sens : on sort par le bord. Et la vue à choisir dépend du bord :
 
-| bord | vue à poser | comment on l'aborde |
-|---|---|---|
-| SUD | la face (`porte-x.png`) | **par en dessous**, en laissant une ruelle sous elle |
-| NORD | le dos (`-dos`) | par en dessous aussi : on monte dans son pied |
-| EST / OUEST | un flanc (`-flanc-g` / `-flanc-d`) | de côté, sur la dernière colonne praticable |
+**Le sens de lecture décide de la vue** : un bâtiment EN HAUT de l'écran montre
+sa FAÇADE, un bâtiment EN BAS montre son TOIT. C'est vrai de tout le décor, et
+c'est vrai des portes.
 
-⚠ **Une porte au bord SUD ne se colle PAS au mur du fond.** Collée, il faudrait
-l'aborder par le haut, donc traverser tout le corps du dessin — et le héros
-disparaîtrait sept rangées avant de basculer. On laisse une ruelle d'une rangée
-sous elle, et on y entre par en dessous.
+| bord | vue à poser | comment ça se lit |
+|---|---|---|
+| NORD | la FACE (`porte-x.png`) | on voit son arche ; on monte dedans |
+| SUD | le DESSUS (`-dos`) | elle SORT DU CADRE par le bas, il n'en reste que deux ou trois rangées de toiture ; on descend sur ses seuils |
+| EST / OUEST | un FLANC (`-flanc-g` / `-flanc-d`) | à cheval sur le bord, coupée net ; on sort par le côté |
+
+⚠ **On n'entre JAMAIS par l'arrière d'une porte.** La vue « de dos » n'est pas
+une porte qu'on prendrait à revers : c'est simplement ce qu'on voit d'un corps
+de garde situé **en bas** de l'écran. Les seuils sont DEVANT lui, donc
+au-dessus, et c'est là qu'on marche.
+
+⚠ **Dans les trois cas, ce sont les SEUILS qui disent qu'on sort par là**, pas
+le dessin : de dessus comme de profil, aucune ouverture n'est visible.
 
 ⚠ **Les seuils font TROIS cases de large.** Une porte d'une seule case, on la
 rate en marchant.
