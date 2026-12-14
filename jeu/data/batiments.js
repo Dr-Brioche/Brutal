@@ -35,6 +35,10 @@ export const BATIMENTS = {
   "magasin-general":  { fichier: "images/batiments/magasin-general.png" },
   "guilde":           { fichier: "images/batiments/guilde.png" },
   "banque":           { fichier: "images/batiments/banque.png" },
+  "hotel-ventes":     { fichier: "images/batiments/hotel-ventes.png" },
+
+  // --- Culte ---------------------------------------------------------------
+  "temple":           { fichier: "images/batiments/temple.png" },
 
   // --- Métiers -------------------------------------------------------------
   "forge":            { fichier: "images/batiments/forge.png" },

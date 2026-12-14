@@ -685,6 +685,8 @@ Relevé des deux premiers, pour mémoire :
 | porte de l'arène | *portail* | — | 427 × 392 px = 13,35 × 12,25 cases (calé sur les tonneaux, 67 px) |
 | porte de la citadelle royale | *portail* | — | 416 × 398 px = 13 × 12,45 cases (calé sur **ses gardes**) |
 | banque à colonnes et fronton | *double porte* | — | 506 × 246 px = 15,8 × 7,7 cases (calé sur son tonneau) |
+| hôtel des ventes à estrade | *double porte* | — | 400 × 438 px = 12,5 × 13,7 cases (calé sur son tonneau) |
+| temple creusé dans la roche | 240 px (double) | — | 629 × 438 px = 19,65 × 13,7 cases |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 

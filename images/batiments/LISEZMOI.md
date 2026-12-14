@@ -44,6 +44,8 @@ dans `docs/prompts-images.md`.
 | `porte-arene.png` + `porte-arene-devant.png` | 13,35 × 12,25 | ses tonneaux (67 px) — son arche est un portail, pas une porte |
 | `porte-royale.png` | 13 × 12,45 | **ses deux gardes** (172 px du casque aux pieds) — pas de porte d'homme |
 | `banque.png` | 15,8 × 7,7 | son tonneau (128 px) ; **sol dessiné coupé à `y` 833** |
+| `hotel-ventes.png` | 12,5 × 13,7 | son tonneau (115 px), recoupé sur sa double porte |
+| `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
