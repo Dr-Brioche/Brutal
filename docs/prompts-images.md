@@ -231,6 +231,82 @@ OUTPUT: square image, 1024 x 1024.
 **Le même patron resservira** pour toute entrée qui mène ailleurs : l'entrée de
 la mine, la descente vers les souterrains, la crypte du temple.
 
+---
+
+**A bis. LA PORTE DE LA CITADELLE ROYALE** — *12 portes*
+
+Même famille que la porte de l'arène — une façade plaquée contre un mur, pas un
+bâtiment — mais **construite à l'exact opposé**, et c'est voulu : on doit
+reconnaître laquelle est laquelle d'un seul coup d'œil, de loin.
+
+| | arène | citadelle |
+|---|---|---|
+| on va | **en bas**, dans le noir | **en haut**, vers la lumière |
+| la porte est | **ouverte** (un tunnel) | **fermée** (deux battants) |
+| on y voit | un escalier qui s'enfonce | rien, c'est clos |
+| la matière | roche brute taillée | pierre d'appareil, or, bronze |
+| l'impression | on descend se battre | on demande audience |
+
+```
+Pixel-art monumental royal gateway, for a top-down RPG,
+to be cut out and placed against the edge of a game map.
+
+SUBJECT: the sealed gate of the royal dwarven citadel. A broad flight of
+stone steps rises to a pair of huge CLOSED double doors of dark wood bound in
+bronze, studded and barred. Above them, a raised portcullis of black iron and
+a carved crown held by two griffins. On either side of the steps, colossal
+seated statues of crowned dwarven kings, their hands resting on hammers.
+Gold-threaded banners, lit braziers on pedestals, and a small guard niche cut
+into the stone on each side.
+
+THIS IS NOT A BUILDING — IT IS A WALL:
+- No roof, no tiles, no chimney, no building behind it. Nothing sticks up
+  above the top edge: the masonry simply continues upward and is cut off
+  square by the top of the image, as if the fortress went on.
+- The whole thing is a flat upright face of dressed stone. There is NO depth
+  anywhere: the doors are shut, nothing is seen through them.
+- Flat straight top edge and flat straight sides, so it can be butted against
+  a wall.
+
+LAYOUT:
+- The doors are in the middle, about THREE doorways wide and five tall,
+  CLOSED, with a heavy central seam, iron bands and two great ring handles.
+- A deep carved surround frames them: fluted jambs, a massive lintel, the
+  portcullis slot above.
+- A flight of wide steps runs the full width, rising from the bottom of the
+  image up to the doors. It is the only thing between the viewer and the gate.
+- The two king statues sit on plinths at the top of the steps, flanking the
+  doors, dwarfing anyone standing there.
+
+CAMERA — do not change this, every building in the game must match it:
+- Straight-on elevation, the wall square to the viewer, camera very slightly
+  above. ORTHOGRAPHIC: no vanishing point, no perspective convergence, no
+  isometric tilt. Vertical edges stay vertical and parallel.
+- The steps are seen slightly from above, each tread a flat horizontal band.
+
+SCALE:
+- A doorway is as wide as the hero is tall. The closed doors are THREE
+  doorways wide. The seated kings are four heroes tall. The braziers reach
+  his chest. There are about eight steps.
+- The whole gateway is about 12 doorways wide.
+
+FRAMING:
+- Nothing but the gateway and its steps, centred, with an empty margin on the
+  LEFT, RIGHT and BOTTOM. Nothing cut off by those three edges.
+- The TOP edge is the exception: there the masonry is cut off square.
+- Fully TRANSPARENT background outside the stone face. No sky, no street, no
+  cast shadow on the ground outside, no scenery, no border, no text.
+
+STYLE — match the dwarven buildings already made, but RICHER:
+- Chunky pixel art, hard square pixels, crisp outlines. No blur, no airbrush,
+  no soft gradients. 16-bit era look.
+- Pale dressed stone instead of rough rock, deep red and gold banners, bronze
+  and gold fittings, knotwork carvings everywhere, warm torchlight.
+- Light comes from the UPPER LEFT. Shadows fall to the lower right.
+
+OUTPUT: square image, 1024 x 1024.
+```
+
 **B. LA BANQUE** — *6 portes* — pour le banquier
 `SUBJECT: a dwarven bank, an iron-bound vault door behind the entrance, gold scales and a ledger desk`
 `SHAPE: a narrow, severe block with no decoration on the ground floor, four heavy stone columns across the front carrying a plain triangular pediment, and a single row of small barred windows very high up`
