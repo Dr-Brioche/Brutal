@@ -226,6 +226,26 @@ le défaut ne se verra qu'une fois en jeu, et on aura perdu l'aller-retour.
 
 ---
 
+## 5 bis. La porte est l'étalon — garde-la identique
+
+Je ne devine pas la taille d'un bâtiment : je **mesure sa porte** dans l'image
+et je réduis tout pour que cette porte fasse la même largeur en jeu. C'est ce
+qui garantit que deux bâtiments posés côte à côte sont à la même échelle, même
+s'ils sont sortis de deux générations différentes.
+
+Pour que ça marche, **dessine toujours la même porte** : même arc, mêmes
+proportions, même encadrement de pierre. Les deux premiers bâtiments (forge et
+maison de commerce) l'ont, et ils s'accordent parfaitement. Le jour où un
+bâtiment arrive avec une porte deux fois plus large « parce que c'est une
+halle », c'est tout l'immeuble qui rapetissera pour compenser.
+
+Relevé des deux premiers, pour mémoire :
+
+| bâtiment | porte | largeur | en jeu (porte de 52 px) |
+|---|---|---|---|
+| forge | 265 px | 4,3 portes | 222 px = 7 cases |
+| maison de commerce | 217 px | 5,6 portes | 294 px = 9 cases |
+
 ## 6. Ce que j'en fais ensuite
 
 Tu m'envoies le PNG (en **.zip** si tu en as plusieurs — les images collées
