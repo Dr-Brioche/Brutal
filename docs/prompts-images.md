@@ -149,6 +149,59 @@ voit le plus. Chaque ligne donne le `SUBJECT` puis le `SHAPE` à coller.
 `SUBJECT: a dwarven merchants guild hall, banners of the trade hanging between the windows`
 `SHAPE: two unequal bodies joined side by side — a tall three-storey wing on the left with a steep roof, and a lower two-storey wing on the right with a balcony; the join between them is clearly visible`
 
+---
+
+### Les bâtiments qu'il reste à faire
+
+Pas des bâtiments « en général » : ceux que le jeu réclame. La ville a déjà ses
+PNJ, et chacun travaille quelque part — le maître d'arène n'a pas d'arène, le
+banquier pas de banque, le moine pas de temple. C'est ça qui manque.
+
+**A. L'ARÈNE** — *14 portes* — pour le maître d'arène
+`SUBJECT: a dwarven fighting arena, weapon racks and a notice board of challengers by the entrance`
+`SHAPE: a very wide, massive curved wall of huge stone blocks, far lower than it is long, with a deep arched tunnel entrance in the middle and tiered seating visible above the wall; two squat towers flank the tunnel`
+
+**B. LA BANQUE** — *6 portes* — pour le banquier
+`SUBJECT: a dwarven bank, an iron-bound vault door behind the entrance, gold scales and a ledger desk`
+`SHAPE: a narrow, severe block with no decoration on the ground floor, four heavy stone columns across the front carrying a plain triangular pediment, and a single row of small barred windows very high up`
+
+**C. L'HÔTEL DES VENTES** — *8 portes* — pour le commissaire-priseur et le courtier
+`SUBJECT: a dwarven auction house, a rostrum visible through the open doors, lots on display behind a rope`
+`SHAPE: a broad hall whose whole front is one enormous arch, twice the height of a door, closed by tall double doors; a railed stone gallery runs above the arch, and a bell hangs under a small open belfry on the ridge`
+
+**D. LE TEMPLE** — *7 portes* — pour le moine
+`SUBJECT: a dwarven temple carved from the living rock, braziers burning on either side of the steps`
+`SHAPE: a building that looks CARVED rather than built: no visible roof tiles, just a wall of rough rock face with a smooth decorated portal cut into it; a broad flight of steps runs the full width up to the portal, and two standing stone figures flank it`
+
+**E. LA TAVERNE** — *6 portes* — le lieu social qui manque le plus
+`SUBJECT: a dwarven tavern, a hanging sign with a foaming tankard, benches and a long table outside, barrels stacked by the door`
+`SHAPE: a crooked two-storey house that leans slightly, its upper floor jettied out over the street on wooden posts, with a squat chimney at one end and a dormer window poking out of a sagging roof`
+
+**F. LE POSTE DE GARDE** — *4 portes* — pour les deux gardes de la porte
+`SHAPE: a compact square tower of massive stone, taller than it is wide, with a crenellated flat top, arrow slits instead of windows, and a short covered porch over the door`
+`SUBJECT: a dwarven guard post, a rack of halberds by the porch and a brazier burning`
+
+**G. LA MASURE** — *3 portes* — pour le clochard, dans la ruelle de planches
+`SUBJECT: a poor dwarven hovel, patched and leaning, a washing line and a dented cooking pot outside`
+`SHAPE: a small crooked shack of rough unmatched stones, its roof a patchwork of mismatched tiles and wooden boards held down by stones, one shutter hanging loose, no ornament of any kind`
+
+**H, I, J. TROIS MAISONS D'HABITATION** — *4 à 5 portes* — **les plus rentables**
+
+Ce sont elles qui remplissent les quartiers : trois suffisent, on les répète.
+Garde-les SOBRES — pas d'enseigne, pas d'étal : ce sont des arrière-plans, et
+tout ornement se remarquera à la dixième répétition.
+
+`SUBJECT: a plain dwarven dwelling house, shutters closed, a flower box under a window`
+`SHAPE: a simple two-storey house with a steep gable facing the street and a single chimney`
+
+`SUBJECT: a plain dwarven dwelling house, firewood stacked against the wall`
+`SHAPE: a low one-storey house, wider than tall, with a lean-to shed attached on its right side under a single-slope roof`
+
+`SUBJECT: a plain dwarven dwelling house, a lantern beside the upper door`
+`SHAPE: a two-storey house whose only entrance is at the TOP of an outside stone staircase running up the left side of the facade, the ground floor having just one small barred window`
+
+---
+
 **Les leviers qui changent vraiment une silhouette**, si tu veux en inventer
 d'autres : la **forme du toit** (pignon droit, croupe, pignon en escalier, toit
 plat à créneaux, coupole, toit en appentis), le **nombre d'étages**, un
