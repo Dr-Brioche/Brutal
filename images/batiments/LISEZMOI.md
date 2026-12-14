@@ -46,6 +46,7 @@ dans `docs/prompts-images.md`.
 | `banque.png` | 15,8 × 7,7 | son tonneau (128 px) ; **sol dessiné coupé à `y` 833** |
 | `hotel-ventes.png` | 12,5 × 13,7 | son tonneau (115 px), recoupé sur sa double porte |
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
+| `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —
@@ -96,3 +97,27 @@ dépassent. La ligne de coupe suit donc son arête, colonne par colonne :
 | 1160 → 1254 | 1095 → 1060 (en biais) | chanfrein de droite |
 
 L'escalier et le parvis pavé restent dans la couche du FOND : on marche dessus.
+
+---
+
+## Un bâtiment sous PLUSIEURS ANGLES
+
+Le **poste de garde** (14/12) est le premier : la même tour, dessinée de face,
+de dos, et des deux profils. Ce ne sont pas des variantes à tirer au hasard —
+c'est une **rotation**. On pose l'angle qui correspond à l'endroit : contre le
+bord nord de la carte on voit sa face, contre le bord sud son dos, sur un côté
+son profil.
+
+| fichier | ce qu'on voit |
+|---|---|
+| `poste-garde.png` | la FACE : grand porche à auvent, râtelier à gauche, brasero à droite |
+| `poste-garde-dos.png` | le DOS : une porte simple, des caisses, pas d'auvent |
+| `poste-garde-droite.png` | un PROFIL, l'appentis (auvent + râtelier + brasero) à DROITE |
+| `poste-garde-gauche.png` | l'autre PROFIL, l'appentis à GAUCHE |
+
+⚠ **On les cale sur leur HAUTEUR, pas sur leur largeur.** Les quatre dessins
+n'ont pas exactement la même largeur de tour (un générateur ne fait pas deux
+fois le même bâtiment au pixel près) ; les caler sur un tonneau donnait quatre
+tours de hauteurs différentes, ce qui se voit tout de suite. Une tour, l'œil la
+mesure en hauteur d'abord : on fixe donc la même hauteur en jeu pour les quatre
+(ici 13,34 cases = 427 px) et on laisse les largeurs varier de quelques pixels.
