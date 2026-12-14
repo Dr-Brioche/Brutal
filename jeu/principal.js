@@ -262,21 +262,24 @@ export async function demarrerJeu(donneesInitiales = null) {
       halte: { x: 39 * TUILE - 20, y: 14 * TUILE - 49, chance: 0.22, pause: [4, 9] },
     },
   });
-  // Le terrain est-il praticable pour le moine en (x, y) ? Murs + obstacles de
-  // la ville, testés sur sa BOÎTE DES PIEDS (la même que celle qui le rend
+  // Le terrain est-il praticable pour CE PNJ en (x, y) ? Murs + obstacles de la
+  // ville, testés sur sa BOÎTE DES PIEDS (la même que celle qui le rend
   // solide). Lui-même est exclu de la liste, sinon il se bloquerait partout.
   // Sans ce test, son rectangle de flânerie devrait éviter la fontaine, le
   // coffre et les panneaux à la main — et il les traverserait quand même.
-  const terrainLibrePourMoine = (x, y) => {
-    const s = FANATIQUE.sprite;
+  //
+  // Un seul test pour TOUS les flâneurs : il était écrit pour le moine, le jour
+  // où il était le seul à bouger. Les gardes de porte patrouillent aussi.
+  const terrainLibrePour = (pnj) => (x, y) => {
+    const s = pnj.modele.sprite;
     const bx = x + s.caseL / 2 - 16, by = y + s.caseH - 26;
     const chevauche = (o) =>
       bx < o.x + o.w && bx + 32 > o.x && by < o.y + o.h && by + 18 > o.y;
-    // LE HÉROS d'abord : s'il bouche le passage, le moine ATTEND qu'on dégage
+    // LE HÉROS d'abord : s'il bouche le passage, le PNJ ATTEND qu'on dégage
     // au lieu de faire demi-tour. C'est ce qui le rend vivant plutôt que fuyant.
     if (chevauche({ x: heros.x + 16, y: heros.y + 46, w: 32, h: 16 })) return "attendre";
     if (!rectangleLibre(carte, bx, by, 32, 18)) return false;
-    return !obstaclesVille(fanatique).some(chevauche);
+    return !obstaclesVille(pnj).some(chevauche);
   };
   // Renaud (marchand de TEST), STATIONNAIRE près de la sortie (rangée 11).
   // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses pieds
@@ -382,6 +385,47 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMax: 42 * TUILE - 36,
   });
 
+  // LES GARDES DU QUARTIER DES FORGES, au pied de leur poste, qui donne sur
+  // l'avenue à deux pas de la porte. Deux plantés de part et d'autre du
+  // passage, un troisième qui FAIT LES CENT PAS sur l'esplanade devant la
+  // tour : c'est lui qui rend le coin vivant — deux factionnaires immobiles
+  // font un décor, un qui marche fait une garnison.
+  //
+  // ⚠ SON PAS NE S'ANIME PAS ENCORE. La planche des gardes est un tour sur
+  // soi-même de 4 vues, pas un cycle de marche : il se tourne dans le bon sens
+  // et le rebond de `mettreAJourPnj` lui donne le mouvement, mais ses jambes
+  // ne bougent pas. Le jour où Brioche fournit le GIF de marche, il n'y a
+  // RIEN à changer ici : ça se branche dans `anims` du modèle GARDE
+  // (jeu/data/pnj.js), comme pour le moine.
+  const gardeForgePorte = creerPnj({
+    modele: GARDE, zone: "forges",
+    planche: planches.get(GARDE.planche),
+    x: 37 * TUILE - 36, y: 17 * TUILE - 72,
+    xMin: 37 * TUILE - 36, xMax: 37 * TUILE - 36,
+  });
+  const gardeForgeTour = creerPnj({
+    modele: GARDE, zone: "forges",
+    planche: planches.get(GARDE.planche),
+    x: 30 * TUILE - 36, y: 17 * TUILE - 72,
+    xMin: 30 * TUILE - 36, xMax: 30 * TUILE - 36,
+  });
+  const gardeForgeRonde = creerPnj({
+    modele: GARDE, zone: "forges",
+    planche: planches.get(GARDE.planche),
+    x: 26 * TUILE - 36, y: 14 * TUILE - 72,
+    xMin: 26 * TUILE - 36, xMax: 26 * TUILE - 36,
+    errance: {
+      // L'esplanade entre la guilde et la tour : large, dégagée, et elle laisse
+      // de la marge autour des deux gardes plantés (colonnes 30 et 37) — un
+      // flâneur qui démarre dans le corps d'un autre PNJ reste coincé, c'est le
+      // piège payé avec le moine en décembre.
+      xMin: 20 * TUILE - 36, xMax: 27 * TUILE - 36,
+      yMin: 13 * TUILE - 72, yMax: 15 * TUILE - 72,
+      // Sa HALTE : il revient se planter face à la porte et la surveille.
+      halte: { x: 27 * TUILE - 36, y: 15 * TUILE - 72, chance: 0.25, pause: [3, 8] },
+    },
+  });
+
   // LE CLOCHARD, assis dans le coin NORD-OUEST, le dos au mur du haut, face à la
   // place. ⚠ Deux exceptions à la règle des PNJ, toutes deux voulues : il ne
   // pivote JAMAIS vers le héros (`regardFixe` sur son modèle — un bonhomme assis
@@ -404,7 +448,8 @@ export async function demarrerJeu(donneesInitiales = null) {
   // partout. Ce qui reste nominatif, et doit le rester, c'est ce qui dépend du
   // PNJ : l'invite « parler » et l'aiguillage d'Action.
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
-                     banquier, maitreArene, gardeHaut, gardeBas, clochardPnj];
+                     banquier, maitreArene, gardeHaut, gardeBas, clochardPnj,
+                     gardeForgePorte, gardeForgeTour, gardeForgeRonde];
   // LA VILLE EST DÉCOUPÉE EN QUARTIERS, reliés par des portes. Chaque PNJ dit
   // dans lequel il vit (`zone`, cf. entities/pnj.js) : il n'est mis à jour,
   // dessiné et abordable que là. Tout le reste du code parle de `pnjsIci()`,
@@ -1751,6 +1796,9 @@ export async function demarrerJeu(donneesInitiales = null) {
     else if (maitreArene.proche) { e.preventDefault(); parlerAuMaitreArene(); }
     else if (gardeHaut.proche) { e.preventDefault(); parlerAuGarde(gardeHaut); }
     else if (gardeBas.proche) { e.preventDefault(); parlerAuGarde(gardeBas); }
+    else if (gardeForgePorte.proche) { e.preventDefault(); parlerAuGarde(gardeForgePorte); }
+    else if (gardeForgeTour.proche) { e.preventDefault(); parlerAuGarde(gardeForgeTour); }
+    else if (gardeForgeRonde.proche) { e.preventDefault(); parlerAuGarde(gardeForgeRonde); }
     else if (clochardPnj.proche) { e.preventDefault(); parlerAuClochard(); }
     else if (fontaine.proche) { e.preventDefault(); parlerALaFontaine(); }
     else if (coffreObjet.proche) { e.preventDefault(); ouvrirCoffreVille(); }
@@ -2721,7 +2769,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       // Les PNJ du quartier où l'on est — dans N'IMPORTE quel quartier. Seul le
       // moine erre : les autres sont plantés, d'où le terrain en plus pour lui.
       for (const p of pnjsIci()) {
-        mettreAJourPnj(p, dt, heros, p === fanatique ? terrainLibrePourMoine : null);
+        mettreAJourPnj(p, dt, heros, p.errance ? terrainLibrePour(p) : null);
       }
       if (zoneActuelle === "city") {
         fontaine.t += dt;

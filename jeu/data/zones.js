@@ -76,7 +76,7 @@ export const CITY = {
   portails: [
     { colonne: 42, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
     // À l'OUEST, au bout de la grande avenue : la porte du quartier des Forges.
-    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 38, ligne: 14 } },
+    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 38, ligne: 16 } },
   ],
   batiments: [],
 };
@@ -94,53 +94,57 @@ export const FORGES = {
   nom: "The Forge Quarter",
   musique: "ambiance-city",
   ville: true,
-  depart: { colonne: 38, ligne: 14 },
+  depart: { colonne: 38, ligne: 16 },
   // Aucun `monstres` : on est en ville.
   // ⚠ RÈGLE APPRISE EN TRAÇANT CE PLAN : toute case couverte par un dessin et
   // située AU-DESSUS de sa ligne de base doit être SOLIDE. Sinon le héros y
   // marche, son tri de profondeur le met derrière l'image… et il DISPARAÎT.
   // L'empreinte est donc la boîte entière du dessin, moins les intérieurs
-  // réellement jouables — ici la cour de la forge (rangées 23-24, colonnes
-  // 16-19) et l'ouverture de son muret (rangées 25-26, colonnes 17-18).
+  // réellement jouables — ici la cour de la forge (rangées 24-25, colonnes
+  // 16-19) et l'ouverture de son muret (rangées 26-27, colonnes 17-18).
   plan: [
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H.......................=..............H",
-    "H.BBBBBBBBBBBBBBBBB.....=..............H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
-    "H.......................=..............H",
+    "H......................=...............H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB....=.....BBBBBBBBB.H",
+    "H......................=.....BBBBBBBBB.H",
+    "H......................=.....BBBBBBBBB.H",
+    "H......................=.....BBBBBBBBB.H",
     "H======================================P",
-    "H.......................=..............H",
-    "H.......................=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBBBBBBBBB.=..............H",
-    "H......BBBBBBBBB....BBB.=..............H",
-    "H......BBBBBBBBB....BBB.=..............H",
-    "H......BBBBBBBBBB..BBBB.=..............H",
-    "H......BBBBBBBBBB..BBBB.=..............H",
+    "H......................=...............H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBBBBBBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBB....BBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBB....BBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBB..BBBB=.BBBBBBBBBB....H",
+    "H......BBBBBBBBBB..BBBB=.BBBBBBBBBB....H",
     "H======================================H",
-    "H.......................=..............H",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   ],
   batiments: [
-    { id: "guilde",     colonne: 2,  ligne: 12 },
-    { id: "entrepot",   colonne: 28, ligne: 12 },
-    { id: "forge-cour", colonne: 7,  ligne: 26 },
+    { id: "guilde",      colonne: 2,  ligne: 12 },
+    // Le poste de garde est collé À LA PORTE : sa propre porte donne sur
+    // l'avenue, à deux pas du passage vers la Grand-Rue. C'est sa FACE qu'on
+    // voit (il regarde le sud) ; ailleurs on posera `-dos` ou un profil.
+    { id: "poste-garde", colonne: 29, ligne: 15 },
+    { id: "forge-cour",  colonne: 7,  ligne: 27 },
+    { id: "entrepot",    colonne: 25, ligne: 27 },
   ],
   portails: [
-    { colonne: 39, ligne: 14, vers: "city", entree: { colonne: 1, ligne: 13 } },
+    { colonne: 39, ligne: 16, vers: "city", entree: { colonne: 1, ligne: 13 } },
   ],
 };
 
