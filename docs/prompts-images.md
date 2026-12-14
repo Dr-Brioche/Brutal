@@ -329,6 +329,86 @@ gros bâtiments, c'est ce qui me cale le plus vite et le plus sûrement.
 
 ---
 
+**A ter. LA PORTE DE QUARTIER** — *4 portes* — le passage d'un quartier à l'autre
+
+Celle-là n'est pas monumentale : c'est une **petite porte de rue**, et il en
+faudra plusieurs. La ville est découpée en quartiers ; on s'approche d'une de
+ces portes, l'écran fond au noir, on arrive dans le quartier d'à côté. Le jeu
+sait déjà faire ça (c'est le mécanisme qui mène aux souterrains) — il ne manque
+que le dessin.
+
+Trois choses comptent, et c'est tout :
+
+1. **On doit voir qu'on PASSE À TRAVERS.** Un porche, pas une façade : sous
+   l'arche, le tunnel est sombre, et tout au fond on devine un bout de rue
+   éclairée. C'est ce qui fait qu'on a envie d'y aller.
+2. **Elle doit s'encastrer dans un mur.** Un bout de muraille de chaque côté,
+   coupé net au bord de l'image, pour que je puisse la poser au milieu d'une
+   rangée de murs sans raccord visible.
+3. **Petite.** L'ouverture fait deux nains de large ; l'ensemble en fait
+   quatre. Si elle sort grande comme la porte de l'arène, elle ne rentrera dans
+   aucune rue.
+
+```
+Pixel-art city gate, for a top-down RPG,
+to be cut out and set into a wall on a game map.
+
+SUBJECT: a small stone gateway through the wall between two districts of a
+dwarven city. A single round arch cut through a thick wall, wide enough for
+two people. The passage under the arch is a short dark TUNNEL, and at the far
+end of it a sliver of lit street is visible — you can see straight through to
+the other side. An iron lantern hangs on a bracket on each side of the arch,
+and a small carved stone panel with crossed hammers sits above the keystone.
+
+IT IS A PIECE OF WALL, NOT A BUILDING:
+- No roof, no building behind it, nothing sticking up except the low
+  battlement along the top of the wall.
+- A straight run of plain city wall continues on BOTH sides of the arch and is
+  cut off square by the left and right edges of the image, so the piece can be
+  butted against more wall.
+- The top edge is flat and straight.
+
+LAYOUT:
+- The arch is centred, its opening about TWO doorways wide and two and a half
+  tall, a doorway being as wide as the hero is tall.
+- The whole piece is about FOUR doorways wide and four tall. It is SMALL —
+  this is a side street, not a monument.
+- At the bottom, in front of the arch, a strip of flat ground a couple of
+  pixels deep, so the base line is clear. Nothing cut off by the bottom edge.
+
+CAMERA — do not change this, every building in the game must match it:
+- Straight-on elevation, the wall square to the viewer, camera very slightly
+  above. ORTHOGRAPHIC: no vanishing point, no perspective convergence, no
+  isometric tilt. Vertical edges stay vertical and parallel.
+- The ONLY converging lines in the picture are the walls inside the tunnel.
+
+STYLE — match the dwarven buildings already made:
+- Chunky pixel art, hard square pixels, crisp outlines. No blur, no airbrush,
+  no soft gradients. 16-bit era look.
+- Grey dressed stone, gold-coloured corner blocks, knotwork carvings, warm
+  lantern light. Light comes from the UPPER LEFT, shadows to the lower right.
+
+FRAMING:
+- Fully TRANSPARENT background above and below the wall. No sky, no street
+  outside, no cast shadow on the ground, no scenery, no border, no text.
+
+OUTPUT: square image, 1024 x 1024.
+```
+
+**Il en faut plusieurs, et il faut les reconnaître.** Le jeu annonce déjà le nom
+du quartier en arrivant, donc pas besoin de l'écrire sur la porte — mais c'est
+plus agréable si chacune a sa couleur. Refais le même prompt en changeant la
+dernière ligne de `STYLE` :
+
+| quartier | à mettre à la place de « crossed hammers » et du gris | 
+|---|---|
+| la Grand-Rue | *a merchant's scales* — pierre claire, bannières rouges |
+| le quartier des Forges | *a hammer and anvil* — pierre noircie de suie, cuivre |
+| la Haute Ville | *a crown* — pierre blanche, or, bannières bleues |
+| les Bas-Fonds | *a cracked tankard* — pierre sale, bois, fer rouillé |
+
+---
+
 **B. LA BANQUE** — *6 portes* — pour le banquier
 `SUBJECT: a dwarven bank, an iron-bound vault door behind the entrance, gold scales and a ledger desk`
 `SHAPE: a narrow, severe block with no decoration on the ground floor, four heavy stone columns across the front carrying a plain triangular pediment, and a single row of small barred windows very high up`
