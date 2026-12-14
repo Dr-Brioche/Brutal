@@ -35,6 +35,7 @@
 // un auvent ou derrière un pilier sans retoucher l'image.
 
 import { batimentDef } from "../data/batiments.js";
+import { tempsLueurs } from "../core/lueur.js";
 
 const TUILE = 32;
 
@@ -62,6 +63,137 @@ function cheminDevant(fichier) {
   return fichier.replace(/\.png$/, "-devant.png");
 }
 
+// ---- LES FEUX ---------------------------------------------------------------
+// Les flammes, les lanternes, les fenêtres éclairées et la lave sont PEINTES
+// DANS L'IMAGE : elles ne bougent pas d'un pixel. Ce qui les fait vivre, c'est
+// la LUMIÈRE qu'on ajoute par-dessus, et qui, elle, respire.
+//
+// ── D'OÙ VIENT CETTE LUMIÈRE ────────────────────────────────────────────────
+// Pas d'une liste de coordonnées écrite à la main : on les RELÈVE DANS LE
+// DESSIN, une fois, au chargement. Un cœur de flamme est le seul endroit d'une
+// illustration à la fois très CLAIR et franchement CHAUD — l'or des ornements
+// est chaud mais jamais aussi clair, la pierre claire est claire mais pas
+// chaude. On garde donc ces pixels-là, on les repeint en couleur de lumière,
+// on les floute, et on obtient un calque de halo qui épouse exactement les
+// feux du dessin. Un bâtiment neuf s'allume tout seul, sans rien à déclarer.
+//
+// ── POURQUOI ÇA A L'AIR VIVANT ──────────────────────────────────────────────
+// Le calque est dessiné DEUX FOIS, en lumière ajoutée :
+//   · un halo LARGE et lent, qui respire (la lueur qu'on voit sur les murs) ;
+//   · un cœur SERRÉ et nerveux, qui bat vite et irrégulièrement (la flamme).
+// L'irrégularité vient de trois oscillations de périodes qui ne tombent jamais
+// juste ensemble : avec une seule, on voit tout de suite la machine.
+const CHALEUR = { clarte: 0.78, ecart: 40 };  // ce qui compte comme « feu »
+const COULEUR_FEU = [255, 186, 96];           // la lumière, pas la flamme
+const FLOU = 7;                                // douceur du halo (plus = plus large)
+const MARGE = 28;                              // débord du halo autour du dessin
+
+const feux = new Map();   // chemin → { canvas, marge } | null
+
+function calqueFeu(chemin, img) {
+  if (feux.has(chemin)) return feux.get(chemin);
+  let resultat = null;
+  try {
+    const L = img.naturalWidth, H = img.naturalHeight;
+    const brut = document.createElement("canvas");
+    brut.width = L; brut.height = H;
+    const g = brut.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const image = g.getImageData(0, 0, L, H);
+    const p = image.data;
+    let trouve = 0;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i], v = p[i + 1], b = p[i + 2], a = p[i + 3];
+      const m = Math.max(r, v, b) / 255;
+      if (a > 200 && m > CHALEUR.clarte && r >= v && v >= b && r - b > CHALEUR.ecart) {
+        // Force proportionnelle à l'excès de clarté : le cœur blanc d'une
+        // flamme pèse plus que le bord orangé.
+        const f = Math.min(1, (m - CHALEUR.clarte) / (1 - CHALEUR.clarte));
+        p[i] = COULEUR_FEU[0]; p[i + 1] = COULEUR_FEU[1]; p[i + 2] = COULEUR_FEU[2];
+        p[i + 3] = Math.round(255 * f);
+        trouve++;
+      } else {
+        p[i + 3] = 0;
+      }
+    }
+    if (trouve) {
+      g.putImageData(image, 0, 0);
+      resultat = flouter(brut, FLOU, MARGE);
+    }
+  } catch (e) {
+    // Un canvas « sali » par une image d'une autre origine refuse getImageData.
+    // Ça n'arrive pas en local ni sur Pages, mais mieux vaut un bâtiment sans
+    // halo qu'un bâtiment qui ne se dessine plus.
+    console.error("⛔ lumière des feux impossible à relever :", chemin, e);
+  }
+  feux.set(chemin, resultat);
+  return resultat;
+}
+
+// Flou bon marché : on réduit fort, puis on ré-agrandit en lissant. Deux passes
+// valent mieux qu'une — une seule laisse des arêtes carrées sur les gros halos.
+function flouter(src, facteur, marge) {
+  const L = src.width + marge * 2, H = src.height + marge * 2;
+  let courant = src, decalage = marge;
+  for (let passe = 0; passe < 2; passe++) {
+    const petit = document.createElement("canvas");
+    petit.width = Math.max(1, Math.round(L / facteur));
+    petit.height = Math.max(1, Math.round(H / facteur));
+    const pg = petit.getContext("2d");
+    pg.imageSmoothingEnabled = true;
+    pg.drawImage(courant, decalage / facteur, decalage / facteur,
+                 courant.width / facteur, courant.height / facteur);
+    const grand = document.createElement("canvas");
+    grand.width = L; grand.height = H;
+    const gg = grand.getContext("2d");
+    gg.imageSmoothingEnabled = true;
+    gg.drawImage(petit, 0, 0, L, H);
+    courant = grand; decalage = 0;
+  }
+  return { canvas: courant, marge };
+}
+
+// Trois oscillations de périodes incommensurables : jamais deux battements
+// identiques, donc l'œil n'y voit pas de boucle.
+function flamme(decalage) {
+  const t = tempsLueurs() + decalage;
+  return 0.5
+    + 0.26 * Math.sin(t * 6.1)
+    + 0.14 * Math.sin(t * 11.3)
+    + 0.10 * Math.sin(t * 2.7);
+}
+function souffle(decalage) {
+  const t = tempsLueurs() + decalage;
+  return 0.5 + 0.35 * Math.sin(t * 1.7) + 0.15 * Math.sin(t * 0.9 + decalage);
+}
+
+// Pose la lumière d'un bâtiment, en LUMIÈRE AJOUTÉE (elle s'ajoute au décor au
+// lieu de le recouvrir — sinon ce serait de la peinture orange, pas une lueur).
+// `force` monte la nuit : c'est le même feu, c'est la nuit qui change.
+function dessinerFeux(ctx, chemin, img, x, y, decalage, force) {
+  const calque = calqueFeu(chemin, img);
+  if (!calque) return;
+  const { canvas, marge } = calque;
+  const ax = Math.round(x) - marge, ay = Math.round(y) - marge;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  // 1. le halo large et lent : la lueur posée sur les murs alentour
+  ctx.globalAlpha = force * (0.19 + 0.07 * souffle(decalage));
+  ctx.drawImage(canvas, ax, ay);
+  // 2. le cœur serré et nerveux : la flamme elle-même. Dessiné plus petit et
+  //    recentré, pour que le battement se voie SUR la flamme et pas sur tout
+  //    le mur.
+  //    ⚠ AMPLITUDE FAIBLE, ET C'EST VOULU. Au premier essai elle valait le
+  //    double : à l'écran, ce n'était plus une flamme qui danse mais TOUT LE
+  //    BÂTIMENT qui clignote, fenêtres comprises. Une flamme, de loin, ça
+  //    frémit — ça ne fait pas de l'orage.
+  const k = 0.55;
+  const dx = canvas.width * (1 - k) / 2, dy = canvas.height * (1 - k) / 2;
+  ctx.globalAlpha = force * (0.10 + 0.17 * flamme(decalage));
+  ctx.drawImage(canvas, ax + dx, ay + dy, canvas.width * k, canvas.height * k);
+  ctx.restore();
+}
+
 // Met en file toutes les images dont une zone a besoin. À appeler au chargement
 // de la zone ; renvoie une promesse (utile aux pages de test, qui attendent
 // avant de capturer — le jeu, lui, dessine sans attendre).
@@ -84,8 +216,9 @@ export function prechargerBatiments(zone) {
 // GAUCHE du dessin : son bord gauche épouse le bord gauche de la colonne, et sa
 // ligne de base le BAS de la rangée. Un bâtiment se place donc en montrant du
 // doigt sa dernière rangée d'empreinte — celle contre laquelle on vient buter.
-export function acteursBatiments(ctx, zone) {
+export function acteursBatiments(ctx, zone, nuit = false) {
   const acteurs = [];
+  const force = nuit ? 1 : 0.62;   // le même feu ; c'est la nuit qui change
   for (const pose of zone?.batiments ?? []) {
     const def = batimentDef(pose.id);
     if (!def) continue;
@@ -94,17 +227,31 @@ export function acteursBatiments(ctx, zone) {
     const x = pose.colonne * TUILE;
     const bas = (pose.ligne + 1) * TUILE;
     const haut = bas - fond.img.naturalHeight;
+    // Chaque bâtiment bat à son propre rythme : deux braseros voisins qui
+    // clignotent ensemble, ça fait une guirlande, pas du feu.
+    const dephasage = (pose.colonne * 0.37 + pose.ligne * 0.91) % 10;
 
     if (!def.devant) {
-      acteurs.push({ pieds: bas, dessiner: () => ctx.drawImage(fond.img, x, haut) });
+      acteurs.push({ pieds: bas, dessiner: () => {
+        ctx.drawImage(fond.img, x, haut);
+        dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
+      } });
       continue;
     }
     // Deux couches : le fond part tout au fond (ligne de base = son haut), la
     // couche de devant garde la vraie ligne de base du bâtiment.
-    acteurs.push({ pieds: haut, dessiner: () => ctx.drawImage(fond.img, x, haut) });
-    const devant = imageDe(cheminDevant(def.fichier));
+    acteurs.push({ pieds: haut, dessiner: () => {
+      ctx.drawImage(fond.img, x, haut);
+      dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
+    } });
+    const chemin = cheminDevant(def.fichier);
+    const devant = imageDe(chemin);
     if (devant.pret) {
-      acteurs.push({ pieds: bas, dessiner: () => ctx.drawImage(devant.img, x, haut) });
+      acteurs.push({ pieds: bas, dessiner: () => {
+        ctx.drawImage(devant.img, x, haut);
+        // Les braseros du muret sont sur CETTE couche : leur lumière aussi.
+        dessinerFeux(ctx, chemin, devant.img, x, haut, dephasage + 1.3, force);
+      } });
     }
   }
   return acteurs;
