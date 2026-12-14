@@ -2,10 +2,18 @@
 """Met un dessin de BÂTIMENT à la taille du jeu.
 
     python3.13 outils/importer_batiment.py <source> <nom> <largeur>x<hauteur>
+                                           [--sol=<y>]
 
     <largeur>x<hauteur> : la taille voulue EN CASES de 32 px.
                           Ex. 9x9, ou 7x11 pour tasser un peu un bâtiment
                           dessiné trop élancé.
+
+    --sol=<y>           : jette tout ce qui est SOUS la ligne y de la source.
+                          À sortir quand le générateur a dessiné un bout de
+                          rue sous le bâtiment : laissée là, cette bande de
+                          pavés ferait une tache rectangulaire au milieu des
+                          vraies tuiles du jeu. On coupe à l'endroit où les
+                          murs touchent le sol — c'est la ligne de base.
 
 Exemple :
     python3.13 outils/importer_batiment.py images/batiments/sources/forge.webp forge 7x7.5
@@ -70,6 +78,15 @@ def main():
         raise SystemExit(f"⛔ taille illisible : {taille!r} (attendu : 9x9)")
 
     im = Image.open(source).convert("RGBA")
+
+    # Le sol dessiné avec le bâtiment : on le jette AVANT de détourer, sinon
+    # il tire la boîte vers le bas et fausse la ligne de base.
+    coupe = next((a for a in sys.argv[1:] if a.startswith("--sol=")), None)
+    if coupe:
+        y = int(coupe.split("=", 1)[1])
+        im = im.crop((0, 0, im.width, y))
+        print(f"  sol dessiné coupé à y = {y}")
+
     d = detourer(im)
     L, H = round(lc * CASE), round(hc * CASE)
     sortie = d.resize((L, H), Image.LANCZOS)
