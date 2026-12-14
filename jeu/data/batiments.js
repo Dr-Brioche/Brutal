@@ -40,6 +40,20 @@ export const BATIMENTS = {
   // --- Culte ---------------------------------------------------------------
   "temple":           { fichier: "images/batiments/temple.png" },
 
+  // --- Garde ---------------------------------------------------------------
+  // LA MÊME TOUR, DESSINÉE SOUS QUATRE ANGLES. On choisit celui qui correspond
+  // à l'endroit : contre le bord nord de la carte on voit sa FACE, contre le
+  // bord sud son DOS, et sur un côté son profil. `-gauche` / `-droite` disent
+  // de quel côté se trouve l'appentis (l'auvent, le râtelier, le brasero).
+  // Ce ne sont pas des variantes à tirer au hasard : c'est une rotation.
+  // Les quatre sont calés à la MÊME HAUTEUR en jeu (13,34 cases), pas à la même
+  // largeur — une tour, l'œil la mesure en hauteur d'abord, et les quatre
+  // dessins n'ont pas tout à fait la même largeur de tour.
+  "poste-garde":         { fichier: "images/batiments/poste-garde.png" },
+  "poste-garde-dos":     { fichier: "images/batiments/poste-garde-dos.png" },
+  "poste-garde-gauche":  { fichier: "images/batiments/poste-garde-gauche.png" },
+  "poste-garde-droite":  { fichier: "images/batiments/poste-garde-droite.png" },
+
   // --- Métiers -------------------------------------------------------------
   "forge":            { fichier: "images/batiments/forge.png" },
   "forge-cour":       { fichier: "images/batiments/forge-cour.png", devant: true },
