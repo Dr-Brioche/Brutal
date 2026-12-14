@@ -699,6 +699,7 @@ Relevé des deux premiers, pour mémoire :
 | banque à colonnes et fronton | *double porte* | — | 506 × 246 px = 15,8 × 7,7 cases (calé sur son tonneau) |
 | hôtel des ventes à estrade | *double porte* | — | 400 × 438 px = 12,5 × 13,7 cases (calé sur son tonneau) |
 | temple creusé dans la roche | 240 px (double) | — | 629 × 438 px = 19,65 × 13,7 cases |
+| taverne à terrasse | 140 px | — | 560 × 367 px = 17,5 × 11,47 cases |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
