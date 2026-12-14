@@ -262,7 +262,8 @@ halle », c'est tout l'immeuble qui rapetissera pour compenser.
 autres sont à un sixième — et son toit mange 45 % du dessin. Mise à l'échelle
 par sa porte, elle devient une tour de 16 cases qui écrase toute la rue. D'où
 le bloc `PROPORTIONS` du prompt : le toit prend au plus un tiers de la hauteur,
-et un étage vaut deux portes.
+et un étage vaut deux portes. Le drapier, généré avec ce bloc, est tombé pile
+(5,7 portes de large pour 5,6 de haut) — la consigne marche.
 
 Corollaire rassurant : **le nombre de portes de large n'a pas besoin d'être
 respecté au pixel près.** L'échoppe « 2 portes » est sortie à 3,3 — aucune
@@ -279,10 +280,11 @@ Relevé des deux premiers, pour mémoire :
 | comptoir à tour d'angle | 156 px | 7,6 portes | 397 × 392 px = 12 × 12 cases |
 | échoppe à auvent (2ᵉ version) | 118 px | 5,6 portes | 291 × 529 px = 9 × **16,5** cases ⚠ |
 | marché couvert | *pas de porte* | — | 512 × 205 px = 16 × 6,5 cases |
+| drapier à auvent et estrade | 214 px | 5,7 portes | 294 × 291 px = 9 × 9 cases ✔ |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
-Mis bout à bout, les quatre premiers font **36 cases de large**. L'intérieur de
+Mis bout à bout, les **six** premiers font **62 cases de large**. L'intérieur de
 la ville en fait 42. Autrement dit : quatre bâtiments et la ville est pleine.
 
 Ce n'est pas un défaut des dessins — ils sont à la bonne échelle par rapport au
