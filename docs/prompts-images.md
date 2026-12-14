@@ -109,6 +109,11 @@ forge » au prompt. Le style dérive beaucoup moins.
 
 ### Huit maisons de COMMERCE, huit silhouettes
 
+*(Les huit sont faites — 14/12. Elles sont dans `images/batiments/`. Ce qui
+manque maintenant à la ville n'est plus du commerce : une taverne, deux ou
+trois maisons d'habitation à répéter, un poste de garde, un temple, et la
+forge à cour.)*
+
 Le quartier marchand en a besoin de plusieurs, et c'est là que la variété se
 voit le plus. Chaque ligne donne le `SUBJECT` puis le `SHAPE` à coller.
 
@@ -362,10 +367,11 @@ Relevé des deux premiers, pour mémoire :
 | drapier à auvent et estrade | 214 px | 5,7 portes | 294 × 291 px = 9 × 9 cases ✔ |
 | entrepôt à poulie | 305 px ⚠ | 4,0 portes | **10 × 9,6 cases** (calé sur les tonneaux, pas sur la porte) |
 | magasin général à toit en croupe | 266 px | 6,1 portes | 317 × 160 px = 9,9 × 5 cases ✔ |
+| guilde à double corps | 149 px | 10,1 portes | 525 × 349 px = 16,4 × 10,9 cases |
 
 ## 5 ter. ⚠ Ces bâtiments sont GRANDS
 
-Mis bout à bout, les **huit** premiers font **83 cases de large**. L'intérieur de
+Mis bout à bout, les **neuf** premiers font **100 cases de large**. L'intérieur de
 la ville en fait 42. Autrement dit : quatre bâtiments et la ville est pleine.
 
 Ce n'est pas un défaut des dessins — ils sont à la bonne échelle par rapport au
