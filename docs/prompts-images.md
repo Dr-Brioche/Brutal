@@ -47,6 +47,10 @@ CAMERA — do not change this, every building in the game must match it:
   stay perfectly vertical and parallel, horizontal ones perfectly horizontal.
 - No ground plane, no floor seen from above, no isometric tilt.
 
+SHAPE — give this building its own silhouette:
+<a wide two-storey hall whose upper floor juts out over the street, carried by
+carved stone corbels; a low arcade of three arches runs along the ground floor>
+
 SCALE — one single rule, and everything else follows:
 - THE DOORWAY IS AS WIDE AS THE HERO IS TALL, and clearly taller than him.
   Imagine a stocky dwarf standing in the doorway: his head must stay well below
@@ -75,22 +79,64 @@ STYLE — match the dwarven forge already made:
 OUTPUT: square image, 1024 x 1024.
 ```
 
-**Ce qu'il faut changer d'une image à l'autre** : la ligne `SUBJECT`, et le
-nombre de portes de large (`about <5> doorways wide`) — 3 pour une échoppe,
-5 pour une forge, 8 pour une halle. **Tout le reste ne bouge jamais.**
+**Ce qu'il faut changer d'une image à l'autre** : la ligne `SUBJECT`, le bloc
+`SHAPE`, et le nombre de portes de large (`about <5> doorways wide`) — 3 pour
+une échoppe, 5 pour une forge, 8 pour une halle. **Tout le reste ne bouge
+jamais.**
+
+⚠ **Sans le bloc SHAPE, le générateur refait toujours la même boîte à pignon.**
+C'est la seule chose qui fait varier la silhouette. Et c'est la silhouette qui
+fait qu'une ville a l'air d'une ville : vue de loin, on ne distingue pas les
+détails d'une façade, on ne voit que des formes. Trois maisons de la même forme
+avec des enseignes différentes, ça reste trois fois la même maison.
 
 **Pour enchaîner plusieurs bâtiments** : reste dans la MÊME conversation
 ChatGPT et ajoute « same style, same camera angle and same palette as the
 forge » au prompt. Le style dérive beaucoup moins.
 
-**Quelques SUBJECT pour la ville** (il manque surtout ça) :
+### Huit maisons de COMMERCE, huit silhouettes
 
-- `a dwarven stone merchant shop with an awning and crates of goods outside`
-- `a dwarven stone tavern with a hanging sign and lit windows`
-- `a dwarven stone bank with a heavy vault door and columns`
-- `a dwarven stone guild hall with a balcony and banners`
-- `a small poor dwarven house of rough stone with a patched wooden roof`
-- `a dwarven stone warehouse with wide double doors and a loading platform`
+Le quartier marchand en a besoin de plusieurs, et c'est là que la variété se
+voit le plus. Chaque ligne donne le `SUBJECT` puis le `SHAPE` à coller.
+
+**1. La halle à encorbellement** — *5 portes*
+`SUBJECT: a dwarven stone trading house, its arcade filled with barrels, bolts of cloth and scales`
+`SHAPE: a wide two-storey hall whose upper floor juts out over the street, carried by carved stone corbels; a low arcade of three arches runs along the ground floor`
+
+**2. L'échoppe étroite à pignon en escalier** — *2 portes*
+`SUBJECT: a narrow dwarven spice and ore trader, sacks and small crates by the door`
+`SHAPE: a tall narrow house, much higher than it is wide, crowned by a corbelled step-gable that climbs in five stone steps to a finial`
+
+**3. Le comptoir à tour d'angle** — *6 portes*
+`SUBJECT: a dwarven merchant counting house with barred windows and a strongbox visible inside`
+`SHAPE: a low wide block with a round stone tower rising at its right corner, one storey taller than the rest, capped by a conical tiled roof`
+
+**4. Le marché couvert** — *8 portes*
+`SUBJECT: a dwarven covered market, open stalls under the roof, hanging lanterns and goods`
+`SHAPE: a very wide, low open hall: no front wall, just a row of six squat stone pillars carrying a long flat roof with a shallow parapet`
+
+**5. La maison à auvent et estrade** — *4 portes*
+`SUBJECT: a dwarven cloth and leather merchant, rolls of fabric stacked outside`
+`SHAPE: a square house fronted by a broad wooden awning on two posts, and a raised stone platform with three steps running the full width of the facade`
+
+**6. L'entrepôt à poulie** — *6 portes*
+`SUBJECT: a dwarven goods warehouse, crates and iron-bound chests stacked by the doors`
+`SHAPE: a tall rectangular block with no gable at all: a flat crenellated roofline, a loading hatch high up in the wall, and a wooden hoist beam with a pulley jutting out over the street`
+
+**7. La maison basse à toit en croupe** — *4 portes*
+`SUBJECT: a modest dwarven general store, a hanging sign shaped like a coin`
+`SHAPE: a squat one-storey house, wider than tall, with a hipped roof sloping down on all four sides instead of a gable; a single squat chimney on the left`
+
+**8. La guilde à double corps** — *7 portes*
+`SUBJECT: a dwarven merchants guild hall, banners of the trade hanging between the windows`
+`SHAPE: two unequal bodies joined side by side — a tall three-storey wing on the left with a steep roof, and a lower two-storey wing on the right with a balcony; the join between them is clearly visible`
+
+**Les leviers qui changent vraiment une silhouette**, si tu veux en inventer
+d'autres : la **forme du toit** (pignon droit, croupe, pignon en escalier, toit
+plat à créneaux, coupole, toit en appentis), le **nombre d'étages**, un
+**étage en surplomb**, une **tour accolée**, une **arcade** au rez-de-chaussée,
+un **escalier extérieur**, une **aile plus basse** collée sur un côté. Une
+asymétrie vaut dix détails de façade.
 
 ---
 
