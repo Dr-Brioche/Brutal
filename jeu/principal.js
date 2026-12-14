@@ -296,13 +296,18 @@ export async function demarrerJeu(donneesInitiales = null) {
   // chevauchaient à l'écran. La colonne 24 le met aussi À L'ÉCART DE LA ZONE OÙ
   // FLÂNE LE MOINE (colonnes 30 à 42) : un PNJ fixe planté au milieu de son
   // rectangle de promenade le ferait buter dessus sans arrêt.
+  // Ferran a DÉMÉNAGÉ dans le QUARTIER DES FORGES (porte ouest de la Grand-Rue),
+  // au milieu de sa cour — entre l'enclume et le feu, là où un forgeron se
+  // tient. C'est la première fois qu'un PNJ vit ailleurs que dans le quartier
+  // d'arrivée : d'où le champ `zone`.
   const forgeron = creerPnj({
     modele: FORGERON,
+    zone: "forges",
+    x: 18 * TUILE - 36,
+    y: 24 * TUILE - 72,
+    xMin: 18 * TUILE - 36,
+    xMax: 18 * TUILE - 36,
     planche: planches.get(FORGERON.planche),
-    x: 24 * TUILE - 36,
-    y: 19 * TUILE - 72,
-    xMin: 24 * TUILE - 36,
-    xMax: 24 * TUILE - 36,
   });
   // Baldrik le courtier (HÔTEL DES VENTES), STATIONNAIRE sur la rangée 11 — la
   // « place du marché », où s'alignent tous les PNJ de commerce. Lui parler
@@ -1365,7 +1370,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     inventaire,
     heros,
     maitrise,
-    estEnVille: () => zoneActuelle === "city",
+    estEnVille: () => enVille(),   // n'importe quel quartier de la cité
     surFermer: () => basculerDeck(),
   });
   let deckOuvert = false;
@@ -1439,6 +1444,16 @@ export async function demarrerJeu(donneesInitiales = null) {
     appliquerTalents(heros);
     return `rencontres ${on ? "coupées" : "rétablies"}`;
   };
+  // Se TÉLÉPORTER dans un quartier, sans le traverser à pied. Depuis que la
+  // ville est découpée, vérifier un bâtiment demandait de marcher d'un bout à
+  // l'autre et de franchir une porte — c'est exactement le genre de voyage que
+  // docs/tests.md interdit. `__allerZone("forges", 19, 22)`.
+  window.__allerZone = (id, colonne, ligne) => {
+    const zone = ZONES[id];
+    if (!zone) return `zone inconnue : ${id} (${Object.keys(ZONES).join(", ")})`;
+    allerVersZone(id, { colonne: colonne ?? zone.depart.colonne, ligne: ligne ?? zone.depart.ligne });
+    return `→ ${id}`;
+  };
   let talentsOuvert = false;
   function basculerTalents() {
     if (combatEnCours || dialogueActif() || enTransition) return;
@@ -1491,7 +1506,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       surFermer: () => {
         enPause = false;
         // Persiste tout de suite (le coffre est précieux → pas de perte au refresh).
-        if (zoneActuelle === "city") ecrireSlot(SLOT_AUTO, obtenirEtat());
+        if (enVille()) ecrireSlot(SLOT_AUTO, obtenirEtat());
       },
     });
   }
@@ -1507,7 +1522,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       surFermer: () => {
         enPause = false;
         // Persiste tout de suite (l'or confié est précieux → pas de perte au refresh).
-        if (zoneActuelle === "city") ecrireSlot(SLOT_AUTO, obtenirEtat());
+        if (enVille()) ecrireSlot(SLOT_AUTO, obtenirEtat());
       },
     });
   }
@@ -1722,7 +1737,11 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (cacheProche && !minage) { e.preventDefault(); ramasserCacheProche(); return; }
     // Miner une veine à portée (en mine, avec une pioche équipée).
     if (veineProche && !minage && aPioche()) { e.preventDefault(); commencerMinage(veineProche); return; }
-    if (zoneActuelle !== "city") return;
+    // ⚠ EN VILLE, pas « dans le quartier d'arrivée ». Depuis que la cité est
+    // découpée, un `zoneActuelle !== "city"` ici rendait MUET tout PNJ d'un
+    // autre quartier : l'invite « [Space] Talk » s'affichait, et Action ne
+    // faisait rien. Le mobilier, lui, reste nommément attaché à "city".
+    if (!enVille()) return;
     if (fanatique.proche) { e.preventDefault(); parlerAuFanatique(); }
     else if (marchand.proche) { e.preventDefault(); parlerAuMarchand(); }
     else if (forgeron.proche) { e.preventDefault(); parlerAuForgeron(); }
@@ -1841,7 +1860,8 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (enTransition) return;
     enTransition = true;
     enPause = true;
-    const zoneAvant = zoneActuelle; // pour détecter une entrée/sortie de la cité
+    const villeAvant = enVille();  // pour détecter une entrée/sortie de la CITÉ
+                                   // (et pas un simple passage entre deux quartiers)
     await fondu(1);                  // écran au noir
     const statique = typeof zoneOuId === "string";
     const zone = statique ? ZONES[zoneOuId] : zoneOuId;
@@ -1881,7 +1901,10 @@ export async function demarrerJeu(donneesInitiales = null) {
     // oublie de sauvegarder. On sauvegarde APRÈS la transition (état cohérent) et
     // seulement vers/depuis une zone STATIQUE (jamais en mine, non sérialisable ;
     // or une entrée/sortie de cité va toujours ville ↔ zone statique).
-    if ((zoneAvant === "city" || assetZone === "city") && zoneAvant !== assetZone) {
+    // ⚠ On compare l'APPARTENANCE À LA CITÉ, pas l'id de zone : depuis qu'elle
+    // est découpée en quartiers, aller de la Grand-Rue aux Forges ne doit PAS
+    // écraser la sauvegarde auto — on n'a rien quitté.
+    if (villeAvant !== enVille() && statique) {
       ecrireSlot(SLOT_AUTO, obtenirEtat());
     }
   }

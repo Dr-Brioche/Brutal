@@ -59,7 +59,7 @@ export const CITY = {
     "H.....=....HH..HHHH.....=...HH...HHHH.=....H",
     "H.....=....HH...........=........HH...=....H",
     "H.....=....HH...........=.............=....H",
-    "H..=======================================PH",
+    "P..=======================================PH",
     "H.....=.HHHHH...........=.............=....H",
     "H.....=.HHHHH...HHH.....=.HHH.........=....H",
     "H.....=.HHH....HHHHH....=.HHH.........=....H",
@@ -75,6 +75,72 @@ export const CITY = {
   ],
   portails: [
     { colonne: 42, ligne: 13, vers: "eastern-under-tunnels", entree: { colonne: 2, ligne: 13 } },
+    // À l'OUEST, au bout de la grande avenue : la porte du quartier des Forges.
+    { colonne: 0, ligne: 13, vers: "forges", entree: { colonne: 38, ligne: 14 } },
+  ],
+  batiments: [],
+};
+
+// ----- Le quartier des Forges (cité, sûr) ----------------------------------
+// Le premier quartier à part entière : on y accède par la porte ouest de la
+// Grand-Rue, et c'est là que travaille le forgeron.
+//
+// Les trois bâtiments sont des ILLUSTRATIONS (images/batiments/), pas des murs
+// en tuiles : leur dessin est posé par `batiments`, et ce qui BLOQUE est écrit
+// ici en `B`. Les deux ne coïncident pas exprès — la COUR DE LA FORGE est
+// jouable, on y entre par l'ouverture de son muret, et quand on longe le muret
+// il nous cache les jambes. C'est là que travaille le forgeron.
+export const FORGES = {
+  nom: "The Forge Quarter",
+  musique: "ambiance-city",
+  ville: true,
+  depart: { colonne: 38, ligne: 14 },
+  // Aucun `monstres` : on est en ville.
+  // ⚠ RÈGLE APPRISE EN TRAÇANT CE PLAN : toute case couverte par un dessin et
+  // située AU-DESSUS de sa ligne de base doit être SOLIDE. Sinon le héros y
+  // marche, son tri de profondeur le met derrière l'image… et il DISPARAÎT.
+  // L'empreinte est donc la boîte entière du dessin, moins les intérieurs
+  // réellement jouables — ici la cour de la forge (rangées 23-24, colonnes
+  // 16-19) et l'ouverture de son muret (rangées 25-26, colonnes 17-18).
+  plan: [
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H.......................=..............H",
+    "H.BBBBBBBBBBBBBBBBB.....=..............H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBBBBBB.....=...BBBBBBBBBB.H",
+    "H.......................=..............H",
+    "H======================================P",
+    "H.......................=..............H",
+    "H.......................=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBBBBBBBBB.=..............H",
+    "H......BBBBBBBBB....BBB.=..............H",
+    "H......BBBBBBBBB....BBB.=..............H",
+    "H......BBBBBBBBBB..BBBB.=..............H",
+    "H......BBBBBBBBBB..BBBB.=..............H",
+    "H======================================H",
+    "H.......................=..............H",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  ],
+  batiments: [
+    { id: "guilde",     colonne: 2,  ligne: 12 },
+    { id: "entrepot",   colonne: 28, ligne: 12 },
+    { id: "forge-cour", colonne: 7,  ligne: 26 },
+  ],
+  portails: [
+    { colonne: 39, ligne: 14, vers: "city", entree: { colonne: 1, ligne: 13 } },
   ],
 };
 
@@ -140,5 +206,6 @@ export const EASTERN_UNDER_TUNNELS = {
 // Toutes les zones, accessibles par leur id (utilisé par les portails)
 export const ZONES = {
   city: CITY,
+  forges: FORGES,
   "eastern-under-tunnels": EASTERN_UNDER_TUNNELS,
 };
