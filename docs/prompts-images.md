@@ -42,16 +42,18 @@ CAMERA — this is the most important rule:
 - We look at the building from the SOUTH: its front facade faces the viewer
   (towards the bottom of the image), and we also see part of the roof.
 
-SCALE — the building must be built around a 32-pixel grid:
-- The door is 48 pixels wide and 64 pixels tall. Everything else follows.
-- A human-sized character in this game is 60 pixels tall, slightly taller than
-  the door is wide. Windows, steps and railings must match that.
-- Total size of the building: about <128> pixels wide at its base.
+SCALE — one single rule, and everything else follows:
+- THE DOORWAY IS AS WIDE AS THE HERO IS TALL, and clearly taller than him.
+  Imagine a stocky dwarf standing in the doorway: his head must stay well
+  below the arch, and his shoulders must not touch the sides.
+- The building is about <5> doorways wide in total.
+- Windows, steps, railings and railings all follow that same yardstick.
 
 FRAMING:
 - ONE building only, centred, nothing else in the image.
-- Its base — where the walls meet the ground — must touch the BOTTOM EDGE of
-  the image exactly. Nothing is drawn below it.
+- The WHOLE building must fit inside the frame, with a small empty margin on
+  all four sides. Nothing may be cut off by the edges — the bottom of the
+  door and the line where the walls meet the ground must both be visible.
 - Fully TRANSPARENT background (PNG with alpha). No ground, no cobblestones,
   no grass, no dirt, no cast shadow on the ground, no scenery, no border,
   no frame, no text, no watermark.
@@ -131,8 +133,25 @@ C'est exactement le format que j'ai branché pour le sol des mines.
 3. **Le sol est dessiné avec.** Un bout de pavé ou une ombre portée collés sous
    le bâtiment feront une tache rectangulaire sur la rue. L'ombre, c'est le jeu
    qui la dessine.
+4. **Le bâtiment touche le bord de l'image.** Il me faut sa ligne de base —
+   l'endroit où les murs rencontrent le sol — pour savoir à quelle profondeur
+   le poser. Si le bas est coupé, le bâtiment aura l'air enfoncé dans la rue.
+   *(C'est MA faute sur la première version de ce mémo : je demandais « base
+   must touch the bottom edge », et le générateur a coupé la porte. Corrigé.)*
 
 ---
+
+## 4 bis. Ce qui n'est PAS un problème
+
+- **Une vue de face plutôt qu'une vue 3/4.** Le premier essai du 14/12 est une
+  élévation de face (on voit la façade et le pignon, pas le toit vu d'en haut).
+  Posé sur les pavés, ça marche très bien — c'est la convention de beaucoup de
+  jeux vus de dessus. **Ce qui compte, c'est que TOUS les bâtiments soient vus
+  pareil.** Choisis une fois, puis ne change plus.
+- **Le dessin n'est pas sur une vraie grille de pixels.** ChatGPT sort des
+  bords adoucis et 90 000 couleurs là où on en demandait 24. Comme l'image fait
+  dix fois la taille d'arrivée, la réduction écrase tout ça proprement : le
+  résultat est net. Inutile de se battre avec lui là-dessus.
 
 ## 5. Le test avant de me l'envoyer
 
