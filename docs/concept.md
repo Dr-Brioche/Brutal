@@ -145,9 +145,12 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
 - **LES BÂTIMENTS ILLUSTRÉS (14/12/2026)** : à côté des murs en tuiles, de
   grands **dessins entiers** posés sur la carte, triés par profondeur avec le
   héros et les PNJ — on passe donc derrière eux. Un bâtiment n'a qu'un chiffre
-  qui compte : sa **ligne de base**, le bas de son image. Certains ont **deux
-  couches** (la forge et sa cour, la porte de l'arène et son parvis) : le fond
-  derrière le héros, le muret par-dessus lui. Ce qui bloque le passage est écrit
+  qui compte : sa **ligne de base**, le bas de son image. Certains se découpent
+  en **plusieurs couches**, chacune avec sa propre profondeur : la forge et sa
+  cour, la porte de l'arène et son parvis (le fond derrière le héros, le muret
+  par-dessus lui) ; et l'hôtel des ventes, qui en demande **trois** — le
+  commissaire se tient derrière son pupitre, on vient lui parler devant, et le
+  garde-corps de l'estrade passe encore devant nous. Ce qui bloque le passage est écrit
   séparément dans le plan (caractère `B`), ce qui permet de laisser marcher le
   joueur dans une cour ou sous un auvent. Cf. `images/batiments/LISEZMOI.md` et
   `docs/prompts-images.md` (comment on fabrique et on cale ces dessins).
