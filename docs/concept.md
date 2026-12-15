@@ -142,11 +142,20 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
       Haute Ville et les Bas-Fonds au nord.
     - **Le quartier des Forges** (40 × 34) — guilde, poste de garde, cour de
       la forge (**Ferran**), entrepôt. L'entrepôt est la **SCIERIE à vendre**.
-    - **La Haute Ville** (48 × 36) — le quartier de l'argent et du culte :
+    - **La Haute Ville** (56 × 46) — le quartier de l'argent et du culte :
       temple (**le fanatique** sur le parvis), banque (**Grimbrück**), hôtel
       des ventes (**Baldrik** au pied des marches, **Magnar** derrière son
       pupitre), comptoir-tour, et la **porte royale** qui ferme le nord — un
       décor : la citadelle n'est pas ouverte.
+      **Elle s'organise autour d'un CARREFOUR** *(15/12)* : la **statue du
+      roi-forgeron** se dresse au milieu du croisement, dans l'axe exact de la
+      porte royale, et les rues en font le tour comme d'un rond-point — un
+      anneau et quatre bras. C'est le premier endroit de la cité qui s'ordonne
+      autour de quelque chose au lieu de s'aligner le long d'une avenue, et
+      c'est ce qui donne à ce quartier son air de capitale.
+      La statue **ne bloque que son socle** : le buste et les marteaux levés se
+      traversent, on passe derrière le monument en disparaissant à moitié. Une
+      statue qu'on ne peut que contourner reste un mur peint.
     - **Les Bas-Fonds** (44 × 34) — porte de l'arène (**le maître d'arène** sur
       son parvis), taverne et sa terrasse, deux taudis, et l'atelier qui est la
       **TANNERIE à vendre**. Une seule rue pavée : le reste est de la terre
