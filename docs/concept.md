@@ -135,9 +135,22 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   - **La Grand-Rue** est la plaque tournante : on y arrive des souterrains, et
     elle mène aux autres. *(Retracée le 14/12 — 52 × 32 cases, une grande
     avenue et trois rues transversales, ses vrais commerces et ses deux
-    portes.)* Prévus : le quartier des **Forges** *(fait)*, la **Haute Ville**
-    (banque, hôtel des ventes, porte royale), les **Bas-Fonds** (taverne,
-    taudis, porte de l'arène).
+    portes.)* Les **quatre quartiers existent** (15/12/2026) :
+    - **La Grand-Rue** (52 × 32) — maison, drapier, marché couvert, échoppe à
+      auvent, magasin général, poste de garde. **Renaud** y tient le magasin
+      général. Quatre portes : les souterrains à l'est, les Forges au sud, la
+      Haute Ville et les Bas-Fonds au nord.
+    - **Le quartier des Forges** (40 × 34) — guilde, poste de garde, cour de
+      la forge (**Ferran**), entrepôt. L'entrepôt est la **SCIERIE à vendre**.
+    - **La Haute Ville** (48 × 36) — le quartier de l'argent et du culte :
+      temple (**le fanatique** sur le parvis), banque (**Grimbrück**), hôtel
+      des ventes (**Baldrik** au pied des marches, **Magnar** derrière son
+      pupitre), comptoir-tour, et la **porte royale** qui ferme le nord — un
+      décor : la citadelle n'est pas ouverte.
+    - **Les Bas-Fonds** (44 × 34) — porte de l'arène (**le maître d'arène** sur
+      son parvis), taverne et sa terrasse, deux taudis, et l'atelier qui est la
+      **TANNERIE à vendre**. Une seule rue pavée : le reste est de la terre
+      battue, un quartier pauvre ne se paie pas des dalles.
   - **Chaque porte porte l'emblème du quartier où elle MÈNE**, pas celui d'où
     l'on est : la balance pour la cité, le marteau et l'enclume pour les
     Forges, la couronne pour la Haute Ville, la chope pour les Bas-Fonds. On

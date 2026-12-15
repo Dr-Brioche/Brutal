@@ -47,12 +47,12 @@ export const CITY = {
   // qui part de la porte (ligne 13), un axe nord-sud au centre, et un anneau
   // qui fait le tour du quartier central en passant devant les boutiques.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H.BBBBBBBBBB=...........=................=.........H",
-    "H.BBBBBBBBBB=...........=................=.........H",
-    "H.BBBBBBBBBB=...........=................=.........H",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHBBBBBBBBBH",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBBBBBBB.....=BBBBBBBBBH",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBpppBBB.....=BBBpppBBBH",
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
     "H...........=...........=................=.........H",
@@ -63,22 +63,23 @@ export const CITY = {
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.......BBB",
     "H================================================PBB",
     "H...........=...........=................=.......PBB",
-    "H...........=...........=..........BB.BB.=.......BBB",
-    "H...........=...........=..........BB.BB.=BBBBBBBBBH",
+    "H...........=...........=................=.......BBB",
     "H...........=...........=................=BBBBBBBBBH",
     "H...........=...........=................=BBBBBBBBBH",
+    "H...........=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
     "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=................=.........H",
-    "H...........=...........=................=.........H",
+    "H..BBBBBBB..=BBBBBBBBBB.=................=.........H",
+    "H...........=BBBBBBBBBB.=................=.........H",
     "H...........=BBBBBBBBBB.=................=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
     "H..BBBBBBB..=BBBBBBBBBB.=BBBPPBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBBBBBBB.......=BBBBBBBBBH",
+    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
     "HHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHHHH",
+  
   ],
   portails: [
     // LES DEUX PORTES SONT AU BORD DE LA CARTE. Un corps de garde planté au
@@ -103,6 +104,17 @@ export const CITY = {
     // devant la porte au lieu d'être dedans.
     { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
     { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    // LES DEUX PORTES DU BORD NORD, vues DE FACE : leur arche est visible, on
+    // monte dedans et on passe. Pas de seuil au sol (tuile `p`) — quand on voit
+    // l'ouverture, l'indice fait doublon. La Haute Ville au centre (les
+    // notables : banque, hôtel des ventes, temple), les Bas-Fonds à l'est
+    // (l'arène, la taverne, les taudis).
+    { colonne: 30, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
+    { colonne: 31, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
+    { colonne: 32, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
+    { colonne: 45, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
+    { colonne: 46, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
+    { colonne: 47, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
@@ -110,7 +122,11 @@ export const CITY = {
     { id: "marche-couvert",  colonne: 25, ligne: 13 },
     { id: "porte-grand-rue-flanc-g", colonne: 49, ligne: 16 },
     { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
-    { id: "magasin-general", colonne: 13, ligne: 30 },
+    // MONTÉ D'UNE RANGÉE (15/12) : posé en 30 il touchait le mur du bas, et
+    // Renaud n'avait pas une case où se tenir DEVANT sa boutique.
+    { id: "magasin-general", colonne: 13, ligne: 29 },
+    { id: "porte-haute-ville", colonne: 27, ligne: 5 },
+    { id: "porte-bas-fonds",   colonne: 42, ligne: 5 },
     // Vue DE DESSUS, et elle SORT DU CADRE par le bas : il n'en reste que deux
     // ou trois rangées de toiture, et les seuils sont devant elle. C'est le
     // bon sens de lecture — un bâtiment en bas de l'écran montre son toit,
@@ -200,6 +216,139 @@ export const FORGES = {
   ],
 };
 
+// ----- La Haute Ville — le quartier des notables (cité, sûr) ---------------
+// On y monte par la porte NORD de la Grand-Rue. C'est le quartier de l'argent
+// et du culte : la BANQUE (Grimbrück), l'HÔTEL DES VENTES (Baldrik au pied des
+// marches, Magnar derrière son pupitre) et le TEMPLE (le fanatique). La PORTE
+// ROYALE qui ferme le nord est un DÉCOR : la citadelle n'est pas ouverte, son
+// empreinte est pleine et on ne la traverse pas.
+export const HAUTE_VILLE = {
+  nom: "High Town",
+  musique: "ambiance-city",
+  ville: true,
+  depart: { colonne: 37, ligne: 32 },
+  // ⚠ L'ESTRADE DE L'HÔTEL DES VENTES EST JOUABLE. Son empreinte garde un
+  // COULOIR CENTRAL ouvert (colonnes 6-10, rangées 29-32) : c'est l'escalier.
+  // On monte dessus, et le pupitre — une couche triée à part — passe entre le
+  // commissaire et nous. Sans ce couloir, Magnar serait injoignable.
+  plan: [
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=........................H",
+    "H.....................=........................H",
+    "H.....................=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
+    "H.BBBBBBBBBBBBBBBBBBBB=........................H",
+    "H.....................=........................H",
+    "H==============================================H",
+    "H............................=.................H",
+    "H............................=.................H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB..............=BBBBBBBBBBBBBBBB.H",
+    "H............................=BBBBBBBBBBBBBBBB.H",
+    "H...............BBBBBBBBBBBBB=.................H",
+    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=.................H",
+    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
+    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
+    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
+    "H.BBBB.....BBBB..............=.................H",
+    "H............................=....BBBPPBBB.....H",
+    "H............................=....BBBBBBBB.....H",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHH",
+  ],
+  portails: [
+    // Retour vers la Grand-Rue, bord SUD, vue de dessus : deux seuils devant.
+    { colonne: 37, ligne: 33, vers: "city", entree: { colonne: 31, ligne: 6 } },
+    { colonne: 38, ligne: 33, vers: "city", entree: { colonne: 31, ligne: 6 } },
+  ],
+  batiments: [
+    { id: "temple",        colonne: 2,  ligne: 14 },
+    { id: "porte-royale",  colonne: 24, ligne: 13 },
+    { id: "hotel-ventes",  colonne: 2,  ligne: 32 },
+    { id: "comptoir-tour", colonne: 16, ligne: 31 },
+    { id: "banque",        colonne: 30, ligne: 26 },
+    { id: "porte-grand-rue-dos", colonne: 34, ligne: 38 },
+  ],
+};
+
+// ----- Les Bas-Fonds — le quartier pauvre (cité, sûr) ----------------------
+// On y passe par la porte NORD-EST de la Grand-Rue. C'est le quartier de
+// l'arène et de la misère : la PORTE DE L'ARÈNE (le maître d'arène se tient sur
+// son parvis), la TAVERNE et ses taudis. La TANNERIE à vendre est ici — un
+// métier qui pue ne s'installe pas sous les fenêtres des notables.
+export const BAS_FONDS = {
+  nom: "The Slums",
+  musique: "ambiance-city",
+  ville: true,
+  depart: { colonne: 23, ligne: 30 },
+  // ⚠ LA TERRASSE DE LA TAVERNE EST JOUABLE, comme l'estrade de l'hôtel des
+  // ventes : son empreinte garde un escalier central (colonnes 9-13, rangées
+  // 27-30). Le comptoir est une couche à part — un tenancier pourra s'y poster.
+  // Une seule rue pavée, celle du parvis : un quartier pauvre ne se paie pas
+  // des dalles, le reste est de la terre battue.
+  plan: [
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H..............BBBBBBBBBBBBBB..............H",
+    "H..............BBBBBBBBBBBBBB..............H",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..........................................H",
+    "H..........................................H",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "H..........................................H",
+    "H==========================================H",
+    "H.BBBBBBBBBBBBBBBBBBB......................H",
+    "H.BBBBBBBBBBBBBBBBBBB......................H",
+    "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBBBBBBBBBBBBBB......................H",
+    "H.BBBBBBBBBBBBBBBBBBB......................H",
+    "H.....................BBBBBBBBBB.BBBBBBBBBBH",
+    "H.....................BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBB.....BBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBB.....BBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
+    "H.BBBBBBB.....BBBBBBB......................H",
+    "H.BBBBBBB.....BBBBBBB......................H",
+    "H...................BBBPPBBB...............H",
+    "H...................BBBBBBBB...............H",
+    "HHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHHHHHHHH",
+  ],
+  portails: [
+    { colonne: 23, ligne: 31, vers: "city", entree: { colonne: 46, ligne: 6 } },
+    { colonne: 24, ligne: 31, vers: "city", entree: { colonne: 46, ligne: 6 } },
+  ],
+  batiments: [
+    { id: "porte-arene",     colonne: 15, ligne: 13 },
+    { id: "maison-commerce", colonne: 31, ligne: 13 },
+    { id: "taverne",         colonne: 2,  ligne: 30 },
+    { id: "taudis",          colonne: 22, ligne: 28 },
+    { id: "taudis",          colonne: 33, ligne: 28 },
+    { id: "porte-grand-rue-dos", colonne: 20, ligne: 36 },
+  ],
+};
+
 // ----- Eastern Under-tunnels — souterrains à l'est de Brütàl (dangers) ------
 export const EASTERN_UNDER_TUNNELS = {
   nom: "Eastern Under-tunnels",
@@ -263,5 +412,7 @@ export const EASTERN_UNDER_TUNNELS = {
 export const ZONES = {
   city: CITY,
   forges: FORGES,
+  "haute-ville": HAUTE_VILLE,
+  "bas-fonds": BAS_FONDS,
   "eastern-under-tunnels": EASTERN_UNDER_TUNNELS,
 };
