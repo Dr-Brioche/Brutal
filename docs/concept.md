@@ -179,10 +179,24 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     **Baldrik, planté au pied des marches, est le portier** : sans le titre de
     citoyen, il ne vous laisse pas monter. La même mécanique attend un
     tenancier derrière le comptoir de la taverne.
-  - **DEUX FACTIONNAIRES À CHAQUE PORTE, D'OFFICE (14/12/2026)** : un de chaque
-    côté du passage. C'est une règle systématique : toute porte ouverte plus
-    tard reçoit sa paire dans le même mouvement. Une porte déserte fait décor ;
-    deux gardes plantés dessus font une ville qui se surveille.
+  - **UN FACTIONNAIRE À CHAQUE PORTE, D'OFFICE (14/12/2026)** : planté à côté
+    du passage, toujours du même côté — à GAUCHE d'un passage vertical,
+    AU-DESSUS d'un passage horizontal, pour que l'œil s'y habitue. C'est une
+    règle systématique : toute porte ouverte plus tard reçoit le sien dans le
+    même mouvement. Une porte déserte fait décor ; un garde planté dessus fait
+    une ville qui se surveille.
+    **UN SEUL, PAS DEUX** *(ramené de deux à un le 15/12, décision de
+    Brioche)* : les portes de quartier sont des portes de service, pas des
+    monuments. Une paire sur chacune des sept, ça faisait quatorze soldats pour
+    une cité de huit habitants, et la garde d'honneur ne voulait plus rien dire
+    nulle part.
+    **LA SEULE PORTE À ESCORTE EST LA PORTE ROYALE** : **quatre** gardes en
+    ligne sur son parvis, symétriques de part et d'autre de son arche. Elle ne
+    s'ouvre pas — raison de plus pour qu'on voie qu'elle est tenue, et c'est ce
+    qui dit d'un coup d'œil que la citadelle n'est pas une porte de quartier de
+    plus. *(Piège payé : l'axe du dessin est le MILIEU de sa colonne centrale,
+    pas la ligne entre deux colonnes — à une demi-case près le rang de quatre
+    penche, et ça se voit.)*
     **ET ILS TOURNENT LE DOS À LA PORTE** *(corrigé le 15/12 sur décision de
     Brioche — ils la regardaient)* : un factionnaire qui contemple le mur qu'il
     garde pendant qu'on lui passe derrière ne garde rien. Une sentinelle tourne
