@@ -126,6 +126,15 @@ export const BATIMENTS = {
   "poste-garde-gauche":  { fichier: "images/batiments/poste-garde-gauche.png" },
   "poste-garde-droite":  { fichier: "images/batiments/poste-garde-droite.png" },
 
+  // --- Monuments -----------------------------------------------------------
+  // LA STATUE DU ROI-FORGERON, plantée au carrefour devant la porte royale.
+  // Ce n'est pas un bâtiment : on ne rentre pas dedans, on en fait le tour.
+  // Son empreinte ne bloque donc QUE SON SOCLE (huit rangées) ; les cinq du
+  // haut — le buste et les marteaux levés — se traversent, et l'on passe
+  // DERRIÈRE le monument en disparaissant à moitié. C'est ce qui lui donne son
+  // volume : une statue qu'on ne peut que contourner reste un mur peint.
+  "statue-roi":       { fichier: "images/batiments/statue-roi.png" },
+
   // --- Métiers -------------------------------------------------------------
   "forge":            { fichier: "images/batiments/forge.png" },
   "forge-cour":       { fichier: "images/batiments/forge-cour.png", devant: true },

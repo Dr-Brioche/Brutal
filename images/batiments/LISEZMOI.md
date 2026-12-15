@@ -50,6 +50,16 @@ dans `docs/prompts-images.md`.
 | `taverne.png` (+ `-comptoir`, `-devant`, `-fumee`) | 18,6 × 14,4 | sa porte (120 px) |
 | `maison.png` | 9,2 × 12,1 | **sa silhouette**, pas sa porte — voir ci-dessous |
 | `taudis.png` | 9,9 × 10,2 | **sa silhouette**, pas sa porte |
+| `statue-roi.png` | 9 × 12,6 | **le pas de ses marches** (36 px) comparé à celui de la porte royale (38 px) — un monument n'a ni porte ni tonneau |
+
+**MESURER UN MONUMENT** (ni porte, ni tonneau, ni bonhomme à l'échelle) : on
+compare le **pas de son escalier** à celui d'un bâtiment déjà calé. C'est un
+objet dont la taille réelle ne varie pas, et le générateur le dessine du même
+coup d'œil partout. Pour la statue du roi : 36 px de pas, contre 38 px sur la
+porte royale calée à `k = 0,332` → `k = 0,350`, donc 9 × 14 cases. **Ramenée à
+9 × 12,6 à dessein** : à 14 de haut, la statue dépassait la porte royale
+qu'elle est censée honorer. 12,6, c'est sa hauteur exacte — elle lui répond au
+lieu de l'écraser.
 
 ⚠ **La ligne de base d'un bâtiment est le BAS de son image** : l'endroit où les
 murs touchent le sol. C'est elle qui donnera sa profondeur au tri d'affichage —

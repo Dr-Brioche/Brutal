@@ -352,9 +352,9 @@ Raccourcis utiles :
   | **Ferran** (forgeron) | `forges` | 16 / 28 | la Forge |
   | panneau **SCIERIE** | `forges` | 29 / 32 | achat / récolte |
   | le fanatique | `haute-ville` | 11 / 17 | soin *(il flâne : viser le parvis)* |
-  | **Baldrik** (portier de l'HV) | `haute-ville` | 8 / 33 | hôtel des ventes |
-  | **Magnar** (commissaire) | `haute-ville` | 8 / 29 | enchères *(il est sur l'estrade ; on y monte par l'escalier central, colonnes 6-10)* |
-  | **Grimbrück** (banquier) | `haute-ville` | 37 / 28 | banque |
+  | **Baldrik** (portier de l'HV) | `haute-ville` | 8 / 35 | hôtel des ventes |
+  | **Magnar** (commissaire) | `haute-ville` | 8 / 31 | enchères *(il est sur l'estrade ; on y monte par l'escalier central, colonnes 6-10)* |
+  | **Grimbrück** (banquier) | `haute-ville` | 26 / 43 | banque |
   | **Maître d'arène** | `bas-fonds` | 21 / 14 | simulateur de combat |
   | panneau **TANNERIE** | `bas-fonds` | 36 / 15 | achat / récolte |
 

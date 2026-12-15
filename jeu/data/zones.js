@@ -109,9 +109,9 @@ export const CITY = {
     // l'ouverture, l'indice fait doublon. La Haute Ville au centre (les
     // notables : banque, hôtel des ventes, temple), les Bas-Fonds à l'est
     // (l'arène, la taverne, les taudis).
-    { colonne: 30, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
-    { colonne: 31, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
-    { colonne: 32, ligne: 5, vers: "haute-ville", entree: { colonne: 37, ligne: 32 } },
+    { colonne: 30, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
+    { colonne: 31, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
+    { colonne: 32, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
     { colonne: 45, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
     { colonne: 46, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
     { colonne: 47, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
@@ -226,61 +226,87 @@ export const HAUTE_VILLE = {
   nom: "High Town",
   musique: "ambiance-city",
   ville: true,
-  depart: { colonne: 37, ligne: 32 },
+  depart: { colonne: 41, ligne: 42 },
+  // LE QUARTIER EST BÂTI AUTOUR D'UN CARREFOUR (15/12). La STATUE DU
+  // ROI-FORGERON se dresse au milieu du croisement, dans l'axe exact de la
+  // porte royale, et les rues en font le tour comme d'un rond-point : un
+  // anneau et quatre bras (nord vers la porte, sud vers la banque, est et
+  // ouest vers les deux grands commerces). C'est ce qui fait de la Haute Ville
+  // un quartier qui s'organise autour de quelque chose, et pas une rangée de
+  // façades le long d'une avenue.
+  //
+  // ⚠ LA STATUE NE BLOQUE QUE SON SOCLE (huit rangées). Les cinq du haut — le
+  // buste et les marteaux levés — se traversent : on passe DERRIÈRE le
+  // monument en disparaissant à moitié. Une statue qu'on ne peut que
+  // contourner reste un mur peint.
+  //
   // ⚠ L'ESTRADE DE L'HÔTEL DES VENTES EST JOUABLE. Son empreinte garde un
-  // COULOIR CENTRAL ouvert (colonnes 6-10, rangées 29-32) : c'est l'escalier.
+  // COULOIR CENTRAL ouvert (colonnes 6-10, rangées 31-34) : c'est l'escalier.
   // On monte dessus, et le pupitre — une couche triée à part — passe entre le
   // commissaire et nous. Sans ce couloir, Magnar serait injoignable.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=........................H",
-    "H.....................=........................H",
-    "H.....................=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=.BBBBBBBBBBBBB..........H",
-    "H.BBBBBBBBBBBBBBBBBBBB=........................H",
-    "H.....................=........................H",
-    "H==============================================H",
-    "H............................=.................H",
-    "H............................=.................H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=BBBBBBBBBBBBBBBB.H",
-    "H.BBBBBBBBBBBBB..............=BBBBBBBBBBBBBBBB.H",
-    "H............................=BBBBBBBBBBBBBBBB.H",
-    "H...............BBBBBBBBBBBBB=.................H",
-    "H.BBBBBBBBBBBBB.BBBBBBBBBBBBB=.................H",
-    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
-    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
-    "H.BBBB.....BBBB.BBBBBBBBBBBBB=.................H",
-    "H.BBBB.....BBBB..............=.................H",
-    "H............................=....BBBPPBBB.....H",
-    "H............................=....BBBBBBBB.....H",
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB.................................H",
+    "H......................................................H",
+    "H........................BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "H.BBBBBBBBBBBBBBBBBBBB.................................H",
+    "H.............................===......................H",
+    "H........................=============.................H",
+    "H........................=============.................H",
+    "H........................==.........==.................H",
+    "H........................==.........==.................H",
+    "H........................==.........==.................H",
+    "H.BBBBBBBBBBBBB..........==.........==...BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB..........==.........==...BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB============BBBBBBBBB=====BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB============BBBBBBBBB=====BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB============BBBBBBBBB=====BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB..........==BBBBBBBBB==...BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB..........==BBBBBBBBB==.................H",
+    "H........................==BBBBBBBBB==.................H",
+    "H........................==BBBBBBBBB==...BBBBBBBBBBBBB.H",
+    "H.BBBBBBBBBBBBB..........==BBBBBBBBB==...BBBBBBBBBBBBB.H",
+    "H.BBBB.....BBBB..........=============...BBBBBBBBBBBBB.H",
+    "H.BBBB.....BBBB..........=============...BBBBBBBBBBBBB.H",
+    "H.BBBB.....BBBB...............===........BBBBBBBBBBBBB.H",
+    "H.BBBB.....BBBB...............===......................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.................BBBBBBBBBBBBBBBB.....................H",
+    "H.....................................BBBPPBBB.........H",
+    "H.....................................BBBBBBBB.........H",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHH",
   ],
   portails: [
     // Retour vers la Grand-Rue, bord SUD, vue de dessus : deux seuils devant.
-    { colonne: 37, ligne: 33, vers: "city", entree: { colonne: 31, ligne: 6 } },
-    { colonne: 38, ligne: 33, vers: "city", entree: { colonne: 31, ligne: 6 } },
+    { colonne: 41, ligne: 43, vers: "city", entree: { colonne: 31, ligne: 6 } },
+    { colonne: 42, ligne: 43, vers: "city", entree: { colonne: 31, ligne: 6 } },
   ],
   batiments: [
     { id: "temple",        colonne: 2,  ligne: 14 },
-    { id: "porte-royale",  colonne: 24, ligne: 13 },
-    { id: "hotel-ventes",  colonne: 2,  ligne: 32 },
-    { id: "comptoir-tour", colonne: 16, ligne: 31 },
-    { id: "banque",        colonne: 30, ligne: 26 },
-    { id: "porte-grand-rue-dos", colonne: 34, ligne: 38 },
+    // L'axe du dessin tombe en colonne 31 : la statue et les quatre gardes
+    // royaux sont alignés dessus.
+    { id: "porte-royale",  colonne: 25, ligne: 13 },
+    { id: "statue-roi",    colonne: 27, ligne: 30 },
+    { id: "hotel-ventes",  colonne: 2,  ligne: 34 },
+    { id: "comptoir-tour", colonne: 41, ligne: 33 },
+    { id: "banque",        colonne: 18, ligne: 42 },
+    { id: "porte-grand-rue-dos", colonne: 38, ligne: 48 },
   ],
 };
 

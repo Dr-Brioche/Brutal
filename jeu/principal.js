@@ -252,7 +252,7 @@ export async function demarrerJeu(donneesInitiales = null) {
       // rangée du dessus, et en 15 elle mordait sur le socle du temple — il
       // serait resté coincé dès la création (le piège déjà payé avec le garde).
       xMin: 5 * TUILE - 20, xMax: 17 * TUILE - 20,
-      yMin: 16 * TUILE - 49, yMax: 18 * TUILE - 49,
+      yMin: 16 * TUILE - 49, yMax: 19 * TUILE - 49,
       // Sa HALTE : il revient se planter au pied des marches et contemple le
       // temple — un fanatique qui guette sa porte.
       halte: { x: 11 * TUILE - 20, y: 16 * TUILE - 49, chance: 0.22, pause: [4, 9] },
@@ -322,7 +322,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     zone: "haute-ville",
     planche: planches.get(COURTIER.planche),
     x: 8 * TUILE - 36,
-    y: 33 * TUILE - 72,
+    y: 35 * TUILE - 72,
     xMin: 8 * TUILE - 36,
     xMax: 8 * TUILE - 36,
   });
@@ -331,10 +331,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   // pupitre se trie ENTRE lui et nous (cf. data/batiments.js). On monte par
   // l'escalier central et on lui parle par-dessus le pupitre.
   // ⚠ SA RANGÉE EST PRISE EN ÉTAU, et 29 est la seule qui marche :
-  //   — au-dessus de la base du pupitre (rangée 28,8 : estrade posée en 32,
+  //   — au-dessus de la base du pupitre (rangée 30,8 : estrade posée en 34,
   //     pupitre à 335 px du haut de l'image), sinon il passerait DEVANT ;
   //   — assez bas pour qu'on l'atteigne depuis le haut de l'escalier (rangée
-  //     29). C'est ce besoin-là qui a fait passer la portée de parole
+  //     31). C'est ce besoin-là qui a fait passer la portée de parole
   //     verticale de 40 à 52 px (cf. entities/pnj.js) : une case d'écart en
   //     fait 49, et il était donc injoignable sans se coller à lui — c'est-à-
   //     dire sans passer derrière le pupitre avec lui.
@@ -343,7 +343,7 @@ export async function demarrerJeu(donneesInitiales = null) {
     zone: "haute-ville",
     planche: planches.get(COMMISSAIRE.planche),
     x: 8 * TUILE - 36,
-    y: 28 * TUILE - 72,
+    y: 30 * TUILE - 72,
     xMin: 8 * TUILE - 36,
     xMax: 8 * TUILE - 36,
   });
@@ -352,10 +352,10 @@ export async function demarrerJeu(donneesInitiales = null) {
     modele: BANQUIER,
     zone: "haute-ville",
     planche: planches.get(BANQUIER.planche),
-    x: 37 * TUILE - 36,
-    y: 28 * TUILE - 72,
-    xMin: 37 * TUILE - 36,
-    xMax: 37 * TUILE - 36,
+    x: 26 * TUILE - 36,
+    y: 43 * TUILE - 72,
+    xMin: 26 * TUILE - 36,
+    xMax: 26 * TUILE - 36,
   });
   // ⚠ Maître d'arène (PNJ de TEST) : sur le PARVIS DE LA PORTE DE L'ARÈNE, aux
   // Bas-Fonds. Lui parler ouvre le SIMULATEUR DE COMBAT.
@@ -428,21 +428,22 @@ export async function demarrerJeu(donneesInitiales = null) {
   const gardePorteHV = gardeDePorte("city", 29, 6, "nord");
   const gardePorteBF = gardeDePorte("city", 44, 6, "nord");
   // LES PORTES DE RETOUR des deux nouveaux quartiers (bord sud, vues de dessus).
-  const gardeHauteVille = gardeDePorte("haute-ville", 36, 32, "sud");
+  const gardeHauteVille = gardeDePorte("haute-ville", 40, 42, "sud");
   const gardeBasFonds   = gardeDePorte("bas-fonds", 22, 30, "sud");
   // LA PORTE ROYALE, en Haute Ville : LA SEULE À ESCORTE. Quatre gardes en
   // ligne sur son parvis, posés SYMÉTRIQUEMENT de part et d'autre de son arche.
   // C'est ce qui dit d'un coup d'œil que la citadelle n'est pas une porte de
   // quartier de plus. Elle ne s'ouvre pas — raison de plus pour qu'on voie
   // qu'elle est tenue.
-  // ⚠ L'AXE DU DESSIN EST LE MILIEU DE LA COLONNE 30, PAS LA LIGNE ENTRE 30 ET
-  // 31. Le dessin fait 416 px à partir de la colonne 24 : son centre tombe en
-  // x = 976, et le centre d'une colonne vaut colonne × 32 + 16 — donc la
-  // colonne 30 pile. Posés en 27/29/32/34 (symétriques « autour de 30,5 »), les
-  // quatre gardes étaient décalés d'une demi-case vers la droite, ce qui se
-  // voyait. 27/29/31/33 les centre exactement, et laisse la colonne 30 libre
-  // sous l'arche.
-  const gardesRoyaux = [27, 29, 31, 33].map(
+  // ⚠ L'AXE DU DESSIN EST LE MILIEU D'UNE COLONNE, PAS LA LIGNE ENTRE DEUX.
+  // Le dessin fait 416 px à partir de la colonne 25 : son centre tombe en
+  // x = 1008, et le centre d'une colonne vaut colonne × 32 + 16 — donc la
+  // colonne 31 pile (la même que celle de la statue, en face). Posés
+  // « symétriquement autour de 31,5 », les quatre gardes penchaient d'une
+  // demi-case vers la droite, ce qui se voyait. 27/29/33/35 les centre
+  // exactement, et laisse libres les colonnes 30-32 : le bras nord du
+  // carrefour passe entre eux pour monter à l'arche.
+  const gardesRoyaux = [27, 29, 33, 35].map(
     (colonne) => gardeDePorte("haute-ville", colonne, 14, "nord"));
 
   // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
