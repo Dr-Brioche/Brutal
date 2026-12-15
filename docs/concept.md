@@ -166,8 +166,19 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     allumé au dernier moment, le seuil dit « on passe par là » juste quand la
     question se pose. **Une porte vue DE FACE n'en a pas** : son arche ouverte
     se voit, l'indice ferait doublon et s'alignait mal sur le dessin.
-  - Chaque PNJ déclare le quartier où il vit (`zone`) : Ferran le forgeron a
-    déménagé dans sa cour, aux Forges.
+  - **CHAQUE PNJ DEVANT LE SIÈGE DE SON MÉTIER (15/12/2026).** Les sept PNJ de
+    la cité s'alignaient sur une même rangée au milieu de la place, sans aucun
+    rapport avec les bâtiments dessinés derrière eux. Chacun se tient désormais
+    **devant sa boutique** — c'est ce qui transforme une rangée de bonshommes
+    en une ville où l'on sait où aller, et ça donne enfin un rôle à chaque
+    dessin. Chaque PNJ déclare le quartier où il vit (`zone`).
+    Le cas le plus parlant est **Magnar** : il se tient **derrière le pupitre**
+    de l'hôtel des ventes. C'est pour lui que ce dessin a trois couches — le
+    pupitre se trie ENTRE lui et nous. On monte sur l'estrade par l'escalier
+    central (l'empreinte du bâtiment garde ce couloir ouvert exprès) et
+    **Baldrik, planté au pied des marches, est le portier** : sans le titre de
+    citoyen, il ne vous laisse pas monter. La même mécanique attend un
+    tenancier derrière le comptoir de la taverne.
   - **DEUX FACTIONNAIRES À CHAQUE PORTE, D'OFFICE (14/12/2026)** : un de chaque
     côté du passage, et **chacun tourné vers ce passage** — celui de gauche
     regarde à droite, celui du haut regarde la porte. C'est une règle
@@ -1800,12 +1811,18 @@ Deuxième jambe du pilier économie après l'HV : **investir dans la pierre**
   récompense se va chercher.
 - **Bonus spécial par bâtiment** : chaque bâtiment produit aussi un petit
   quelque chose **en nature**, récolté avec le bénéfice.
-- **Deux bâtiments (test) : la SCIERIE et la TANNERIE**, de part et d'autre de la
-  place. Mêmes réglages : 12 000 🪙 à l'achat, 1 200 🪙 + 2 ressources par heure
-  de jeu, trésorerie plafonnée à 4 800 🪙 (≈ 4 h) → remboursée en ~10 h. Le
-  panneau affiche une **pastille dorée** quand il y a de l'or à récolter (rouge
-  clignotante si la caisse est pleine). *Façades placeholder : lame de scie pour
-  la scierie, peau tendue sur cadre pour la tannerie.*
+- **Deux bâtiments (test) : la SCIERIE et la TANNERIE.** Mêmes réglages :
+  12 000 🪙 à l'achat, 1 200 🪙 + 2 ressources par heure de jeu, trésorerie
+  plafonnée à 4 800 🪙 (≈ 4 h) → remboursée en ~10 h. Le panneau affiche une
+  **pastille dorée** quand il y a de l'or à récolter (rouge clignotante si la
+  caisse est pleine).
+  **Chacun a son vrai bâtiment, dans le quartier qui lui va (15/12/2026)** :
+  la SCIERIE est **l'entrepôt des Forges** (le bois se stocke là où on le
+  travaille), la TANNERIE est **l'atelier des Bas-Fonds** (un métier qui pue ne
+  s'installe pas sous les fenêtres des notables). Avant, c'étaient deux cabanes
+  de 2 × 2 cases dessinées à la main au milieu de la place, « en attendant le
+  vrai visuel ». Conséquence voulue : les deux commerces sont dans **deux
+  quartiers différents**, ce qui donne une raison de les traverser.
 - **Drops en nature à plusieurs paliers** (`bonus` = liste, `stock` = map) :
   chaque versement donne le matériau de base **+ une CHANCE d'un palier plus
   rare** (Brioche 09/07/2026). La SCIERIE : Wood (toujours) · **10 % Dark Wood** ·

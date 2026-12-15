@@ -332,25 +332,36 @@ Raccourcis utiles :
   avec « No Encounters » — un joueur n'a rien à y faire, et le nœud 😇
   chevauchait un vrai talent de la branche Forge au point de lui voler le survol.)
 - **Couper les rencontres** : `window.__sansRencontre(true)` / `(false)`.
-- **Marchand** : tous les objets sont **gratuits** en test. Il est en
-  colonne 38 / rangée 11, soit juste au-dessus du point de départ (37/14) :
-  quelques pressions sur ↑ suffisent.
-- **Forgeron** (ouvre la Forge) : colonne 24 / rangée 19, en bas à gauche.
-  Recette vérifiée depuis le départ : ↓ pendant ~1,1 s, puis ← par petits pas —
-  l'invite apparaît vers le 17e. **Clic droit** sur un objet = acheter ET
+- **SE TÉLÉPORTER — à faire AVANT de marcher** : `window.__allerZone(id, colonne, ligne)`.
+  C'est le raccourci qui évite de retraverser la ville à l'aveugle. La position
+  du héros se relit dans `window.__heros` (`.x`, `.y` ; colonne ≈ `(x+16)/32`,
+  rangée ≈ `(y+38)/32`).
+- **Où est qui, depuis que chaque PNJ est devant sa boutique (15/12/2026)** —
+  se téléporter À CÔTÉ, puis un ou deux pas suffisent :
+
+  ⚠ **On se téléporte SUR la case du PNJ**, pas à côté : le héros est repoussé
+  juste devant lui et l'invite s'affiche aussitôt. Une case plus loin, elle ne
+  s'affiche PAS — la portée de parole verticale ne fait que 40 px pour des
+  cases de 32. Les douze lignes ci-dessous ont été vérifiées une par une.
+
+  | PNJ / objet | zone | `__allerZone` | ce qu'il ouvre |
+  |---|---|---|---|
+  | **Renaud** (marchand) | `city` | 17 / 30 | boutique, **tout est gratuit** en test |
+  | le clochard | `city` | 2 / 17 | dialogue |
+  | la fontaine · le coffre | `city` | 36 / 21 · 39 / 22 | soin · coffre perso |
+  | **Ferran** (forgeron) | `forges` | 16 / 28 | la Forge |
+  | panneau **SCIERIE** | `forges` | 29 / 32 | achat / récolte |
+  | le fanatique | `haute-ville` | 11 / 17 | soin *(il flâne : viser le parvis)* |
+  | **Baldrik** (portier de l'HV) | `haute-ville` | 8 / 33 | hôtel des ventes |
+  | **Magnar** (commissaire) | `haute-ville` | 8 / 29 | enchères *(il est sur l'estrade ; on y monte par l'escalier central, colonnes 6-10)* |
+  | **Grimbrück** (banquier) | `haute-ville` | 37 / 28 | banque |
+  | **Maître d'arène** | `bas-fonds` | 21 / 14 | simulateur de combat |
+  | panneau **TANNERIE** | `bas-fonds` | 36 / 15 | achat / récolte |
+
+  Le simulateur du maître d'arène permet aussi de tester **le Fou du roi** : le
+  choisir dans la liste rejoue sa vraie rencontre (marché → dialogue → combat
+  d'un tour). **Clic droit** sur un objet chez un marchand = acheter ET
   équiper d'un coup.
-- **Maître d'arène** (simulateur de combat) : colonne 21 / rangée 3, en haut à
-  gauche. Recette VÉRIFIÉE (l'invite apparaît vers le 14e pas) :
-  ```js
-  await pas("ArrowUp", 8000);     // coller au mur du haut
-  await pas("ArrowLeft", 12000);  // coller au mur de gauche
-  await pas("ArrowDown", 220);    // UN cran plus bas (cf. la portée dy ci-dessous)
-  for (let i = 0; i < 40 && !trouve; i++) { await pas("ArrowRight", 120); trouve = await invite(); }
-  ```
-  Le simulateur permet aussi de tester **le Fou du roi** : le choisir dans la
-  liste rejoue sa vraie rencontre (marché → dialogue → combat d'un tour).
-  ⚠ Le **commissaire-priseur** est dans la MÊME colonne (21/11), plus bas : si
-  l'invite s'affiche, vérifier le nom du dialogue avant de conclure.
 - **Les dialogues s'affichent PAGE PAR PAGE** : les choix n'apparaissent qu'après
   la dernière ligne de texte. Lire `#dialogue-choix` trop tôt renvoie une liste
   vide — ce n'est pas un bug. Appuyer sur Espace jusqu'à ce que les choix soient là.
