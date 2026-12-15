@@ -391,6 +391,19 @@ export async function demarrerJeu(donneesInitiales = null) {
   // droite, chacun tourné vers le passage.
   const gardeSudGauche = gardeDePorte("city", 27, 28, "droite");
   const gardeSudDroite = gardeDePorte("city", 30, 28, "gauche");
+  // LES DEUX PORTES DU BORD NORD, vues de FACE : passages VERTICAUX, gardes à
+  // gauche et à droite. Celle du centre monte en Haute Ville, celle de l'est
+  // descend aux Bas-Fonds.
+  const gardeHVGauche = gardeDePorte("city", 29, 6, "droite");
+  const gardeHVDroite = gardeDePorte("city", 33, 6, "gauche");
+  const gardeBFGauche = gardeDePorte("city", 44, 6, "droite");
+  const gardeBFDroite = gardeDePorte("city", 48, 6, "gauche");
+  // PORTE DE RETOUR DE LA HAUTE VILLE (bord sud, vue de dessus).
+  const gardeHauteVilleG = gardeDePorte("haute-ville", 36, 32, "droite");
+  const gardeHauteVilleD = gardeDePorte("haute-ville", 39, 32, "gauche");
+  // PORTE DE RETOUR DES BAS-FONDS (bord sud, vue de dessus).
+  const gardeBasFondsG = gardeDePorte("bas-fonds", 22, 30, "droite");
+  const gardeBasFondsD = gardeDePorte("bas-fonds", 25, 30, "gauche");
 
   // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
   // est VERTICAL (colonnes 12-14, rangée 4). Même règle, ses deux gardes
@@ -459,7 +472,10 @@ export async function demarrerJeu(donneesInitiales = null) {
   // par `parlerAuGarde`. Les lister ici évite d'avoir à ajouter une ligne
   // nominative dans l'aiguillage de la touche Action à chaque porte ouverte.
   const gardes = [gardeHaut, gardeBas, gardeSudGauche, gardeSudDroite,
+                  gardeHVGauche, gardeHVDroite, gardeBFGauche, gardeBFDroite,
                   gardeForgeNordG, gardeForgeNordD,
+                  gardeHauteVilleG, gardeHauteVilleD,
+                  gardeBasFondsG, gardeBasFondsD,
                   gardeForgePorte, gardeForgeTour, gardeForgeRonde];
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
                      banquier, maitreArene, clochardPnj, ...gardes];
