@@ -180,13 +180,19 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
     citoyen, il ne vous laisse pas monter. La même mécanique attend un
     tenancier derrière le comptoir de la taverne.
   - **DEUX FACTIONNAIRES À CHAQUE PORTE, D'OFFICE (14/12/2026)** : un de chaque
-    côté du passage, et **chacun tourné vers ce passage** — celui de gauche
-    regarde à droite, celui du haut regarde la porte. C'est une règle
-    systématique : toute porte ouverte plus tard reçoit sa paire dans le même
-    mouvement. Une porte déserte fait décor ; deux gardes plantés dessus font
-    une ville qui se surveille. *(Côté code : helper `gardeDePorte` dans
-    `jeu/principal.js`, et `regardRepos` réglable PNJ par PNJ — sans ça les deux
-    gardes d'une porte tournaient la tête du même côté.)*
+    côté du passage. C'est une règle systématique : toute porte ouverte plus
+    tard reçoit sa paire dans le même mouvement. Une porte déserte fait décor ;
+    deux gardes plantés dessus font une ville qui se surveille.
+    **ET ILS TOURNENT LE DOS À LA PORTE** *(corrigé le 15/12 sur décision de
+    Brioche — ils la regardaient)* : un factionnaire qui contemple le mur qu'il
+    garde pendant qu'on lui passe derrière ne garde rien. Une sentinelle tourne
+    le dos à ce qu'elle protège et surveille **ce qui arrive**. Porte au nord
+    de la carte → gardes de face ; porte au sud → gardes de dos ; porte à
+    l'est → gardes de profil vers l'ouest. *(Côté code : le helper
+    `gardeDePorte` de `jeu/principal.js` prend le bord vers lequel la porte
+    MÈNE et en déduit le regard par la table `DOS_A_LA_PORTE` — on ne peut donc
+    plus se tromper porte par porte. Il s'appuie sur `regardRepos`, réglable
+    PNJ par PNJ depuis le 14/12.)*
   - **UN POSTE DE GARDE PRÈS DE CHAQUE PORTE (14/12/2026)**, avec sa garnison :
     deux factionnaires plantés de part et d'autre de l'esplanade, et un
     troisième qui fait les cent pas devant la tour. C'est celui qui marche qui
