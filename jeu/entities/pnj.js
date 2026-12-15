@@ -94,10 +94,10 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zo
   // où il regarde quand il ne se passe rien.
   //
   // On peut le RÉGLER PNJ PAR PNJ en passant `regardRepos` ici : c'est
-  // indispensable pour les gardes, qui sortent tous du même modèle mais doivent
-  // regarder le passage qu'ils gardent — celui de gauche vers la droite, celui
-  // de droite vers la gauche. Sans ça, les deux factionnaires d'une porte
-  // tournaient la tête du même côté et l'un montrait sa nuque au joueur.
+  // indispensable pour les gardes, qui sortent tous du même modèle mais
+  // doivent tourner LE DOS À LA PORTE qu'ils gardent — donc regarder d'un
+  // côté différent selon le bord de carte où elle se trouve. Sans ça, ils
+  // regardaient tous dans la direction écrite sur le modèle.
   const repos = regardRepos !== undefined ? regardRepos : modele.regardRepos;
   if (repos !== undefined && modele.sprite?.regard?.[repos] === undefined) {
     console.error(`⛔ PNJ « ${modele.id} » : regardRepos « ${repos} » n'existe pas dans `

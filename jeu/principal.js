@@ -370,10 +370,18 @@ export async function demarrerJeu(donneesInitiales = null) {
   });
   // ----- LES GARDES DES PORTES ---------------------------------------------
   // RÈGLE : TOUTE PORTE DE QUARTIER A DEUX FACTIONNAIRES, un de chaque côté de
-  // son passage, et CHACUN REGARDE LE PASSAGE. Une porte déserte fait décor ;
-  // deux gardes plantés dessus font une ville qui se surveille. C'est une règle
-  // systématique (décision de Brioche, 14/12) : toute porte ajoutée plus tard
-  // reçoit sa paire au même moment, avec ce même helper.
+  // son passage, et CHACUN TOURNE LE DOS À LA PORTE. Une porte déserte fait
+  // décor ; deux gardes plantés dessus font une ville qui se surveille. C'est
+  // une règle systématique (décision de Brioche, 14/12) : toute porte ajoutée
+  // plus tard reçoit sa paire au même moment, avec ce même helper.
+  //
+  // ⚠ LE DOS À LA PORTE, PAS LE NEZ DESSUS (corrigé le 15/12, décision de
+  // Brioche). Ils la regardaient : un factionnaire qui contemple le mur qu'il
+  // garde, pendant qu'on lui passe derrière, ne garde rien. Une sentinelle
+  // tourne le dos à ce qu'elle protège et surveille CE QUI ARRIVE. Le sens
+  // n'est donc pas à choisir porte par porte — il se DÉDUIT du bord de carte
+  // vers lequel la porte mène, et c'est la table ci-dessous qui le fait, pour
+  // qu'on ne puisse plus se tromper.
   //
   // ⚠ LE `y` D'UN PNJ N'EST PAS CELUI DE SA RANGÉE. La formule historique
   // `ligne * TUILE - 72` pose sa boîte de blocage À CHEVAL sur la limite : 10 px
@@ -383,47 +391,49 @@ export async function demarrerJeu(donneesInitiales = null) {
   // la boîte tient ENTIÈREMENT dans la rangée demandée, et les rangées voisines
   // restent franchissables. Pour un garde planté au bord d'un passage, c'est la
   // différence entre « il encadre la porte » et « il la bouche ».
-  const gardeDePorte = (zone, colonne, ligne, regard) => creerPnj({
+  // Vers où mène la porte → de quel côté regarde son garde (l'opposé).
+  const DOS_A_LA_PORTE = { nord: "bas", sud: "haut", est: "gauche", ouest: "droite" };
+  const gardeDePorte = (zone, colonne, ligne, sortie) => creerPnj({
     modele: GARDE, zone,
     planche: planches.get(GARDE.planche),
     x: colonne * TUILE - 36,
     y: ligne * TUILE - 62,
     xMin: colonne * TUILE - 36,
     xMax: colonne * TUILE - 36,
-    regardRepos: regard,
+    regardRepos: DOS_A_LA_PORTE[sortie],
   });
 
   // PORTE EST DE LA GRAND-RUE (vers les souterrains), vue de PROFIL : son
   // passage est HORIZONTAL (colonne 49, rangées 14-15). Les deux gardes se
   // tiennent donc au-dessus et en dessous de ce couloir, une colonne en retrait
-  // pour ne pas se faire recouvrir par la maçonnerie dessinée, et tous deux
-  // tournés vers la DROITE : ils regardent la porte.
-  const gardeHaut = gardeDePorte("city", 48, 13, "droite");
-  const gardeBas  = gardeDePorte("city", 48, 16, "droite");
+  // pour ne pas se faire recouvrir par la maçonnerie dessinée, et tous deux de
+  // profil vers l'ouest : la porte est dans leur dos, ils surveillent l'avenue.
+  const gardeHaut = gardeDePorte("city", 48, 13, "est");
+  const gardeBas  = gardeDePorte("city", 48, 16, "est");
   // PORTE SUD DE LA GRAND-RUE (vers les Forges), vue de DESSUS : son passage est
   // VERTICAL (colonnes 28-29, rangée 29). Les gardes l'encadrent à gauche et à
-  // droite, chacun tourné vers le passage.
-  const gardeSudGauche = gardeDePorte("city", 27, 28, "droite");
-  const gardeSudDroite = gardeDePorte("city", 30, 28, "gauche");
+  // droite, de dos — ils regardent la place d'où l'on vient.
+  const gardeSudGauche = gardeDePorte("city", 27, 28, "sud");
+  const gardeSudDroite = gardeDePorte("city", 30, 28, "sud");
   // LES DEUX PORTES DU BORD NORD, vues de FACE : passages VERTICAUX, gardes à
   // gauche et à droite. Celle du centre monte en Haute Ville, celle de l'est
   // descend aux Bas-Fonds.
-  const gardeHVGauche = gardeDePorte("city", 29, 6, "droite");
-  const gardeHVDroite = gardeDePorte("city", 33, 6, "gauche");
-  const gardeBFGauche = gardeDePorte("city", 44, 6, "droite");
-  const gardeBFDroite = gardeDePorte("city", 48, 6, "gauche");
+  const gardeHVGauche = gardeDePorte("city", 29, 6, "nord");
+  const gardeHVDroite = gardeDePorte("city", 33, 6, "nord");
+  const gardeBFGauche = gardeDePorte("city", 44, 6, "nord");
+  const gardeBFDroite = gardeDePorte("city", 48, 6, "nord");
   // PORTE DE RETOUR DE LA HAUTE VILLE (bord sud, vue de dessus).
-  const gardeHauteVilleG = gardeDePorte("haute-ville", 36, 32, "droite");
-  const gardeHauteVilleD = gardeDePorte("haute-ville", 39, 32, "gauche");
+  const gardeHauteVilleG = gardeDePorte("haute-ville", 36, 32, "sud");
+  const gardeHauteVilleD = gardeDePorte("haute-ville", 39, 32, "sud");
   // PORTE DE RETOUR DES BAS-FONDS (bord sud, vue de dessus).
-  const gardeBasFondsG = gardeDePorte("bas-fonds", 22, 30, "droite");
-  const gardeBasFondsD = gardeDePorte("bas-fonds", 25, 30, "gauche");
+  const gardeBasFondsG = gardeDePorte("bas-fonds", 22, 30, "sud");
+  const gardeBasFondsD = gardeDePorte("bas-fonds", 25, 30, "sud");
 
   // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
   // est VERTICAL (colonnes 12-14, rangée 4). Même règle, ses deux gardes
-  // l'encadrent et la regardent.
-  const gardeForgeNordG = gardeDePorte("forges", 11, 5, "droite");
-  const gardeForgeNordD = gardeDePorte("forges", 15, 5, "gauche");
+  // l'encadrent, dos à elle.
+  const gardeForgeNordG = gardeDePorte("forges", 11, 5, "nord");
+  const gardeForgeNordD = gardeDePorte("forges", 15, 5, "nord");
 
   // LA GARNISON DU POSTE DE GARDE DES FORGES, au pied de sa tour, sur
   // l'esplanade de l'avenue. Rien à voir avec les factionnaires de la porte
