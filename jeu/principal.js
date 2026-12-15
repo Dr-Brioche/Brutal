@@ -369,11 +369,21 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMax: 21 * TUILE - 36,
   });
   // ----- LES GARDES DES PORTES ---------------------------------------------
-  // RÈGLE : TOUTE PORTE DE QUARTIER A DEUX FACTIONNAIRES, un de chaque côté de
-  // son passage, et CHACUN TOURNE LE DOS À LA PORTE. Une porte déserte fait
-  // décor ; deux gardes plantés dessus font une ville qui se surveille. C'est
-  // une règle systématique (décision de Brioche, 14/12) : toute porte ajoutée
-  // plus tard reçoit sa paire au même moment, avec ce même helper.
+  // RÈGLE : TOUTE PORTE DE QUARTIER A **UN** FACTIONNAIRE, planté à côté de son
+  // passage, et il TOURNE LE DOS À LA PORTE. Une porte déserte fait décor ; un
+  // garde planté dessus fait une ville qui se surveille. C'est une règle
+  // systématique : toute porte ajoutée plus tard reçoit le sien au même moment,
+  // avec ce même helper.
+  //
+  // ⚠ UN SEUL, PAS DEUX (ramené de deux à un le 15/12, décision de Brioche).
+  // Les portes de quartier sont des portes de service, pas des monuments : une
+  // paire de factionnaires sur chacune des sept, ça faisait quatorze soldats
+  // pour une cité de huit habitants, et la garde d'honneur ne voulait plus rien
+  // dire nulle part. **La seule porte à escorte est la PORTE ROYALE**, et ses
+  // QUATRE gardes en disent alors quelque chose (voir plus bas).
+  //
+  // De quel côté ? Toujours le MÊME, pour que l'œil s'y habitue : à GAUCHE d'un
+  // passage vertical, AU-DESSUS d'un passage horizontal.
   //
   // ⚠ LE DOS À LA PORTE, PAS LE NEZ DESSUS (corrigé le 15/12, décision de
   // Brioche). Ils la regardaient : un factionnaire qui contemple le mur qu'il
@@ -404,36 +414,41 @@ export async function demarrerJeu(donneesInitiales = null) {
   });
 
   // PORTE EST DE LA GRAND-RUE (vers les souterrains), vue de PROFIL : son
-  // passage est HORIZONTAL (colonne 49, rangées 14-15). Les deux gardes se
-  // tiennent donc au-dessus et en dessous de ce couloir, une colonne en retrait
-  // pour ne pas se faire recouvrir par la maçonnerie dessinée, et tous deux de
-  // profil vers l'ouest : la porte est dans leur dos, ils surveillent l'avenue.
-  const gardeHaut = gardeDePorte("city", 48, 13, "est");
-  const gardeBas  = gardeDePorte("city", 48, 16, "est");
-  // PORTE SUD DE LA GRAND-RUE (vers les Forges), vue de DESSUS : son passage est
-  // VERTICAL (colonnes 28-29, rangée 29). Les gardes l'encadrent à gauche et à
-  // droite, de dos — ils regardent la place d'où l'on vient.
-  const gardeSudGauche = gardeDePorte("city", 27, 28, "sud");
-  const gardeSudDroite = gardeDePorte("city", 30, 28, "sud");
-  // LES DEUX PORTES DU BORD NORD, vues de FACE : passages VERTICAUX, gardes à
-  // gauche et à droite. Celle du centre monte en Haute Ville, celle de l'est
-  // descend aux Bas-Fonds.
-  const gardeHVGauche = gardeDePorte("city", 29, 6, "nord");
-  const gardeHVDroite = gardeDePorte("city", 33, 6, "nord");
-  const gardeBFGauche = gardeDePorte("city", 44, 6, "nord");
-  const gardeBFDroite = gardeDePorte("city", 48, 6, "nord");
-  // PORTE DE RETOUR DE LA HAUTE VILLE (bord sud, vue de dessus).
-  const gardeHauteVilleG = gardeDePorte("haute-ville", 36, 32, "sud");
-  const gardeHauteVilleD = gardeDePorte("haute-ville", 39, 32, "sud");
-  // PORTE DE RETOUR DES BAS-FONDS (bord sud, vue de dessus).
-  const gardeBasFondsG = gardeDePorte("bas-fonds", 22, 30, "sud");
-  const gardeBasFondsD = gardeDePorte("bas-fonds", 25, 30, "sud");
+  // passage est HORIZONTAL (colonne 49, rangées 14-15), donc son garde se tient
+  // AU-DESSUS, une colonne en retrait pour ne pas se faire recouvrir par la
+  // maçonnerie dessinée, de profil vers l'ouest : la porte est dans son dos, il
+  // surveille l'avenue.
+  const gardePorteEst = gardeDePorte("city", 48, 13, "est");
+  // PORTE SUD DE LA GRAND-RUE (vers les Forges), vue de DESSUS : passage
+  // VERTICAL (colonnes 28-29, rangée 29), garde à gauche, de dos — il regarde
+  // la place d'où l'on vient.
+  const gardePorteSud = gardeDePorte("city", 27, 28, "sud");
+  // LES DEUX PORTES DU BORD NORD, vues de FACE : passages VERTICAUX, garde à
+  // gauche. Celle du centre monte en Haute Ville, celle de l'est aux Bas-Fonds.
+  const gardePorteHV = gardeDePorte("city", 29, 6, "nord");
+  const gardePorteBF = gardeDePorte("city", 44, 6, "nord");
+  // LES PORTES DE RETOUR des deux nouveaux quartiers (bord sud, vues de dessus).
+  const gardeHauteVille = gardeDePorte("haute-ville", 36, 32, "sud");
+  const gardeBasFonds   = gardeDePorte("bas-fonds", 22, 30, "sud");
+  // LA PORTE ROYALE, en Haute Ville : LA SEULE À ESCORTE. Quatre gardes en
+  // ligne sur son parvis, posés SYMÉTRIQUEMENT de part et d'autre de son arche.
+  // C'est ce qui dit d'un coup d'œil que la citadelle n'est pas une porte de
+  // quartier de plus. Elle ne s'ouvre pas — raison de plus pour qu'on voie
+  // qu'elle est tenue.
+  // ⚠ L'AXE DU DESSIN EST LE MILIEU DE LA COLONNE 30, PAS LA LIGNE ENTRE 30 ET
+  // 31. Le dessin fait 416 px à partir de la colonne 24 : son centre tombe en
+  // x = 976, et le centre d'une colonne vaut colonne × 32 + 16 — donc la
+  // colonne 30 pile. Posés en 27/29/32/34 (symétriques « autour de 30,5 »), les
+  // quatre gardes étaient décalés d'une demi-case vers la droite, ce qui se
+  // voyait. 27/29/31/33 les centre exactement, et laisse la colonne 30 libre
+  // sous l'arche.
+  const gardesRoyaux = [27, 29, 31, 33].map(
+    (colonne) => gardeDePorte("haute-ville", colonne, 14, "nord"));
 
   // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
-  // est VERTICAL (colonnes 12-14, rangée 4). Même règle, ses deux gardes
-  // l'encadrent, dos à elle.
-  const gardeForgeNordG = gardeDePorte("forges", 11, 5, "nord");
-  const gardeForgeNordD = gardeDePorte("forges", 15, 5, "nord");
+  // est VERTICAL (colonnes 12-14, rangée 4). Même règle, garde à gauche, dos à
+  // elle.
+  const gardeForgeNord = gardeDePorte("forges", 11, 5, "nord");
 
   // LA GARNISON DU POSTE DE GARDE DES FORGES, au pied de sa tour, sur
   // l'esplanade de l'avenue. Rien à voir avec les factionnaires de la porte
@@ -495,11 +510,9 @@ export async function demarrerJeu(donneesInitiales = null) {
   // LES GARDES, à part : ils sortent tous du même moule et ils répondent tous
   // par `parlerAuGarde`. Les lister ici évite d'avoir à ajouter une ligne
   // nominative dans l'aiguillage de la touche Action à chaque porte ouverte.
-  const gardes = [gardeHaut, gardeBas, gardeSudGauche, gardeSudDroite,
-                  gardeHVGauche, gardeHVDroite, gardeBFGauche, gardeBFDroite,
-                  gardeForgeNordG, gardeForgeNordD,
-                  gardeHauteVilleG, gardeHauteVilleD,
-                  gardeBasFondsG, gardeBasFondsD,
+  const gardes = [gardePorteEst, gardePorteSud, gardePorteHV, gardePorteBF,
+                  gardeForgeNord, gardeHauteVille, gardeBasFonds,
+                  ...gardesRoyaux,
                   gardeForgePorte, gardeForgeTour, gardeForgeRonde];
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
                      banquier, maitreArene, clochardPnj, ...gardes];
