@@ -7,7 +7,18 @@ import { dessinerOmbre } from "../core/ombre.js";
 
 const VITESSE = 38;        // px/s (plus lent que le héros)
 const PAUSE_BOUT = 0.8;    // pause à chaque extrémité du trajet (s)
-const DIST_PROCHE = 50;    // distance d'« accostage » (px)
+// DISTANCE D'« ACCOSTAGE » : à quelle distance on peut parler à un PNJ.
+// En X : 50 px. En Y : 52 px — et PAS 40, comme c'était écrit jusqu'au
+// 15/12/2026. Avec 40, un héros debout UNE CASE EN DESSOUS du PNJ était à
+// 49 px : hors de portée. On ne pouvait donc lui parler qu'en le touchant,
+// collé à lui. Ça a bloqué net l'hôtel des ventes : Magnar se tient DERRIÈRE
+// son pupitre et on doit venir lui parler DEVANT (le pupitre est une couche
+// qui se trie entre les deux) — or « devant le pupitre », c'est justement une
+// case plus bas. Soit il était joignable, soit il était derrière son meuble,
+// jamais les deux. 52 px couvre l'écart d'une case sans atteindre la
+// suivante (81 px).
+const DIST_PROCHE = 50;    // portée horizontale (px)
+const DIST_PROCHE_Y = 52;  // portée verticale (px) — cf. ci-dessus
 
 // ERRANCE : un PNJ qui flâne au hasard dans un rectangle, au lieu de faire
 // bêtement les cent pas sur une ligne. Il part dans une des quatre directions,
@@ -231,7 +242,7 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
   // des PNJ qui t'ignorent alors que le jeu te propose de leur parler.
   const dx = (heros.x + 32) - (pnj.x + s.caseL / 2);
   const dy = (heros.y + 54) - (pnj.y + s.caseH - 17);
-  pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < 40;
+  pnj.proche = Math.abs(dx) < DIST_PROCHE && Math.abs(dy) < DIST_PROCHE_Y;
 
   // ANIMATION D'ATTENTE EN COURS : il reste PLANTÉ jusqu'au bout. Sans ça elle
   // serait coupée presque à chaque fois — une prière dure 2,2 s alors qu'une

@@ -240,26 +240,22 @@ export async function demarrerJeu(donneesInitiales = null) {
   // ligne de contact que les autres PNJ.
   const fanatique = creerPnj({
     modele: FANATIQUE,
+    zone: "haute-ville",
     planche: planches.get(FANATIQUE.planche),
-    x: 30 * TUILE - 20,
-    y: 20 * TUILE - 49,
-    xMin: 30 * TUILE - 20,
-    xMax: 30 * TUILE - 20,
+    x: 11 * TUILE - 20,
+    y: 17 * TUILE - 49,
+    xMin: 11 * TUILE - 20,
+    xMax: 11 * TUILE - 20,
     errance: {
-      // ⚠ SA ZONE S'ARRÊTE EN COLONNE 39, LOIN DE LA PORTE. Elle allait jusqu'à
-      // la colonne 42 : le jour où les gardes s'y sont plantés, le moine a
-      // DÉMARRÉ DANS LE CORPS DE CELUI DU BAS. Sa boîte et la sienne se
-      // chevauchaient dès la création, donc plus aucune direction n'était libre
-      // et il restait planté là, superposé au garde. Deux leçons tirées :
-      // une zone d'errance doit laisser de la marge autour des PNJ plantés, et
-      // un contrôle au démarrage (verifierPlacements, plus bas) le crie
-      // maintenant au lieu de laisser deviner.
-      xMin: 26 * TUILE - 20, xMax: 33 * TUILE - 20,
-      yMin: 18 * TUILE - 49, yMax: 22 * TUILE - 49,
-      // Sa HALTE : il s'arrête face à la sortie et la CONTEMPLE de loin — un
-      // fanatique qui guette ceux qui descendent. De loin : il ne bouche rien,
-      // et il ne vient plus se frotter aux gardes.
-      halte: { x: 33 * TUILE - 20, y: 18 * TUILE - 49, chance: 0.22, pause: [4, 9] },
+      // LE PARVIS DU TEMPLE, en Haute Ville. ⚠ SA RANGÉE LA PLUS HAUTE EST 16,
+      // pas 15 : sa boîte de pieds déborde d'une dizaine de pixels sur la
+      // rangée du dessus, et en 15 elle mordait sur le socle du temple — il
+      // serait resté coincé dès la création (le piège déjà payé avec le garde).
+      xMin: 5 * TUILE - 20, xMax: 17 * TUILE - 20,
+      yMin: 16 * TUILE - 49, yMax: 18 * TUILE - 49,
+      // Sa HALTE : il revient se planter au pied des marches et contemple le
+      // temple — un fanatique qui guette sa porte.
+      halte: { x: 11 * TUILE - 20, y: 16 * TUILE - 49, chance: 0.22, pause: [4, 9] },
     },
   });
   // Le terrain est-il praticable pour CE PNJ en (x, y) ? Murs + obstacles de la
@@ -281,16 +277,22 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (!rectangleLibre(carte, bx, by, 32, 18)) return false;
     return !obstaclesVille(pnj).some(chevauche);
   };
-  // Renaud (marchand de TEST), STATIONNAIRE près de la sortie (rangée 11).
-  // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses pieds
-  // à la même hauteur qu'avant (rangée 11,5 → −72).
+  // ----- CHAQUE MARCHAND DEVANT SA BOUTIQUE (15/12/2026) --------------------
+  // Avant, les sept PNJ de la cité s'alignaient sur la rangée 17 au milieu de
+  // la place, sans rapport avec les bâtiments dessinés derrière eux. Chacun se
+  // tient désormais DEVANT LE SIÈGE DE SON MÉTIER — c'est ce qui transforme
+  // une rangée de bonshommes en une ville où l'on sait où aller.
+  //
+  // Renaud (marchand de TEST) tient le MAGASIN GÉNÉRAL, en bas de la Grand-Rue.
+  // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses
+  // pieds à la bonne hauteur (−72).
   const marchand = creerPnj({
     modele: MARCHAND,
     planche: planches.get(MARCHAND.planche),
-    x: 27 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 27 * TUILE - 36,
-    xMax: 27 * TUILE - 36,
+    x: 17 * TUILE - 36,
+    y: 30 * TUILE - 72,
+    xMin: 17 * TUILE - 36,
+    xMax: 17 * TUILE - 36,
   });
   // Ferran le forgeron, STATIONNAIRE (rangée 11, à droite du marchand). Lui parler
   // ouvre la FORGE (nouvel arc de gameplay). Même sprite/offsets que le marchand.
@@ -312,47 +314,59 @@ export async function demarrerJeu(donneesInitiales = null) {
     xMax: 16 * TUILE - 36,
     planche: planches.get(FORGERON.planche),
   });
-  // Baldrik le courtier (HÔTEL DES VENTES), STATIONNAIRE sur la rangée 11 — la
-  // « place du marché », où s'alignent tous les PNJ de commerce. Lui parler
-  // ouvrira l'HV (pilier économie).
+  // Baldrik le courtier garde le PIED DES MARCHES de l'HÔTEL DES VENTES, en
+  // Haute Ville : sans le titre de citoyen, il ne vous laisse pas monter. Il est
+  // donc planté là où l'on monte — pas sur une place au hasard.
   const courtier = creerPnj({
     modele: COURTIER,
+    zone: "haute-ville",
     planche: planches.get(COURTIER.planche),
-    x: 30 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 30 * TUILE - 36,
-    xMax: 30 * TUILE - 36,
+    x: 8 * TUILE - 36,
+    y: 33 * TUILE - 72,
+    xMin: 8 * TUILE - 36,
+    xMax: 8 * TUILE - 36,
   });
-  // Magnar le commissaire-priseur (VENTE AUX ENCHÈRES du soir), STATIONNAIRE
-  // (rangée 11, à gauche du courtier — le coin chic de la place du marché).
-  // Contenu tardif : sans le talent « Title of Nobility », il vous éconduit.
+  // Magnar le commissaire-priseur est DERRIÈRE SON PUPITRE, sur l'estrade de
+  // l'hôtel des ventes. C'est pour lui que le dessin a trois couches : le
+  // pupitre se trie ENTRE lui et nous (cf. data/batiments.js). On monte par
+  // l'escalier central et on lui parle par-dessus le pupitre.
+  // ⚠ SA RANGÉE EST PRISE EN ÉTAU, et 29 est la seule qui marche :
+  //   — au-dessus de la base du pupitre (rangée 28,8 : estrade posée en 32,
+  //     pupitre à 335 px du haut de l'image), sinon il passerait DEVANT ;
+  //   — assez bas pour qu'on l'atteigne depuis le haut de l'escalier (rangée
+  //     29). C'est ce besoin-là qui a fait passer la portée de parole
+  //     verticale de 40 à 52 px (cf. entities/pnj.js) : une case d'écart en
+  //     fait 49, et il était donc injoignable sans se coller à lui — c'est-à-
+  //     dire sans passer derrière le pupitre avec lui.
   const commissaire = creerPnj({
     modele: COMMISSAIRE,
+    zone: "haute-ville",
     planche: planches.get(COMMISSAIRE.planche),
-    x: 33 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 33 * TUILE - 36,
-    xMax: 33 * TUILE - 36,
+    x: 8 * TUILE - 36,
+    y: 28 * TUILE - 72,
+    xMin: 8 * TUILE - 36,
+    xMax: 8 * TUILE - 36,
   });
-  // Grimbrück le banquier (BANQUE : coffre-fort + investissements), STATIONNAIRE
-  // (rangée 11, à droite du courtier). Accès libre (pas de titre requis).
+  // Grimbrück le banquier, devant le perron de la BANQUE (Haute Ville).
   const banquier = creerPnj({
     modele: BANQUIER,
+    zone: "haute-ville",
     planche: planches.get(BANQUIER.planche),
-    x: 16 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 16 * TUILE - 36,
-    xMax: 16 * TUILE - 36,
+    x: 37 * TUILE - 36,
+    y: 28 * TUILE - 72,
+    xMin: 37 * TUILE - 36,
+    xMax: 37 * TUILE - 36,
   });
-  // ⚠ Maître d'arène (PNJ de TEST) : plus HAUT dans la salle (rangée 3, dégagée).
-  // Lui parler ouvre le SIMULATEUR DE COMBAT (choix de monstres → combat sans enjeu).
+  // ⚠ Maître d'arène (PNJ de TEST) : sur le PARVIS DE LA PORTE DE L'ARÈNE, aux
+  // Bas-Fonds. Lui parler ouvre le SIMULATEUR DE COMBAT.
   const maitreArene = creerPnj({
     modele: MAITRE_ARENE,
+    zone: "bas-fonds",
     planche: planches.get(MAITRE_ARENE.planche),
-    x: 19 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 19 * TUILE - 36,
-    xMax: 19 * TUILE - 36,
+    x: 21 * TUILE - 36,
+    y: 14 * TUILE - 72,
+    xMin: 21 * TUILE - 36,
+    xMax: 21 * TUILE - 36,
   });
   // ----- LES GARDES DES PORTES ---------------------------------------------
   // RÈGLE : TOUTE PORTE DE QUARTIER A DEUX FACTIONNAIRES, un de chaque côté de
@@ -511,20 +525,29 @@ export async function demarrerJeu(donneesInitiales = null) {
     t: 0,
   };
 
-  // LA SCIERIE (1er bâtiment à acheter) : le bloc de murs cols 15-16 / rangées
-  // 9-10 lui sert de corps (le vrai visuel viendra plus tard — on dessine une
-  // façade placeholder par-dessus). Devant, un PANNEAU planté au sol : c'est LUI
-  // qu'on lit ([Space]) pour acheter le bâtiment, puis pour récolter le revenu.
-  const SCIERIE_BLOC = { x: 35 * TUILE, y: 16 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
+  // LES DEUX COMMERCES À VENDRE, chacun devant SON bâtiment (15/12/2026).
+  // Avant, ils étaient deux cabanes de 2×2 cases dessinées à la main au milieu
+  // de la place de la Grand-Rue, en attendant « le vrai visuel ». Le vrai
+  // visuel existe : la SCIERIE est l'entrepôt du quartier des Forges (le bois
+  // se stocke là où on le travaille) et la TANNERIE est l'atelier des
+  // Bas-Fonds (un métier qui pue ne s'installe pas chez les notables).
+  //
+  // Ce qu'on lit ([Space]) pour acheter puis pour récolter le revenu, c'est le
+  // PANNEAU planté devant. Chacun dit maintenant dans quel QUARTIER il vit —
+  // comme les PNJ — parce qu'ils ne sont plus tous les deux dans le même.
   const panneauScierie = {
-    cx: 36 * TUILE,             // centré sous la façade
-    solY: 18 * TUILE + 14,      // pieds du poteau (profondeur + dessin)
+    zone: "forges", bat: "scierie", label: "SAWMILL",
+    cx: 29 * TUILE + 16,        // centré sous la façade de l'entrepôt
+    solY: 32 * TUILE + 14,      // pieds du poteau (profondeur + dessin)
     proche: false,
     t: 0,                       // anime la pastille « or à récolter »
   };
-  // La TANNERIE : même principe, bloc de murs symétrique de l'autre côté de la place.
-  const TANNERIE_BLOC = { x: 38 * TUILE, y: 16 * TUILE, l: 2 * TUILE, h: 2 * TUILE };
-  const panneauTannerie = { cx: 39 * TUILE, solY: 18 * TUILE + 14, proche: false, t: 0 };
+  const panneauTannerie = {
+    zone: "bas-fonds", bat: "tannerie", label: "TANNERY",
+    cx: 36 * TUILE + 16, solY: 14 * TUILE + 14, proche: false, t: 0,
+  };
+  const panneaux = [panneauScierie, panneauTannerie];
+  const panneauxIci = () => panneaux.filter((p) => p.zone === zoneActuelle);
 
   // Obstacles PLEINS de la ville : on ne traverse pas les PNJ ni la fontaine.
   // Chaque boîte est au niveau des PIEDS (on peut donc chevaucher les têtes en
@@ -537,15 +560,17 @@ export async function demarrerJeu(donneesInitiales = null) {
     // Les PNJ du quartier où l'on se trouve, toujours. Le mobilier fixe
     // (fontaine, coffre, panneaux) n'existe que dans le quartier d'arrivée.
     const boites = pnjsIci().filter((p) => p !== sauf).map(boitePnj);
-    if (zoneActuelle !== "city") return boites;
+    // Le panneau d'un commerce à vendre : petit poteau planté au sol, on ne le
+    // traverse pas. Il suit son quartier, pas celui d'arrivée.
+    const poteaux = panneauxIci().map((p) => (
+      { x: p.cx - 12, y: p.solY - 8, w: 24, h: 10 }));
+    if (zoneActuelle !== "city") return [...boites, ...poteaux];
     return [
       ...boites,
+      ...poteaux,
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },
       // Le coffre : caisse solide au sol, on ne la traverse pas.
       { x: coffreObjet.cx - 18, y: coffreObjet.solY - 18, w: 36, h: 20 },
-      // Le panneau de la scierie : petit poteau planté au sol, on ne le traverse pas.
-      { x: panneauScierie.cx - 12, y: panneauScierie.solY - 8, w: 24, h: 10 },
-      { x: panneauTannerie.cx - 12, y: panneauTannerie.solY - 8, w: 24, h: 10 },
     ];
   }
   function dessinerFontaine(ctx, f) {
@@ -615,60 +640,6 @@ export async function demarrerJeu(donneesInitiales = null) {
     ctx.fillRect(cx - 4, yHaut + 5, 8, 8);
     ctx.strokeStyle = "#8a6a24"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(cx, yHaut + 5, 3, Math.PI, 0); ctx.stroke();
-  }
-
-  // Façade PLACEHOLDER de la scierie, dessinée par-dessus son bloc de murs :
-  // planches de bois + porte + lame de scie, pour qu'on repère le bâtiment en
-  // attendant le vrai visuel.
-  function dessinerScierie(ctx) {
-    const { x, y, l, h } = SCIERIE_BLOC;
-    ctx.fillStyle = "#4a3421";                  // mur en planches
-    ctx.fillRect(x, y, l, h);
-    ctx.fillStyle = "#3a2818";                  // lignes des planches
-    for (let i = 1; i < 4; i++) ctx.fillRect(x, y + i * (h / 4), l, 2);
-    ctx.fillStyle = "#2a1d10";                  // auvent (haut)
-    ctx.fillRect(x - 3, y - 4, l + 6, 8);
-    ctx.fillStyle = "#241708";                  // porte
-    ctx.fillRect(x + l / 2 - 8, y + h - 24, 16, 24);
-    // Lame de scie circulaire (l'enseigne du métier), côté gauche.
-    const sx = x + 16, sy = y + 18;
-    ctx.fillStyle = "#8f8f96";
-    ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#c9c9d2";                  // dents (4 crans clairs)
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2 + Math.PI / 4;
-      ctx.fillRect(sx + Math.cos(a) * 8 - 2, sy + Math.sin(a) * 8 - 2, 4, 4);
-    }
-    ctx.fillStyle = "#4a3421";                  // moyeu
-    ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Façade PLACEHOLDER de la tannerie : mur de torchis + porte + une PEAU tendue
-  // sur un cadre (l'enseigne du tanneur), en attendant le vrai visuel.
-  function dessinerTannerie(ctx) {
-    const { x, y, l, h } = TANNERIE_BLOC;
-    ctx.fillStyle = "#5a4632";                  // mur (torchis brun)
-    ctx.fillRect(x, y, l, h);
-    ctx.fillStyle = "#463525";                  // colombages
-    ctx.fillRect(x, y + h * 0.5, l, 2);
-    ctx.fillRect(x + l / 2 - 1, y, 2, h);
-    ctx.fillStyle = "#2a1d10";                  // auvent
-    ctx.fillRect(x - 3, y - 4, l + 6, 8);
-    ctx.fillStyle = "#241708";                  // porte
-    ctx.fillRect(x + l / 2 - 8, y + h - 24, 16, 24);
-    // Peau tendue sur un cadre (côté gauche) : losange de cuir + lanières.
-    const sx = x + 16, sy = y + 18;
-    ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 2;    // cadre
-    ctx.strokeRect(sx - 9, sy - 9, 18, 18);
-    ctx.fillStyle = "#9a6a3a";                          // la peau (cuir clair)
-    ctx.beginPath();
-    ctx.moveTo(sx, sy - 8); ctx.lineTo(sx + 8, sy); ctx.lineTo(sx, sy + 8); ctx.lineTo(sx - 8, sy);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#6a4020"; ctx.lineWidth = 1;    // lanières
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath(); ctx.moveTo(sx - 9, sy + i * 4); ctx.lineTo(sx - 8, sy + i * 4); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx + 8, sy + i * 4); ctx.lineTo(sx + 9, sy + i * 4); ctx.stroke();
-    }
   }
 
   // Le PANNEAU devant la scierie : écriteau sur poteau. Avant l'achat il affiche
@@ -1830,8 +1801,9 @@ export async function demarrerJeu(donneesInitiales = null) {
     else if (clochardPnj.proche) { e.preventDefault(); parlerAuClochard(); }
     else if (fontaine.proche) { e.preventDefault(); parlerALaFontaine(); }
     else if (coffreObjet.proche) { e.preventDefault(); ouvrirCoffreVille(); }
-    else if (panneauScierie.proche) { e.preventDefault(); lirePanneauBatiment("scierie"); }
-    else if (panneauTannerie.proche) { e.preventDefault(); lirePanneauBatiment("tannerie"); }
+    else if (panneaux.some((p) => p.proche)) {
+      e.preventDefault(); lirePanneauBatiment(panneaux.find((p) => p.proche).bat);
+    }
   });
 
   // Les points d'intérêt : le message vient du catalogue (champ `interet`),
@@ -2799,23 +2771,21 @@ export async function demarrerJeu(donneesInitiales = null) {
       for (const p of pnjsIci()) {
         mettreAJourPnj(p, dt, heros, p.errance ? terrainLibrePour(p) : null);
       }
-      if (zoneActuelle === "city") {
-        fontaine.t += dt;
-        fontaine.proche =
-          Math.abs((heros.x + 32) - fontaine.cx) < 46 &&
-          Math.abs((heros.y + 54) - fontaine.solY) < 46;
-        coffreObjet.t += dt;
-        coffreObjet.proche =
-          Math.abs((heros.x + 32) - coffreObjet.cx) < 46 &&
-          Math.abs((heros.y + 54) - coffreObjet.solY) < 46;
-        panneauScierie.t += dt;
-        panneauScierie.proche =
-          Math.abs((heros.x + 32) - panneauScierie.cx) < 46 &&
-          Math.abs((heros.y + 54) - panneauScierie.solY) < 46;
-        panneauTannerie.t += dt;
-        panneauTannerie.proche =
-          Math.abs((heros.x + 32) - panneauTannerie.cx) < 46 &&
-          Math.abs((heros.y + 54) - panneauTannerie.solY) < 46;
+      // ⚠ LE `proche` SE REMET À FAUX QUAND ON CHANGE DE QUARTIER. Il ne se
+      // recalculait QUE dans la Grand-Rue : en sortant, le coffre restait
+      // « proche » pour toujours, et l'invite affichait « Open » devant le
+      // panneau d'un commerce à l'autre bout de la ville.
+      for (const o of [fontaine, coffreObjet]) {
+        o.proche = zoneActuelle === "city"
+          && Math.abs((heros.x + 32) - o.cx) < 46
+          && Math.abs((heros.y + 54) - o.solY) < 46;
+        if (zoneActuelle === "city") o.t += dt;
+      }
+      for (const pan of panneaux) {
+        pan.proche = pan.zone === zoneActuelle
+          && Math.abs((heros.x + 32) - pan.cx) < 46
+          && Math.abs((heros.y + 54) - pan.solY) < 46;
+        if (pan.zone === zoneActuelle) pan.t += dt;
       }
       // Veine minable la plus proche (en mine) → surbrillée en doré (dessinerVeine).
       veineProche = (zoneCourante.estMine && !minage) ? veineLaPlusProche() : null;
@@ -2827,9 +2797,10 @@ export async function demarrerJeu(donneesInitiales = null) {
       // elle s'affiche aussi à portée d'une cache de butin perdu (« Take »).
       const presPnj = pnjsIci().some((p) => p.proche)
         || (zoneActuelle === "city" && fontaine.proche);
+      const panneauProche = panneaux.some((p) => p.proche);
       const inviteVille = enVille()
-        && (presPnj || (zoneActuelle === "city"
-            && (coffreObjet.proche || panneauScierie.proche || panneauTannerie.proche)));
+        && (presPnj || panneauProche
+            || (zoneActuelle === "city" && coffreObjet.proche));
       invite.hidden = !(inviteVille || cacheProche);
       if (!invite.hidden) {
         invite.textContent = cacheProche ? "[Space] Take"
@@ -2874,13 +2845,12 @@ export async function demarrerJeu(donneesInitiales = null) {
           ...pnjsIci().map((p) => ({ pieds: piedsPnj(p), dessiner: () => dessinerPnj(ctx, p) })),
           { pieds: heros.y + 54, dessiner: () => dessinerLeHeros() },
         ];
+        // Le panneau d'un commerce à vendre, devant son bâtiment, dans SON
+        // quartier. Il entre dans le tri comme tout le reste.
+        for (const pan of panneauxIci()) acteurs.push(
+          { pieds: pan.solY, dessiner: () => dessinerPanneauBatiment(ctx, pan, pan.bat, pan.label) });
         // Le mobilier du quartier d'arrivée : il n'existe que là.
         if (zoneActuelle === "city") acteurs.push(
-          // Les façades couvrent leur bloc de murs ; le panneau est devant.
-          { pieds: SCIERIE_BLOC.y + SCIERIE_BLOC.h, dessiner: () => dessinerScierie(ctx) },
-          { pieds: panneauScierie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauScierie, "scierie", "SAWMILL") },
-          { pieds: TANNERIE_BLOC.y + TANNERIE_BLOC.h, dessiner: () => dessinerTannerie(ctx) },
-          { pieds: panneauTannerie.solY, dessiner: () => dessinerPanneauBatiment(ctx, panneauTannerie, "tannerie", "TANNERY") },
           { pieds: fontaine.solY, dessiner: () => dessinerFontaine(ctx, fontaine) },
           { pieds: coffreObjet.solY, dessiner: () => dessinerCoffre(ctx, coffreObjet) },
         );
