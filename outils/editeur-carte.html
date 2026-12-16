@@ -1,0 +1,706 @@
+<!doctype html>
+<!--
+  ⚠ OUTIL DE CHANTIER (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  L'ÉDITEUR DE CARTE. Il sert à dessiner un quartier À LA SOURIS, avec les
+  vrais dessins et le vrai moteur de rendu, au lieu d'écrire des lignes de
+  caractères à la main dans jeu/data/zones.js.
+
+  L'IDÉE (décision de Brioche, 16/12/2026) : on travaille EN VISUEL, et UN
+  PINCEAU dit ce qui bloque. Les deux choses sont séparées exprès, parce que
+  dans ce jeu elles ne coïncident jamais : un toit déborde, on marche sous un
+  auvent, derrière un pilier, dans une cour. L'éditeur tient donc DEUX couches
+  par case :
+
+    · LE SOL   — ce qu'on voit (dallage, rue pavée, roche, planches…) ;
+    · LE BLOCAGE — ce qu'on traverse ou non, peint au pinceau et montré en
+      rouge transparent.
+
+  À l'export, les deux se recombinent dans le caractère que le jeu attend :
+  dallage + bloqué = `B` (l'empreinte d'un bâtiment : ça bloque et ça ne
+  dessine que le sol), dallage libre = `.`, roche = `#`, etc.
+
+  LES OUTILS, dans l'ordre où on s'en sert :
+    1. Sol        — peindre le dallage et les rues (c'est ce qui donne sa forme
+                    à un quartier : une ville, ça se lit à ses rues).
+    2. Bâtiment   — poser un dessin. Sa base se met sur la case cliquée. Avec
+                    « empreinte auto », son socle est bloqué tout seul et deux
+                    rangées restent praticables au-dessus : c'est ce qui permet
+                    de passer DERRIÈRE un bâtiment.
+    3. Marchable  — le pinceau. Rouge = on ne passe pas.
+    4. Porte      — marquer la case par laquelle on change de quartier, puis
+                    remplir sa destination dans le tableau du bas.
+
+  Raccourcis : 1-5 = outils · G = grille · B = blocage · Ctrl+Z = annuler ·
+  molette = zoom · clic droit = effacer (sol par défaut / libre).
+
+  Le travail en cours est gardé dans le navigateur : on peut fermer la page.
+
+  Ouvrir : outils/editeur-carte.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — éditeur de carte</title>
+<style>
+  :root { --or: #c8a86a; --fond: #14110d; --panneau: #1e1a14; --bord: #3a3227; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: #e8e0cc;
+         font-family: system-ui, sans-serif; font-size: 13px;
+         display: grid; grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
+
+  #barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+           padding: 8px 12px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
+  label { display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+  select, button, input { font: inherit; padding: 3px 7px; background: #2a241b;
+           color: #e8e0cc; border: 1px solid #52463355; border-radius: 6px; }
+  input[type=number] { width: 58px; }
+  button { cursor: pointer; }
+  button.action { background: #6b5426; border-color: #8a6a2a; }
+  button.action:hover { background: #866a31; }
+  #etat { margin-left: auto; opacity: .75; font-family: ui-monospace, monospace; font-size: 12px; }
+
+  #corps { display: grid; grid-template-columns: 232px 1fr 330px; overflow: hidden; }
+  .colonne { overflow-y: auto; background: var(--panneau); }
+  #gauche { border-right: 1px solid var(--bord); }
+  #droite { border-left: 1px solid var(--bord); }
+  #scene { overflow: auto; background: #0d0b08; position: relative; }
+
+  h2 { font-size: 11px; margin: 14px 10px 6px; letter-spacing: .09em;
+       text-transform: uppercase; color: var(--or); font-weight: 600; }
+  .choix { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px; }
+  .choix button { flex: 1 1 auto; text-align: left; }
+  .choix button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
+  .pastille { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+              margin-right: 5px; vertical-align: -1px; border: 1px solid #0006; }
+
+  #liste-bat { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 10px 14px; }
+  #liste-bat button { display: flex; flex-direction: column; align-items: center; gap: 3px;
+                      padding: 4px; font-size: 10px; line-height: 1.1; word-break: break-word; }
+  #liste-bat img { image-rendering: pixelated; max-width: 100%; height: 42px;
+                   object-fit: contain; }
+  #liste-bat button.actif { background: #6b5426; border-color: var(--or); }
+
+  canvas { image-rendering: pixelated; display: block; }
+  #aide { padding: 8px 10px 16px; opacity: .7; line-height: 1.5; font-size: 11px; }
+  #aide code { background: #0005; padding: 0 3px; border-radius: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { padding: 3px 4px; text-align: left; border-bottom: 1px solid #ffffff14; }
+  th { color: var(--or); font-weight: 600; }
+  td select, td input { padding: 1px 3px; font-size: 11px; width: 100%; }
+  td input { width: 46px; }
+  #sortie { width: 100%; height: 230px; margin: 0; padding: 8px; background: #0d0b08;
+            border: 1px solid var(--bord); border-radius: 6px; color: #d9c89a;
+            font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.35;
+            white-space: pre; overflow: auto; resize: vertical; }
+  .rangee { display: flex; gap: 6px; padding: 6px 10px; }
+</style>
+
+<div id="barre">
+  <label>Partir de
+    <select id="sel-zone"><option value="">— carte vierge —</option></select>
+  </label>
+  <label>Taille <input type="number" id="in-l" min="8" max="200" value="40">×<input type="number" id="in-h" min="8" max="200" value="30"></label>
+  <button id="b-taille">Appliquer</button>
+  <label>Nom <input id="in-nom" style="width:150px" value="New Quarter"></label>
+  <label>Départ <input type="number" id="in-dc" value="1">/<input type="number" id="in-dl" value="1"></label>
+  <label>Zoom <select id="sel-zoom">
+    <option value="0.5">50 %</option><option value="0.75">75 %</option>
+    <option value="1" selected>100 %</option><option value="1.5">150 %</option>
+  </select></label>
+  <label><input type="checkbox" id="c-grille" checked> Grille</label>
+  <label><input type="checkbox" id="c-blocage" checked> Blocage</label>
+  <label><input type="checkbox" id="c-anim" checked> Animer</label>
+  <label><input type="checkbox" id="c-nain"> Nain à la souris</label>
+  <button id="b-annuler">Annuler (Ctrl+Z)</button>
+  <span id="etat"></span>
+</div>
+
+<div id="corps">
+  <div class="colonne" id="gauche">
+    <h2>Outil</h2>
+    <div class="choix" id="outils"></div>
+
+    <h2 id="t-sol">Sol</h2>
+    <div class="choix" id="sols"></div>
+
+    <h2>Pinceau</h2>
+    <div class="choix" id="tailles"></div>
+
+    <h2>Bâtiment</h2>
+    <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
+    <div id="liste-bat"></div>
+
+    <div id="aide">
+      <b>1-5</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
+      <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
+      <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
+      <b>Maj + glisser</b> = rectangle<br><br>
+      L'empreinte auto bloque le <b>socle</b> et laisse <b>deux rangées
+      praticables</b> au-dessus : c'est ce qui permet de passer derrière un
+      bâtiment. À rogner à la main au pinceau si le toit déborde.
+    </div>
+  </div>
+
+  <div id="scene"><canvas id="vue"></canvas></div>
+
+  <div class="colonne" id="droite">
+    <h2>Portes de la carte</h2>
+    <table id="t-portes"><tbody></tbody></table>
+
+    <h2>Zone, prête à coller dans jeu/data/zones.js</h2>
+    <div class="rangee">
+      <button class="action" id="b-copier">Copier</button>
+      <button id="b-telecharger">Télécharger .js</button>
+      <button id="b-vider">Tout effacer</button>
+    </div>
+    <div class="rangee" style="padding-top:0"><textarea id="sortie" readonly spellcheck="false"></textarea></div>
+  </div>
+</div>
+
+<script type="module">
+  import { ZONES } from "./jeu/data/zones.js";
+  import { BATIMENTS } from "./jeu/data/batiments.js";
+  import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
+  import { attendreTuiles } from "./jeu/world/tileset.js";
+  import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+  import { avancerLueurs } from "./jeu/core/lueur.js";
+
+  // ───────────────────────────────────────────────────── LES DEUX COUCHES
+  //
+  // UNE CASE = UN SOL + UN BLOCAGE. On ne peint JAMAIS un caractère de plan
+  // directement : le caractère est recalculé à l'export à partir des deux.
+  // C'est ce qui rend l'outil visuel — on dessine ce qu'on voit, puis on dit
+  // séparément ce qui arrête le héros.
+  //
+  // `bloque` dit la correspondance quand la case est barrée. Les sols qui SONT
+  // des murs (roche, pierre taillée) bloquent toujours : les peindre pose le
+  // blocage tout seul, et le pinceau « libre » les ramène au dallage.
+  const SOLS = [
+    { id: "dallage", car: ".", bloque: "B", nom: "Dallage",      couleur: "#6f6a60" },
+    { id: "rue",     car: "=", bloque: "B", nom: "Rue pavée",    couleur: "#8b7a52" },
+    { id: "caverne", car: ",", bloque: "#", nom: "Sol de mine",  couleur: "#4a3a2c" },
+    { id: "planches",car: "w", bloque: "B", nom: "Planches",     couleur: "#7a5a32" },
+    { id: "roche",   car: "#", bloque: "#", nom: "Roche",        couleur: "#4a453d", mur: true },
+    { id: "taille",  car: "H", bloque: "H", nom: "Mur taillé",   couleur: "#9ba0a6", mur: true },
+    // Les deux cases de MINE. Elles n'ont rien à faire dans un quartier, mais
+    // sans elles on ne pourrait pas rouvrir une carte de souterrain sans la
+    // casser : un caractère que l'éditeur ne connaît pas se perdrait.
+    { id: "mine",    car: "M", bloque: "B", nom: "Entrée de mine", couleur: "#8a6a2a" },
+    { id: "descente",car: ">", bloque: "B", nom: "Descente",      couleur: "#6a5a8a" },
+  ];
+  const SOL_PAR_CAR = Object.fromEntries(SOLS.map((s) => [s.car, s]));
+  // Les caractères du plan qui ne sont pas des sols : portes et empreintes.
+  const PORTES = [
+    { car: "P", nom: "Porte (avec repère)" },
+    { car: "p", nom: "Porte (arche visible)" },
+  ];
+
+  const OUTILS = [
+    { id: "sol",       nom: "1 · Sol" },
+    { id: "batiment",  nom: "2 · Bâtiment" },
+    { id: "marchable", nom: "3 · Marchable" },
+    { id: "bloque",    nom: "4 · Bloqué" },
+    { id: "porte",     nom: "5 · Porte" },
+    { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
+  ];
+
+  // ───────────────────────────────────────────────────────── L'ÉTAT COURANT
+  const S = {
+    L: 40, H: 30,
+    sol: [],          // [ligne][colonne] → id de sol
+    bloque: [],       // [ligne][colonne] → booléen
+    porte: [],        // [ligne][colonne] → "P" | "p" | null
+    batiments: [],    // { id, colonne, ligne }
+    cibles: {},       // "col,lig" → { vers, col, lig }
+    nom: "New Quarter", dc: 1, dl: 1,
+    outil: "sol", solActif: "dallage", porteActive: "P", batActif: null, pinceau: 1,
+  };
+  let annulations = [];
+
+  const vide = (v) => Array.from({ length: S.H }, () => Array(S.L).fill(v));
+  function neuf(L, H) {
+    S.L = L; S.H = H;
+    S.sol = vide("dallage"); S.bloque = vide(false); S.porte = vide(null);
+    S.batiments = []; S.cibles = {};
+    // Un mur de ville tout autour : une carte sans bord laisse sortir le héros.
+    for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = "taille"; }
+    for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = "taille"; }
+    majBlocageMurs();
+  }
+  // Les sols qui sont des murs bloquent toujours.
+  function majBlocageMurs() {
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+      if (SOLS.find((s) => s.id === S.sol[l][c])?.mur) S.bloque[l][c] = true;
+    }
+  }
+
+  const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, porte: S.porte,
+                                            batiments: S.batiments, cibles: S.cibles });
+  function memoriser() {
+    annulations.push(instantane());
+    if (annulations.length > 60) annulations.shift();
+  }
+  function annuler() {
+    const t = annulations.pop(); if (!t) return;
+    Object.assign(S, JSON.parse(t));
+    rafraichir();
+  }
+
+  // ─────────────────────────────────────────── LE PLAN, RECOMPOSÉ À LA DEMANDE
+  //
+  // C'est ICI que les deux couches redeviennent le format du jeu. Une case
+  // porte l'emporte sur tout (c'est un passage) ; sinon on prend le caractère
+  // du sol, ou son équivalent bloquant.
+  function caractere(c, l) {
+    if (S.porte[l][c]) return S.porte[l][c];
+    const sol = SOLS.find((s) => s.id === S.sol[l][c]) ?? SOLS[0];
+    return S.bloque[l][c] ? sol.bloque : sol.car;
+  }
+  function plan() {
+    const lignes = [];
+    for (let l = 0; l < S.H; l++) {
+      let s = ""; for (let c = 0; c < S.L; c++) s += caractere(c, l);
+      lignes.push(s);
+    }
+    return lignes;
+  }
+  // La zone telle que le moteur l'attend, pour la dessiner avec le vrai rendu.
+  function zoneCourante() {
+    return { nom: S.nom, ville: true, depart: { colonne: S.dc, ligne: S.dl },
+             plan: plan(), batiments: S.batiments };
+  }
+
+  // ─────────────────────────────────────────────────── POSER UN BÂTIMENT
+  const imagesBat = new Map();
+  function imageBat(id) {
+    if (!imagesBat.has(id)) {
+      const img = new Image(); img.src = BATIMENTS[id].fichier;
+      imagesBat.set(id, img);
+    }
+    return imagesBat.get(id);
+  }
+  // La boîte d'un bâtiment en cases : `ligne` est sa DERNIÈRE rangée, et son
+  // bas tombe au bas de cette rangée (même convention que world/batiments.js).
+  function boite(id, colonne, ligne) {
+    const img = imageBat(id);
+    if (!img.naturalWidth) return null;
+    const lC = img.naturalWidth / TUILE, hC = img.naturalHeight / TUILE;
+    return { c0: colonne, c1: Math.ceil(colonne + lC) - 1,
+             l0: Math.ceil(ligne + 1 - hC), l1: ligne };
+  }
+  // L'EMPREINTE AUTOMATIQUE. Toute la boîte bloque, SAUF deux rangées juste
+  // au-dessus du socle : c'est par là qu'on passe derrière le bâtiment, et
+  // c'est ce qui donne de la profondeur à une ville. Les bâtiments bas (moins
+  // de 9 rangées) n'ont pas la place : ils bloquent d'un seul tenant.
+  const SOCLE = 5, BANDE = 2;
+  function empreinte(id, colonne, ligne) {
+    const b = boite(id, colonne, ligne); if (!b) return;
+    for (let l = Math.max(0, b.l0); l <= Math.min(S.H - 1, b.l1); l++) {
+      for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = true;
+    }
+    if (b.l1 - b.l0 + 1 >= 9) {
+      for (let l = b.l1 - SOCLE - BANDE + 1; l <= b.l1 - SOCLE; l++) {
+        if (l < 0 || l >= S.H) continue;
+        for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = false;
+      }
+    }
+  }
+  // Quel bâtiment est sous ce pixel ? Le dernier posé l'emporte (il est dessus).
+  function batimentSous(px, py) {
+    for (let i = S.batiments.length - 1; i >= 0; i--) {
+      const p = S.batiments[i], img = imageBat(p.id);
+      if (!img.naturalWidth) continue;
+      const x = p.colonne * TUILE, bas = (p.ligne + 1) * TUILE;
+      const haut = bas - img.naturalHeight;
+      if (px >= x && px < x + img.naturalWidth && py >= haut && py < bas) return i;
+    }
+    return -1;
+  }
+
+  // ─────────────────────────────────────────────────────────── L'AFFICHAGE
+  const canvas = document.getElementById("vue");
+  const ctx = canvas.getContext("2d");
+  const etat = document.getElementById("etat");
+  const nain = new Image(); nain.src = "images/heros/nain.png";
+  let zoom = 1, souris = null, apercu = null, rect0 = null;
+  let carte = null, besoinCarte = true;
+
+  function rafraichir() { besoinCarte = true; majPortes(); majSortie(); majChamps(); sauver(); }
+
+  function dessiner() {
+    if (besoinCarte) {
+      const z = zoneCourante();
+      carte = creerCarte(z);
+      prechargerBatiments(z);
+      besoinCarte = false;
+    }
+    const z = zoneCourante();
+    canvas.width = S.L * TUILE; canvas.height = S.H * TUILE;
+    canvas.style.width = `${Math.round(canvas.width * zoom)}px`;
+    canvas.style.height = `${Math.round(canvas.height * zoom)}px`;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // LE VRAI MOTEUR : même sol, mêmes bâtiments, même tri de profondeur que
+    // dans le jeu. Un éditeur qui dessine « à peu près » ne sert à rien.
+    const cam = { x: 0, y: 0 };
+    dessinerCarte(ctx, carte, cam, canvas.width, canvas.height);
+    const acteurs = acteursBatiments(ctx, z, false, carte);
+    if (souris && document.getElementById("c-nain").checked && nain.naturalWidth) {
+      const hx = souris.px - 32, hy = souris.py - 54;
+      acteurs.push({ pieds: souris.py, dessiner: () => ctx.drawImage(nain, 0, 0, 64, 64, hx, hy, 64, 64) });
+    }
+    acteurs.sort((a, b) => a.pieds - b.pieds);
+    for (const a of acteurs) a.dessiner();
+    dessinerSeuils(ctx, carte, cam, canvas.width, canvas.height, null);
+
+    // LE BLOCAGE, par-dessus TOUT : c'est la couche qu'on peint, elle doit se
+    // voir même sous un grand dessin.
+    // ⚠ EN MAGENTA, PAS EN ROUGE. Essayé en rouge d'abord : sur les toits de
+    // tuiles rouges, qui sont la moitié des bâtiments du jeu, il devenait
+    // invisible. Le magenta n'existe nulle part dans la palette de Brütàl.
+    if (document.getElementById("c-blocage").checked) {
+      ctx.fillStyle = "rgba(226, 64, 214, 0.34)";
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        if (S.bloque[l][c] && !S.porte[l][c]) ctx.fillRect(c * TUILE, l * TUILE, TUILE, TUILE);
+      }
+      ctx.fillStyle = "rgba(120, 220, 255, 0.40)";
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        if (S.porte[l][c]) ctx.fillRect(c * TUILE, l * TUILE, TUILE, TUILE);
+      }
+    }
+    if (document.getElementById("c-grille").checked) {
+      ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 0; c <= S.L; c++) { ctx.moveTo(c * TUILE + .5, 0); ctx.lineTo(c * TUILE + .5, canvas.height); }
+      for (let l = 0; l <= S.H; l++) { ctx.moveTo(0, l * TUILE + .5); ctx.lineTo(canvas.width, l * TUILE + .5); }
+      ctx.stroke();
+      // Un repère tous les 10 : sans ça on ne sait plus lire ses coordonnées.
+      ctx.strokeStyle = "rgba(200,168,106,0.30)"; ctx.beginPath();
+      for (let c = 0; c <= S.L; c += 10) { ctx.moveTo(c * TUILE + .5, 0); ctx.lineTo(c * TUILE + .5, canvas.height); }
+      for (let l = 0; l <= S.H; l += 10) { ctx.moveTo(0, l * TUILE + .5); ctx.lineTo(canvas.width, l * TUILE + .5); }
+      ctx.stroke();
+    }
+    // LA CASE DE DÉPART : un petit viseur doré. C'est là que le héros se pose
+    // quand on démarre dans ce quartier — sans repère, on l'oublie.
+    {
+      const x = S.dc * TUILE, y = S.dl * TUILE;
+      ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 3, y + 3, TUILE - 6, TUILE - 6);
+      ctx.beginPath();
+      ctx.moveTo(x + TUILE / 2, y - 4); ctx.lineTo(x + TUILE / 2, y + TUILE + 4);
+      ctx.moveTo(x - 4, y + TUILE / 2); ctx.lineTo(x + TUILE + 4, y + TUILE / 2);
+      ctx.stroke();
+    }
+    // L'APERÇU du bâtiment qu'on s'apprête à poser, en semi-transparent.
+    if (apercu && S.outil === "batiment" && S.batActif) {
+      const img = imageBat(S.batActif);
+      if (img.naturalWidth) {
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(img, apercu.c * TUILE, (apercu.l + 1) * TUILE - img.naturalHeight);
+        ctx.globalAlpha = 1;
+        const b = boite(S.batActif, apercu.c, apercu.l);
+        ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
+        ctx.strokeRect(b.c0 * TUILE + 1, b.l0 * TUILE + 1,
+                       (b.c1 - b.c0 + 1) * TUILE - 2, (b.l1 - b.l0 + 1) * TUILE - 2);
+      }
+    }
+    // Le rectangle en cours (Maj + glisser).
+    if (rect0 && souris) {
+      const c0 = Math.min(rect0.c, souris.c), c1 = Math.max(rect0.c, souris.c);
+      const l0 = Math.min(rect0.l, souris.l), l1 = Math.max(rect0.l, souris.l);
+      ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
+      ctx.strokeRect(c0 * TUILE + 1, l0 * TUILE + 1, (c1 - c0 + 1) * TUILE - 2, (l1 - l0 + 1) * TUILE - 2);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────── LES ACTIONS
+  function poser(c, l, effacer = false) {
+    if (c < 0 || l < 0 || c >= S.L || l >= S.H) return;
+    const r = Math.floor((S.pinceau - 1) / 2);
+    for (let dl = -r; dl <= r; dl++) for (let dc = -r; dc <= r; dc++) {
+      const x = c + dc, y = l + dl;
+      if (x < 0 || y < 0 || x >= S.L || y >= S.H) continue;
+      appliquer(x, y, effacer);
+    }
+  }
+  function appliquer(c, l, effacer) {
+    if (S.outil === "sol") {
+      const sol = effacer ? SOLS[0] : SOLS.find((s) => s.id === S.solActif);
+      S.sol[l][c] = sol.id; S.porte[l][c] = null;
+      if (sol.mur) S.bloque[l][c] = true;
+      else if (effacer) S.bloque[l][c] = false;
+    } else if (S.outil === "marchable" || (S.outil === "bloque" && effacer)) {
+      // Rendre praticable une case de MUR n'a pas de sens : elle redevient du
+      // dallage. Sinon on exporterait de la roche qu'on traverse.
+      if (SOLS.find((s) => s.id === S.sol[l][c])?.mur) S.sol[l][c] = "dallage";
+      S.bloque[l][c] = false;
+    } else if (S.outil === "bloque" || (S.outil === "marchable" && effacer)) {
+      S.bloque[l][c] = true;
+    } else if (S.outil === "porte") {
+      if (effacer) { S.porte[l][c] = null; delete S.cibles[`${c},${l}`]; }
+      else { S.porte[l][c] = S.porteActive; S.bloque[l][c] = false; }
+    }
+  }
+  function rectangle(c0, l0, c1, l1, effacer) {
+    for (let l = Math.min(l0, l1); l <= Math.max(l0, l1); l++)
+      for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) appliquer(c, l, effacer);
+  }
+
+  // ─────────────────────────────────────────────────────────── LA SOURIS
+  function caseSous(e) {
+    const r = canvas.getBoundingClientRect();
+    const px = (e.clientX - r.left) / zoom, py = (e.clientY - r.top) / zoom;
+    return { px, py, c: Math.floor(px / TUILE), l: Math.floor(py / TUILE) };
+  }
+  let presse = 0;
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    souris = caseSous(e); presse = e.button === 2 ? 2 : 1;
+    const effacer = presse === 2;
+    memoriser();
+    if (S.outil === "batiment") {
+      if (effacer) { const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1); }
+      else if (S.batActif) {
+        S.batiments.push({ id: S.batActif, colonne: souris.c, ligne: souris.l });
+        if (document.getElementById("c-empreinte").checked) empreinte(S.batActif, souris.c, souris.l);
+      }
+    } else if (S.outil === "gomme-bat") {
+      const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1);
+    } else if (e.shiftKey) {
+      rect0 = { c: souris.c, l: souris.l };
+    } else {
+      poser(souris.c, souris.l, effacer);
+    }
+    rafraichir();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    souris = caseSous(e);
+    apercu = { c: souris.c, l: souris.l };
+    etat.textContent = `colonne ${souris.c} · rangée ${souris.l}   —   ${S.L} × ${S.H} cases`;
+    if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat") {
+      poser(souris.c, souris.l, presse === 2); rafraichir();
+    }
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (rect0 && souris) { rectangle(rect0.c, rect0.l, souris.c, souris.l, presse === 2); rafraichir(); }
+    rect0 = null; presse = 0;
+  });
+  canvas.addEventListener("pointerleave", () => { souris = null; apercu = null; });
+  document.getElementById("scene").addEventListener("wheel", (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const niveaux = [0.5, 0.75, 1, 1.5];
+    let i = niveaux.indexOf(zoom); i = Math.min(niveaux.length - 1, Math.max(0, i + (e.deltaY < 0 ? 1 : -1)));
+    zoom = niveaux[i]; document.getElementById("sel-zoom").value = String(zoom);
+  }, { passive: false });
+
+  // ───────────────────────────────────────────────────────── LES PANNEAUX
+  function bouton(parent, texte, actif, action, couleur) {
+    const b = document.createElement("button");
+    b.innerHTML = (couleur ? `<span class="pastille" style="background:${couleur}"></span>` : "") + texte;
+    if (actif) b.classList.add("actif");
+    b.onclick = () => { action(); majPalette(); };
+    parent.appendChild(b);
+    return b;
+  }
+  function majPalette() {
+    const o = document.getElementById("outils"); o.innerHTML = "";
+    for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
+    const titreSol = document.getElementById("t-sol");
+    const s = document.getElementById("sols"); s.innerHTML = "";
+    if (S.outil === "porte") {
+      titreSol.textContent = "Type de porte";
+      for (const p of PORTES) bouton(s, p.nom, S.porteActive === p.car, () => { S.porteActive = p.car; });
+    } else {
+      titreSol.textContent = "Sol";
+      for (const sol of SOLS) bouton(s, sol.nom, S.solActif === sol.id,
+        () => { S.solActif = sol.id; S.outil = "sol"; }, sol.couleur);
+    }
+    const t = document.getElementById("tailles"); t.innerHTML = "";
+    for (const n of [1, 3, 5, 7]) bouton(t, `${n}×${n}`, S.pinceau === n, () => { S.pinceau = n; });
+    for (const b of document.querySelectorAll("#liste-bat button"))
+      b.classList.toggle("actif", b.dataset.id === S.batActif);
+  }
+
+  const liste = document.getElementById("liste-bat");
+  for (const id of Object.keys(BATIMENTS)) {
+    const b = document.createElement("button");
+    b.dataset.id = id;
+    const img = document.createElement("img");
+    img.src = BATIMENTS[id].fichier; img.alt = id; img.loading = "lazy";
+    b.append(img, document.createTextNode(id));
+    b.onclick = () => { S.batActif = id; S.outil = "batiment"; majPalette(); };
+    liste.appendChild(b);
+  }
+
+  // Le tableau des portes : une ligne par case de passage, à remplir.
+  function majPortes() {
+    const corps = document.querySelector("#t-portes tbody");
+    const cases = [];
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) if (S.porte[l][c]) cases.push([c, l]);
+    if (!cases.length) {
+      corps.innerHTML = `<tr><td style="opacity:.6">Aucune porte. Outil « Porte » pour en marquer une.</td></tr>`;
+      return;
+    }
+    corps.innerHTML = `<tr><th>case</th><th>mène à</th><th>arrivée</th></tr>`;
+    for (const [c, l] of cases) {
+      const cle = `${c},${l}`;
+      const cible = S.cibles[cle] ?? (S.cibles[cle] = { vers: "", col: 1, lig: 1 });
+      const tr = document.createElement("tr");
+      const opts = ['<option value="">— ? —</option>']
+        .concat(Object.keys(ZONES).map((z) => `<option value="${z}"${z === cible.vers ? " selected" : ""}>${z}</option>`));
+      tr.innerHTML = `<td>${c} / ${l}</td><td><select>${opts.join("")}</select></td>`
+        + `<td><input type="number" value="${cible.col}"> <input type="number" value="${cible.lig}"></td>`;
+      tr.querySelector("select").onchange = (e) => { cible.vers = e.target.value; majSortie(); sauver(); };
+      const [ic, il] = tr.querySelectorAll("input");
+      ic.onchange = () => { cible.col = Number(ic.value); majSortie(); sauver(); };
+      il.onchange = () => { cible.lig = Number(il.value); majSortie(); sauver(); };
+      corps.appendChild(tr);
+    }
+  }
+
+  // ───────────────────────────────────────────────────────────── L'EXPORT
+  function majSortie() {
+    const p = plan().map((l) => `    "${l}",`).join("\n");
+    const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne} },`).join("\n");
+    const po = [];
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+      if (!S.porte[l][c]) continue;
+      const t = S.cibles[`${c},${l}`] ?? {};
+      po.push(`    { colonne: ${c}, ligne: ${l}, vers: "${t.vers || "???"}", `
+            + `entree: { colonne: ${t.col ?? 1}, ligne: ${t.lig ?? 1} } },`);
+    }
+    document.getElementById("sortie").value =
+`export const NOUVEAU_QUARTIER = {
+  nom: ${JSON.stringify(S.nom)},
+  musique: "ambiance-city",
+  ville: true,
+  depart: { colonne: ${S.dc}, ligne: ${S.dl} },
+  plan: [
+${p}
+  ],
+  portails: [
+${po.join("\n")}
+  ],
+  batiments: [
+${b}
+  ],
+};`;
+  }
+
+  document.getElementById("b-copier").onclick = async () => {
+    await navigator.clipboard.writeText(document.getElementById("sortie").value);
+    etat.textContent = "copié dans le presse-papier";
+  };
+  document.getElementById("b-telecharger").onclick = () => {
+    const blob = new Blob([document.getElementById("sortie").value], { type: "text/javascript" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "nouveau-quartier.js"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  document.getElementById("b-vider").onclick = () => {
+    if (!confirm("Tout effacer et repartir d'une carte vierge ?")) return;
+    memoriser(); neuf(S.L, S.H); rafraichir();
+  };
+  document.getElementById("b-annuler").onclick = annuler;
+
+  // ───────────────────────────────────────── PARTIR D'UNE ZONE EXISTANTE
+  const selZone = document.getElementById("sel-zone");
+  for (const id of Object.keys(ZONES))
+    selZone.appendChild(Object.assign(document.createElement("option"), { value: id, textContent: id }));
+  selZone.onchange = () => {
+    memoriser();
+    const z = ZONES[selZone.value];
+    if (!z) { neuf(Number(document.getElementById("in-l").value), Number(document.getElementById("in-h").value)); }
+    else {
+      S.L = z.plan[0].length; S.H = z.plan.length; S.nom = z.nom;
+      S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
+      S.sol = vide("dallage"); S.bloque = vide(false); S.porte = vide(null);
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        const car = z.plan[l][c];
+        if (car === "P" || car === "p") { S.porte[l][c] = car; continue; }
+        // `B` est une empreinte : du dallage qui bloque. C'est exactement la
+        // paire (sol = dallage, bloqué = vrai) de l'éditeur.
+        if (car === "B") { S.sol[l][c] = "dallage"; S.bloque[l][c] = true; continue; }
+        const sol = SOL_PAR_CAR[car];
+        S.sol[l][c] = sol ? sol.id : "dallage";
+        S.bloque[l][c] = sol ? Boolean(sol.mur) : false;
+      }
+      S.batiments = (z.batiments ?? []).map((b) => ({ ...b }));
+      S.cibles = {};
+      for (const p of z.portails ?? [])
+        S.cibles[`${p.colonne},${p.ligne}`] = { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
+      majChamps();
+    }
+    rafraichir();
+  };
+  document.getElementById("b-taille").onclick = () => {
+    const L = Number(document.getElementById("in-l").value);
+    const H = Number(document.getElementById("in-h").value);
+    memoriser();
+    // On GARDE ce qui est déjà dessiné : agrandir une carte ne doit pas
+    // effacer le travail fait dessus.
+    const sol = S.sol, bloque = S.bloque, porte = S.porte, anciens = { L: S.L, H: S.H };
+    neuf(L, H);
+    for (let l = 0; l < Math.min(H, anciens.H); l++)
+      for (let c = 0; c < Math.min(L, anciens.L); c++) {
+        S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c]; S.porte[l][c] = porte[l][c];
+      }
+    rafraichir();
+  };
+
+  // ──────────────────────────────────────────── GARDER LE TRAVAIL EN COURS
+  const CLE = "brutal-editeur-carte";
+  function sauver() {
+    try { localStorage.setItem(CLE, JSON.stringify({ L: S.L, H: S.H, nom: S.nom, dc: S.dc, dl: S.dl, sol: S.sol,
+      bloque: S.bloque, porte: S.porte, batiments: S.batiments, cibles: S.cibles })); } catch {}
+  }
+  function relire() {
+    try {
+      const t = JSON.parse(localStorage.getItem(CLE) ?? "null");
+      if (!t?.sol?.length) return false;
+      Object.assign(S, t);
+      return true;
+    } catch { return false; }
+  }
+
+  // ─────────────────────────────────────────────────────────── RACCOURCIS
+  addEventListener("keydown", (e) => {
+    if (e.target.matches("input, select, textarea")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); return; }
+    const n = Number(e.key);
+    if (n >= 1 && n <= OUTILS.length) { S.outil = OUTILS[n - 1].id; majPalette(); }
+    if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
+    if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
+  });
+  document.getElementById("sel-zoom").onchange = (e) => { zoom = Number(e.target.value); };
+  document.getElementById("in-nom").oninput = (e) => { S.nom = e.target.value; majSortie(); sauver(); };
+  for (const [id, cle] of [["in-dc", "dc"], ["in-dl", "dl"]]) {
+    document.getElementById(id).onchange = (e) => {
+      S[cle] = Math.max(0, Number(e.target.value)); besoinCarte = true; majSortie(); sauver();
+    };
+  }
+  function majChamps() {
+    document.getElementById("in-nom").value = S.nom;
+    document.getElementById("in-dc").value = S.dc;
+    document.getElementById("in-dl").value = S.dl;
+    document.getElementById("in-l").value = S.L;
+    document.getElementById("in-h").value = S.H;
+  }
+
+  // ──────────────────────────────────────────────────────────── DÉMARRAGE
+  await attendreTuiles();
+  if (!relire()) neuf(40, 30);
+  majPalette(); rafraichir();
+
+  let avant = performance.now();
+  function boucle(t) {
+    const dt = Math.min(0.05, (t - avant) / 1000); avant = t;
+    if (document.getElementById("c-anim").checked) avancerLueurs(dt);
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+</script>

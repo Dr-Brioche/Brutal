@@ -24,6 +24,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 | Les chemins pavés (raccords, coudes, culs-de-sac) | `outils/test-routes.html` |
 | Les murs hauts des bâtiments (angles, L, T, cour) | `outils/test-murs.html` |
 | Poser un bâtiment illustré (empreinte, profondeur) | `outils/test-batiments.html` |
+| **Dessiner un quartier entier (plan, bâtiments, portes)** | **`outils/editeur-carte.html`** |
 | Le sol continu des mines (répétition du motif) | `outils/test-tuiles.html` |
 | La forge (glisser-déposer des ressources) | `outils/test-forge.html` |
 | Le livre d'artisanat / un parchemin de recette | `outils/test-livre.html` |
@@ -71,6 +72,35 @@ l'écran — et le mur apparaîtrait d'un coup en avançant.
 ⚠ Deux familles d'angles dans un kit : `corner_*` (angles INTÉRIEURS d'une
 salle) et `outer_corner_*` (angles SAILLANTS d'un bloc). Pour des bâtiments, la
 seconde ; avec la première un îlot 2×2 se dessine en quatre « U » disjoints.
+
+`outils/editeur-carte.html` : **L'ÉDITEUR DE CARTE**, pour dessiner un quartier
+à la souris au lieu d'écrire des lignes de caractères à la main. Il travaille
+avec les vrais dessins et le vrai moteur de rendu : ce qu'on voit dans
+l'éditeur est ce qu'on aura en jeu.
+
+Son principe (décision de Brioche, 16/12) : **on travaille en visuel, et UN
+PINCEAU dit ce qui bloque.** Les deux choses sont séparées exprès, parce que
+dans ce jeu elles ne coïncident jamais — un toit déborde, on marche sous un
+auvent, derrière un pilier, dans une cour. Chaque case porte donc deux couches :
+le **sol** (ce qu'on voit) et le **blocage** (ce qui arrête le héros, peint en
+magenta par-dessus tout). Le caractère du plan (`.`, `B`, `#`, `H`, `=`…) est
+recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
+
+- **Partir de** : une carte vierge, ou n'importe quelle zone existante.
+  ⚠ L'aller-retour est **vérifié sans perte** : ouvrir une zone et la
+  réexporter rend un plan au caractère près, bâtiments et portails compris.
+  C'est ce qui permet de retoucher une carte en service sans risque.
+- **Empreinte auto** : poser un bâtiment bloque son socle et laisse **deux
+  rangées praticables** au-dessus — c'est ce qui permet de passer derrière lui.
+  À rogner au pinceau si le toit déborde.
+- **Portes** : marquer la case, puis remplir sa destination dans le tableau de
+  droite (zone + case d'arrivée). L'export les écrit en `portails`.
+- Le **viseur doré** montre la case de départ ; le **cyan** les portes.
+- Raccourcis : `1`-`6` outils · `G` grille · `B` blocage · `Ctrl+Z` annuler ·
+  `Maj`+glisser = rectangle · clic droit = effacer.
+- Le travail en cours est gardé dans le navigateur : on peut fermer la page.
+- Pour finir : **Copier** (ou **Télécharger .js**) et coller dans
+  `jeu/data/zones.js`, puis ajouter la zone à `ZONES` en bas du fichier.
 
 `outils/test-batiments.html` : POSER un bâtiment illustré. Un menu déroulant,
 et le bâtiment est dessiné par le vrai moteur (`jeu/world/batiments.js`) sur un
