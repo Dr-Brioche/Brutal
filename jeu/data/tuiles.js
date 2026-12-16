@@ -107,6 +107,22 @@ export const TUILES = {
     style: "sol", couleurs: { damier: ["#2e2420", "#29201d"] },
   },
 
+  // LE CIRCUIT DE CONDUITS (16/12/2026, d'après un dessin de Brioche).
+  // Un ruban POSÉ SUR le sol, comme la rue pavée : la case garde son dallage
+  // (`dessous`) et le conduit se dessine par-dessus, découpé selon ses voisins.
+  // Sa bande de 17 cases est fabriquée par `outils/generer_circuit.py` — le
+  // dessin d'origine est une illustration d'ensemble, pas une planche de
+  // tuiles : ses conduits ne tombent sur aucune grille et son ruban ferait
+  // 1,6 px de large à l'échelle du jeu. Le script reprend son motif (double
+  // ruban, sillon central, liseré) et ses couleurs, relevées au pixel.
+  "c": {
+    id: "circuit", nom: "Conduit line", solide: false,
+    route: "images/tuiles/circuit.png",
+    dessous: ".",
+    groupe: "sol-ville",
+    style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
+  },
+
   "B": {
     id: "empreinte", nom: "Building footprint", solide: true,
     // L'EMPREINTE D'UN BÂTIMENT ILLUSTRÉ (cf. jeu/world/batiments.js) : une
