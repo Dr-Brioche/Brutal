@@ -79,6 +79,34 @@ export const TUILES = {
     // avec les deux le remettra à true.
     style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
   },
+  // ───────────────── LES DALLAGES DE LA CITÉ (16/12/2026, dessins de Brioche)
+  //
+  // ⚠ CE SONT DES TEXTURES, PAS DES AUTOTUILES. Chaque planche est un carré de
+  // 4×4 cases, dessiné pour se répéter sans couture : le sol se pave en prenant
+  // la sous-case (colonne % 4, rangée % 4), ce que `texture` fait déjà pour le
+  // sol des mines. Aucune bordure à raccorder, donc aucune planche de 6 cases à
+  // produire — et le motif ne se répète qu'une case sur quatre, ce qui suffit à
+  // ce qu'un grand sol ne batte pas.
+  //
+  // Ils ne BLOQUENT pas et n'appellent AUCUNE rencontre : ce sont des sols de
+  // ville. Leur `bloquant` reste `B` (l'empreinte), comme le dallage d'origine.
+  "d": {
+    id: "sol-dallage-lisse", nom: "Smooth flagstones", solide: false,
+    texture: "images/tuiles/sol-dallage-lisse.png",
+    // Repli si l'image manque : le damier sombre du dallage de ville.
+    style: "sol", couleurs: { damier: ["#3a2d33", "#352a2f"] },
+  },
+  "l": {
+    id: "sol-dallage-liseres", nom: "Inlaid flagstones", solide: false,
+    texture: "images/tuiles/sol-dallage-liseres.png",
+    style: "sol", couleurs: { damier: ["#3a2d33", "#352a2f"] },
+  },
+  "u": {
+    id: "sol-dalles-usees", nom: "Worn flagstones", solide: false,
+    texture: "images/tuiles/sol-dalles-usees.png",
+    style: "sol", couleurs: { damier: ["#2e2420", "#29201d"] },
+  },
+
   "B": {
     id: "empreinte", nom: "Building footprint", solide: true,
     // L'EMPREINTE D'UN BÂTIMENT ILLUSTRÉ (cf. jeu/world/batiments.js) : une

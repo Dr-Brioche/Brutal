@@ -67,10 +67,21 @@ FIN = "// <<FIN-COLLISIONS-AUTO>>"
 
 
 def batiments():
-    """Les bâtiments du catalogue : id → chemin de son image principale."""
+    """Les bâtiments du catalogue : id → chemin de son image principale.
+
+    ⚠ `sansCollision` est sauté : une dalle de sol ornée est un DÉCOR PLAT, et
+    son dessin est plein. Lui calculer un contour la transformerait en bloc de
+    pierre — on murerait la place en la décorant.
+    """
     src = CATALOGUE.read_text()
-    return re.findall(r'^\s*"?([\w-]+)"?:\s*\{\s*(?:\n\s*)?fichier:\s*"([^"]+)"',
-                      src, re.M)
+    out = []
+    for m in re.finditer(r'^\s*"?([\w-]+)"?:\s*\{(.{0,400}?)\}', src, re.M | re.S):
+        corps = m.group(2)
+        f = re.search(r'fichier:\s*"([^"]+)"', corps)
+        if not f or "sansCollision" in corps:
+            continue
+        out.append((m.group(1), f.group(1)))
+    return out
 
 
 def masque(chemin):
