@@ -1489,9 +1489,9 @@ Une armure peut donc déclarer ses **deux planches de carte** (`plancheCarte`,
 `plancheCourse` sur la pièce de **torse**, comme le skin de combat) : la pose
 debout dans les quatre sens, et le cycle de course. Sans ces champs, elle
 retombe sur le nain de base — rien à faire pour les autres.
-*(Faits : **plate de sang**, **plate bénie de Dunïr**, **plate d'onyx**,
-**armure de l'âge de pierre**, **harnais barbare**, **maille de forge**.
-Montées par `outils/importer_skin_carte.py`.)*
+*(Faits — **tous les sets du jeu** : plate de sang, plate bénie de Dunïr, plate
+d'onyx, armure de l'âge de pierre, harnais barbare, maille de forge, plate du
+croisé. Montées par `outils/importer_skin_carte.py`.)*
 
 ⚠ **Un cycle peut faire MOINS de huit images.** Quand une direction arrive
 incomplète (le générateur en perd une, ou on en jette une qui était ratée), on
@@ -1519,6 +1519,16 @@ les pieds sur la même ligne de sol et le corps au même endroit
 horizontalement, direction par direction — et avec **un seul décalage par
 direction** : recadrer image par image supprimerait le rebond du pas, et le
 nain glisserait tout raide.
+
+⚠ **L'échelle se mesure sur la pose DEBOUT, pas sur la course.** L'importeur
+refuse un export rendu à une autre taille que le nain de base (rééchelonner du
+pixel art l'abîme). Mais la hauteur d'un cycle de COURSE dépend de la
+**coiffe** : le nain de base a une tignasse ébouriffée qui monte 4 px plus haut
+qu'un heaume lisse. Le contrôle strict ne vaut donc que pour les quatre
+rotations debout — qui ont exactement la pose de la référence, et où un vrai
+changement d'échelle sauterait aux yeux. Mesuré sur la course, il faisait
+refuser le set du **Croisé**, pourtant parfaitement calé, avec un message qui
+réclamait une image à refaire alors qu'il n'y avait rien à refaire (16/12).
 
 ### LE JUGEMENT (⚖) — mécanique du set béni par Dunïr (27/07/2026)
 

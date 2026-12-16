@@ -539,6 +539,10 @@ export const ITEMS = {
     id: "plate-croise", nom: "Crusader Plate", categorie: "armure", rarete: "rare",
     taille: { l: 2, h: 2 }, icone: "#e8d9a0",
     planche: "images/heros/nain.png",
+    // Skin de CARTE (cf. outils/importer_skin_carte.py) : le set se voit aussi
+    // en exploration. Cycle complet, 8 images dans les 4 sens.
+    plancheCarte: "images/heros/carte-croise.png",
+    plancheCourse: "images/heros/carte-croise-course.png",
     armureDepart: 30,
     pierreParTour: 5, // passif : +5 Pierre au début de chaque tour
     cartes: ["armure-lourde", "armure-de-lumiere", "armure-de-lumiere", "armure-de-lumiere", "eclair-aveuglant", "lumiere-sacree"],
