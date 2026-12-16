@@ -371,6 +371,21 @@ depuis un script ce qui, en jeu, ne se voit qu'à l'absence de réaction.
 **Ajouter une page de test** pour un autre écran suit le même patron (voir §5) :
 c'est presque toujours plus rapide que de naviguer.
 
+### Le BLOCAGE se mesure, il ne se devine pas
+
+Ce qui arrête le héros ne se juge pas en marchant au hasard : on le **peint**.
+Un script Playwright qui balaie la carte au pas de 4 px en appelant la VRAIE
+fonction du jeu (`piedsLibres` + les obstacles en pixels), et qui colorie en
+magenta tout ce qui bloque par-dessus le rendu du quartier, montre d'un coup
+d'œil si le blocage colle au dessin — et surtout s'il ne s'est pas ouvert un
+trou au milieu d'un bâtiment. C'est comme ça qu'a été validée la collision fine
+des bâtiments (16/12).
+Deux mesures valent mieux qu'une impression : **la surface bloquée** avant /
+après, et un **parcours depuis la case de départ** (remplissage par diffusion)
+qui vérifie qu'aucune région atteignable ne l'est plus. Une poignée de
+positions perdues, ce sont des recoins ; une région entière, c'est un passage
+qu'on vient de murer.
+
 ### Les CHIFFRES se testent sans navigateur
 
 Pour l'équilibrage, pas besoin d'ouvrir le jeu :

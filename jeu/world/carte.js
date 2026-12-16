@@ -4,6 +4,7 @@
 // catalogue jeu/data/tuiles.js (ce moteur ne fait que l'appliquer).
 
 import { TUILES, tuileDef, estSolide, estPorte, porteAvecRepere, memeGroupe } from "../data/tuiles.js";
+import { boiteBatiment } from "./batiments.js";
 import {
   plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
@@ -41,7 +42,49 @@ export function creerCarte(zone) {
     departY: zone.depart.ligne * TUILE - 38,
     brouillard,
     vu: brouillard ? Array.from({ length: hauteur }, () => Array(largeur).fill(false)) : null,
+    // LES CASES QU'UN BÂTIMENT PREND EN CHARGE LUI-MÊME (16/12/2026).
+    //
+    // L'empreinte `B` d'un bâtiment bloque la case ENTIÈRE, soit 32 px, alors
+    // que le héros se déplace au pixel : on butait contre un mur invisible en
+    // longeant une façade. Depuis que chaque bâtiment porte sa vraie forme
+    // (data/collisions.js), c'est ELLE qui doit décider — mais le gros `B` du
+    // plan la recouvrait et gagnait toujours.
+    //
+    // On marque donc ici les cases couvertes par un bâtiment qui a sa forme :
+    // la collision les ignore, et c'est le contour fin qui arrête le héros.
+    // ⚠ Seule la COLLISION les ignore. Le dessin, lui, ne change pas : un `B`
+    // reste du dallage, et c'est toujours lui qu'on voit sous le bâtiment.
+    // Rien n'est modifié dans les plans : enlever `collisions.js` rendrait au
+    // jeu son comportement d'avant, à l'identique.
+    zone,                 // gardée pour le masque ci-dessous
+    neutralise: null,     // construit à la demande (cf. neutraliseDe)
   };
+}
+
+// Les cases « rendues » aux bâtiments : celles que couvre la boîte d'un
+// bâtiment dont on connaît la forme fine.
+//
+// ⚠ CONSTRUIT À LA DEMANDE, PAS À LA CRÉATION DE LA CARTE. Il faut la TAILLE
+// de chaque dessin pour savoir quelles cases il couvre, et les images sont
+// encore en train de se charger quand `creerCarte` rend la main. Calculé trop
+// tôt, le masque serait vide et les bâtiments bloqueraient à la case, comme
+// avant — sans que rien ne le signale. On le (re)construit donc tant que tous
+// les dessins de la zone ne sont pas prêts, puis on le garde.
+function neutraliseDe(carte) {
+  if (carte.neutralise) return carte.neutralise;
+  const poses = carte.zone?.batiments ?? [];
+  if (!poses.length) return null;
+  const masque = Array.from({ length: carte.hauteur }, () => Array(carte.largeur).fill(false));
+  let complet = true;
+  for (const pose of poses) {
+    const b = boiteBatiment(pose);
+    if (!b) { complet = false; continue; }   // dessin pas encore chargé
+    for (let l = Math.max(0, b.l0); l <= Math.min(carte.hauteur - 1, b.l1); l++)
+      for (let c = Math.max(0, b.c0); c <= Math.min(carte.largeur - 1, b.c1); c++)
+        masque[l][c] = true;
+  }
+  if (complet) carte.neutralise = masque;    // figé une fois tout chargé
+  return masque;
 }
 
 // Découvre les cases dans un rayon (en cases) autour d'un point — appelé au fil
@@ -78,9 +121,15 @@ export function rectangleLibre(carte, x, y, largeur, hauteur) {
     [x, y], [x + largeur - 1, y],
     [x, y + hauteur - 1], [x + largeur - 1, y + hauteur - 1],
   ];
-  return points.every(
-    ([px, py]) => !estSolide(tuile(carte, Math.floor(px / TUILE), Math.floor(py / TUILE)))
-  );
+  const neutralise = neutraliseDe(carte);
+  return points.every(([px, py]) => {
+    const c = Math.floor(px / TUILE), l = Math.floor(py / TUILE);
+    // Case prise en charge par un bâtiment : c'est SA forme qui décide, pas la
+    // grille. (Le rectangle du bâtiment est testé à part, avec les autres
+    // obstacles en pixels — fontaine, coffre, PNJ.)
+    if (neutralise?.[l]?.[c]) return true;
+    return !estSolide(tuile(carte, c, l));
+  });
 }
 
 // La "boîte des pieds" du héros : on ne collisionne que le bas du sprite,
