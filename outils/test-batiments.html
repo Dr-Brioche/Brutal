@@ -60,7 +60,7 @@
   import { BATIMENTS } from "./jeu/data/batiments.js";
   import { creerCarte, dessinerCarte, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
-  import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+  import { prechargerBatiments, acteursBatiments, centrageX } from "./jeu/world/batiments.js";
   import { avancerLueurs } from "./jeu/core/lueur.js";
 
   const MARGE = 3;              // cases de rue autour du bâtiment
@@ -80,7 +80,12 @@
   // Mesure, case par case, la part du dessin qui la couvre vraiment.
   // Sert à proposer une empreinte : une case peu couverte (un bout de toit qui
   // déborde, l'ombre d'un auvent) n'a aucune raison de bloquer le passage.
-  function couverture(img, cols, lignes) {
+  // ⚠ `dx` : LE DESSIN EST CENTRÉ sur les cases qu'il occupe (cf. centrageX
+  // dans world/batiments.js), il ne commence donc PAS au bord de sa première
+  // case. Sans en tenir compte, la découpe en cases ci-dessous serait décalée
+  // d'une quinzaine de pixels par rapport à celle du jeu, et l'empreinte
+  // proposée se retrouverait parfois d'une colonne à côté du bâtiment.
+  function couverture(img, cols, lignes, dx = 0) {
     const c = document.createElement("canvas");
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -90,8 +95,10 @@
     for (let l = 0; l < lignes; l++) {
       for (let co = 0; co < cols; co++) {
         let plein = 0, total = 0;
+        // La case `co` couvre, DANS L'IMAGE, les x de co*32 - dx à (co+1)*32 - dx.
+        const x0 = co * TUILE - dx, x1 = (co + 1) * TUILE - dx;
         for (let y = l * TUILE; y < Math.min((l + 1) * TUILE, c.height); y++) {
-          for (let x = co * TUILE; x < Math.min((co + 1) * TUILE, c.width); x++) {
+          for (let x = Math.max(0, x0); x < Math.min(x1, c.width); x++) {
             total++;
             if (px[(y * c.width + x) * 4 + 3] > 128) plein++;
           }
@@ -121,9 +128,12 @@
     const img = cacheImg;
     if (!img.naturalWidth) { etat.textContent = `image absente : ${BATIMENTS[id].fichier}`; return; }
 
-    const cols = Math.ceil(img.naturalWidth / TUILE);
+    // Le dessin centré déborde à GAUCHE de sa colonne : il peut donc occuper
+    // une case de plus que sa largeur en cases arrondie. On compte large.
+    const dx = centrageX(img.naturalWidth);
+    const cols = Math.ceil((img.naturalWidth - dx) / TUILE);
     const rangs = Math.ceil(img.naturalHeight / TUILE);
-    if (!cachePart) cachePart = couverture(img, cols, rangs);
+    if (!cachePart) cachePart = couverture(img, cols, rangs, dx);
 
     // Une zone jetable : du sol de ville, et l'empreinte proposée en `B`.
     const L = cols + 2 * MARGE, H = rangs + 2 * MARGE;

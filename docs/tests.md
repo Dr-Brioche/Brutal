@@ -112,6 +112,19 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   raccord (bord à bord, elles laissent un fil de jour), et les pans courants
   font un nombre entier de cases exprès pour qu'on puisse les enchaîner.
   `python3.13 outils/importer_muraille.py --verifier` remesure les raccords.
+- **LES BÂTIMENTS SONT CENTRÉS sur les cases qu'ils occupent** (16/12/2026).
+  Les dessins sont rognés au plus juste et leur largeur n'est presque jamais un
+  multiple de 32 : une maison de 374 px fait **11,69 cases**. Posée par son
+  bord gauche, elle portait tout l'écart d'un seul côté et son mur droit
+  coupait une case en deux — d'où l'impression de bâtiments mal calés sur le
+  quadrillage. Le reste est maintenant réparti des deux côtés.
+  Pour ajuster à la main : outil **Régler**, un clic sur le bâtiment, puis les
+  **flèches** (1 px, 8 px avec Maj). Le décalage s'écrit dans la pose
+  (`decalage: { x, y }`), part dans l'export, et un bâtiment non décalé n'écrit
+  rien — on voit donc d'un coup d'œil ce qui a été repris à la main.
+  ⚠ Le calcul vit dans **`centrageX` (`jeu/world/batiments.js`)** et l'éditeur
+  l'IMPORTE au lieu de le recopier : deux formules finiraient par diverger d'un
+  pixel, et on dessinerait une ville différente de celle qu'on joue.
 - **Empreinte auto** : poser un bâtiment bloque son socle et laisse **deux
   rangées praticables** au-dessus — c'est ce qui permet de passer derrière lui.
   À rogner au pinceau si le toit déborde. ⚠ Une muraille n'arrête personne
@@ -245,6 +258,9 @@ avant de capturer, ce qui envoie un `pointerleave` au canevas et fait
 disparaître le nain.
 ⚠ L'empreinte proposée **bloque toujours trop** : un toit déborde, une cour est
 jouable. C'est un point de départ qu'on rogne à la main, pas un résultat.
+⚠ Son calcul tient compte du **centrage** du dessin (cf. `centrageX`) : sans ça
+la découpe en cases serait décalée d'une quinzaine de pixels par rapport à
+celle du jeu, et l'empreinte tomberait parfois une colonne à côté.
 
 `outils/test-inventaire.html` : ouvre la fiche avec un sac **rempli** et de
 l'équipement porté (menus : langue, sac vide / à moitié / plein). Un sac vide ne

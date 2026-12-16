@@ -315,6 +315,16 @@ function bornerALaCarte(ctx, carte) {
 // en +1 le décor cache le héros même quand il passe devant, en −1 le héros
 // marche par-dessus même quand il passe derrière. C'est fait pour des éléments
 // PLATS (feuillage, voiles, parapets, fond de paroi), pas pour des bâtiments.
+// De combien décaler un dessin de `largeur` pixels pour qu'il soit centré sur
+// les cases qu'il occupe. Toujours NÉGATIF ou nul : le dessin remonte vers la
+// gauche de la moitié de ce qui dépasse. Exporté parce que l'éditeur de carte
+// doit poser EXACTEMENT au même endroit que le jeu — sinon on dessinerait une
+// ville à un pixel près de ce qu'on verrait en y jouant.
+export function centrageX(largeur) {
+  const reste = ((largeur % TUILE) + TUILE) % TUILE;
+  return reste ? -Math.round(reste / 2) : 0;
+}
+
 export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
   const acteurs = [];
   const force = nuit ? 1 : 0.62;   // le même feu ; c'est la nuit qui change
@@ -323,8 +333,26 @@ export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
     if (!def) continue;
     const fond = imageDe(def.fichier);
     if (!fond.pret) continue;
-    const x = pose.colonne * TUILE;
-    const bas = (pose.ligne + 1) * TUILE;
+    const e0 = pose.echelle ?? 1;
+    // ── CENTRÉ SUR LES CASES QU'IL COUVRE (décision de Brioche, 16/12/2026) ──
+    // Les dessins sont rognés au plus juste, et leur largeur n'est presque
+    // jamais un multiple de 32 : une maison de 374 px fait 11,69 cases. Posée
+    // par son bord GAUCHE sur une case, elle s'arrêtait donc à 0,69 case dans
+    // la douzième — son mur droit coupait une case en deux, et le bâtiment
+    // paraissait décalé sur le quadrillage. Un seul côté portait tout l'écart.
+    //
+    // On répartit maintenant ce reste des DEUX CÔTÉS : le dessin est centré
+    // dans le nombre entier de cases qu'il occupe. Il déborde encore (on ne
+    // peut pas faire tenir 11,69 cases dans 12 sans toucher au dessin), mais
+    // d'une demi-moitié de chaque côté au lieu du tout d'un seul — et c'est ce
+    // qui se voit.
+    //
+    // `decalage` (en pixels, facultatif) permet de reprendre la main dessus,
+    // bâtiment par bâtiment : il se règle aux flèches du clavier dans
+    // l'éditeur. Il s'ajoute au centrage, il ne le remplace pas.
+    const x = pose.colonne * TUILE + centrageX(fond.img.naturalWidth * e0)
+              + (pose.decalage?.x ?? 0);
+    const bas = (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0);
     // Chaque bâtiment bat à son propre rythme : deux braseros voisins qui
     // clignotent ensemble, ça fait une guirlande, pas du feu.
     const dephasage = (pose.colonne * 0.37 + pose.ligne * 0.91) % 10;
@@ -345,7 +373,7 @@ export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
     // propre est de réimporter depuis la source (outils/importer_batiment.py),
     // qui redescend du grand format d'un seul coup. L'échelle est là pour
     // ESSAYER vite, et pour les décors secondaires.
-    const e = pose.echelle ?? 1;
+    const e = e0;
     const hFond = fond.img.naturalHeight * e;
     const haut = bas - hFond;
     const dansLeRepere = (f) => {
