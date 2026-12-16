@@ -33,6 +33,12 @@ const { chromium } = require('playwright');
              sol0: c.sol[0].join(''), sol4: c.sol[4].join(''),
              bats: c.batiments.length, cibles: JSON.stringify(c.cibles),
              inconnu: c.unChampInconnu,
+             // v2 → v3 : les cartes ont gagné leurs HABITANTS. Une carte
+             // d'avant n'en a pas — elle doit ressortir avec une liste VIDE,
+             // pas avec `undefined` (qui ferait planter la pose au premier
+             // clic), et l'export doit contenir le bloc, vide lui aussi.
+             pnjs: Array.isArray(c.pnjs) ? c.pnjs.length : 'MANQUE',
+             blocPnjs: /\n  pnjs: \[/.test(document.querySelector('#sortie').value),
              plan: document.querySelector('#sortie').value.match(/^    "(.*)",$/gm).length };
   });
   console.log('v1 → aujourd\'hui :', JSON.stringify(r1));

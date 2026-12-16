@@ -88,7 +88,8 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 
 - **Partir de** : une carte vierge, ou n'importe quelle zone existante.
   ⚠ L'aller-retour est **vérifié sans perte** : ouvrir une zone et la
-  réexporter rend un plan au caractère près, bâtiments et portails compris.
+  réexporter rend un plan au caractère près, bâtiments, portails **et
+  habitants** compris (y compris l'`errance`, qui ne s'édite pourtant pas ici).
   C'est ce qui permet de retoucher une carte en service sans risque.
 - **La palette de sols n'est pas écrite dans l'éditeur** : elle sort des
   **tuiles du jeu** (`jeu/data/tuiles.js`), avec leur vraie vignette — rendue
@@ -137,8 +138,24 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   Agrandir ne détruit rien — ce qui est dessiné est conservé.
 - **Portes** : marquer la case, puis remplir sa destination dans le tableau de
   droite (zone + case d'arrivée). L'export les écrit en `portails`.
+- **LES HABITANTS (outil 9)** : poser un PNJ sur une case, clic droit pour
+  l'ôter. Ils sont dessinés par le **vrai code du jeu** (`dessinerPnj`, ombre
+  comprise) et triés à la profondeur avec les bâtiments — si un auvent doit
+  passer devant un marchand, ça se voit ici. La palette sort de `PNJ_TOUS`
+  (`jeu/data/pnj.js`) : un PNJ ajouté au jeu y apparaît tout seul. Elle affiche
+  le nom **et l'id**, parce que c'est l'id qu'on écrit dans le plan et que les
+  noms sont stockés en anglais (ils ne sont traduits qu'au démarrage du jeu).
+  Pour un **garde**, on dit vers quel bord mène la porte qu'il surveille
+  (`sortie`) et il lui tourne le dos tout seul.
+  ⚠ **On ne peint PAS le blocage d'un PNJ.** Il est solide, mais le jeu calcule
+  son obstacle à partir de sa position (`obstaclesVille`) : le peindre en
+  magenta ferait une seconde source de vérité, qui mentirait dès qu'on le
+  déplace d'une case.
+  ⚠ Le **rectangle de flânerie** (`errance`) se règle encore à la main dans
+  `jeu/data/zones.js`. Il n'est **pas perdu** par un aller-retour (vérifié), mais
+  il ne se dessine pas à la souris.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.
-- Raccourcis : `1`-`6` outils · `G` grille · `B` blocage · `Ctrl+Z` annuler ·
+- Raccourcis : `1`-`9` outils · `G` grille · `B` blocage · `Ctrl+Z` annuler ·
   `Maj`+glisser = rectangle · clic droit = effacer.
 - **La bibliothèque** : plusieurs cartes, gardées entre deux visites (Nouvelle,
   Dupliquer, Supprimer dans la barre du haut).
