@@ -75,6 +75,22 @@ tout tourne dans le navigateur.
 suffit plus — le code est découpé en modules, et les navigateurs exigent un
 mini-serveur local pour ça. On teste en ligne, c'est notre méthode de toute façon.)
 
+## Les outils de chantier (en ligne eux aussi)
+
+Ils tournent dans le navigateur, avec les **vrais dessins et le vrai moteur de
+rendu** du jeu : ce qu'on y voit est ce qu'on aura en jeu.
+
+| Outil | À quoi ça sert |
+|---|---|
+| 🗺️ **[Éditeur de carte](https://dr-brioche.github.io/Brutal/outils/editeur-carte.html)** | **Dessiner un quartier à la souris** : sols, bâtiments, pinceau de blocage, portes, plan de la cité. On exporte ensuite le plan dans `jeu/data/zones.js`. |
+| 🛡️ [Essayer armures et armes](https://dr-brioche.github.io/Brutal/outils/test-armures.html) | Lancer un combat avec l'armure et l'arme choisies dans deux menus. |
+| 🧍 [Voir un PNJ](https://dr-brioche.github.io/Brutal/outils/test-pnj.html) | Un personnage dans ses quatre regards d'un coup. |
+| ✏️ [Les icônes d'interface](https://dr-brioche.github.io/Brutal/outils/test-icones.html) | Toutes les icônes aux tailles où le jeu s'en sert (16 et 22 px). |
+
+⚠ Ces pages lisent **la version en ligne** du jeu : elles montrent donc l'état
+de la branche publiée, pas le travail en cours. La liste complète des pages de
+test et leurs pièges sont dans [`docs/tests.md`](docs/tests.md).
+
 ## Les fichiers
 
 | Fichier / dossier   | À quoi ça sert                                          |
