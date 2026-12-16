@@ -135,7 +135,29 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   - **La Grand-Rue** est la plaque tournante : on y arrive des souterrains, et
     elle mène aux autres. *(Retracée le 14/12 — 52 × 32 cases, une grande
     avenue et trois rues transversales, ses vrais commerces et ses deux
-    portes.)* Les **quatre quartiers existent** (15/12/2026) :
+    portes.)*
+    **LA CITÉ EST UN CARRÉ DE QUATRE QUARTIERS** *(16/12/2026)* :
+
+    ```
+    ┌───────────────┬───────────────┐
+    │   BAS-FONDS   │  HAUTE VILLE  │   ← adossés à la paroi rocheuse
+    │   (l'arène)   │  (le palais)  │
+    ├───────────────┼───────────────┤
+    │    FORGES     │   GRAND-RUE   │ ──→ souterrains de l'Est
+    └───────────────┴───────────────┘
+    ```
+
+    Deux quartiers voisins se touchent par **un seul couple de portes, sur des
+    bords opposés** : on sort de la Grand-Rue par le haut, on arrive en Haute
+    Ville par le bas ; on sort des Forges par la droite, on arrive en Grand-Rue
+    par la gauche. Sans ça, la cité n'a pas de carte mentale et on finit par ne
+    plus savoir où l'on est. Les **diagonales ne se touchent pas** : des
+    Bas-Fonds on ne tombe pas dans la Grand-Rue, il faut passer par la Haute
+    Ville ou par les Forges.
+    Les **deux quartiers du haut sont adossés à la roche** : leur bord nord
+    n'est pas un mur de ville mais la falaise, et c'est dedans que sont taillés
+    la porte du palais et celle de l'arène.
+    Les **quatre quartiers** (15/12/2026) :
     - **La Grand-Rue** (52 × 32) — maison, drapier, marché couvert, échoppe à
       auvent, magasin général, poste de garde. **Renaud** y tient le magasin
       général. Quatre portes : les souterrains à l'est, les Forges au sud, la
