@@ -1490,7 +1490,8 @@ Une armure peut donc déclarer ses **deux planches de carte** (`plancheCarte`,
 debout dans les quatre sens, et le cycle de course. Sans ces champs, elle
 retombe sur le nain de base — rien à faire pour les autres.
 *(Faits : **plate de sang**, **plate bénie de Dunïr**, **plate d'onyx**,
-**armure de l'âge de pierre**. Montées par `outils/importer_skin_carte.py`.)*
+**armure de l'âge de pierre**, **harnais barbare**. Montées par
+`outils/importer_skin_carte.py`.)*
 
 ⚠ **Un cycle peut faire MOINS de huit images.** Quand une direction arrive
 incomplète (le générateur en perd une, ou on en jette une qui était ratée), on
