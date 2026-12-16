@@ -1490,8 +1490,8 @@ Une armure peut donc déclarer ses **deux planches de carte** (`plancheCarte`,
 debout dans les quatre sens, et le cycle de course. Sans ces champs, elle
 retombe sur le nain de base — rien à faire pour les autres.
 *(Faits : **plate de sang**, **plate bénie de Dunïr**, **plate d'onyx**,
-**armure de l'âge de pierre**, **harnais barbare**. Montées par
-`outils/importer_skin_carte.py`.)*
+**armure de l'âge de pierre**, **harnais barbare**, **maille de forge**.
+Montées par `outils/importer_skin_carte.py`.)*
 
 ⚠ **Un cycle peut faire MOINS de huit images.** Quand une direction arrive
 incomplète (le générateur en perd une, ou on en jette une qui était ratée), on
@@ -1506,6 +1506,11 @@ planches de **combat** des sets s'appellent déjà `nain-onyx.png`,
 `nain-forge.png`. Avec le même préfixe, monter le skin de carte d'un de ces
 deux sets aurait écrasé sa planche de combat **en silence**. L'importeur refuse
 maintenant d'écrire sur un `nain-*`.
+Même raison pour le choix du **suffixe** : le skin de carte du set de mailles
+s'appelle `carte-mailles`, pas `carte-forge`. Le préfixe suffirait à éviter
+l'écrasement, mais `carte-forge.png` et `nain-forge.png` côte à côte dans le
+même dossier ne se distinguent qu'à la lecture attentive — et « forge » désigne
+en plus un lieu de la ville.
 
 ⚠ **Le calage est la seule difficulté, et il n'est pas négociable** : on change
 d'armure EN JEU, sur place. Si le nouveau skin n'est pas au pixel près sur
