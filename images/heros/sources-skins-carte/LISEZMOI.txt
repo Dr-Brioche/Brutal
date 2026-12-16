@@ -1,8 +1,12 @@
 SOURCES des SKINS DE CARTE (export brut du générateur) — PAS utilisées par le jeu.
 
 Le jeu charge uniquement les planches montées dans le dossier parent :
-    images/heros/nain-<set>.png          la pose DEBOUT   (64×256)
-    images/heros/nain-<set>-course.png   le cycle de COURSE (640×320)
+    images/heros/carte-<set>.png          la pose DEBOUT   (64×256)
+    images/heros/carte-<set>-course.png   le cycle de COURSE (640×320)
+
+⚠ Le préfixe est `carte-`, PAS `nain-` : les planches de COMBAT des sets
+s'appellent déjà `nain-onyx.png`, `nain-forge.png`, et le skin de carte les
+aurait écrasées en silence.
 
 Ici on garde l'export d'origine (4 rotations 64×64 + 8 images de course par
 direction), pour pouvoir REFAIRE le calage si les planches du nain de base
@@ -14,5 +18,5 @@ Pour (re)monter un skin :
 
 Puis déclarer les deux planches sur la pièce de TORSE du set, dans
 jeu/data/items.js :
-    plancheCarte: "images/heros/nain-<set>.png",
-    plancheCourse: "images/heros/nain-<set>-course.png",
+    plancheCarte: "images/heros/carte-<set>.png",
+    plancheCourse: "images/heros/carte-<set>-course.png",

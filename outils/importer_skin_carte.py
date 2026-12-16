@@ -5,8 +5,14 @@ Sur la carte, le héros avait toujours la même tête quelle que soit son armure
 le set ne se voyait qu'en combat. Ce script monte, pour un set, les deux
 planches qu'il faut pour que l'équipement se voie aussi EN EXPLORATION :
 
-  images/heros/nain-<set>.png         la pose DEBOUT   (64×256 : 1 colonne, 4 directions)
-  images/heros/nain-<set>-course.png  le cycle de COURSE (640×320 : 8 images, 4 directions)
+  images/heros/carte-<set>.png         la pose DEBOUT   (64×256 : 1 colonne, 4 directions)
+  images/heros/carte-<set>-course.png  le cycle de COURSE (640×320 : 8 images, 4 directions)
+
+⚠ LE PRÉFIXE EST `carte-`, PAS `nain-`. Les planches de COMBAT des sets
+s'appellent déjà `nain-onyx.png`, `nain-forge.png` : avec le même préfixe, le
+skin de carte du set d'onyx aurait ÉCRASÉ sa planche de combat, en silence et
+sans que rien ne plante avant de le voir à l'écran. Le script refuse d'écrire
+sur un fichier `nain-*` pour cette raison.
 
 ENTRÉE : le dossier décompressé de l'export (celui qui contient `rotations/`
 et `animations/Running/`), avec ses quatre rotations 64×64 et ses 8 images de
@@ -146,8 +152,12 @@ def monter(dossier, nom, verbeux=True):
         rapport.append(f"  course {sens:7s} décalé de ({dx:+5.1f}, {dy:+3d})"
                        f"  hauteur {s_h} (base {r_h})")
 
-    f_repos = HEROS / f"nain-{nom}.png"
-    f_course = HEROS / f"nain-{nom}-course.png"
+    f_repos = HEROS / f"carte-{nom}.png"
+    f_course = HEROS / f"carte-{nom}-course.png"
+    # Garde-fou : on n'écrase jamais une planche de COMBAT (cf. l'en-tête).
+    for f in (f_repos, f_course):
+        if f.name.startswith("nain-"):
+            raise SystemExit(f"⛔ {f.name} : nom réservé aux planches de combat")
     planche_repos.save(f_repos)
     planche_course.save(f_course)
     if verbeux:
@@ -155,8 +165,8 @@ def monter(dossier, nom, verbeux=True):
         print(f"✔ {f_repos.relative_to(RACINE)} · {planche_repos.size[0]}×{planche_repos.size[1]}")
         print(f"✔ {f_course.relative_to(RACINE)} · {planche_course.size[0]}×{planche_course.size[1]}")
         print(f"  À déclarer dans jeu/data/items.js sur les pièces du set :")
-        print(f'      plancheCarte: "images/heros/nain-{nom}.png",')
-        print(f'      plancheCourse: "images/heros/nain-{nom}-course.png",')
+        print(f'      plancheCarte: "images/heros/carte-{nom}.png",')
+        print(f'      plancheCourse: "images/heros/carte-{nom}-course.png",')
     return f_repos, f_course
 
 
@@ -165,16 +175,14 @@ def verifier():
     les pieds et le centre du nain de base, direction par direction. C'est ce
     qui garantit qu'on ne saute pas en changeant d'armure."""
     souci = 0
-    for f in sorted(HEROS.glob("nain-*.png")):
+    for f in sorted(HEROS.glob("carte-*.png")):
         if f.name.endswith("-course.png"):
             continue
-        nom = f.stem[len("nain-"):]
-        if not (HEROS / f"nain-{nom}-course.png").exists():
-            continue   # pas un skin de carte (nain-onyx, nain-forge… sont des planches de combat)
+        nom = f.stem[len("carte-"):]
         for ligne, (sens, _) in enumerate(DIRECTIONS):
             a = repere([case(f, 0, ligne, CASE)])
             b = repere([case(HEROS / "nain.png", 0, ligne, CASE)])
-            ac = repere([case(HEROS / f"nain-{nom}-course.png", i, ligne, CASE_COURSE)
+            ac = repere([case(HEROS / f"carte-{nom}-course.png", i, ligne, CASE_COURSE)
                          for i in range(IMAGES_COURSE)])
             bc = repere([case(HEROS / "nain-course.png", i, ligne, CASE_COURSE)
                          for i in range(IMAGES_COURSE)])

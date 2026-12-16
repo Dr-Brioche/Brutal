@@ -555,8 +555,8 @@ export const ITEMS = {
     // AUSSI en exploration, et plus seulement en combat. Deux planches, montées
     // par outils/importer_skin_carte.py et calées au pixel sur celles du nain de
     // base — sans ce calage, le nain sauterait à l'instant où on s'équipe.
-    plancheCarte: "images/heros/nain-sang.png",
-    plancheCourse: "images/heros/nain-sang-course.png",
+    plancheCarte: "images/heros/carte-sang.png",
+    plancheCourse: "images/heros/carte-sang-course.png",
     armureDepart: 20,
     pierreParTour: 3, // passif : +3 Pierre au début de chaque tour
     cartes: ["armure-lourde", "armure-lourde", "garde-sanguine", "garde-sanguine", "bain-de-sang", "boire-le-sang"],
@@ -577,8 +577,8 @@ export const ITEMS = {
     id: "plastron-dunir", nom: "Dunir's Blessed Plate", categorie: "armure", rarete: "epique",
     taille: { l: 2, h: 2 }, icone: "#f0c860",
     planche: "images/heros/nain.png",
-    plancheCarte: "images/heros/nain-dunir.png",
-    plancheCourse: "images/heros/nain-dunir-course.png",
+    plancheCarte: "images/heros/carte-dunir.png",
+    plancheCourse: "images/heros/carte-dunir-course.png",
     armureDepart: 40,
     pierreParTour: 6, // passif : +6 Pierre au début de chaque tour
     cartes: ["garde-doree", "garde-doree", "main-de-dunir", "main-de-dunir", "sceau-de-dunir", "verdict", "jugement"],
