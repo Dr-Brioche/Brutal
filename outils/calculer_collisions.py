@@ -80,12 +80,18 @@ def batiments():
         f = re.search(r'fichier:\s*"([^"]+)"', corps)
         if not f or "sansCollision" in corps:
             continue
-        out.append((m.group(1), f.group(1)))
+        out.append((m.group(1), f.group(1), "sansPassage" in corps))
     return out
 
 
-def masque(chemin):
-    """La silhouette du dessin sur la grille de PAS px, bande praticable creusée."""
+def masque(chemin, sans_passage=False):
+    """La silhouette du dessin sur la grille de PAS px, bande praticable creusée.
+
+    `sans_passage` : ne pas creuser la bande. À sortir pour un bâtiment ADOSSÉ,
+    dont la façade est plate et monte d'un seul tenant — la banque est au bord
+    sud de la Haute Ville, il n'y a rien derrière elle. La bande tombait alors
+    en plein milieu de son mur, et on traversait la façade à hauteur du coffre.
+    """
     im = Image.open(RACINE / chemin).convert("RGBA")
     a = np.array(im)[..., 3] > SEUIL
     h, l = a.shape
@@ -97,7 +103,7 @@ def masque(chemin):
             m[sy, sx] = bloc.size and bloc.mean() >= PART
     # LA BANDE PRATICABLE — le passage DERRIÈRE le bâtiment. Comptée depuis le
     # BAS du dessin, comme dans l'éditeur : son bas tombe au bas de sa rangée.
-    if h >= HAUTEUR_MINI * TUILE:
+    if h >= HAUTEUR_MINI * TUILE and not sans_passage:
         bas = sh
         y0 = bas - (SOCLE + BANDE) * TUILE // PAS
         y1 = bas - SOCLE * TUILE // PAS
@@ -156,15 +162,16 @@ def main():
 
     gardees = retouches()
     lignes, total = [], 0
-    for bid, chemin in batiments():
+    for bid, chemin, sans_passage in batiments():
         f = RACINE / chemin
         if not f.exists():
             print(f"⛔ {bid} : image absente ({chemin})")
             continue
-        m, (l, h) = masque(chemin)
+        m, (l, h) = masque(chemin, sans_passage)
         rects = rectangles(m)
         total += len(rects)
         marque = "  (retouché à la main : non recalculé)" if bid in gardees else ""
+        if sans_passage: marque += "  (adossé : pas de passage derrière)"
         print(f"  {bid:26s} {l:4d}×{h:<4d} → {len(rects):3d} rectangle(s){marque}")
         lignes.append(f'  "{bid}": {json.dumps(rects)},')
 
@@ -179,12 +186,30 @@ def main():
     bloc = "\n".join(lignes)
     if SORTIE.exists():
         src = SORTIE.read_text()
+        # ⚠ ON VÉRIFIE QUE LE BLOC EXISTE AVANT DE CROIRE L'AVOIR REMPLACÉ.
+        # Sans ce contrôle, `re.sub` ne trouvait rien, réécrivait le fichier à
+        # l'identique… et le script annonçait « écrit ». Le jour où la banque a
+        # changé de dessin, le jeu a donc gardé le contour de l'ANCIENNE pendant
+        # qu'on lisait « 33 rectangles » à l'écran. Un outil qui ment sur ce
+        # qu'il a fait coûte plus cher qu'un outil qui plante.
+        if DEBUT not in src or FIN not in src:
+            print(f"\n⛔ {SORTIE.name} n'a plus ses balises {DEBUT} / {FIN}.")
+            print("   Rien n'a été écrit. Remets-les autour du bloc COLLISIONS_AUTO,")
+            print("   ou supprime le fichier pour le laisser se régénérer.")
+            return 1
         src = re.sub(f"{re.escape(DEBUT)}.*?{re.escape(FIN)}",
                      f"{DEBUT}\n{bloc}\n{FIN}", src, flags=re.S)
     else:
         src = MODELE.replace("@@BLOC@@", bloc)
     SORTIE.write_text(src)
-    print(f"\n✔ {SORTIE.relative_to(RACINE)} écrit.")
+    # On RELIT ce qu'on vient d'écrire : c'est la seule preuve que le bloc est
+    # bien passé dans le fichier.
+    relu = SORTIE.read_text()
+    manquants = [bid for bid, _, _ in batiments() if f'"{bid}":' not in relu]
+    if manquants:
+        print(f"\n⛔ absents du fichier après écriture : {', '.join(manquants)}")
+        return 1
+    print(f"\n✔ {SORTIE.relative_to(RACINE)} écrit, {len(lignes)} bâtiments relus.")
     return 0
 
 
@@ -207,7 +232,9 @@ MODELE = '''// CE QUI ARRÊTE LE HÉROS, bâtiment par bâtiment — au PIXEL, p
 // poses de ce bâtiment, dans tous les quartiers.
 
 const COLLISIONS_AUTO = {
+// <<COLLISIONS-AUTO>>
 @@BLOC@@
+// <<FIN-COLLISIONS-AUTO>>
 };
 
 // Les formes corrigées À LA MAIN (peintes dans l'éditeur, puis collées ici).
