@@ -122,11 +122,17 @@ def lire_cycle(dossier_c, sens):
         raise SystemExit(
             f"⛔ course {sens} : {len(images)} image(s) seulement sur "
             f"{IMAGES_COURSE} — export trop incomplet, il faut le refaire.")
+    # La planche garde ses 8 colonnes (c'est une grille), et les cases en trop
+    # reçoivent la dernière pose. Ce n'est PAS ce que le jeu jouera : il
+    # bouclera sur les vraies images (`imagesCourse` dans data/items.js). C'est
+    # un filet — si la déclaration se perd, on retombe sur un micro-temps
+    # d'arrêt, pas sur un nain qui disparaît une image sur huit.
     images += [images[-1]] * manque
     return images, manque
 
 
 def monter(dossier, nom, verbeux=True):
+    courts = {}   # direction → nombre réel d'images, quand il y en a moins de 8
     dossier = pathlib.Path(dossier)
     # Le zip du générateur emballe parfois tout dans un sous-dossier.
     if not (dossier / "rotations").is_dir():
@@ -172,8 +178,10 @@ def monter(dossier, nom, verbeux=True):
                                            (i * CASE_COURSE, ligne * CASE_COURSE))
         rapport.append(f"  course {sens:7s} décalé de ({dx:+5.1f}, {dy:+3d})"
                        f"  hauteur {s_h} (base {r_h})"
-                       + (f"   ⚠ {manque} image(s) manquante(s) dans l'export,"
-                          f" dernière pose tenue" if manque else ""))
+                       + (f"   ⚠ {IMAGES_COURSE - manque} image(s) seulement"
+                          if manque else ""))
+        if manque:
+            courts[sens] = IMAGES_COURSE - manque
 
     f_repos = HEROS / f"carte-{nom}.png"
     f_course = HEROS / f"carte-{nom}-course.png"
@@ -190,6 +198,12 @@ def monter(dossier, nom, verbeux=True):
         print(f"  À déclarer dans jeu/data/items.js sur les pièces du set :")
         print(f'      plancheCarte: "images/heros/carte-{nom}.png",')
         print(f'      plancheCourse: "images/heros/carte-{nom}-course.png",')
+        if courts:
+            lignes = ", ".join(f"{d}: {n}" for d, n in courts.items())
+            print(f'      imagesCourse: {{ {lignes} }},')
+            print("  ⚠ CETTE DERNIÈRE LIGNE N'EST PAS FACULTATIVE : sans elle, le jeu")
+            print("    tiendrait la dernière pose sur les cases manquantes, et le nain")
+            print("    marquerait un temps d'arrêt à chaque foulée dans ce sens.")
     return f_repos, f_course
 
 

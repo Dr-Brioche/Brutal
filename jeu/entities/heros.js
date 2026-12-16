@@ -101,6 +101,23 @@ export function dessinerHerosMinage(ctx, heros, sequence, rang) {
 // C'est là qu'on sème la poussière : ailleurs, elle jaillirait d'un pied en l'air.
 const CONTACTS = [2, 6];
 
+// UN CYCLE PLUS COURT QUE HUIT IMAGES.
+// Certaines planches de skin arrivent avec moins de huit images dans une
+// direction (le générateur en perd une, ou on en jette une qui était ratée).
+// Plutôt que de tenir la dernière pose — ce qui fait un micro-temps d'arrêt à
+// chaque tour de jambes — on BOUCLE SUR CE QU'ON A : sept poses jouées à la
+// même cadence, c'est un pas 12 % plus court, et ça ne se voit pas, alors
+// qu'un arrêt se voit.
+//
+// Les deux appuis de pied suivent : ce ne sont pas les images n° 2 et 6, c'est
+// le quart et les trois quarts du cycle. Sur sept images : 2 et 5. Sans ça, la
+// poussière jaillirait d'un pied en l'air.
+function cycleCourse(heros) {
+  const n = heros.imagesCourse?.[heros.direction] ?? COURSE.length;
+  if (n >= COURSE.length) return { n: COURSE.length, contacts: CONTACTS };
+  return { n, contacts: CONTACTS.map((i) => Math.round((i * n) / COURSE.length)) };
+}
+
 // Vitesse de l'animation de marche, À LA VITESSE DE BASE. Elle est ensuite
 // proportionnelle à la vitesse réelle (bottes, talents) : sinon, avec un bonus
 // de vitesse, le héros GLISSE — les jambes battent la même mesure pendant que
@@ -141,6 +158,7 @@ export function creerHeros() {
     plancheArme: null,   // l'arme tenue (COMBAT seulement — cf. dessinerHeros)
     plancheCarte: null,  // la planche du héros SUR LA CARTE, posée au démarrage
     plancheCourse: null, // la planche de COURSE (case plus grande, cf. COURSE_CASE)
+    imagesCourse: null,  // { bas: 7, … } : cycles PLUS COURTS que 8 (cf. cycleCourse)
     plancheMinage: null, // la planche du coup de pioche (case plus grande)
     pvMax: STATS_HEROS_BASE.pv, // vie max — RECALCULÉE par les talents (base Excel « Héros »)
     pv: STATS_HEROS_BASE.pv,    // vie courante — PERSISTE entre les combats
@@ -245,9 +263,10 @@ export function mettreAJourHeros(heros, clavier, dt, carte, obstacles = []) {
     // Cadence liée à la VITESSE RÉELLE : avec des bottes rapides, les jambes
     // accélèrent au lieu de patiner.
     const ips = IMAGES_PAR_SECONDE * (v / STATS_HEROS_BASE.vitesseMarche);
-    const pose = COURSE[Math.floor(heros.tempsAnimation * ips) % COURSE.length];
+    const cycle = cycleCourse(heros);
+    const pose = Math.floor(heros.tempsAnimation * ips) % cycle.n;
     // Nouveau pas (le pied vient de toucher le sol) → un peu de poussière.
-    if (pose !== heros.pose && CONTACTS.includes(pose)) semerPoussiere(heros);
+    if (pose !== heros.pose && cycle.contacts.includes(pose)) semerPoussiere(heros);
     heros.pose = pose;
   } else {
     heros.tempsAnimation = 0; // à l'arrêt : retour à la pose debout

@@ -457,6 +457,11 @@ export function appliquerEquipement(heros, inv, planches) {
     || heros.plancheCarteBase;
   heros.plancheCourse = (armure.plancheCourse && planches.get(armure.plancheCourse))
     || heros.plancheCourseBase;
+  // Si une direction de ce skin a MOINS de huit images (le générateur en perd
+  // parfois une), on le dit au héros : il bouclera sur ce qu'il a au lieu de
+  // tenir la dernière pose. Cf. `cycleCourse` dans entities/heros.js.
+  heros.imagesCourse = (heros.plancheCourse !== heros.plancheCourseBase
+    && armure.imagesCourse) || null;
   // Move speed (exploration) : les bottes donnent un bonus en POURCENTAGE de la
   // vitesse de déplacement de base (somme des vitesseDeplPct des items équipés).
   const ids = Object.values(inv.slots || {}).filter(Boolean);
