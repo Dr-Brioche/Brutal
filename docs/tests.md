@@ -155,8 +155,13 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   `jeu/data/zones.js`. Il n'est **pas perdu** par un aller-retour (vérifié), mais
   il ne se dessine pas à la souris.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.
-- Raccourcis : `1`-`9` outils · `G` grille · `B` blocage · `Ctrl+Z` annuler ·
-  `Maj`+glisser = rectangle · clic droit = effacer.
+- Raccourcis : `1`-`9` outils · **`Échap` lâcher l'outil** · `G` grille ·
+  `B` blocage · `Ctrl+Z` annuler · `Maj`+glisser = rectangle ·
+  clic droit = effacer.
+  **`Échap`** défait une épaisseur à la fois, du plus précis au plus large : le
+  rectangle en cours, puis la pièce sélectionnée pour la Découpe, puis l'outil
+  lui-même. Sans outil, la souris ne modifie plus rien — c'est l'état où l'on
+  lit la carte sans risquer de peindre par mégarde.
 - **La bibliothèque** : plusieurs cartes, gardées entre deux visites (Nouvelle,
   Dupliquer, Supprimer dans la barre du haut).
   **Sauvegarder (.json)** écrit tout sur le disque — à faire régulièrement : le
