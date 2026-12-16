@@ -410,6 +410,13 @@ export const ITEMS = {
     id: "maille-de-forge", nom: "Forgemaster's Mail", categorie: "armure", rarete: "rare",
     taille: { l: 2, h: 2 }, icone: "#7a4a2a",
     planche: "images/heros/nain-forge.png",
+    // Skin de CARTE (cf. outils/importer_skin_carte.py) : le set se voit aussi
+    // en exploration. Cycle complet, 8 images dans les 4 sens.
+    // ⚠ `carte-mailles`, surtout pas `carte-forge` : la ligne au-dessus montre
+    // pourquoi — ce set a DÉJÀ une planche de combat `nain-forge.png`, et deux
+    // fichiers voisins d'un caractère finissent par être confondus.
+    plancheCarte: "images/heros/carte-mailles.png",
+    plancheCourse: "images/heros/carte-mailles-course.png",
     armureDepart: 22,
     pierreParTour: 4, // passif : +4 Pierre au début de chaque tour
     cartes: ["mail-armor", "mail-armor", "mail-armor", "trempe", "armure-lourde", "armure-lourde"],
