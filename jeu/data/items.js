@@ -551,6 +551,12 @@ export const ITEMS = {
     id: "plate-sang", nom: "Blood Plate", categorie: "armure", rarete: "rare",
     taille: { l: 2, h: 2 }, icone: "#7a1320",
     planche: "images/heros/nain.png",
+    // LE SKIN DE CARTE (16/12/2026) : depuis cette armure, l'équipement se voit
+    // AUSSI en exploration, et plus seulement en combat. Deux planches, montées
+    // par outils/importer_skin_carte.py et calées au pixel sur celles du nain de
+    // base — sans ce calage, le nain sauterait à l'instant où on s'équipe.
+    plancheCarte: "images/heros/nain-sang.png",
+    plancheCourse: "images/heros/nain-sang-course.png",
     armureDepart: 20,
     pierreParTour: 3, // passif : +3 Pierre au début de chaque tour
     cartes: ["armure-lourde", "armure-lourde", "garde-sanguine", "garde-sanguine", "bain-de-sang", "boire-le-sang"],

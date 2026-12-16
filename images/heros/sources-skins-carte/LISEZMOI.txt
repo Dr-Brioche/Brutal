@@ -1,0 +1,18 @@
+SOURCES des SKINS DE CARTE (export brut du générateur) — PAS utilisées par le jeu.
+
+Le jeu charge uniquement les planches montées dans le dossier parent :
+    images/heros/nain-<set>.png          la pose DEBOUT   (64×256)
+    images/heros/nain-<set>-course.png   le cycle de COURSE (640×320)
+
+Ici on garde l'export d'origine (4 rotations 64×64 + 8 images de course par
+direction), pour pouvoir REFAIRE le calage si les planches du nain de base
+changent un jour. Sans ces sources, il faudrait redemander le dessin.
+
+Pour (re)monter un skin :
+    python3.13 outils/importer_skin_carte.py images/heros/sources-skins-carte/<set> <set>
+    python3.13 outils/importer_skin_carte.py --verifier    # calage de TOUS les skins
+
+Puis déclarer les deux planches sur la pièce de TORSE du set, dans
+jeu/data/items.js :
+    plancheCarte: "images/heros/nain-<set>.png",
+    plancheCourse: "images/heros/nain-<set>-course.png",

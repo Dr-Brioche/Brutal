@@ -446,8 +446,17 @@ export function cartesEquipees(inv) {
 // (surtout les bottes). À rappeler à chaque changement d'équipement.
 export function appliquerEquipement(heros, inv, planches) {
   const arme = armeEquipee(inv);
-  heros.plancheArmure = planches.get(armureEquipee(inv).planche);
+  const armure = armureEquipee(inv);
+  heros.plancheArmure = planches.get(armure.planche);
   heros.plancheArme = arme ? planches.get(arme.planche) : null;
+  // LE SKIN DE CARTE. L'armure portée change aussi le nain qu'on voit EN
+  // EXPLORATION, pas seulement celui du combat. Une armure sans skin de carte
+  // (la plupart) retombe sur les planches du nain de base : `plancheCarteBase`
+  // et `plancheCourseBase`, posées une fois au démarrage.
+  heros.plancheCarte = (armure.plancheCarte && planches.get(armure.plancheCarte))
+    || heros.plancheCarteBase;
+  heros.plancheCourse = (armure.plancheCourse && planches.get(armure.plancheCourse))
+    || heros.plancheCourseBase;
   // Move speed (exploration) : les bottes donnent un bonus en POURCENTAGE de la
   // vitesse de déplacement de base (somme des vitesseDeplPct des items équipés).
   const ids = Object.values(inv.slots || {}).filter(Boolean);
