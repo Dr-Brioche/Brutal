@@ -34,7 +34,12 @@ export const BATIMENTS = {
   "entrepot":         { fichier: "images/batiments/entrepot.png" },
   "magasin-general":  { fichier: "images/batiments/magasin-general.png" },
   "guilde":           { fichier: "images/batiments/guilde.png" },
-  "banque":           { fichier: "images/batiments/banque.png" },
+  // ADOSSÉE AU BORD SUD de la Haute Ville : rien derrière elle, et sa façade
+  // monte d'un seul tenant. `sansPassage` empêche le calcul de collision d'y
+  // creuser la bande praticable des bâtiments vus de trois quarts — elle
+  // tombait en plein milieu du mur, et on traversait la façade à hauteur du
+  // coffre (16/12/2026, dessin de Brioche).
+  "banque":           { fichier: "images/batiments/banque.png", sansPassage: true },
   // TROIS COUCHES. L'estrade de vente est jouable : le commissaire se poste
   // DERRIÈRE son pupitre, on vient lui parler DEVANT. Le pupitre doit donc se
   // trier ENTRE les deux — d'où une couche intermédiaire, `base: 335` (en

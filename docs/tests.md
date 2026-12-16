@@ -399,6 +399,19 @@ c'est presque toujours plus rapide que de naviguer.
 
 ### Le BLOCAGE se mesure, il ne se devine pas
 
+⚠ **UN SCRIPT QUI DIT « ✔ écrit » N'A PAS FORCÉMENT ÉCRIT.**
+`outils/calculer_collisions.py` réécrit un bloc balisé ; les balises manquaient
+du modèle, `re.sub` ne trouvait donc rien, le fichier était réenregistré à
+l'identique — et le script annonçait quand même sa réussite. Le jour où la
+banque a changé de dessin, le jeu a gardé le contour de l'ANCIENNE pendant
+qu'on lisait « 33 rectangles » à l'écran. Il **relit** maintenant ce qu'il a
+écrit et refuse de mentir. Réflexe général : un outil qui régénère un fichier
+doit vérifier son propre résultat, pas son intention.
+⚠ **`sansPassage`** (dans `jeu/data/batiments.js`) coupe la bande praticable
+que le calcul creuse derrière un bâtiment vu de trois quarts. À sortir pour un
+bâtiment **adossé**, dont la façade monte d'un seul tenant : sur la banque, la
+bande tombait en plein milieu du mur et on traversait la façade.
+
 Ce qui arrête le héros ne se juge pas en marchant au hasard : on le **peint**.
 Un script Playwright qui balaie la carte au pas de 4 px en appelant la VRAIE
 fonction du jeu (`piedsLibres` + les obstacles en pixels), et qui colorie en
