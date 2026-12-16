@@ -4,6 +4,7 @@
 
 import { police, POLICE_NOM } from "../core/texte.js";
 import { dessinerOmbre } from "../core/ombre.js";
+import { TUILE } from "../world/carte.js";
 
 const VITESSE = 38;        // px/s (plus lent que le héros)
 const PAUSE_BOUT = 0.8;    // pause à chaque extrémité du trajet (s)
@@ -108,6 +109,79 @@ export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zo
     ? { frames: [frameRepos], ips: 1, boucle: true } : null;
   verifierPlanche(pnj);
   return pnj;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PEUPLER UN QUARTIER DEPUIS SON PLAN (16/12/2026)
+// ════════════════════════════════════════════════════════════════════════════
+// Avant, chaque PNJ était écrit à la main dans principal.js, avec sa position
+// en PIXELS et les décalages du sprite calculés de tête : `x: 17 * TUILE - 36,
+// y: 30 * TUILE - 72`. Ça marchait, mais ça avait deux défauts :
+//
+//   · le `- 36` et le `- 72` sont la MÊME formule recopiée vingt fois, et elle
+//     dépend de la taille de la planche — un PNJ avec un autre gabarit demande
+//     deux autres nombres, qu'on retrouve en lisant un vieux commentaire ;
+//   · surtout, les positions étaient INVISIBLES pour l'éditeur de carte, qui
+//     ne lit que data/zones.js. On dessinait donc un quartier autour de
+//     bonshommes qu'on ne voyait pas.
+//
+// Les PNJ vivent maintenant dans le PLAN de leur quartier (`pnjs` dans
+// data/zones.js), en COLONNE / LIGNE — comme la case de départ et les portails,
+// et comme on les lit sur le plan. La conversion en pixels se fait ici, une
+// seule fois, pour tout le monde.
+
+// Où poser le coin haut-gauche du sprite pour que le PNJ occupe la case
+// (colonne, ligne) : centré dessus, les pieds posés sur son bas.
+export function poserSurCase(modele, colonne, ligne) {
+  const s = modele.sprite;
+  return {
+    x: colonne * TUILE + TUILE / 2 - s.caseL / 2,
+    // `ajustePieds` rattrape une planche dont la ligne de contact n'est pas au
+    // ras du bas de la case (celle du fanatique est 1 px plus haut). C'est une
+    // propriété du DESSIN : elle est sur le modèle, pas dans le plan du
+    // quartier — sinon il faudrait s'en souvenir à chaque fois qu'on le pose.
+    y: ligne * TUILE + TUILE / 2 - s.caseH + (s.ajustePieds ?? 0),
+  };
+}
+
+// Un garde tourne LE DOS à la porte qu'il garde : il surveille ce qui arrive,
+// pas le mur. Le plan dit vers quel bord mène la porte (`sortie`), le sens du
+// regard s'en déduit — pour qu'on ne puisse pas se tromper porte par porte.
+const DOS_A_LA_PORTE = { nord: "bas", sud: "haut", est: "gauche", ouest: "droite" };
+
+// Tous les PNJ d'un quartier, construits depuis son plan.
+//   `zone`     : l'entrée de ZONES (data/zones.js), avec sa liste `pnjs`
+//   `idZone`   : la clé de cette zone (c'est elle que porte chaque PNJ)
+//   `modeles`  : id de modèle → modèle (PNJ_PAR_ID, data/pnj.js)
+//   `planches` : les images déjà chargées
+export function pnjsDeLaZone(idZone, zone, modeles, planches) {
+  return (zone.pnjs ?? []).map((pose) => {
+    const modele = modeles[pose.modele];
+    if (!modele) {
+      console.error(`⛔ zone « ${idZone} » : aucun modèle de PNJ « ${pose.modele} ». `
+        + `Connus : ${Object.keys(modeles).join(", ")}.`);
+      return null;
+    }
+    const { x, y } = poserSurCase(modele, pose.colonne, pose.ligne);
+    // L'ERRANCE est elle aussi un rectangle de CASES dans le plan. On la
+    // convertit avec la même formule : un flâneur reste ainsi calé sur les
+    // mêmes cases que le bonhomme posé.
+    const e = pose.errance;
+    const coin = (c, l) => poserSurCase(modele, c, l);
+    return creerPnj({
+      modele, zone: idZone, planche: planches.get(modele.planche),
+      x, y, xMin: x, xMax: x,
+      regardRepos: pose.sortie ? DOS_A_LA_PORTE[pose.sortie] : undefined,
+      errance: e ? {
+        xMin: coin(e.colonnes[0], e.lignes[0]).x, xMax: coin(e.colonnes[1], e.lignes[0]).x,
+        yMin: coin(e.colonnes[0], e.lignes[0]).y, yMax: coin(e.colonnes[0], e.lignes[1]).y,
+        halte: e.halte ? {
+          ...coin(e.halte.colonne, e.halte.ligne),
+          chance: e.halte.chance, pause: e.halte.pause,
+        } : undefined,
+      } : null,
+    });
+  }).filter(Boolean);
 }
 
 // GARDE-FOU, à la création. Demander à `drawImage` une case située HORS de la

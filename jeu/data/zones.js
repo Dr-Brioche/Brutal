@@ -32,6 +32,22 @@
 //   entree = la case où le héros réapparaît dans la zone d'arrivée
 //
 // (Chaque ligne d'un plan doit garder exactement la même longueur.)
+//
+// `pnjs` : QUI HABITE LE QUARTIER. Un bonhomme par ligne, posé sur une case —
+// comme on le lit sur le plan, et comme l'éditeur de carte le pose à la souris.
+//   modele  = son id dans data/pnj.js ("marchand", "garde", "forgeron"…)
+//   colonne / ligne = la case qu'il occupe (il est centré dessus, pieds au bas)
+//   sortie  = POUR UN GARDE DE PORTE seulement : vers quel bord mène la porte
+//             qu'il garde ("nord" | "sud" | "est" | "ouest"). Il lui tourne
+//             alors le DOS — il surveille ce qui arrive, pas le mur.
+//   errance = s'il FLÂNE : { colonnes: [de, à], lignes: [de, à], halte }, en
+//             cases elles aussi. `halte` = { colonne, ligne, chance, pause }.
+// Les positions étaient écrites en PIXELS dans principal.js jusqu'au
+// 16/12/2026 (`x: 17 * TUILE - 36`) : invisibles pour l'éditeur de carte, et
+// impossibles à déplacer sans recalculer des décalages de sprite à la main.
+// La conversion en pixels se fait une seule fois, dans entities/pnj.js.
+// ⚠ Ce qui n'est PAS ici : à qui on parle et ce que ça ouvre (principal.js),
+// le dessin et le comportement (data/pnj.js). Ici, seulement OÙ ils sont.
 
 // `monstres` : les IDS de monstres qui peuvent surgir dans la zone (cf.
 // data/ennemis.js). La composition d'un groupe (taille + types) est tirée par
@@ -116,6 +132,24 @@ export const CITY = {
     "H....BBBBB..=...........=................=BBBBBBBBBH",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   
+  ],
+  // ───────────────────────────────────── QUI HABITE ICI (cf. `pnjs` plus bas)
+  pnjs: [
+    // Renaud tient le MAGASIN GÉNÉRAL, en bas de la Grand-Rue. Chaque marchand
+    // se tient DEVANT LE SIÈGE DE SON MÉTIER (15/12/2026) : c'est ce qui
+    // transforme une rangée de bonshommes en une ville où l'on sait où aller.
+    { modele: "marchand", colonne: 17, ligne: 30 },
+    // LE CLOCHARD, au pied de la porte des Forges — la place d'un mendiant.
+    // ⚠ Il a glissé de trois cases le 16/12 : son coin nord-ouest d'origine
+    // est devenu cette porte, et il se serait retrouvé assis dans la maçonnerie.
+    { modele: "clochard", colonne: 5, ligne: 16 },
+    // LES GARDES DES PORTES. `sortie` = vers quel bord mène la porte ; le garde
+    // lui tourne le DOS (il surveille ce qui arrive, pas le mur qu'il garde).
+    // Toujours du même côté, pour que l'œil s'y habitue : à GAUCHE d'un passage
+    // vertical, AU-DESSUS d'un passage horizontal.
+    { modele: "garde", colonne: 48, ligne: 13, sortie: "est" },    // porte des souterrains
+    { modele: "garde", colonne: 4, ligne: 18, sortie: "ouest" },   // porte des Forges
+    { modele: "garde", colonne: 29, ligne: 6, sortie: "nord" },    // porte de la Haute Ville
   ],
   portails: [
     // LES DEUX PORTES SONT AU BORD DE LA CARTE. Un corps de garde planté au
@@ -242,6 +276,33 @@ export const FORGES = {
     { id: "forge-cour",          colonne: 5,  ligne: 31 },
     { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
+  pnjs: [
+    // Ferran le forgeron, AU MILIEU DE SA COUR — entre l'enclume et le feu, là
+    // où un forgeron se tient. Lui parler ouvre la Forge.
+    { modele: "forgeron", colonne: 16, ligne: 28 },
+    // Les gardes des deux portes du quartier.
+    { modele: "garde", colonne: 11, ligne: 5, sortie: "nord" },   // vers les Bas-Fonds
+    { modele: "garde", colonne: 36, ligne: 18, sortie: "est" },   // vers la Grand-Rue
+    // ----- LA GARNISON DU POSTE DE GARDE, sur l'esplanade de l'avenue -------
+    // Rien à voir avec les factionnaires des portes : ceux-là tiennent leur
+    // caserne. Deux plantés de part et d'autre, un troisième qui FAIT LES CENT
+    // PAS entre eux — c'est lui qui rend le coin vivant, deux factionnaires
+    // immobiles font un décor, un qui marche fait une garnison.
+    { modele: "garde", colonne: 34, ligne: 20 },
+    { modele: "garde", colonne: 24, ligne: 20 },
+    {
+      modele: "garde", colonne: 29, ligne: 20,
+      errance: {
+        // L'esplanade entre la guilde et la tour : large, dégagée, et elle
+        // laisse de la marge autour des deux gardes plantés — un flâneur qui
+        // démarre dans le corps d'un autre PNJ reste coincé, c'est le piège
+        // payé avec le moine en décembre.
+        colonnes: [27, 31], lignes: [20, 20],
+        // Sa HALTE : il revient se planter face à la porte et la surveille.
+        halte: { colonne: 29, ligne: 20, chance: 0.25, pause: [3, 8] },
+      },
+    },
+  ],
   portails: [
     // Bord NORD, vue DE FACE : vers les BAS-FONDS, qui sont juste au-dessus.
     { colonne: 12, ligne: 4, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
@@ -330,6 +391,51 @@ export const HAUTE_VILLE = {
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHH",
   
   ],
+  pnjs: [
+    // Baldrik le courtier garde le PIED DES MARCHES de l'hôtel des ventes :
+    // sans le titre de citoyen, il ne laisse pas monter. Il est donc planté là
+    // où l'on monte, pas sur une place au hasard.
+    { modele: "courtier", colonne: 8, ligne: 35 },
+    // Magnar le commissaire-priseur, DERRIÈRE SON PUPITRE sur l'estrade.
+    // ⚠ SA RANGÉE EST PRISE EN ÉTAU, et 30 est la seule qui marche : au-dessus
+    // de la base du pupitre (sinon il passerait DEVANT), et assez bas pour
+    // qu'on l'atteigne depuis le haut de l'escalier. C'est ce besoin-là qui a
+    // fait passer la portée de parole verticale de 40 à 52 px.
+    { modele: "commissaire", colonne: 8, ligne: 30 },
+    // Grimbrück le banquier, devant le perron de la banque.
+    { modele: "banquier", colonne: 26, ligne: 43 },
+    // Luc l'hérétique FLÂNE sur le parvis du temple.
+    {
+      modele: "fanatique", colonne: 11, ligne: 17,
+      errance: {
+        // ⚠ SA RANGÉE LA PLUS HAUTE EST 16, pas 15 : sa boîte de pieds déborde
+        // d'une dizaine de pixels sur la rangée du dessus, et en 15 elle
+        // mordait sur le socle du temple — il serait resté coincé dès la
+        // création (le piège déjà payé avec le garde).
+        colonnes: [5, 17], lignes: [16, 19],
+        // Sa HALTE : il revient se planter au pied des marches et contemple le
+        // temple — un fanatique qui guette sa porte.
+        halte: { colonne: 11, ligne: 16, chance: 0.22, pause: [4, 9] },
+      },
+    },
+    // Les gardes des deux portes du quartier.
+    { modele: "garde", colonne: 40, ligne: 42, sortie: "sud" },    // vers la Grand-Rue
+    { modele: "garde", colonne: 4, ligne: 40, sortie: "ouest" },   // vers les Bas-Fonds
+    // ----- LA PORTE ROYALE : LA SEULE À ESCORTE ----------------------------
+    // Quatre gardes en ligne sur son parvis, posés SYMÉTRIQUEMENT de part et
+    // d'autre de son arche. C'est ce qui dit d'un coup d'œil que la citadelle
+    // n'est pas une porte de quartier de plus. Elle ne s'ouvre pas — raison de
+    // plus pour qu'on voie qu'elle est tenue.
+    // ⚠ L'AXE DU DESSIN EST LE MILIEU DE LA COLONNE 31, pas la ligne entre deux
+    // colonnes. Posés « symétriquement autour de 31,5 », les quatre penchaient
+    // d'une demi-case vers la droite, et ça se voyait. 27/29/33/35 les centre
+    // exactement, et laisse libres les colonnes 30-32 : le bras nord du
+    // carrefour passe entre eux pour monter à l'arche.
+    { modele: "garde", colonne: 27, ligne: 14, sortie: "nord" },
+    { modele: "garde", colonne: 29, ligne: 14, sortie: "nord" },
+    { modele: "garde", colonne: 33, ligne: 14, sortie: "nord" },
+    { modele: "garde", colonne: 35, ligne: 14, sortie: "nord" },
+  ],
   portails: [
     // Retour vers la Grand-Rue, bord SUD, vue de dessus : deux seuils devant.
     { colonne: 41, ligne: 43, vers: "city", entree: { colonne: 31, ligne: 6 } },
@@ -403,6 +509,14 @@ export const BAS_FONDS = {
     "H...................BBBBBBBB.............PBB",
     "HHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHHHHHBBB",
   
+  ],
+  pnjs: [
+    // ⚠ Le Maître d'arène (PNJ de TEST) : sur le PARVIS DE LA PORTE DE L'ARÈNE.
+    // Lui parler ouvre le simulateur de combat.
+    { modele: "maitre-arene", colonne: 21, ligne: 14 },
+    // Les gardes des deux portes du quartier.
+    { modele: "garde", colonne: 22, ligne: 30, sortie: "sud" },   // vers les Forges
+    { modele: "garde", colonne: 40, ligne: 30, sortie: "est" },   // vers la Haute Ville
   ],
   portails: [
     // Bord SUD, vue DE DESSUS : vers les FORGES, qui sont juste en dessous.

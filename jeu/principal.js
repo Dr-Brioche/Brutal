@@ -45,8 +45,9 @@ import { demarrerCombat } from "./ui/combat.js";
 import { ENNEMIS, tirerButin, composerGroupe, ennemiParId, filtrerNiveau } from "./data/ennemis.js";
 import { fondCombat, prechargerFonds } from "./data/fonds.js";
 import { musiqueCombat, prechargerMusiquesCombat } from "./data/musiques.js";
-import { FANATIQUE, MARCHAND, FORGERON, COURTIER, COMMISSAIRE, BANQUIER, MAITRE_ARENE, GARDE, CLOCHARD,
-         PNJ_TOUS } from "./data/pnj.js";
+// Les MODÈLES de PNJ ne sont plus cités un par un : les quartiers posent leurs
+// habitants par nom (`pnjs` dans data/zones.js) et PNJ_PAR_ID rend le modèle.
+import { PNJ_TOUS, PNJ_PAR_ID } from "./data/pnj.js";
 import { installerForge, ouvrirForge, forgeActive } from "./ui/forge.js";
 import { installerHV, ouvrirHV, hvActive, phraseCourtier } from "./ui/hv.js";
 import { creerMarche, tickMarche, etatMarche, chargerMarche, valeurReelle } from "./systems/marche.js";
@@ -86,8 +87,8 @@ import {
 } from "./systems/profondeur.js";
 import { minerauxParCoup, peutMiner, dureeCoup } from "./systems/minage.js";
 import { installerChoixProfondeur, ouvrirChoixProfondeur } from "./ui/profondeur.js";
-import { creerPnj, mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation,
-         boitePnj, verifierPlacements } from "./entities/pnj.js";
+import { mettreAJourPnj, dessinerPnj, piedsPnj, regarderHeros, jouerAnimation,
+         boitePnj, verifierPlacements, pnjsDeLaZone } from "./entities/pnj.js";
 import { jouerMusique, jouerMusiqueFichier, arreterMusique, jouerSonMinage, jouerSonMinerai,
          jouerSonOr, jouerVariante, installerClicUI, prechargerBruitages } from "./core/sons.js";
 import { getPreference, setPreference } from "./systems/preferences.js";
@@ -235,38 +236,37 @@ export async function demarrerJeu(donneesInitiales = null) {
   let combatEnCours = null;        // non-null = on est en combat
   let menuPauseOuvert = false;     // le menu pause (Échap) est-il ouvert ?
 
-  // Luc l'hérétique : IMMOBILE, garé JUSTE SOUS la porte de sortie (colonne 42,
-  // rangée 15) pour ne plus gêner les déplacements de test. (Avant, il arpentait la
-  // rangée 13 et bloquait le chemin vers le marchand/la mine.) Stationnaire =
-  // xMin = xMax = x (comme le marchand). Sprite 104×88 → offset −36 pour le centrer.
-  // Il FLÂNE au hasard (option `errance`), maintenant que sa planche a un cycle
-  // de marche dans les QUATRE directions. Le rectangle (colonnes 38-42, rangées
-  // 14-17) le garde À PORTÉE DE LA SORTIE — qui est juste au-dessus, en (42,13)
-  // — sans jamais qu'il monte dessus ni qu'il bouche le passage. Les marchands
-  // sont rangée 11 : aucun risque de se marcher dessus.
-  // Décalages du sprite 72×64 : −20 pour le centrer sur la colonne
-  // (colonne × TUILE + 16 − caseL/2), −49 pour poser ses pieds sur la même
-  // ligne de contact que les autres PNJ.
-  const fanatique = creerPnj({
-    modele: FANATIQUE,
-    zone: "haute-ville",
-    planche: planches.get(FANATIQUE.planche),
-    x: 11 * TUILE - 20,
-    y: 17 * TUILE - 49,
-    xMin: 11 * TUILE - 20,
-    xMax: 11 * TUILE - 20,
-    errance: {
-      // LE PARVIS DU TEMPLE, en Haute Ville. ⚠ SA RANGÉE LA PLUS HAUTE EST 16,
-      // pas 15 : sa boîte de pieds déborde d'une dizaine de pixels sur la
-      // rangée du dessus, et en 15 elle mordait sur le socle du temple — il
-      // serait resté coincé dès la création (le piège déjà payé avec le garde).
-      xMin: 5 * TUILE - 20, xMax: 17 * TUILE - 20,
-      yMin: 16 * TUILE - 49, yMax: 19 * TUILE - 49,
-      // Sa HALTE : il revient se planter au pied des marches et contemple le
-      // temple — un fanatique qui guette sa porte.
-      halte: { x: 11 * TUILE - 20, y: 16 * TUILE - 49, chance: 0.22, pause: [4, 9] },
-    },
-  });
+  // ════════════════════════════════════════════════════════════════════════
+  //  LES HABITANTS DE LA CITÉ
+  // ════════════════════════════════════════════════════════════════════════
+  // Ils ne sont plus écrits ici. Chaque quartier porte SA population dans son
+  // plan (`pnjs` dans data/zones.js), en colonne / ligne — au même endroit que
+  // sa case de départ et ses portes. Ce fichier ne garde que ce qui dépend
+  // VRAIMENT du bonhomme : à qui on parle, et ce que ça ouvre.
+  //
+  // Pourquoi le déménagement (16/12/2026) : les positions étaient ici, écrites
+  // en pixels (`x: 17 * TUILE - 36`), donc INVISIBLES pour l'éditeur de carte,
+  // qui ne lit que data/zones.js. On dessinait un quartier autour de PNJ qu'on
+  // ne voyait pas, et les déplacer demandait de recalculer des décalages de
+  // sprite à la main. Vérifié au pixel près : les 24 PNJ sont exactement où ils
+  // étaient (relevé avant/après, cf. `window.__pnjs`).
+  const pnjsVille = Object.entries(ZONES)
+    .flatMap(([id, zone]) => pnjsDeLaZone(id, zone, PNJ_PAR_ID, planches));
+  // Les PNJ dont le jeu doit parler NOMMÉMENT : lui parler ouvre une boutique,
+  // la forge, les enchères… Chacun est unique, on le retrouve par son modèle.
+  const parModele = (id) => pnjsVille.find((p) => p.modele.id === id);
+  const fanatique   = parModele("fanatique");
+  const marchand    = parModele("marchand");
+  const forgeron    = parModele("forgeron");
+  const courtier    = parModele("courtier");
+  const commissaire = parModele("commissaire");
+  const banquier    = parModele("banquier");
+  const maitreArene = parModele("maitre-arene");
+  const clochardPnj = parModele("clochard");
+  // LES GARDES, eux, ne sont pas nominatifs : ils sortent tous du même moule et
+  // répondent tous par `parlerAuGarde`. Les prendre en bloc évite d'ajouter une
+  // ligne dans l'aiguillage de la touche Action à chaque porte ouverte.
+  const gardes = pnjsVille.filter((p) => p.modele.id === "garde");
   // Le terrain est-il praticable pour CE PNJ en (x, y) ? Murs + obstacles de la
   // ville, testés sur sa BOÎTE DES PIEDS (la même que celle qui le rend
   // solide). Lui-même est exclu de la liste, sinon il se bloquerait partout.
@@ -286,252 +286,6 @@ export async function demarrerJeu(donneesInitiales = null) {
     if (!rectangleLibre(carte, bx, by, 32, 18)) return false;
     return !obstaclesVille(pnj).some(chevauche);
   };
-  // ----- CHAQUE MARCHAND DEVANT SA BOUTIQUE (15/12/2026) --------------------
-  // Avant, les sept PNJ de la cité s'alignaient sur la rangée 17 au milieu de
-  // la place, sans rapport avec les bâtiments dessinés derrière eux. Chacun se
-  // tient désormais DEVANT LE SIÈGE DE SON MÉTIER — c'est ce qui transforme
-  // une rangée de bonshommes en une ville où l'on sait où aller.
-  //
-  // Renaud (marchand de TEST) tient le MAGASIN GÉNÉRAL, en bas de la Grand-Rue.
-  // Sprite 104×88 → offsets pour le centrer sur la tuile (−36) et poser ses
-  // pieds à la bonne hauteur (−72).
-  const marchand = creerPnj({
-    modele: MARCHAND,
-    planche: planches.get(MARCHAND.planche),
-    x: 17 * TUILE - 36,
-    y: 30 * TUILE - 72,
-    xMin: 17 * TUILE - 36,
-    xMax: 17 * TUILE - 36,
-  });
-  // Ferran le forgeron, STATIONNAIRE (rangée 11, à droite du marchand). Lui parler
-  // ouvre la FORGE (nouvel arc de gameplay). Même sprite/offsets que le marchand.
-  // Ferran le forgeron. DESCENDU en rangée 19 (il était en 11, colonne 32) :
-  // il y était collé au banquier, à une case de lui, et les deux se
-  // chevauchaient à l'écran. La colonne 24 le met aussi À L'ÉCART DE LA ZONE OÙ
-  // FLÂNE LE MOINE (colonnes 30 à 42) : un PNJ fixe planté au milieu de son
-  // rectangle de promenade le ferait buter dessus sans arrêt.
-  // Ferran a DÉMÉNAGÉ dans le QUARTIER DES FORGES (porte ouest de la Grand-Rue),
-  // au milieu de sa cour — entre l'enclume et le feu, là où un forgeron se
-  // tient. C'est la première fois qu'un PNJ vit ailleurs que dans le quartier
-  // d'arrivée : d'où le champ `zone`.
-  const forgeron = creerPnj({
-    modele: FORGERON,
-    zone: "forges",
-    x: 16 * TUILE - 36,
-    y: 28 * TUILE - 72,
-    xMin: 16 * TUILE - 36,
-    xMax: 16 * TUILE - 36,
-    planche: planches.get(FORGERON.planche),
-  });
-  // Baldrik le courtier garde le PIED DES MARCHES de l'HÔTEL DES VENTES, en
-  // Haute Ville : sans le titre de citoyen, il ne vous laisse pas monter. Il est
-  // donc planté là où l'on monte — pas sur une place au hasard.
-  const courtier = creerPnj({
-    modele: COURTIER,
-    zone: "haute-ville",
-    planche: planches.get(COURTIER.planche),
-    x: 8 * TUILE - 36,
-    y: 35 * TUILE - 72,
-    xMin: 8 * TUILE - 36,
-    xMax: 8 * TUILE - 36,
-  });
-  // Magnar le commissaire-priseur est DERRIÈRE SON PUPITRE, sur l'estrade de
-  // l'hôtel des ventes. C'est pour lui que le dessin a trois couches : le
-  // pupitre se trie ENTRE lui et nous (cf. data/batiments.js). On monte par
-  // l'escalier central et on lui parle par-dessus le pupitre.
-  // ⚠ SA RANGÉE EST PRISE EN ÉTAU, et 29 est la seule qui marche :
-  //   — au-dessus de la base du pupitre (rangée 30,8 : estrade posée en 34,
-  //     pupitre à 335 px du haut de l'image), sinon il passerait DEVANT ;
-  //   — assez bas pour qu'on l'atteigne depuis le haut de l'escalier (rangée
-  //     31). C'est ce besoin-là qui a fait passer la portée de parole
-  //     verticale de 40 à 52 px (cf. entities/pnj.js) : une case d'écart en
-  //     fait 49, et il était donc injoignable sans se coller à lui — c'est-à-
-  //     dire sans passer derrière le pupitre avec lui.
-  const commissaire = creerPnj({
-    modele: COMMISSAIRE,
-    zone: "haute-ville",
-    planche: planches.get(COMMISSAIRE.planche),
-    x: 8 * TUILE - 36,
-    y: 30 * TUILE - 72,
-    xMin: 8 * TUILE - 36,
-    xMax: 8 * TUILE - 36,
-  });
-  // Grimbrück le banquier, devant le perron de la BANQUE (Haute Ville).
-  const banquier = creerPnj({
-    modele: BANQUIER,
-    zone: "haute-ville",
-    planche: planches.get(BANQUIER.planche),
-    x: 26 * TUILE - 36,
-    y: 43 * TUILE - 72,
-    xMin: 26 * TUILE - 36,
-    xMax: 26 * TUILE - 36,
-  });
-  // ⚠ Maître d'arène (PNJ de TEST) : sur le PARVIS DE LA PORTE DE L'ARÈNE, aux
-  // Bas-Fonds. Lui parler ouvre le SIMULATEUR DE COMBAT.
-  const maitreArene = creerPnj({
-    modele: MAITRE_ARENE,
-    zone: "bas-fonds",
-    planche: planches.get(MAITRE_ARENE.planche),
-    x: 21 * TUILE - 36,
-    y: 14 * TUILE - 72,
-    xMin: 21 * TUILE - 36,
-    xMax: 21 * TUILE - 36,
-  });
-  // ----- LES GARDES DES PORTES ---------------------------------------------
-  // RÈGLE : TOUTE PORTE DE QUARTIER A **UN** FACTIONNAIRE, planté à côté de son
-  // passage, et il TOURNE LE DOS À LA PORTE. Une porte déserte fait décor ; un
-  // garde planté dessus fait une ville qui se surveille. C'est une règle
-  // systématique : toute porte ajoutée plus tard reçoit le sien au même moment,
-  // avec ce même helper.
-  //
-  // ⚠ UN SEUL, PAS DEUX (ramené de deux à un le 15/12, décision de Brioche).
-  // Les portes de quartier sont des portes de service, pas des monuments : une
-  // paire de factionnaires sur chacune des sept, ça faisait quatorze soldats
-  // pour une cité de huit habitants, et la garde d'honneur ne voulait plus rien
-  // dire nulle part. **La seule porte à escorte est la PORTE ROYALE**, et ses
-  // QUATRE gardes en disent alors quelque chose (voir plus bas).
-  //
-  // De quel côté ? Toujours le MÊME, pour que l'œil s'y habitue : à GAUCHE d'un
-  // passage vertical, AU-DESSUS d'un passage horizontal.
-  //
-  // ⚠ LE DOS À LA PORTE, PAS LE NEZ DESSUS (corrigé le 15/12, décision de
-  // Brioche). Ils la regardaient : un factionnaire qui contemple le mur qu'il
-  // garde, pendant qu'on lui passe derrière, ne garde rien. Une sentinelle
-  // tourne le dos à ce qu'elle protège et surveille CE QUI ARRIVE. Le sens
-  // n'est donc pas à choisir porte par porte — il se DÉDUIT du bord de carte
-  // vers lequel la porte mène, et c'est la table ci-dessous qui le fait, pour
-  // qu'on ne puisse plus se tromper.
-  //
-  // Le `y` suit la formule commune à TOUS les PNJ (`ligne * TUILE - 72`). Elle
-  // a longtemps posé problème — la boîte de blocage d'un garde posé en rangée N
-  // mordait de 2 px sur la rangée N-1, et le héros qui longeait celle-ci se
-  // retrouvait bloqué net sans rien voir qui le gêne. Le helper a d'abord
-  // bricolé un `- 62` pour s'en sortir ; la vraie cause était dans `boitePnj`
-  // (cf. jeu/entities/pnj.js) et elle y est corrigée, pour tous les PNJ d'un
-  // coup. D'où le retour à la formule commune ici.
-  // Vers où mène la porte → de quel côté regarde son garde (l'opposé).
-  const DOS_A_LA_PORTE = { nord: "bas", sud: "haut", est: "gauche", ouest: "droite" };
-  const gardeDePorte = (zone, colonne, ligne, sortie) => creerPnj({
-    modele: GARDE, zone,
-    planche: planches.get(GARDE.planche),
-    x: colonne * TUILE - 36,
-    y: ligne * TUILE - 72,
-    xMin: colonne * TUILE - 36,
-    xMax: colonne * TUILE - 36,
-    regardRepos: DOS_A_LA_PORTE[sortie],
-  });
-
-  // PORTE EST DE LA GRAND-RUE (vers les souterrains), vue de PROFIL : son
-  // passage est HORIZONTAL (colonne 49, rangées 14-15), donc son garde se tient
-  // AU-DESSUS, une colonne en retrait pour ne pas se faire recouvrir par la
-  // maçonnerie dessinée, de profil vers l'ouest : la porte est dans son dos, il
-  // surveille l'avenue.
-  const gardePorteEst = gardeDePorte("city", 48, 13, "est");
-  // PORTE OUEST DE LA GRAND-RUE (vers les Forges) : elle était au bord SUD, et
-  // elle a changé de côté le 16/12 pour que la cité forme un CARRÉ. Vue de
-  // PROFIL, passage HORIZONTAL (colonne 3, rangées 19-20) : garde au-dessus,
-  // de profil vers l'est — la porte est dans son dos.
-  const gardePorteOuest = gardeDePorte("city", 4, 18, "ouest");
-  // PORTE NORD DE LA GRAND-RUE (vers la Haute Ville), vue de FACE : passage
-  // VERTICAL (colonnes 30-32, rangée 5), garde à gauche.
-  const gardePorteHV = gardeDePorte("city", 29, 6, "nord");
-  // LES PORTES DES TROIS AUTRES QUARTIERS, une par bord mitoyen.
-  const gardeForgeEst   = gardeDePorte("forges", 36, 18, "est");
-  const gardeHauteVille = gardeDePorte("haute-ville", 40, 42, "sud");
-  const gardeHVOuest    = gardeDePorte("haute-ville", 4, 40, "ouest");
-  const gardeBasFonds   = gardeDePorte("bas-fonds", 22, 30, "sud");
-  const gardeBFEst      = gardeDePorte("bas-fonds", 40, 30, "est");
-  // LA PORTE ROYALE, en Haute Ville : LA SEULE À ESCORTE. Quatre gardes en
-  // ligne sur son parvis, posés SYMÉTRIQUEMENT de part et d'autre de son arche.
-  // C'est ce qui dit d'un coup d'œil que la citadelle n'est pas une porte de
-  // quartier de plus. Elle ne s'ouvre pas — raison de plus pour qu'on voie
-  // qu'elle est tenue.
-  // ⚠ L'AXE DU DESSIN EST LE MILIEU D'UNE COLONNE, PAS LA LIGNE ENTRE DEUX.
-  // Le dessin fait 416 px à partir de la colonne 25 : son centre tombe en
-  // x = 1008, et le centre d'une colonne vaut colonne × 32 + 16 — donc la
-  // colonne 31 pile (la même que celle de la statue, en face). Posés
-  // « symétriquement autour de 31,5 », les quatre gardes penchaient d'une
-  // demi-case vers la droite, ce qui se voyait. 27/29/33/35 les centre
-  // exactement, et laisse libres les colonnes 30-32 : le bras nord du
-  // carrefour passe entre eux pour monter à l'arche.
-  const gardesRoyaux = [27, 29, 33, 35].map(
-    (colonne) => gardeDePorte("haute-ville", colonne, 14, "nord"));
-
-  // PORTE NORD DES FORGES (vers les BAS-FONDS, qui sont juste au-dessus) : vue
-  // de FACE, passage VERTICAL (colonnes 12-14, rangée 4). Garde à gauche, dos
-  // à elle.
-  const gardeForgeNord = gardeDePorte("forges", 11, 5, "nord");
-
-  // LA GARNISON DU POSTE DE GARDE DES FORGES, au pied de sa tour, sur
-  // l'esplanade de l'avenue. Rien à voir avec les factionnaires de la porte
-  // ci-dessus : ceux-là tiennent leur caserne. Deux plantés de part et d'autre
-  // de l'esplanade, un troisième qui FAIT LES CENT PAS entre eux — c'est lui
-  // qui rend le coin vivant : deux factionnaires immobiles font un décor, un
-  // qui marche fait une garnison. (Son cycle de marche est branché dans `anims`
-  // du modèle GARDE, cf. jeu/data/pnj.js.)
-  const gardeForgePorte = creerPnj({
-    modele: GARDE, zone: "forges",
-    planche: planches.get(GARDE.planche),
-    x: 34 * TUILE - 36, y: 20 * TUILE - 72,
-    xMin: 34 * TUILE - 36, xMax: 34 * TUILE - 36,
-  });
-  const gardeForgeTour = creerPnj({
-    modele: GARDE, zone: "forges",
-    planche: planches.get(GARDE.planche),
-    x: 24 * TUILE - 36, y: 20 * TUILE - 72,
-    xMin: 24 * TUILE - 36, xMax: 24 * TUILE - 36,
-  });
-  const gardeForgeRonde = creerPnj({
-    modele: GARDE, zone: "forges",
-    planche: planches.get(GARDE.planche),
-    x: 29 * TUILE - 36, y: 20 * TUILE - 72,
-    xMin: 29 * TUILE - 36, xMax: 29 * TUILE - 36,
-    errance: {
-      // L'esplanade entre la guilde et la tour : large, dégagée, et elle laisse
-      // de la marge autour des deux gardes plantés (colonnes 30 et 37) — un
-      // flâneur qui démarre dans le corps d'un autre PNJ reste coincé, c'est le
-      // piège payé avec le moine en décembre.
-      xMin: 27 * TUILE - 36, xMax: 31 * TUILE - 36,
-      yMin: 20 * TUILE - 72, yMax: 20 * TUILE - 72,
-      // Sa HALTE : il revient se planter face à la porte et la surveille.
-      halte: { x: 29 * TUILE - 36, y: 20 * TUILE - 72, chance: 0.25, pause: [3, 8] },
-    },
-  });
-
-  // LE CLOCHARD, assis dans le coin NORD-OUEST, le dos au mur du haut, face à la
-  // place. ⚠ Deux exceptions à la règle des PNJ, toutes deux voulues : il ne
-  // pivote JAMAIS vers le héros (`regardFixe` sur son modèle — un bonhomme assis
-  // en tailleur ne fait pas volte-face), et il regarde VERS LE BAS. De profil,
-  // jambes tendues sur le côté et rien sous lui, il avait l'air de flotter.
-  // ⚠ IL A GLISSÉ DE TROIS CASES LE 16/12 : son coin nord-ouest est devenu la
-  // PORTE DES FORGES, et il se serait retrouvé assis dans la maçonnerie. Le
-  // voilà au pied de cette porte — c'est d'ailleurs la place d'un mendiant.
-  const clochardPnj = creerPnj({
-    modele: CLOCHARD,
-    planche: planches.get(CLOCHARD.planche),
-    x: 5 * TUILE - 36,
-    y: 16 * TUILE - 72,
-    xMin: 5 * TUILE - 36,
-    xMax: 5 * TUILE - 36,
-  });
-
-  // TOUS LES PNJ DE LA VILLE, en une liste. Elle sert aux quatre traitements
-  // qui doivent TOUS les voir : la mise à jour, le dessin, les obstacles et le
-  // préchargement (celui-là via PNJ_TOUS, dans data/pnj.js). Avant, chacun de
-  // ces endroits les citait un par un — et en oubliait. C'est comme ça que le
-  // maître d'arène est devenu invisible le 09/12. Un PNJ ajouté ici est vu
-  // partout. Ce qui reste nominatif, et doit le rester, c'est ce qui dépend du
-  // PNJ : l'invite « parler » et l'aiguillage d'Action.
-  // LES GARDES, à part : ils sortent tous du même moule et ils répondent tous
-  // par `parlerAuGarde`. Les lister ici évite d'avoir à ajouter une ligne
-  // nominative dans l'aiguillage de la touche Action à chaque porte ouverte.
-  const gardes = [gardePorteEst, gardePorteOuest, gardePorteHV,
-                  gardeForgeNord, gardeForgeEst,
-                  gardeHauteVille, gardeHVOuest, gardeBasFonds, gardeBFEst,
-                  ...gardesRoyaux,
-                  gardeForgePorte, gardeForgeTour, gardeForgeRonde];
-  const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,
-                     banquier, maitreArene, clochardPnj, ...gardes];
   // LA VILLE EST DÉCOUPÉE EN QUARTIERS, reliés par des portes. Chaque PNJ dit
   // dans lequel il vit (`zone`, cf. entities/pnj.js) : il n'est mis à jour,
   // dessiné et abordable que là. Tout le reste du code parle de `pnjsIci()`,
@@ -1542,6 +1296,14 @@ export async function demarrerJeu(donneesInitiales = null) {
   // l'autre et de franchir une porte — c'est exactement le genre de voyage que
   // docs/tests.md interdit. `__allerZone("forges", 19, 22)`.
   window.__heros = heros;
+  // TOUS LES PNJ DE LA VILLE, pour un script de test. Sert à relever d'un coup
+  // où chacun se tient — c'est ce qui a permis de déménager leurs positions
+  // dans data/zones.js en PROUVANT qu'aucun n'avait bougé d'un pixel, au lieu
+  // de le croire en regardant des captures.
+  window.__pnjs = () => pnjsVille.map((p) => ({
+    id: p.modele.id, zone: p.zone, x: p.x, y: p.y,
+    repos: p.animRepos?.frames?.[0] ?? null, errance: !!p.errance,
+  }));
   window.__allerZone = (id, colonne, ligne) => {
     const zone = ZONES[id];
     if (!zone) return `zone inconnue : ${id} (${Object.keys(ZONES).join(", ")})`;
