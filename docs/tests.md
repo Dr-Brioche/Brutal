@@ -88,6 +88,10 @@ magenta par-dessus tout). Le caractère du plan (`.`, `B`, `#`, `H`, `=`…) est
 recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 
 - **Partir de** : une carte vierge, ou n'importe quelle zone existante.
+  ⚠ Choisir un quartier dans « Copier depuis » range la copie dans une
+  **carte NEUVE** de la bibliothèque (« … (copie) ») et bascule dessus : le
+  chantier qu'on avait ouvert reste intact. Jusqu'au 16/12 il était ÉCRASÉ —
+  un coup d'œil à un quartier existant effaçait le travail en cours.
   ⚠ L'aller-retour est **vérifié sans perte** : ouvrir une zone et la
   réexporter rend un plan au caractère près, bâtiments, portails **et
   habitants** compris (y compris l'`errance`, qui ne s'édite pourtant pas ici).
