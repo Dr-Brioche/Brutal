@@ -199,6 +199,41 @@ export function batimentDef(id) {
 // ⚠ Un bâtiment oublié ici n'est PAS perdu : `famillesRangees()` ramasse les
 // restes dans « Divers ». Si « Divers » se remplit, c'est qu'on a ajouté un
 // bâtiment sans le ranger.
+// ───────────────── LES DALLES ORNÉES (16/12/2026, dessins de Brioche) ───────
+//
+// Des dalles de sol gravées — entrelacs, rosaces, blasons au marteau — qu'on
+// pose À L'UNITÉ pour marquer un seuil, le centre d'une place, le sol d'une
+// guilde. Elles ne sont PAS des tuiles de sol : un sol se peint au pinceau sur
+// de grandes surfaces, une dalle ornée se place une par une, là où elle veut
+// dire quelque chose.
+//
+// ⚠ ELLES SONT PLATES : `coucheDefaut: -2` les met TOUJOURS derrière le héros,
+// au lieu de les trier à la profondeur comme un bâtiment. Sans ça, marcher sur
+// une dalle ferait passer le dessin par-dessus les pieds du nain, puisque sa
+// ligne de base est au bas de sa case.
+// ⚠ ET ELLES N'ARRÊTENT PERSONNE : `sansCollision` coupe le contour calculé
+// depuis le dessin (cf. outils/calculer_collisions.py), qui prendrait une dalle
+// pleine pour un bloc de pierre et murerait la place.
+const DALLES_ORNEES = {
+  "dalle-01": { fichier: "images/dalles/dalle-01.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-02": { fichier: "images/dalles/dalle-02.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-03": { fichier: "images/dalles/dalle-03.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-04": { fichier: "images/dalles/dalle-04.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-05": { fichier: "images/dalles/dalle-05.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-06": { fichier: "images/dalles/dalle-06.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-07": { fichier: "images/dalles/dalle-07.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-08": { fichier: "images/dalles/dalle-08.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-09": { fichier: "images/dalles/dalle-09.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-10": { fichier: "images/dalles/dalle-10.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-11": { fichier: "images/dalles/dalle-11.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-12": { fichier: "images/dalles/dalle-12.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-13": { fichier: "images/dalles/dalle-13.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-14": { fichier: "images/dalles/dalle-14.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-15": { fichier: "images/dalles/dalle-15.png", coucheDefaut: -2, sansCollision: true },
+  "dalle-16": { fichier: "images/dalles/dalle-16.png", coucheDefaut: -2, sansCollision: true },
+};
+Object.assign(BATIMENTS, DALLES_ORNEES);
+
 export const FAMILLES = {
   "Commerces":           ["maison-commerce", "echoppe-auvent", "comptoir-tour", "marche-couvert",
                           "drapier", "entrepot", "magasin-general", "guilde", "banque", "hotel-ventes"],
@@ -215,6 +250,8 @@ export const FAMILLES = {
   "Monuments":           ["statue-roi"],
   "Métiers":             ["forge", "forge-cour"],
   "Portes monumentales": ["porte-arene", "porte-royale"],
+  "Dalles ornées":       [...Array.from({ length: 16 },
+                           (_, i) => `dalle-${String(i + 1).padStart(2, "0")}`)],
   "Muraille":            ["muraille-h", "muraille-h-tour-g", "muraille-h-tour-d",
                           "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",

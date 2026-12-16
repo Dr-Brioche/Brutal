@@ -96,6 +96,16 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   réexporter rend un plan au caractère près, bâtiments, portails **et
   habitants** compris (y compris l'`errance`, qui ne s'édite pourtant pas ici).
   C'est ce qui permet de retoucher une carte en service sans risque.
+- **TROIS DALLAGES DE TEXTURE** (16/12) : `d` lisse, `l` à liserés, `u` usé.
+  ⚠ Ce ne sont **pas** des autotuiles : ce sont des carrés de 4×4 cases dessinés
+  pour se répéter sans couture, pavés en prenant la sous-case
+  (colonne % 4, rangée % 4) — c'est le champ `texture`, celui du sol des mines.
+  Aucune bordure à raccorder, donc aucune planche de 6 cases à produire.
+- **Les DALLES ORNÉES** se posent à l'unité (palette de décors, famille
+  « Dalles ornées »), pas au pinceau : elles sont plates (`coucheDefaut: -2`,
+  toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
+  coupe aussi l'empreinte auto et le calcul de contour). Cf.
+  `images/dalles/LISEZMOI.md`.
 - **La palette de sols n'est pas écrite dans l'éditeur** : elle sort des
   **tuiles du jeu** (`jeu/data/tuiles.js`), avec leur vraie vignette — rendue
   par le moteur sur une mini-carte 3×3, donc exactement ce qu'on aura en jeu.
