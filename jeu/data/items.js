@@ -849,6 +849,10 @@ export const ITEMS = {
   // Bonus de set : tous les 10 cartes pierre jouées, stun de TOUS les ennemis 1 tour.
   "armure-stone-age": { id: "armure-stone-age", nom: "Stone Armor", categorie: "armure", rarete: "uncommon", nouveau: true,
     taille: { l: 2, h: 2 }, icone: "#82827a", planche: "images/heros/nain.png", armureDepart: 12,
+    // Skin de CARTE (cf. outils/importer_skin_carte.py) : le set se voit aussi
+    // en exploration. Cycle complet, 8 images dans les 4 sens.
+    plancheCarte: "images/heros/carte-stone-age.png",
+    plancheCourse: "images/heros/carte-stone-age-course.png",
     cartes: ["caillou", "caillou", "caillou", "caillou", "caillou", "caillou", "tas-de-pierres", "tas-de-pierres", "tas-de-pierres", "coagulation-pierre"] },
   "gants-stone-age": { id: "gants-stone-age", nom: "Stone Glove", categorie: "gant", rarete: "uncommon", nouveau: true,
     taille: { l: 2, h: 1 }, icone: "#82827a",

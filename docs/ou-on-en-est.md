@@ -20,7 +20,7 @@ gardait la même tête quoi qu'il porte. Maintenant une armure peut déclarer se
 deux planches d'exploration et on le voit marcher dedans. **C'est la tâche en
 cours, et elle se fait set par set : Brioche fournit les exports un par un.**
 
-**Faits** : plate de sang · plate bénie de Dunïr · plate d'onyx.
+**Faits** : plate de sang · plate bénie de Dunïr · plate d'onyx · âge de pierre.
 **Restent à habiller**, quand Brioche donnera les exports :
 
 | set | pièce de torse | planche de COMBAT (à ne pas écraser !) |
@@ -28,7 +28,6 @@ cours, et elle se fait set par set : Brioche fournit les exports un par un.**
 | mailles | `maille-de-forge` | `images/heros/nain-forge.png` |
 | croisé | `plate-croise` | — |
 | barbare | `plastron-barbare` | — |
-| âge de pierre | `armure-stone-age` | — |
 
 ### Comment on monte un set (la recette complète)
 
