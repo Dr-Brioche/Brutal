@@ -13,6 +13,16 @@
 // `batiments` pose les grands dessins de images/batiments/ sur la zone :
 //   { id, colonne, ligne }  avec id pris dans jeu/data/batiments.js, et
 //   colonne/ligne = la case du COIN BAS GAUCHE du dessin (sa dernière rangée).
+//   `echelle` (facultatif, 1 par défaut) pose le même dessin plus petit, de
+//   0,1 à 1. ⚠ Pour une taille qu'on GARDE, le propre est de réimporter depuis
+//   la source (outils/importer_batiment.py) : réduire à l'affichage adoucit
+//   des pixels déjà réduits une fois. L'échelle sert à essayer, et aux décors
+//   secondaires.
+//   `couche` (facultatif, 0 par défaut) force le dessin devant ou derrière le
+//   héros au lieu de le trier à la profondeur : négatif = toujours DERRIÈRE,
+//   positif = toujours DEVANT. À réserver aux éléments PLATS (feuillage,
+//   voiles, parapets, fond de paroi) — sur un bâtiment, ça supprime justement
+//   ce qui lui donne du volume.
 // Le dessin ne bloque RIEN par lui-même : c'est l'empreinte `B` du plan qui
 // décide de ce qu'on peut traverser. Cf. jeu/world/batiments.js.
 //
