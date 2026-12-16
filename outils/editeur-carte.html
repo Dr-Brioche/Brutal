@@ -206,7 +206,7 @@
     <div id="liste-bat"></div>
 
     <div id="aide">
-      <b>1-9</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
+      <b>1-9</b> outils · <b>Échap</b> lâcher l'outil · <b>G</b> grille · <b>B</b> blocage<br>
       <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
       <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
       <b>Maj + glisser</b> = rectangle<br><br>
@@ -853,6 +853,13 @@
     canvas.setPointerCapture(e.pointerId);
     souris = caseSous(e); presse = e.button === 2 ? 2 : 1;
     const effacer = presse === 2;
+    // AUCUN OUTIL (Échap) : la souris ne modifie plus rien. C'est l'état où
+    // l'on peut se promener sur la carte, la lire et la montrer sans risquer
+    // de peindre par mégarde — il n'existait pas, et on reposait un bâtiment
+    // en voulant simplement vérifier une case.
+    // On sort AVANT `memoriser()` : empiler des annulations vides ferait
+    // reculer le Ctrl+Z dans le vide.
+    if (!S.outil) return;
     memoriser();
     if (S.outil === "pnj") {
       // ⚠ Un PNJ se pose à l'UNITÉ, comme un bâtiment : il est traité ICI et
@@ -1014,6 +1021,10 @@
   function majPalette() {
     const o = document.getElementById("outils"); o.innerHTML = "";
     for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
+    // Il est HORS de la liste OUTILS exprès : y entrer lui donnerait le
+    // raccourci 10, que personne ne tape, et surtout décalerait les chiffres
+    // des autres si on le mettait en tête.
+    bouton(o, "Aucun · Échap", !S.outil, () => { S.outil = null; });
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
     if (S.outil === "pnj") {
@@ -1369,6 +1380,18 @@ ${pn}
     if (n >= 1 && n <= OUTILS.length) { S.outil = OUTILS[n - 1].id; majPalette(); }
     if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
+    // ÉCHAP — SORTIR DE L'OUTIL EN COURS (demande de Brioche, 16/12).
+    // Il DÉFAIT une épaisseur à la fois, du plus précis au plus large : le
+    // rectangle qu'on est en train de tirer, puis la sélection de découpe,
+    // puis l'outil lui-même. Sans ça, Échap sur une découpe en cours aurait
+    // lâché l'outil ET gardé la pièce sélectionnée — on ne saurait plus dans
+    // quel état on est.
+    if (e.key === "Escape") {
+      if (rect0) rect0 = null;
+      else if (S.decoupeId != null) { S.decoupeId = null; majDecoupe(); }
+      else S.outil = null;
+      majPalette(); rafraichir();
+    }
   });
   document.getElementById("sel-zoom").onchange = (e) => { zoom = Number(e.target.value); };
   const brosse = document.getElementById("in-brosse");
