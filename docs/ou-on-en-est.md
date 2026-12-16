@@ -126,5 +126,13 @@ Brioche dessinera un nouveau set.
 - **Crochets de debug** (dans les blocs `TODO EXPORT FINAL` de `index.html`) :
   `window.__allerZone(id, col, lig)`, `__heros`, `__godmode()`,
   `__sansRencontre()`, `__equiper(slot, id)`.
+- **FAIRE ENTRER UNE CARTE DE L'ÉDITEUR DANS LE JEU — trois étapes, pas une.**
+  Coller le bloc exporté dans `jeu/data/zones.js` ; l'inscrire au registre
+  `ZONES` ; et qu'une **porte d'un quartier existant pointe vers elle**, sinon
+  elle est injoignable sans que rien ne le signale. L'éditeur écrit les trois
+  sous l'export et coche ce qui est déjà fait. Le navigateur ne peut pas écrire
+  dans le dépôt : le collage est manuel. Pour la retoucher ensuite, « Copier
+  depuis » la recharge (aller-retour vérifié sans perte) dans une carte NEUVE
+  de la bibliothèque. Détail complet dans `docs/tests.md`.
 - **Avant tout test visuel : lire `docs/tests.md`.** On ne traverse pas le jeu
   pour vérifier un visuel, on fait une page de test.
