@@ -13,20 +13,29 @@
 
 ---
 
-## LE CHANTIER EN COURS : habiller les sets d'armure SUR LA CARTE
+## LE CHANTIER EN COURS : le MUR
 
-Jusqu'à récemment, l'armure ne se voyait qu'en combat : sur la carte, le nain
-gardait la même tête quoi qu'il porte. Maintenant une armure peut déclarer ses
-deux planches d'exploration et on le voit marcher dedans. **C'est la tâche en
-cours, et elle se fait set par set : Brioche fournit les exports un par un.**
+Le chantier des skins de carte est **terminé** (voir juste en dessous) : le
+prochain sujet est **la muraille**. Brioche a une image pour le mur. Le kit
+actuel — dix pièces, famille « Muraille » de l'éditeur — est fini et en ligne ;
+sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
+⚠ **La question en suspens, à trancher par Brioche** : la pierre du kit est
+**mauve**, celle des portes de quartier est **grise**. Les deux ne se fondent
+pas. Posée, jamais tranchée.
 
-**Faits** : plate de sang · plate bénie de Dunïr · plate d'onyx · âge de pierre ·
-barbare · mailles.
-**Reste à habiller**, quand Brioche donnera l'export :
+---
 
-| set | pièce de torse | planche de COMBAT (à ne pas écraser !) |
-|---|---|---|
-| croisé | `plate-croise` | — |
+## FINI (16/12/2026) : habiller les sets d'armure SUR LA CARTE
+
+L'armure ne se voyait qu'en combat : sur la carte, le nain gardait la même tête
+quoi qu'il porte. Maintenant chaque armure de set déclare ses deux planches
+d'exploration et on le voit marcher dedans.
+
+**Les SEPT sets du jeu sont habillés** : plate de sang · plate bénie de Dunïr ·
+plate d'onyx · âge de pierre · barbare · mailles · croisé. Il n'en reste aucun.
+
+**Garder la recette ci-dessous** : elle resservira telle quelle le jour où
+Brioche dessinera un nouveau set.
 
 ### Comment on monte un set (la recette complète)
 
@@ -48,7 +57,7 @@ barbare · mailles.
    CARTE AUSSI »), lancer `python3.13 outils/auditer_excel.py`, commettre
    `[visuel]`.
 
-### Les trois pièges déjà payés (ne pas les repayer)
+### Les quatre pièges déjà payés (ne pas les repayer)
 
 - **Le préfixe est `carte-`, JAMAIS `nain-`.** Les planches de combat de
   certains sets s'appellent déjà `nain-onyx.png`, `nain-forge.png` : avec le
@@ -62,16 +71,17 @@ barbare · mailles.
 - **Un cycle peut faire moins de 8 images.** On ne tient pas la dernière pose
   (ça fait un temps d'arrêt à chaque foulée) : l'armure déclare
   `imagesCourse: { bas: 7 }` et le jeu boucle sur ce qu'il a.
+- **L'échelle se mesure sur le DEBOUT, pas sur la course.** La hauteur d'un
+  cycle de course dépend de la coiffe : le nain de base a une tignasse qui
+  monte 4 px plus haut qu'un heaume lisse. L'importeur refusait pour ça le set
+  du Croisé — pourtant parfaitement calé — en réclamant une image à refaire
+  alors qu'il n'y avait rien à refaire. Corrigé : contrôle strict sur les
+  quatre rotations debout, seuil large sur la course.
 
 ---
 
 ## CE QUI ATTEND DERRIÈRE
 
-- **Le mur.** Brioche a une image pour la muraille, à voir **après les sets**.
-  Le kit actuel (dix pièces, famille « Muraille » de l'éditeur) est fini et en
-  ligne ; sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
-  ⚠ Sa pierre est **mauve**, celle des portes de quartier est **grise** : les
-  deux ne se fondent pas. Question posée, pas tranchée.
 - **La paroi rocheuse** des deux quartiers du haut est peinte à la tuile `#` :
   à l'écran c'est une dalle grise plate. Un vrai dessin de falaise ferait le
   travail. Proposé, pas tranché.

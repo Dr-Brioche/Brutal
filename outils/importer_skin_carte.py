@@ -48,6 +48,18 @@ PAS DE REDIMENSIONNEMENT. Le générateur rend le personnage à la même taille 
 le nain de base (58-59 px du pied au crâne) : on ne fait que translater. Le
 script le VÉRIFIE et refuse de travailler si l'écart dépasse 2 px — rééchelonner
 un pixel art à la main abîmerait le dessin, mieux vaut redemander l'image.
+
+⚠ CE CONTRÔLE SE FAIT SUR LA POSE DEBOUT, PAS SUR LA COURSE. L'échelle est une
+propriété de l'EXPORT ENTIER : si le générateur avait rendu plus petit, les
+quatre rotations debout le diraient tout de suite — elles ont exactement la même
+pose que la référence, c'est donc la sonde fiable. La hauteur d'un CYCLE DE
+COURSE, elle, dépend de la COIFFE : le nain de base a une tignasse ébouriffée
+qui dépasse de 4 px, là où le croisé porte un heaume lisse. Mesurer l'échelle
+là-dessus faisait refuser un export parfaitement calé (set du Croisé, 16/12) —
+le script se contentait de dire « taille incompatible, redemander l'image »,
+alors qu'il n'y avait rien à redemander. La course garde donc un seuil large
+(ECART_SILHOUETTE), qui n'attrape plus qu'un vrai changement d'échelle, et
+signale sans refuser ce qui n'est qu'une différence de casque.
 """
 
 import argparse
@@ -68,7 +80,14 @@ IMAGES_COURSE = 8
 # et le nom que leur donne l'export du générateur.
 DIRECTIONS = [("bas", "south"), ("gauche", "west"), ("droite", "east"), ("haut", "north")]
 
-ECART_TOLERE = 2   # px de différence de hauteur admis avant de refuser
+ECART_TOLERE = 2      # px admis sur la pose DEBOUT : c'est la sonde d'échelle
+# Sur un CYCLE DE COURSE, la hauteur mesurée dépend aussi de la coiffe (cheveux
+# ébouriffés contre heaume lisse : 4 px d'écart entre le nain de base et le
+# croisé). On garde un seuil, parce qu'un export rendu à la mauvaise échelle
+# doit toujours être refusé — mais assez large pour ne plus confondre une
+# coupe de cheveux avec un redimensionnement. 8 px sur ~60, c'est déjà 13 % :
+# un vrai rééchelonnement passerait largement au-dessus.
+ECART_SILHOUETTE = 8
 
 
 def boite(im, seuil=20):
@@ -168,10 +187,16 @@ def monter(dossier, nom, verbeux=True):
                 for i in range(IMAGES_COURSE)]
         s_sol, s_cx, s_h = repere(images)
         r_sol, r_cx, r_h = repere(refs)
-        if abs(s_h - r_h) > ECART_TOLERE:
+        # La course ne sert PAS de sonde d'échelle (cf. l'en-tête) : la pose
+        # debout, juste au-dessus, l'a déjà prouvée. Ici on n'attrape plus qu'un
+        # écart si gros qu'aucune coiffe ne l'expliquerait.
+        if abs(s_h - r_h) > ECART_SILHOUETTE:
             raise SystemExit(
                 f"⛔ course {sens} : sujet {s_h} px, base {r_h} px — "
-                f"taille incompatible, redemander l'image.")
+                f"l'écart est trop grand pour une différence de casque, "
+                f"c'est une taille incompatible : redemander l'image.")
+        silhouette = (f"   (silhouette : {s_h - r_h:+d} px — casque, pas échelle)"
+                      if abs(s_h - r_h) > ECART_TOLERE else "")
         dx, dy = r_cx - s_cx, r_sol - s_sol
         for i, im in enumerate(images):
             planche_course.alpha_composite(poser(im, CASE_COURSE, dx, dy),
@@ -179,7 +204,8 @@ def monter(dossier, nom, verbeux=True):
         rapport.append(f"  course {sens:7s} décalé de ({dx:+5.1f}, {dy:+3d})"
                        f"  hauteur {s_h} (base {r_h})"
                        + (f"   ⚠ {IMAGES_COURSE - manque} image(s) seulement"
-                          if manque else ""))
+                          if manque else "")
+                       + silhouette)
         if manque:
             courts[sens] = IMAGES_COURSE - manque
 
