@@ -27,7 +27,8 @@
                     « empreinte auto », son socle est bloqué tout seul et deux
                     rangées restent praticables au-dessus : c'est ce qui permet
                     de passer DERRIÈRE un bâtiment.
-    3. Marchable  — le pinceau. Rouge = on ne passe pas.
+    3. Ôter le blocage / 4. Bloquer — le pinceau de passage. Le magenta dit
+                    ce qui arrête le héros. Clic droit = l'inverse de l'outil.
     4. Porte      — marquer la case par laquelle on change de quartier, puis
                     remplir sa destination dans le tableau du bas.
     5. PNJ        — poser les HABITANTS. Un quartier n'est pas qu'un décor, et
@@ -315,8 +316,14 @@
   const OUTILS = [
     { id: "sol",       nom: "1 · Sol" },
     { id: "batiment",  nom: "2 · Bâtiment" },
-    { id: "marchable", nom: "3 · Marchable" },
-    { id: "bloque",    nom: "4 · Bloqué" },
+    // ⚠ LE NOM DIT CE QUE LE BOUTON FAIT, pas l'état qu'il laisse. Ces deux-là
+    // s'appelaient « Marchable » et « Bloqué » : Brioche a redemandé un outil
+    // pour retirer le blocage alors qu'il l'avait sous les yeux (16/12). Un
+    // adjectif décrit la case APRÈS le clic ; un verbe dit l'action qu'on
+    // s'apprête à faire, et c'est ce qu'on cherche dans une barre d'outils.
+    // (L'identifiant interne, lui, ne bouge pas : il est écrit partout.)
+    { id: "marchable", nom: "3 · Ôter le blocage" },
+    { id: "bloque",    nom: "4 · Bloquer" },
     { id: "porte",     nom: "5 · Porte" },
     { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
     { id: "regler",    nom: "7 · Régler (couche + taille)" },
