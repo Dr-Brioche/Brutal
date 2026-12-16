@@ -260,6 +260,23 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   séparément dans le plan (caractère `B`), ce qui permet de laisser marcher le
   joueur dans une cour ou sous un auvent. Cf. `images/batiments/LISEZMOI.md` et
   `docs/prompts-images.md` (comment on fabrique et on cale ces dessins).
+- **CE QUI ARRÊTE LE HÉROS ÉPOUSE LE DESSIN (16/12/2026).** Le héros se déplace
+  **au pixel**, mais le blocage d'un bâtiment était peint en **cases de 32 px**
+  (le `B` du plan) : longer une façade l'arrêtait jusqu'à une demi-case trop
+  tôt, contre un mur invisible — d'autant plus voyant que le dessin, lui, est
+  centré sur ses cases et ne s'aligne pas sur la grille.
+  Chaque bâtiment porte donc maintenant **sa propre forme**, une liste de
+  rectangles en pixels de son image (`jeu/data/collisions.js`), déduite du
+  dessin par `outils/calculer_collisions.py` et **retouchable au pinceau** dans
+  l'éditeur de carte. Une forme corrigée une fois vaut **pour toutes les poses
+  de ce bâtiment**, dans tous les quartiers : on ne repeint jamais la même
+  façade deux fois.
+  Le jeu savait déjà bloquer ainsi — la fontaine, le coffre, les panneaux et
+  les PNJ sont des rectangles en pixels, pas des cases : les bâtiments ont
+  rejoint cette liste. Là où un bâtiment porte sa forme, le `B` du plan est
+  **ignoré par la collision** (mais pas par le dessin : c'est toujours du
+  dallage qu'on voit dessous). Mesuré : le héros a gagné de 6 à 12 % de surface
+  praticable selon les quartiers, sans qu'aucun passage ne se ferme.
 - **LES FUMÉES MONTENT (14/12/2026).** La fumée des cheminées est peinte dans
   les illustrations, comme les flammes — mais une fumée immobile se remarque
   tout de suite. L'importeur la sort à part, et le jeu en dessine deux copies
