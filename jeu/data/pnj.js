@@ -49,6 +49,11 @@ export const FANATIQUE = {
   sprite: {
     caseL: 72,   // large : la bénédiction écarte les bras sur 68 px
     caseH: 64,
+    // Sa ligne de contact est 1 px au-dessus du bas de la case : sans ça, posé
+    // sur la même rangée que les autres, il flotte d'un pixel. (Le chiffre
+    // était auparavant noyé dans un « - 49 » écrit à la main dans principal.js,
+    // à côté d'un « - 48 » qui aurait été la formule commune.)
+    ajustePieds: -1,
     // Les 4 orientations utiles dans la rotation (cf. le tableau de l'importeur).
     // ⚠ Sa planche est un tour sur soi-même de HUIT vues à 45° : les cardinales
     // y sont donc en 0 / 2 / 4 / 6, pas 0 / 1 / 2 / 3. Les cases impaires sont
@@ -280,3 +285,11 @@ export const CLOCHARD = {
 // point. Ne pas l'oublier en créant un nouveau PNJ.
 export const PNJ_TOUS = [FANATIQUE, MARCHAND, COURTIER, COMMISSAIRE, BANQUIER,
                          MAITRE_ARENE, FORGERON, GARDE, CLOCHARD];
+
+// LES MODÈLES PAR IDENTIFIANT. Depuis que les PNJ sont posés dans le plan de
+// leur quartier (`pnjs` dans data/zones.js), le plan ne cite qu'un NOM —
+// « marchand », « garde » — et c'est cette table qui rend le modèle. Un id
+// écrit de travers est signalé en console au lieu de créer un PNJ fantôme.
+// Elle se construit depuis PNJ_TOUS : impossible d'ajouter un PNJ ici et de
+// l'oublier là.
+export const PNJ_PAR_ID = Object.fromEntries(PNJ_TOUS.map((m) => [m.id, m]));
