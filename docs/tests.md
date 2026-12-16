@@ -115,9 +115,41 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.
 - Raccourcis : `1`-`6` outils · `G` grille · `B` blocage · `Ctrl+Z` annuler ·
   `Maj`+glisser = rectangle · clic droit = effacer.
-- Le travail en cours est gardé dans le navigateur : on peut fermer la page.
+- **La bibliothèque** : plusieurs cartes, gardées entre deux visites (Nouvelle,
+  Dupliquer, Supprimer dans la barre du haut).
+  **Sauvegarder (.json)** écrit tout sur le disque — à faire régulièrement : le
+  navigateur peut être vidé par mégarde, un fichier non. **Charger** FUSIONNE
+  au lieu de remplacer.
+- **Onglet « Plan de la cité »** : toutes les cartes côte à côte, à petite
+  échelle — les tiennes et celles du jeu. On les **glisse** pour les placer, et
+  on **relie les portes** : clic sur une porte (point cyan) = point 1, clic sur
+  la case d'arrivée de l'autre carte = point 2. Ça remplit le `vers` et
+  l'`entree` du portail, qu'on saisissait à la main. On peut envoyer une porte
+  vers une carte du jeu ; changer les portes DU jeu se fait dans
+  `jeu/data/zones.js`.
 - Pour finir : **Copier** (ou **Télécharger .js**) et coller dans
   `jeu/data/zones.js`, puis ajouter la zone à `ZONES` en bas du fichier.
+
+⚠ **LE FORMAT DE SAUVEGARDE DOIT SURVIVRE AUX VERSIONS DE L'ÉDITEUR.** L'outil
+va bouger, et les cartes déjà dessinées ne doivent pas se casser pour autant.
+Trois règles, à tenir chaque fois qu'on touche à son stockage :
+
+1. **Le document porte son numéro de format.** On ne lit jamais un document
+   sans l'avoir fait passer par `migrer()`.
+2. **On n'enlève ni ne renomme un champ.** On en ajoute, et on écrit la
+   migration qui remplit le nouveau depuis l'ancien. Les champs inconnus sont
+   recopiés tels quels — une version plus ancienne ne doit pas détruire ce
+   qu'une plus récente a écrit, et un document venu du futur s'ouvre en
+   gardant SON numéro.
+3. **Le sol est rangé en caractères** (`.`, `=`, `#`…), pas en identifiants de
+   tuiles : les caractères sont le format du jeu lui-même, ils ne bougeront
+   pas. Un caractère inconnu retombe sur le dallage au lieu de faire planter.
+
+Une sauvegarde illisible n'est jamais jetée : elle est mise de côté sous
+`brutal-editeur-carte-casse-<date>` avant que l'éditeur reparte à neuf.
+Les trois cas (vieux format, format du futur, sauvegarde abîmée) sont
+**vérifiés** par `outils/verifier-editeur-migration.cjs` (`node` + un serveur
+local) — à relancer après toute modification du stockage.
 
 `outils/test-batiments.html` : POSER un bâtiment illustré. Un menu déroulant,
 et le bâtiment est dessiné par le vrai moteur (`jeu/world/batiments.js`) sur un
