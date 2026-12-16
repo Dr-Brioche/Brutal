@@ -90,9 +90,26 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   ⚠ L'aller-retour est **vérifié sans perte** : ouvrir une zone et la
   réexporter rend un plan au caractère près, bâtiments et portails compris.
   C'est ce qui permet de retoucher une carte en service sans risque.
+- **La palette de sols n'est pas écrite dans l'éditeur** : elle sort des
+  **tuiles du jeu** (`jeu/data/tuiles.js`), avec leur vraie vignette — rendue
+  par le moteur sur une mini-carte 3×3, donc exactement ce qu'on aura en jeu.
+  Une tuile ajoutée là apparaît toute seule dans l'outil, sans rien toucher
+  ici. (Son champ `bloquant` dit quel caractère écrire quand ce sol doit
+  bloquer ; `B` par défaut.)
 - **Empreinte auto** : poser un bâtiment bloque son socle et laisse **deux
   rangées praticables** au-dessus — c'est ce qui permet de passer derrière lui.
   À rogner au pinceau si le toit déborde.
+- **Couche** (le héros est en 0) : un élément en **−1** passe toujours derrière
+  lui, en **+1** toujours devant, au lieu d'être trié à la profondeur. Pour des
+  éléments **plats** (feuillage, voiles, parapets, fond de paroi) — sur un
+  bâtiment, ça supprime justement ce qui lui donne du volume.
+- **Taille (10 à 100 %)** : pour essayer vite et pour les décors secondaires.
+  ⚠ Pour une taille qu'on **garde**, réimporter depuis la source avec
+  `outils/importer_batiment.py` : réduire à l'affichage rééchantillonne un
+  dessin déjà réduit une fois, et les pixels s'adoucissent.
+- L'outil **Régler** applique couche et taille à un élément déjà posé.
+- **Taille de la carte** : les deux champs en haut, puis « Appliquer ».
+  Agrandir ne détruit rien — ce qui est dessiné est conservé.
 - **Portes** : marquer la case, puis remplir sa destination dans le tableau de
   droite (zone + case d'arrivée). L'export les écrit en `portails`.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.

@@ -51,6 +51,7 @@
   #barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
            padding: 8px 12px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
   label { display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+  input[type=range] { padding: 0; accent-color: #c8a86a; min-width: 70px; }
   select, button, input { font: inherit; padding: 3px 7px; background: #2a241b;
            color: #e8e0cc; border: 1px solid #52463355; border-radius: 6px; }
   input[type=number] { width: 58px; }
@@ -72,6 +73,10 @@
   .choix button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
   .pastille { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
               margin-right: 5px; vertical-align: -1px; border: 1px solid #0006; }
+  .choix button img.vignette { image-rendering: pixelated; width: 20px; height: 28px;
+              object-fit: cover; object-position: bottom; vertical-align: -9px;
+              margin-right: 6px; border-radius: 3px; border: 1px solid #0007; }
+  #sols button { flex: 1 1 100%; }
 
   #liste-bat { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 10px 14px; }
   #liste-bat button { display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -127,18 +132,36 @@
     <h2>Pinceau</h2>
     <div class="choix" id="tailles"></div>
 
+    <h2>Couche (le héros est en 0)</h2>
+    <div class="choix" id="couches"></div>
+
     <h2>Bâtiment</h2>
     <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
+    <div class="rangee"><label style="flex:1">Taille
+      <input type="range" id="in-echelle" min="10" max="100" step="5" value="100" style="flex:1">
+      <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
     <div id="liste-bat"></div>
 
     <div id="aide">
-      <b>1-5</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
+      <b>1-7</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
       <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
       <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
       <b>Maj + glisser</b> = rectangle<br><br>
       L'empreinte auto bloque le <b>socle</b> et laisse <b>deux rangées
       praticables</b> au-dessus : c'est ce qui permet de passer derrière un
-      bâtiment. À rogner à la main au pinceau si le toit déborde.
+      bâtiment. À rogner à la main au pinceau si le toit déborde.<br><br>
+      <b>Les couches.</b> Le héros est en 0. Un élément en <b>−1</b> passe
+      toujours derrière lui, en <b>+1</b> toujours devant, au lieu d'être trié
+      à la profondeur. C'est fait pour des éléments <b>plats</b> (feuillage,
+      voiles, parapets, fond de paroi) : sur un bâtiment, ça supprime justement
+      ce qui lui donne du volume. L'outil <b>Couche</b> change celle d'un
+      élément déjà posé — et sa <b>taille</b> en même temps.<br><br>
+      <b>La taille (10 à 100 %).</b> Pratique pour essayer vite, et pour les
+      décors secondaires. ⚠ Pour une taille qu'on <b>garde</b>, le propre est
+      de réimporter le dessin depuis sa source
+      (<code>outils/importer_batiment.py</code>) : réduire à l'affichage
+      rééchantillonne un dessin déjà réduit une fois, et les pixels
+      s'adoucissent.
     </div>
   </div>
 
@@ -161,6 +184,7 @@
 <script type="module">
   import { ZONES } from "./jeu/data/zones.js";
   import { BATIMENTS } from "./jeu/data/batiments.js";
+  import { TUILES } from "./jeu/data/tuiles.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
   import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
@@ -176,20 +200,36 @@
   // `bloque` dit la correspondance quand la case est barrée. Les sols qui SONT
   // des murs (roche, pierre taillée) bloquent toujours : les peindre pose le
   // blocage tout seul, et le pinceau « libre » les ramène au dallage.
-  const SOLS = [
-    { id: "dallage", car: ".", bloque: "B", nom: "Dallage",      couleur: "#6f6a60" },
-    { id: "rue",     car: "=", bloque: "B", nom: "Rue pavée",    couleur: "#8b7a52" },
-    { id: "caverne", car: ",", bloque: "#", nom: "Sol de mine",  couleur: "#4a3a2c" },
-    { id: "planches",car: "w", bloque: "B", nom: "Planches",     couleur: "#7a5a32" },
-    { id: "roche",   car: "#", bloque: "#", nom: "Roche",        couleur: "#4a453d", mur: true },
-    { id: "taille",  car: "H", bloque: "H", nom: "Mur taillé",   couleur: "#9ba0a6", mur: true },
-    // Les deux cases de MINE. Elles n'ont rien à faire dans un quartier, mais
-    // sans elles on ne pourrait pas rouvrir une carte de souterrain sans la
-    // casser : un caractère que l'éditeur ne connaît pas se perdrait.
-    { id: "mine",    car: "M", bloque: "B", nom: "Entrée de mine", couleur: "#8a6a2a" },
-    { id: "descente",car: ">", bloque: "B", nom: "Descente",      couleur: "#6a5a8a" },
-  ];
+  // ───────────────────────────────────────────── LA PALETTE DE SOLS
+  //
+  // ⚠ ELLE N'EST PAS ÉCRITE ICI : elle sort des TUILES DU JEU
+  // (jeu/data/tuiles.js). Une tuile ajoutée là apparaît toute seule dans
+  // l'éditeur, avec sa vraie vignette — on n'a jamais à revenir toucher cette
+  // page pour amener un décor. C'était la demande de Brioche : « pouvoir
+  // peindre avec les tuiles que j'ai amenées ou que je vais amener ».
+  //
+  // Deux sortes de tuiles n'y figurent pas, et c'est voulu :
+  //   · les PORTES (`P`, `p`) ont leur propre outil, avec leur destination ;
+  //   · l'EMPREINTE (`B`) n'est pas un décor mais un ÉTAT — c'est du dallage
+  //     qui bloque. On l'obtient au pinceau, pas en la peignant.
+  const SOLS = Object.entries(TUILES)
+    .filter(([car, d]) => !d.porte && car !== "B")
+    .map(([car, d]) => ({
+      id: d.id, car, nom: d.id, mur: d.solide === true,
+      // Le caractère à écrire quand cette case doit bloquer. Une tuile déjà
+      // solide est sa propre forme bloquante ; sinon on prend `bloquant` de la
+      // tuile, et à défaut l'empreinte `B`.
+      bloque: d.solide === true ? car : (d.bloquant ?? "B"),
+    }));
   const SOL_PAR_CAR = Object.fromEntries(SOLS.map((s) => [s.car, s]));
+  const SOL_PAR_ID = Object.fromEntries(SOLS.map((s) => [s.id, s]));
+  // ⚠ LES DEUX DÉFAUTS SE NOMMENT, ILS NE SE DEVINENT PAS. Tant que la liste
+  // était écrite à la main, « le premier sol » était le dallage ; depuis
+  // qu'elle sort de TUILES, le premier est la ROCHE — et la gomme repeignait
+  // la carte en pierre. Un aller-retour sur les cinq zones l'a montré tout de
+  // suite : quatre plans sur cinq revenaient faux.
+  const SOL_DEFAUT = "sol-ville";    // ce que pose la gomme
+  const MUR_DEFAUT = "mur-taille";   // le bord de carte
   // Les caractères du plan qui ne sont pas des sols : portes et empreintes.
   const PORTES = [
     { car: "P", nom: "Porte (avec repère)" },
@@ -203,7 +243,15 @@
     { id: "bloque",    nom: "4 · Bloqué" },
     { id: "porte",     nom: "5 · Porte" },
     { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
+    { id: "regler",    nom: "7 · Régler (couche + taille)" },
   ];
+
+  // LES COUCHES. Le héros est la couche 0. Un décor posé en négatif passe
+  // TOUJOURS derrière lui, en positif TOUJOURS devant — au lieu d'être trié à
+  // la profondeur comme le reste. C'est fait pour des éléments PLATS :
+  // feuillage, voiles, parapets, fond de paroi. Sur un bâtiment, ça supprime
+  // justement ce qui lui donne du volume, d'où le rappel dans l'aide.
+  const COUCHES = [-2, -1, 0, 1, 2];
 
   // ───────────────────────────────────────────────────────── L'ÉTAT COURANT
   const S = {
@@ -214,24 +262,25 @@
     batiments: [],    // { id, colonne, ligne }
     cibles: {},       // "col,lig" → { vers, col, lig }
     nom: "New Quarter", dc: 1, dl: 1,
-    outil: "sol", solActif: "dallage", porteActive: "P", batActif: null, pinceau: 1,
+    outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
+    coucheActive: 0, echelle: 1,
   };
   let annulations = [];
 
   const vide = (v) => Array.from({ length: S.H }, () => Array(S.L).fill(v));
   function neuf(L, H) {
     S.L = L; S.H = H;
-    S.sol = vide("dallage"); S.bloque = vide(false); S.porte = vide(null);
+    S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
     S.batiments = []; S.cibles = {};
     // Un mur de ville tout autour : une carte sans bord laisse sortir le héros.
-    for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = "taille"; }
-    for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = "taille"; }
+    for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = MUR_DEFAUT; }
+    for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = MUR_DEFAUT; }
     majBlocageMurs();
   }
   // Les sols qui sont des murs bloquent toujours.
   function majBlocageMurs() {
     for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
-      if (SOLS.find((s) => s.id === S.sol[l][c])?.mur) S.bloque[l][c] = true;
+      if (SOL_PAR_ID[S.sol[l][c]]?.mur) S.bloque[l][c] = true;
     }
   }
 
@@ -254,7 +303,7 @@
   // du sol, ou son équivalent bloquant.
   function caractere(c, l) {
     if (S.porte[l][c]) return S.porte[l][c];
-    const sol = SOLS.find((s) => s.id === S.sol[l][c]) ?? SOLS[0];
+    const sol = SOL_PAR_ID[S.sol[l][c]] ?? SOL_PAR_ID[SOL_DEFAUT];
     return S.bloque[l][c] ? sol.bloque : sol.car;
   }
   function plan() {
@@ -282,10 +331,10 @@
   }
   // La boîte d'un bâtiment en cases : `ligne` est sa DERNIÈRE rangée, et son
   // bas tombe au bas de cette rangée (même convention que world/batiments.js).
-  function boite(id, colonne, ligne) {
+  function boite(id, colonne, ligne, echelle = 1) {
     const img = imageBat(id);
     if (!img.naturalWidth) return null;
-    const lC = img.naturalWidth / TUILE, hC = img.naturalHeight / TUILE;
+    const lC = img.naturalWidth * echelle / TUILE, hC = img.naturalHeight * echelle / TUILE;
     return { c0: colonne, c1: Math.ceil(colonne + lC) - 1,
              l0: Math.ceil(ligne + 1 - hC), l1: ligne };
   }
@@ -294,8 +343,8 @@
   // c'est ce qui donne de la profondeur à une ville. Les bâtiments bas (moins
   // de 9 rangées) n'ont pas la place : ils bloquent d'un seul tenant.
   const SOCLE = 5, BANDE = 2;
-  function empreinte(id, colonne, ligne) {
-    const b = boite(id, colonne, ligne); if (!b) return;
+  function empreinte(id, colonne, ligne, echelle = 1) {
+    const b = boite(id, colonne, ligne, echelle); if (!b) return;
     for (let l = Math.max(0, b.l0); l <= Math.min(S.H - 1, b.l1); l++) {
       for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = true;
     }
@@ -311,9 +360,10 @@
     for (let i = S.batiments.length - 1; i >= 0; i--) {
       const p = S.batiments[i], img = imageBat(p.id);
       if (!img.naturalWidth) continue;
+      const e = p.echelle ?? 1;
       const x = p.colonne * TUILE, bas = (p.ligne + 1) * TUILE;
-      const haut = bas - img.naturalHeight;
-      if (px >= x && px < x + img.naturalWidth && py >= haut && py < bas) return i;
+      const haut = bas - img.naturalHeight * e;
+      if (px >= x && px < x + img.naturalWidth * e && py >= haut && py < bas) return i;
     }
     return -1;
   }
@@ -348,9 +398,11 @@
     const acteurs = acteursBatiments(ctx, z, false, carte);
     if (souris && document.getElementById("c-nain").checked && nain.naturalWidth) {
       const hx = souris.px - 32, hy = souris.py - 54;
-      acteurs.push({ pieds: souris.py, dessiner: () => ctx.drawImage(nain, 0, 0, 64, 64, hx, hy, 64, 64) });
+      acteurs.push({ couche: 0, pieds: souris.py,
+                     dessiner: () => ctx.drawImage(nain, 0, 0, 64, 64, hx, hy, 64, 64) });
     }
-    acteurs.sort((a, b) => a.pieds - b.pieds);
+    // Même tri que le jeu : la couche d'abord, la profondeur ensuite.
+    acteurs.sort((a, b) => (a.couche ?? 0) - (b.couche ?? 0) || a.pieds - b.pieds);
     for (const a of acteurs) a.dessiner();
     dessinerSeuils(ctx, carte, cam, canvas.width, canvas.height, null);
 
@@ -392,14 +444,31 @@
       ctx.moveTo(x - 4, y + TUILE / 2); ctx.lineTo(x + TUILE + 4, y + TUILE / 2);
       ctx.stroke();
     }
+    // L'ÉTIQUETTE DE COUCHE, sur les éléments qui ne sont pas en 0. Sans elle
+    // on ne peut pas savoir pourquoi un décor passe devant le héros.
+    for (const pose of S.batiments) {
+      if (!pose.couche) continue;
+      const b = boite(pose.id, pose.colonne, pose.ligne, pose.echelle ?? 1); if (!b) continue;
+      const x = b.c0 * TUILE + 3, y = Math.max(0, b.l0 * TUILE) + 3;
+      const t = pose.couche > 0 ? `+${pose.couche}` : String(pose.couche);
+      ctx.font = "bold 15px ui-monospace, monospace";
+      const l = ctx.measureText(t).width + 8;
+      ctx.fillStyle = pose.couche > 0 ? "rgba(255,196,64,0.90)" : "rgba(90,170,255,0.90)";
+      ctx.fillRect(x, y, l, 18);
+      ctx.fillStyle = "#17120a"; ctx.textBaseline = "top";
+      ctx.fillText(t, x + 4, y + 2);
+    }
     // L'APERÇU du bâtiment qu'on s'apprête à poser, en semi-transparent.
     if (apercu && S.outil === "batiment" && S.batActif) {
       const img = imageBat(S.batActif);
       if (img.naturalWidth) {
+        const e = S.echelle, L = img.naturalWidth * e, H = img.naturalHeight * e;
         ctx.globalAlpha = 0.55;
-        ctx.drawImage(img, apercu.c * TUILE, (apercu.l + 1) * TUILE - img.naturalHeight);
+        ctx.imageSmoothingEnabled = e !== 1;
+        ctx.drawImage(img, apercu.c * TUILE, (apercu.l + 1) * TUILE - H, L, H);
+        ctx.imageSmoothingEnabled = false;
         ctx.globalAlpha = 1;
-        const b = boite(S.batActif, apercu.c, apercu.l);
+        const b = boite(S.batActif, apercu.c, apercu.l, e);
         ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
         ctx.strokeRect(b.c0 * TUILE + 1, b.l0 * TUILE + 1,
                        (b.c1 - b.c0 + 1) * TUILE - 2, (b.l1 - b.l0 + 1) * TUILE - 2);
@@ -426,14 +495,14 @@
   }
   function appliquer(c, l, effacer) {
     if (S.outil === "sol") {
-      const sol = effacer ? SOLS[0] : SOLS.find((s) => s.id === S.solActif);
+      const sol = effacer ? SOL_PAR_ID[SOL_DEFAUT] : SOL_PAR_ID[S.solActif];
       S.sol[l][c] = sol.id; S.porte[l][c] = null;
       if (sol.mur) S.bloque[l][c] = true;
       else if (effacer) S.bloque[l][c] = false;
     } else if (S.outil === "marchable" || (S.outil === "bloque" && effacer)) {
       // Rendre praticable une case de MUR n'a pas de sens : elle redevient du
       // dallage. Sinon on exporterait de la roche qu'on traverse.
-      if (SOLS.find((s) => s.id === S.sol[l][c])?.mur) S.sol[l][c] = "dallage";
+      if (SOL_PAR_ID[S.sol[l][c]]?.mur) S.sol[l][c] = SOL_DEFAUT;
       S.bloque[l][c] = false;
     } else if (S.outil === "bloque" || (S.outil === "marchable" && effacer)) {
       S.bloque[l][c] = true;
@@ -463,11 +532,25 @@
     if (S.outil === "batiment") {
       if (effacer) { const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1); }
       else if (S.batActif) {
-        S.batiments.push({ id: S.batActif, colonne: souris.c, ligne: souris.l });
-        if (document.getElementById("c-empreinte").checked) empreinte(S.batActif, souris.c, souris.l);
+        const pose = { id: S.batActif, colonne: souris.c, ligne: souris.l };
+        if (S.coucheActive !== 0) pose.couche = S.coucheActive;
+        if (S.echelle !== 1) pose.echelle = S.echelle;
+        S.batiments.push(pose);
+        if (document.getElementById("c-empreinte").checked)
+          empreinte(S.batActif, souris.c, souris.l, S.echelle);
       }
     } else if (S.outil === "gomme-bat") {
       const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1);
+    } else if (S.outil === "regler") {
+      // On clique un élément déjà posé pour lui appliquer la couche ET la
+      // taille choisies : c'est le seul moyen de corriger sans tout reposer.
+      const i = batimentSous(souris.px, souris.py);
+      if (i >= 0) {
+        if (S.coucheActive === 0) delete S.batiments[i].couche;
+        else S.batiments[i].couche = S.coucheActive;
+        if (S.echelle === 1) delete S.batiments[i].echelle;
+        else S.batiments[i].echelle = S.echelle;
+      }
     } else if (e.shiftKey) {
       rect0 = { c: souris.c, l: souris.l };
     } else {
@@ -505,6 +588,30 @@
     parent.appendChild(b);
     return b;
   }
+  // LA VIGNETTE D'UNE TUILE. On ne la peint pas « à peu près » : on fabrique
+  // une mini-carte de 3×3 avec la tuile au centre, on la fait dessiner par le
+  // moteur du jeu, et on découpe le milieu. C'est donc exactement ce qu'on
+  // aura en jeu — raccords et murs hauts compris (d'où la vignette plus haute
+  // que large : une façade monte au-dessus de sa case).
+  const vignettes = new Map();
+  function vignette(car) {
+    if (vignettes.has(car)) return vignettes.get(car);
+    const autour = TUILES[car]?.solide ? "." : "#";
+    const mini = { nom: "v", depart: { colonne: 1, ligne: 1 },
+                   plan: [autour.repeat(3), autour + car + autour, autour.repeat(3)] };
+    const c = document.createElement("canvas");
+    c.width = 3 * TUILE; c.height = 3 * TUILE;
+    const g = c.getContext("2d");
+    dessinerCarte(g, creerCarte(mini), { x: 0, y: 0 }, c.width, c.height);
+    const d = document.createElement("canvas");
+    d.width = TUILE; d.height = Math.round(TUILE * 1.4);
+    d.getContext("2d").drawImage(c, TUILE, TUILE - (d.height - TUILE), TUILE, d.height,
+                                    0, 0, TUILE, d.height);
+    const url = d.toDataURL();
+    vignettes.set(car, url);
+    return url;
+  }
+
   function majPalette() {
     const o = document.getElementById("outils"); o.innerHTML = "";
     for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
@@ -515,11 +622,20 @@
       for (const p of PORTES) bouton(s, p.nom, S.porteActive === p.car, () => { S.porteActive = p.car; });
     } else {
       titreSol.textContent = "Sol";
-      for (const sol of SOLS) bouton(s, sol.nom, S.solActif === sol.id,
-        () => { S.solActif = sol.id; S.outil = "sol"; }, sol.couleur);
+      for (const sol of SOLS) {
+        const b = bouton(s, sol.nom, S.solActif === sol.id,
+          () => { S.solActif = sol.id; S.outil = "sol"; });
+        b.prepend(Object.assign(document.createElement("img"),
+          { src: vignette(sol.car), className: "vignette", alt: "" }));
+      }
     }
     const t = document.getElementById("tailles"); t.innerHTML = "";
     for (const n of [1, 3, 5, 7]) bouton(t, `${n}×${n}`, S.pinceau === n, () => { S.pinceau = n; });
+    const k = document.getElementById("couches"); k.innerHTML = "";
+    for (const n of COUCHES) {
+      const nom = n === 0 ? "0 · héros" : (n > 0 ? `+${n} · devant` : `${n} · derrière`);
+      bouton(k, nom, S.coucheActive === n, () => { S.coucheActive = n; });
+    }
     for (const b of document.querySelectorAll("#liste-bat button"))
       b.classList.toggle("actif", b.dataset.id === S.batActif);
   }
@@ -564,7 +680,9 @@
   // ───────────────────────────────────────────────────────────── L'EXPORT
   function majSortie() {
     const p = plan().map((l) => `    "${l}",`).join("\n");
-    const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne} },`).join("\n");
+    const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne}`
+      + (x.couche ? `, couche: ${x.couche}` : "")
+      + ((x.echelle ?? 1) !== 1 ? `, echelle: ${x.echelle}` : "") + ` },`).join("\n");
     const po = [];
     for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
       if (!S.porte[l][c]) continue;
@@ -617,15 +735,15 @@ ${b}
     else {
       S.L = z.plan[0].length; S.H = z.plan.length; S.nom = z.nom;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
-      S.sol = vide("dallage"); S.bloque = vide(false); S.porte = vide(null);
+      S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         const car = z.plan[l][c];
         if (car === "P" || car === "p") { S.porte[l][c] = car; continue; }
         // `B` est une empreinte : du dallage qui bloque. C'est exactement la
         // paire (sol = dallage, bloqué = vrai) de l'éditeur.
-        if (car === "B") { S.sol[l][c] = "dallage"; S.bloque[l][c] = true; continue; }
+        if (car === "B") { S.sol[l][c] = SOL_DEFAUT; S.bloque[l][c] = true; continue; }
         const sol = SOL_PAR_CAR[car];
-        S.sol[l][c] = sol ? sol.id : "dallage";
+        S.sol[l][c] = sol ? sol.id : SOL_DEFAUT;
         S.bloque[l][c] = sol ? Boolean(sol.mur) : false;
       }
       S.batiments = (z.batiments ?? []).map((b) => ({ ...b }));
@@ -676,6 +794,11 @@ ${b}
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
   });
   document.getElementById("sel-zoom").onchange = (e) => { zoom = Number(e.target.value); };
+  const curseur = document.getElementById("in-echelle");
+  curseur.oninput = () => {
+    S.echelle = Number(curseur.value) / 100;
+    document.getElementById("val-echelle").textContent = `${curseur.value} %`;
+  };
   document.getElementById("in-nom").oninput = (e) => { S.nom = e.target.value; majSortie(); sauver(); };
   for (const [id, cle] of [["in-dc", "dc"], ["in-dl", "dl"]]) {
     document.getElementById(id).onchange = (e) => {
