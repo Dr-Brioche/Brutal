@@ -513,6 +513,16 @@ redemander l'image.
 
 Pour regarder un skin sans jouer : `window.__equiper("armure", "plate-sang")`.
 
+⚠ **Pour CAPTURER le skin, se téléporter d'abord sur une place dégagée** —
+`__allerZone("city", 30, 21)`. Au point de départ de la partie, le nain est
+**derrière la façade d'une boutique** : le dessin a bien lieu, mais le bâtiment
+passe devant et la capture paraît vide (une session l'a cru raté). Sur une place
+dégagée, la caméra n'est pas bridée par les bords de la carte et le héros est
+pile au **centre de la vue** : le centre de la capture EST le nain, on peut
+recadrer dessus sans rien calculer. Pour les 8 vues (4 sens × debout/course) :
+une pression brève sur la flèche tourne la tête, la touche maintenue 260 ms
+donne la foulée.
+
 ## 6. Préparer une nouvelle planche d'armure
 
 ```bash
