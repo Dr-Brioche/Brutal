@@ -108,6 +108,20 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   `outils/importer_batiment.py` : réduire à l'affichage rééchantillonne un
   dessin déjà réduit une fois, et les pixels s'adoucissent.
 - L'outil **Régler** applique couche et taille à un élément déjà posé.
+- L'outil **Découpe** répond à : « sur ce dessin on marche, mais ce tonneau
+  devrait passer DEVANT moi quand je suis derrière ». On clique le bâtiment, on
+  **peint la pièce au pinceau** (rond ou carré, épaisseur réglable — il
+  travaille en pixels du DESSIN, donc le résultat est net quels que soient le
+  zoom et l'échelle de la pose), puis on règle sa **ligne de base** (bouton
+  « Au bas » pour la poser sous la zone peinte). Le nain à la souris sert à
+  juger : au-dessus de la ligne il passe derrière la pièce, en dessous devant.
+  C'est le mécanisme `couches` du catalogue, peint au lieu d'être découpé à la
+  main.
+  **La couture à connaître** : le navigateur ne peut pas écrire dans le dépôt.
+  L'outil donne donc le **.png à déposer** dans `images/batiments/` et la ligne
+  à coller dans `jeu/data/batiments.js` — elle est affichée toute faite sous le
+  pinceau. Le .png garde la taille du dessin entier, transparent ailleurs :
+  c'est la convention du jeu, une couche se superpose sans calage à refaire.
 - **Taille de la carte** : les deux champs en haut, puis « Appliquer ».
   Agrandir ne détruit rien — ce qui est dessiné est conservé.
 - **Portes** : marquer la case, puis remplir sa destination dans le tableau de
