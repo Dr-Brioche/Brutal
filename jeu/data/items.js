@@ -615,6 +615,10 @@ export const ITEMS = {
     id: "plastron-barbare", nom: "Barbarian Harness", categorie: "armure", rarete: "rare",
     taille: { l: 2, h: 2 }, icone: "#8a5a2a",
     planche: "images/heros/nain.png",
+    // Skin de CARTE (cf. outils/importer_skin_carte.py) : le set se voit aussi
+    // en exploration. Cycle complet, 8 images dans les 4 sens.
+    plancheCarte: "images/heros/carte-barbare.png",
+    plancheCourse: "images/heros/carte-barbare-course.png",
     armureDepart: 15,
     cartes: ["peau-de-fauve", "peau-de-fauve", "cri-de-guerre", "cri-de-guerre", "charge-brutale", "frappe-titanesque"],
   },
