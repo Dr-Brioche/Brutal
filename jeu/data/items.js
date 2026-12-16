@@ -393,6 +393,8 @@ export const ITEMS = {
     id: "plate-onyx", nom: "Onyx Guard Plate", categorie: "armure", rarete: "epique",
     taille: { l: 2, h: 2 }, icone: "#3b4250",
     planche: "images/heros/nain-onyx.png",
+    plancheCarte: "images/heros/carte-onyx.png",
+    plancheCourse: "images/heros/carte-onyx-course.png",
     armureDepart: 36,
     pierreParTour: 8, // passif : +8 Pierre au début de chaque tour
     cartes: ["onyx-armor", "onyx-armor", "onyx-armor", "embrasement-dragon", "souffle-onyx", "souffle-onyx", "tout-en-feu"],

@@ -16,7 +16,9 @@ sur un fichier `nain-*` pour cette raison.
 
 ENTRÉE : le dossier décompressé de l'export (celui qui contient `rotations/`
 et `animations/Running/`), avec ses quatre rotations 64×64 et ses 8 images de
-course par direction.
+course par direction. Si une direction en a moins (ça arrive : l'export du set
+d'onyx n'avait que 7 images vers le bas), la dernière pose est tenue sur les
+emplacements qui manquent et le script le signale — voir `lire_cycle`.
 
     python3.13 outils/importer_skin_carte.py <dossier> <set> [--verifier]
 
@@ -104,6 +106,26 @@ def poser(source, taille, dx, dy):
     return sortie
 
 
+def lire_cycle(dossier_c, sens):
+    """Les 8 images d'un cycle de course. L'export du générateur en perd
+    parfois une (le set d'onyx n'avait que 7 images vers le bas) : plutôt que
+    de refuser tout le set pour une image, on TIENT LA DERNIÈRE POSE sur les
+    emplacements qui restent, et on le dit très fort. Le cycle fait alors un
+    micro-temps d'arrêt d'une image sur huit, dans cette seule direction ;
+    réexporter proprement et relancer le script l'efface."""
+    fichiers = sorted(dossier_c.glob("frame_*.png"))
+    if not fichiers:
+        raise SystemExit(f"⛔ aucune image de course dans {dossier_c}")
+    images = [Image.open(f).convert("RGBA") for f in fichiers[:IMAGES_COURSE]]
+    manque = IMAGES_COURSE - len(images)
+    if manque > IMAGES_COURSE // 2:
+        raise SystemExit(
+            f"⛔ course {sens} : {len(images)} image(s) seulement sur "
+            f"{IMAGES_COURSE} — export trop incomplet, il faut le refaire.")
+    images += [images[-1]] * manque
+    return images, manque
+
+
 def monter(dossier, nom, verbeux=True):
     dossier = pathlib.Path(dossier)
     # Le zip du générateur emballe parfois tout dans un sous-dossier.
@@ -135,8 +157,7 @@ def monter(dossier, nom, verbeux=True):
 
         # ---- le cycle de COURSE --------------------------------------------
         dossier_c = dossier / "animations" / "Running" / export
-        images = [Image.open(dossier_c / f"frame_{i:03d}.png").convert("RGBA")
-                  for i in range(IMAGES_COURSE)]
+        images, manque = lire_cycle(dossier_c, sens)
         refs = [case(HEROS / "nain-course.png", i, ligne, CASE_COURSE)
                 for i in range(IMAGES_COURSE)]
         s_sol, s_cx, s_h = repere(images)
@@ -150,7 +171,9 @@ def monter(dossier, nom, verbeux=True):
             planche_course.alpha_composite(poser(im, CASE_COURSE, dx, dy),
                                            (i * CASE_COURSE, ligne * CASE_COURSE))
         rapport.append(f"  course {sens:7s} décalé de ({dx:+5.1f}, {dy:+3d})"
-                       f"  hauteur {s_h} (base {r_h})")
+                       f"  hauteur {s_h} (base {r_h})"
+                       + (f"   ⚠ {manque} image(s) manquante(s) dans l'export,"
+                          f" dernière pose tenue" if manque else ""))
 
     f_repos = HEROS / f"carte-{nom}.png"
     f_course = HEROS / f"carte-{nom}-course.png"
