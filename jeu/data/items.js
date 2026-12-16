@@ -395,6 +395,11 @@ export const ITEMS = {
     planche: "images/heros/nain-onyx.png",
     plancheCarte: "images/heros/carte-onyx.png",
     plancheCourse: "images/heros/carte-onyx-course.png",
+    // Le cycle de course vers le BAS n'a que 7 images (une a été jetée à la
+    // source, elle était ratée). Le jeu boucle donc sur 7 au lieu de tenir la
+    // 8e pose — un pas 12 % plus court, invisible, là où un temps d'arrêt se
+    // verrait à chaque foulée.
+    imagesCourse: { bas: 7 },
     armureDepart: 36,
     pierreParTour: 8, // passif : +8 Pierre au début de chaque tour
     cartes: ["onyx-armor", "onyx-armor", "onyx-armor", "embrasement-dragon", "souffle-onyx", "souffle-onyx", "tout-en-feu"],

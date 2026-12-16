@@ -1492,6 +1492,14 @@ retombe sur le nain de base — rien à faire pour les autres.
 *(Faits : **plate de sang**, **plate bénie de Dunïr**, **plate d'onyx**. Montées
 par `outils/importer_skin_carte.py`.)*
 
+⚠ **Un cycle peut faire MOINS de huit images.** Quand une direction arrive
+incomplète (le générateur en perd une, ou on en jette une qui était ratée), on
+ne tient pas la dernière pose : l'armure déclare `imagesCourse: { bas: 7 }` et
+le jeu **boucle sur ce qu'il a**. Sept poses à la même cadence, c'est un pas
+12 % plus court — invisible, là où un temps d'arrêt se voit à chaque foulée.
+Les deux appuis de pied (la poussière) suivent le quart et les trois quarts du
+cycle, pas les images n° 2 et 6.
+
 ⚠ **Le nom de fichier est `carte-<set>.png`, jamais `nain-<set>.png`** : les
 planches de **combat** des sets s'appellent déjà `nain-onyx.png`,
 `nain-forge.png`. Avec le même préfixe, monter le skin de carte d'un de ces
