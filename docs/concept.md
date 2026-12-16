@@ -1489,8 +1489,14 @@ Une armure peut donc déclarer ses **deux planches de carte** (`plancheCarte`,
 `plancheCourse` sur la pièce de **torse**, comme le skin de combat) : la pose
 debout dans les quatre sens, et le cycle de course. Sans ces champs, elle
 retombe sur le nain de base — rien à faire pour les autres.
-*(Faits : **plate de sang**, **plate bénie de Dunïr**. Montées par
-`outils/importer_skin_carte.py`.)*
+*(Faits : **plate de sang**, **plate bénie de Dunïr**, **plate d'onyx**. Montées
+par `outils/importer_skin_carte.py`.)*
+
+⚠ **Le nom de fichier est `carte-<set>.png`, jamais `nain-<set>.png`** : les
+planches de **combat** des sets s'appellent déjà `nain-onyx.png`,
+`nain-forge.png`. Avec le même préfixe, monter le skin de carte d'un de ces
+deux sets aurait écrasé sa planche de combat **en silence**. L'importeur refuse
+maintenant d'écrire sur un `nain-*`.
 
 ⚠ **Le calage est la seule difficulté, et il n'est pas négociable** : on change
 d'armure EN JEU, sur place. Si le nouveau skin n'est pas au pixel près sur
