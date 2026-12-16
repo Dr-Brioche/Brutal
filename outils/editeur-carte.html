@@ -233,6 +233,13 @@
       voiles, parapets, fond de paroi) : sur un bâtiment, ça supprime justement
       ce qui lui donne du volume. L'outil <b>Couche</b> change celle d'un
       élément déjà posé — et sa <b>taille</b> en même temps.<br><br>
+      <b>Caler un bâtiment.</b> Les dessins ne tombent pas sur la grille : leur
+      largeur n'est presque jamais un multiple de 32 px (une maison de 374 px
+      fait 11,69 cases). Ils sont donc <b>centrés</b> sur les cases qu'ils
+      occupent, au lieu de porter tout l'écart d'un seul côté. Pour ajuster :
+      outil <b>Régler</b>, un clic sur le bâtiment, puis les <b>flèches</b>
+      (1 px, ou 8 px avec Maj). Un bâtiment qu'on vient de poser est
+      sélectionné d'office.<br><br>
       <b>Les habitants (outil 9).</b> On pose un PNJ sur une case, clic droit
       pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la
       profondeur comme le reste : si un auvent doit lui passer devant, ça se
@@ -285,7 +292,7 @@
   import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
-  import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+  import { prechargerBatiments, acteursBatiments, centrageX } from "./jeu/world/batiments.js";
   import { pnjsDeLaZone, dessinerPnj, piedsPnj } from "./jeu/entities/pnj.js";
   import { chargerImage } from "./jeu/core/sprites.js";
   import { avancerLueurs } from "./jeu/core/lueur.js";
@@ -399,6 +406,7 @@
     origine: null,    // l'id de la zone du jeu d'où cette carte a été copiée
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     pnjActif: null, sortieActive: "",
+    regleId: null,    // le bâtiment que les flèches du clavier décalent
     trajetDe: null,   // l'index, dans S.pnjs, du PNJ dont on trace la tournée
     coucheActive: 0, echelle: 1,
     decoupeId: null, brosse: 16, forme: "rond",
@@ -467,13 +475,29 @@
     }
     return imagesBat.get(id);
   }
+  // OÙ SE POSE UN BÂTIMENT, exactement comme dans le jeu. On passe par la
+  // fonction du jeu (`centrageX`) plutôt que de recopier la formule : une
+  // seconde copie finirait par diverger d'un pixel, et on dessinerait une
+  // ville légèrement différente de celle qu'on verrait en y jouant.
+  function posePx(pose) {
+    const img = imageBat(pose.id), e = pose.echelle ?? 1;
+    return {
+      x: pose.colonne * TUILE + centrageX(img.naturalWidth * e) + (pose.decalage?.x ?? 0),
+      bas: (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0),
+    };
+  }
+
   // La boîte d'un bâtiment en cases : `ligne` est sa DERNIÈRE rangée, et son
   // bas tombe au bas de cette rangée (même convention que world/batiments.js).
   function boite(id, colonne, ligne, echelle = 1) {
     const img = imageBat(id);
     if (!img.naturalWidth) return null;
     const lC = img.naturalWidth * echelle / TUILE, hC = img.naturalHeight * echelle / TUILE;
-    return { c0: colonne, c1: Math.ceil(colonne + lC) - 1,
+    // Le dessin étant centré, il commence un peu AVANT sa colonne : la boîte
+    // part donc de la case où tombe son bord gauche, pas de la case cliquée.
+    // Sans ça, l'empreinte laissait passer à travers le coin gauche du dessin.
+    const g = (colonne * TUILE + centrageX(img.naturalWidth * echelle)) / TUILE;
+    return { c0: Math.floor(g), c1: Math.ceil(g + lC) - 1,
              l0: Math.ceil(ligne + 1 - hC), l1: ligne };
   }
   // L'EMPREINTE AUTOMATIQUE. Toute la boîte bloque, SAUF deux rangées juste
@@ -630,7 +654,7 @@
       if (!aUneDecoupe(pose.id)) continue;
       const img = imageBat(pose.id); if (!img.naturalWidth) continue;
       const e = pose.echelle ?? 1;
-      const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+      const { x, bas } = posePx(pose);
       const haut = bas - img.naturalHeight * e;
       const base = BIB.decoupes[pose.id].base;
       acteurs.push({ couche: pose.couche ?? 0,
@@ -698,7 +722,7 @@
       const pose = S.batiments[S.decoupeId];
       if (pose) {
         const img = imageBat(pose.id), e = pose.echelle ?? 1;
-        const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+        const { x, bas } = posePx(pose);
         const haut = bas - img.naturalHeight * e;
         const m = masqueDe(pose.id);
         ctx.save();
@@ -728,6 +752,31 @@
       ctx.fillStyle = "#17120a"; ctx.textBaseline = "top";
       ctx.fillText(t, x + 4, y + 2);
     }
+    // LE BÂTIMENT SÉLECTIONNÉ : un cadre doré sur ses bords RÉELS (ceux du
+    // dessin, pas ceux de sa boîte en cases) et son décalage écrit à côté.
+    // Sans ce repère, les flèches ajustent à l'aveugle — on ne voit ni de
+    // combien on a bougé, ni par rapport à quoi.
+    if (S.regleId != null && S.batiments[S.regleId]) {
+      const pose = S.batiments[S.regleId];
+      const img = imageBat(pose.id);
+      if (img.naturalWidth) {
+        const e = pose.echelle ?? 1, { x, bas } = posePx(pose);
+        const L = img.naturalWidth * e, H = img.naturalHeight * e;
+        ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x, bas - H, L, H);
+        ctx.setLineDash([]);
+        const d = pose.decalage;
+        const t = d ? `décalé de ${d.x >= 0 ? "+" : ""}${d.x} / ${d.y >= 0 ? "+" : ""}${d.y} px`
+                    : "centré (flèches pour ajuster)";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        const l = ctx.measureText(t).width + 10;
+        const yEtiq = Math.max(0, bas - H - 20);
+        ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(x, yEtiq, l, 18);
+        ctx.fillStyle = "#ffd98a"; ctx.textBaseline = "top";
+        ctx.fillText(t, x + 5, yEtiq + 3);
+        ctx.textBaseline = "alphabetic";
+      }
+    }
     // L'APERÇU du bâtiment qu'on s'apprête à poser, en semi-transparent.
     if (apercu && S.outil === "batiment" && S.batActif) {
       const img = imageBat(S.batActif);
@@ -735,7 +784,9 @@
         const e = S.echelle, L = img.naturalWidth * e, H = img.naturalHeight * e;
         ctx.globalAlpha = 0.55;
         ctx.imageSmoothingEnabled = e !== 1;
-        ctx.drawImage(img, apercu.c * TUILE, (apercu.l + 1) * TUILE - H, L, H);
+        // Le même centrage qu'à la pose : un aperçu qui ne tombe pas où le
+        // bâtiment va réellement atterrir ne sert à rien.
+        ctx.drawImage(img, apercu.c * TUILE + centrageX(L), (apercu.l + 1) * TUILE - H, L, H);
         ctx.imageSmoothingEnabled = false;
         ctx.globalAlpha = 1;
         const b = boite(S.batActif, apercu.c, apercu.l, e);
@@ -986,6 +1037,7 @@
         if (S.coucheActive !== 0) pose.couche = S.coucheActive;
         if (S.echelle !== 1) pose.echelle = S.echelle;
         S.batiments.push(pose);
+        S.regleId = S.batiments.length - 1;   // ajustable aux flèches aussitôt
         if (document.getElementById("c-empreinte").checked)
           empreinte(S.batActif, souris.c, souris.l, S.echelle);
       }
@@ -997,7 +1049,7 @@
       const pose = S.batiments[S.decoupeId];
       if (pose) {
         const img = imageBat(pose.id), e = pose.echelle ?? 1;
-        const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+        const { x, bas } = posePx(pose);
         const haut = bas - img.naturalHeight * e;
         // Le pinceau travaille en pixels du DESSIN, pas de l'écran : la
         // découpe reste nette quel que soit le zoom ou l'échelle de la pose.
@@ -1008,6 +1060,11 @@
       // On clique un élément déjà posé pour lui appliquer la couche ET la
       // taille choisies : c'est le seul moyen de corriger sans tout reposer.
       const i = batimentSous(souris.px, souris.py);
+      // Il reste SÉLECTIONNÉ après le clic : les flèches du clavier décalent
+      // alors ce bâtiment-là, au pixel. C'est le réglage fin par-dessus le
+      // centrage automatique — un dessin dont le mur ne tombe pas pile sur la
+      // grille se rattrape de deux ou trois pixels, à l'œil.
+      S.regleId = i >= 0 ? i : null;
       if (i >= 0) {
         if (S.coucheActive === 0) delete S.batiments[i].couche;
         else S.batiments[i].couche = S.coucheActive;
@@ -1336,7 +1393,9 @@
     const p = plan().map((l) => `    "${l}",`).join("\n");
     const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne}`
       + (x.couche ? `, couche: ${x.couche}` : "")
-      + ((x.echelle ?? 1) !== 1 ? `, echelle: ${x.echelle}` : "") + ` },`).join("\n");
+      + ((x.echelle ?? 1) !== 1 ? `, echelle: ${x.echelle}` : "")
+      + (x.decalage ? `, decalage: { x: ${x.decalage.x}, y: ${x.decalage.y} }` : "")
+      + ` },`).join("\n");
     const po = [];
     for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
       if (!S.porte[l][c]) continue;
@@ -1645,6 +1704,24 @@ ${pn}
     if (n >= 1 && n <= OUTILS.length) { S.outil = OUTILS[n - 1].id; majPalette(); }
     if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
+    // LES FLÈCHES DÉCALENT LE BÂTIMENT SÉLECTIONNÉ, au pixel (8 px avec Maj).
+    // Les dessins ne tombent pas sur la grille — leur largeur n'est presque
+    // jamais un multiple de 32 — et le centrage automatique ne peut pas tout :
+    // il place le dessin au mieux, l'œil fait le reste. On garde le décalage
+    // dans la pose, donc il part dans l'export et survit au rechargement.
+    const FLECHES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (FLECHES[e.key] && S.regleId != null && S.batiments[S.regleId]) {
+      e.preventDefault();   // sinon la vue défile sous les pieds
+      const pas = e.shiftKey ? 8 : 1;
+      const pose = S.batiments[S.regleId];
+      const d = pose.decalage ?? { x: 0, y: 0 };
+      d.x += FLECHES[e.key][0] * pas; d.y += FLECHES[e.key][1] * pas;
+      // Un décalage nul ne s'écrit pas : le plan reste lisible, et on voit
+      // d'un coup d'œil quels bâtiments ont été repris à la main.
+      if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
+      majSortie(); sauver();
+      return;
+    }
     // ÉCHAP — SORTIR DE L'OUTIL EN COURS (demande de Brioche, 16/12).
     // Il DÉFAIT une épaisseur à la fois, du plus précis au plus large : le
     // rectangle qu'on est en train de tirer, puis la sélection de découpe,
@@ -1655,6 +1732,7 @@ ${pn}
       if (rect0) rect0 = null;
       else if (S.decoupeId != null) { S.decoupeId = null; majDecoupe(); }
       else if (S.trajetDe != null) S.trajetDe = null;
+      else if (S.regleId != null) S.regleId = null;
       else S.outil = null;
       majPalette(); rafraichir();
     }
