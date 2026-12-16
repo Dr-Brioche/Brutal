@@ -141,12 +141,17 @@ export async function demarrerJeu(donneesInitiales = null) {
 
   // On charge toutes les planches (items équipables + ennemis + PNJ), dédoublonnées
   const aPlanche = [...Object.values(ITEMS), ...ENNEMIS, ...PNJ_TOUS].filter((o) => o.planche);
-  // + la planche du héros SUR LA CARTE. Elle est listée à part et pas déduite de
-  // l'armure portée : sur la carte le héros garde toujours ce dessin (cf.
-  // dessinerHeros). La citer ici garantit qu'elle est chargée même si plus
-  // aucune armure ne la référence un jour.
+  // + les SKINS DE CARTE des armures : depuis le 16/12 une armure peut changer
+  // le nain qu'on voit en exploration (cf. appliquerEquipement). Ces planches-là
+  // ne sont pas dans `planche` (qui est le corps de COMBAT), il faut les citer.
+  const skinsCarte = Object.values(ITEMS)
+    .flatMap((o) => [o.plancheCarte, o.plancheCourse]).filter(Boolean);
+  // + les planches du héros NU. Elles sont listées à part et pas déduites de
+  // l'armure portée : c'est sur elles qu'on retombe quand l'armure n'a pas de
+  // skin de carte. Les citer ici garantit qu'elles sont chargées même si plus
+  // aucune armure ne les référence un jour.
   const chemins = [...new Set([PLANCHE_HEROS_CARTE, PLANCHE_HEROS_COURSE, PLANCHE_HEROS_MINAGE,
-                               ...aPlanche.map((o) => o.planche)])];
+                               ...skinsCarte, ...aPlanche.map((o) => o.planche)])];
   const images = await Promise.all(chemins.map(chargerImage));
   const planches = new Map(chemins.map((chemin, i) => [chemin, images[i]]));
 
@@ -169,8 +174,12 @@ export async function demarrerJeu(donneesInitiales = null) {
   if (CITY.musique) jouerMusique(CITY.musique); // ambiance ville dès le lancement
   const camera = creerCamera();
   const heros = creerHeros();
-  heros.plancheCarte = planches.get(PLANCHE_HEROS_CARTE);   // son dessin sur la carte, une fois pour toutes
-  heros.plancheCourse = planches.get(PLANCHE_HEROS_COURSE); // son cycle de course
+  // Les planches du nain NU : ce sont elles qu'on retrouve quand l'armure
+  // portée n'a pas de skin de carte à elle (cf. appliquerEquipement).
+  heros.plancheCarteBase = planches.get(PLANCHE_HEROS_CARTE);
+  heros.plancheCourseBase = planches.get(PLANCHE_HEROS_COURSE);
+  heros.plancheCarte = heros.plancheCarteBase;   // son dessin sur la carte
+  heros.plancheCourse = heros.plancheCourseBase; // son cycle de course
   heros.plancheMinage = planches.get(PLANCHE_HEROS_MINAGE); // et son coup de pioche
   heros.x = carte.departX;
   heros.y = carte.departY;
@@ -1514,6 +1523,15 @@ export async function demarrerJeu(donneesInitiales = null) {
   // depuis la console du navigateur — c'est ce que les scripts de test utilisent
   // (cf. docs/tests.md). Rien ne les expose au joueur.
   window.__godmode = () => { activerGodmode(); inventaireUI.rendre(); };
+  // Équiper un objet d'un coup, sans passer par le marchand ni l'inventaire.
+  // Sert surtout à regarder un SKIN : `__equiper("armure", "plate-sang")`.
+  window.__equiper = (slot, id) => {
+    inventaire.slots[slot] = id;
+    inventaire.qualites[slot] = null;
+    appliquerEquipement(heros, inventaire, planches);
+    inventaireUI.rendre();
+    return `${slot} = ${id}`;
+  };
   window.__sansRencontre = (on = true) => {
     heros.talents = { ...heros.talents, noRencontre: on ? 1 : 0 };
     appliquerTalents(heros);

@@ -1478,6 +1478,27 @@ béni par Dunïr et âge de pierre. Table : `PLANCHES_SET` (`jeu/ui/combat.js`).
 ⚠ Tout NOUVEAU set devra y être ajouté : sans entrée, son porteur retombe sur la
 planche par défaut — sans erreur, mais sans armure à l'écran.
 
+### ET SUR LA CARTE AUSSI (16/12/2026)
+
+L'armure ne se voyait qu'en combat : sur la carte, le nain gardait la même tête
+qu'on l'habille d'une tenue de voyageur ou d'une plate de sang. C'était dommage
+— **l'équipement est une récompense, il doit se porter là où on le regarde le
+plus**, c'est-à-dire en explorant.
+
+Une armure peut donc déclarer ses **deux planches de carte** (`plancheCarte`,
+`plancheCourse` sur la pièce de **torse**, comme le skin de combat) : la pose
+debout dans les quatre sens, et le cycle de course. Sans ces champs, elle
+retombe sur le nain de base — rien à faire pour les autres.
+*(Fait : la **plate de sang**. Montées par `outils/importer_skin_carte.py`.)*
+
+⚠ **Le calage est la seule difficulté, et il n'est pas négociable** : on change
+d'armure EN JEU, sur place. Si le nouveau skin n'est pas au pixel près sur
+l'ancien, le nain **saute** au moment où l'on s'équipe. L'importeur pose donc
+les pieds sur la même ligne de sol et le corps au même endroit
+horizontalement, direction par direction — et avec **un seul décalage par
+direction** : recadrer image par image supprimerait le rebond du pas, et le
+nain glisserait tout raide.
+
 ### LE JUGEMENT (⚖) — mécanique du set béni par Dunïr (27/07/2026)
 
 Le seul statut du jeu qui ne s'écoule **jamais** et qui n'inflige **aucun dégât** par

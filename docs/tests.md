@@ -471,6 +471,37 @@ const proche = el && !el.hidden ? el.textContent.trim() : null;
 
 ---
 
+## 6b. Monter un SKIN DE CARTE (l'armure se voit en exploration)
+
+Depuis le 16/12/2026, l'armure portée change aussi le nain qu'on voit **sur la
+carte**, et plus seulement en combat. Brioche fournit l'export du générateur
+(un zip : 4 rotations 64×64 + 8 images de course par direction).
+
+```bash
+python3.13 outils/importer_skin_carte.py <dossier-décompressé> <set>
+python3.13 outils/importer_skin_carte.py --verifier   # calage de TOUS les skins
+```
+
+Puis déclarer les deux planches sur la pièce de **TORSE** du set, dans
+`jeu/data/items.js` (`plancheCarte` et `plancheCourse`) — c'est le torse qui
+décide, comme pour le skin de combat. Une armure sans ces champs retombe sur le
+nain de base : rien à faire pour les autres.
+
+⚠ **TOUT EST DANS LE CALAGE.** On change d'armure EN JEU, sur place : si le
+nouveau skin n'est pas au pixel près sur l'ancien, le nain **saute** au moment
+où on s'équipe. L'importeur pose donc les pieds sur la même ligne de sol et le
+corps au même endroit horizontalement, direction par direction, avec **un seul
+décalage par direction** (recadrer image par image supprimerait le rebond du
+pas). `--verifier` le contrôle sur tous les skins déjà montés — à relancer
+après chaque ajout.
+
+Il **ne redimensionne pas** : le générateur rend le personnage à la taille du
+nain de base (58-59 px du pied au crâne) et le script refuse de travailler
+au-delà de 2 px d'écart. Rééchelonner du pixel art l'abîmerait ; mieux vaut
+redemander l'image.
+
+Pour regarder un skin sans jouer : `window.__equiper("armure", "plate-sang")`.
+
 ## 6. Préparer une nouvelle planche d'armure
 
 ```bash
