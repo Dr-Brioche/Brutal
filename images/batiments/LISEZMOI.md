@@ -339,3 +339,50 @@ avoir l'air accrochée à la muraille plutôt que posée à côté. Sa moitié
 extérieure est coupée net par le bord du monde : tous les bâtiments sont rognés
 à la carte (`bornerALaCarte`, dans jeu/world/batiments.js). Sans ce rognage, on
 verrait un bout de corps de garde flotter dans le noir hors de la carte.
+
+---
+
+## La MURAILLE en kit (dix pièces)
+
+Dix morceaux qui se mettent bout à bout : deux pans courants, quatre bouts à
+tour, quatre angles. Montés par `python3.13 outils/importer_muraille.py`, qui
+les **détoure un par un** sur leurs trois planches sources et les met à
+l'échelle. `--verifier` remesure les raccords sans rien réécrire.
+
+**Le vrai problème, c'est le raccord, pas l'échelle.** Les trois planches ne
+sont pas dessinées à la même taille (un bloc de créneau fait 76 px sur l'une,
+56 sur l'autre, 86 sur la troisième) et le générateur dérive même d'une pièce à
+l'autre d'une même planche — le pan vertical à tour est 13 % plus étroit que le
+pan courant. Mis bout à bout tels quels, les morceaux font une **marche**.
+
+On ne met donc pas les pièces à la même échelle, on les met **au même
+raccord** : chaque bras est mesuré sur sa partie droite (jamais sur une tour,
+jamais sur un bout qui s'amincit) et ramené à la tranche de référence —
+
+| tranche | valeur | ce que c'est |
+|---|---|---|
+| hauteur d'un mur vu de face | **160 px** (5 cases) | les pièces `muraille-h…` |
+| largeur du chemin de ronde  | **112 px** (3,5 cases) | les pièces `muraille-v…` |
+
+Un **angle** a les deux bras : il est donc redimensionné un chouïa différemment
+en x et en y (moins de 2 %, invisible) pour tomber juste des deux côtés. Les
+deux **pans courants** sont en plus arrondis à un nombre entier de cases dans
+le sens où on les répète (15 cases de long, 14 de haut) — sinon deux pans l'un
+derrière l'autre décalent la grille.
+
+**Pourquoi 160 px de haut.** Mesuré contre deux repères du jeu : le nain
+(52 px) et la porte de quartier (192 px). À 160, la muraille fait trois nains
+et reste **plus basse que la porte** — le corps de garde doit dominer la
+courtine, sinon la porte ne se lit plus comme une entrée. Essayée à 128 px :
+les créneaux tombaient à la moitié des blocs de la porte, la muraille faisait
+maquette.
+
+⚠ **Les pièces se CHEVAUCHENT d'une dizaine de pixels** quand on les pose. Les
+dessins s'amincissent sur leurs tout derniers pixels (le générateur arrondit
+ses bords) : collées bord à bord, elles laissent un fil de jour.
+
+⚠ **La pierre de ce kit est MAUVE, celle des portes de quartier est GRISE.**
+Les deux ne se fondent pas l'une dans l'autre : une porte posée au milieu d'un
+pan de muraille se voit comme une pièce rapportée. Soit on l'assume (une porte
+d'un autre âge, en pierre plus noble), soit il faudra redemander l'une des deux
+dans la teinte de l'autre.

@@ -142,6 +142,43 @@ export const BATIMENTS = {
   // --- Portes monumentales (elles se collent contre un bord de carte) -------
   "porte-arene":      { fichier: "images/batiments/porte-arene.png", devant: true },
   "porte-royale":     { fichier: "images/batiments/porte-royale.png" },
+
+  // --- MURAILLE : un jeu de construction -----------------------------------
+  // Dix pièces qui se mettent bout à bout pour ceinturer un quartier. Ce ne
+  // sont pas dix bâtiments, c'est UN bâtiment en kit — d'où les deux vues :
+  //
+  //   `-h…`  le mur qui court d'EST en OUEST : on voit sa FACE (sa hauteur,
+  //          ses contreforts, ses créneaux de profil) ;
+  //   `-v…`  le mur qui court du NORD au SUD : on voit son DESSUS (le chemin
+  //          de ronde entre ses deux parapets).
+  //
+  // Même convention que les portes de quartier : la caméra ne tourne jamais,
+  // c'est le dessin qui change selon le sens du mur.
+  //
+  // COMMENT ON LES POSE. Les deux « pans courants » (`muraille-h`,
+  // `muraille-v`) sont faits pour être RÉPÉTÉS : ils tombent pile sur un
+  // nombre entier de cases dans leur sens (15 cases de long, 14 cases de
+  // haut). Les bouts (`-tour-g/-d/-h/-b`) ferment une muraille qui s'arrête,
+  // les angles (`-angle-no/-ne/-so/-se`) la font tourner. Les pièces se
+  // CHEVAUCHENT d'une dizaine de pixels au raccord : les dessins s'amincissent
+  // sur leurs deux derniers pixels, les coller bord à bord laisserait un fil
+  // de jour.
+  //
+  // ⚠ Elles ne bloquent rien toutes seules : comme tout bâtiment, c'est
+  // l'empreinte `B` du plan de la zone qui ferme le passage. Un mur qu'on
+  // traverse, c'est une empreinte oubliée.
+  //
+  // Montées par `outils/importer_muraille.py` (qui garantit les raccords).
+  "muraille-h":         { fichier: "images/batiments/muraille-h.png" },
+  "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png" },
+  "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png" },
+  "muraille-v":         { fichier: "images/batiments/muraille-v.png" },
+  "muraille-v-tour-h":  { fichier: "images/batiments/muraille-v-tour-h.png" },
+  "muraille-v-tour-b":  { fichier: "images/batiments/muraille-v-tour-b.png" },
+  "muraille-angle-no":  { fichier: "images/batiments/muraille-angle-no.png" },
+  "muraille-angle-ne":  { fichier: "images/batiments/muraille-angle-ne.png" },
+  "muraille-angle-so":  { fichier: "images/batiments/muraille-angle-so.png" },
+  "muraille-angle-se":  { fichier: "images/batiments/muraille-angle-se.png" },
 };
 
 export function batimentDef(id) {
