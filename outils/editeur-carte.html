@@ -30,8 +30,12 @@
     3. Marchable  — le pinceau. Rouge = on ne passe pas.
     4. Porte      — marquer la case par laquelle on change de quartier, puis
                     remplir sa destination dans le tableau du bas.
+    5. PNJ        — poser les HABITANTS. Un quartier n'est pas qu'un décor, et
+                    les bonshommes occupent de la place : tant que leurs
+                    positions vivaient dans principal.js (en pixels), on
+                    dessinait autour d'eux à l'aveugle.
 
-  Raccourcis : 1-5 = outils · G = grille · B = blocage · Ctrl+Z = annuler ·
+  Raccourcis : 1-9 = outils · G = grille · B = blocage · Ctrl+Z = annuler ·
   molette = zoom · clic droit = effacer (sol par défaut / libre).
 
   Le travail en cours est gardé dans le navigateur : on peut fermer la page.
@@ -201,7 +205,7 @@
     <div id="liste-bat"></div>
 
     <div id="aide">
-      <b>1-7</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
+      <b>1-9</b> outils · <b>G</b> grille · <b>B</b> blocage<br>
       <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
       <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
       <b>Maj + glisser</b> = rectangle<br><br>
@@ -214,6 +218,17 @@
       voiles, parapets, fond de paroi) : sur un bâtiment, ça supprime justement
       ce qui lui donne du volume. L'outil <b>Couche</b> change celle d'un
       élément déjà posé — et sa <b>taille</b> en même temps.<br><br>
+      <b>Les habitants (outil 9).</b> On pose un PNJ sur une case, clic droit
+      pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la
+      profondeur comme le reste : si un auvent doit lui passer devant, ça se
+      voit ici. Pour un <b>garde</b>, dire vers quel bord mène la porte qu'il
+      surveille suffit — il lui tournera le dos tout seul.<br>
+      ⚠ On ne peint <b>pas</b> son blocage : un PNJ est solide, mais le jeu
+      calcule son obstacle à partir de sa position. Le peindre ici ferait une
+      seconde vérité, qui mentirait dès qu'on le déplace.<br>
+      ⚠ Son <b>rectangle de flânerie</b> (`errance`) se règle encore à la main
+      dans <code>jeu/data/zones.js</code> : il n'est pas perdu quand on
+      réexporte, mais il ne se dessine pas à la souris.<br><br>
       <b>La taille (10 à 100 %).</b> Pratique pour essayer vite, et pour les
       décors secondaires. ⚠ Pour une taille qu'on <b>garde</b>, le propre est
       de réimporter le dessin depuis sa source
@@ -243,9 +258,12 @@
   import { ZONES } from "./jeu/data/zones.js";
   import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
+  import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
   import { prechargerBatiments, acteursBatiments } from "./jeu/world/batiments.js";
+  import { pnjsDeLaZone, dessinerPnj, piedsPnj } from "./jeu/entities/pnj.js";
+  import { chargerImage } from "./jeu/core/sprites.js";
   import { avancerLueurs } from "./jeu/core/lueur.js";
 
   // ───────────────────────────────────────────────────── LES DEUX COUCHES
@@ -303,7 +321,32 @@
     { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
     { id: "regler",    nom: "7 · Régler (couche + taille)" },
     { id: "decoupe",   nom: "8 · Découpe (objet devant)" },
+    { id: "pnj",       nom: "9 · PNJ (habitants)" },
   ];
+
+  // ───────────────────────────────────────────────────── LES HABITANTS
+  //
+  // Un quartier n'est pas qu'un décor : il est habité, et les bonshommes
+  // occupent de la place. Tant que leurs positions vivaient dans principal.js
+  // (en pixels), l'éditeur ne pouvait NI les montrer NI les poser — on
+  // dessinait autour d'eux à l'aveugle. Depuis qu'ils sont dans le plan
+  // (`pnjs` dans data/zones.js, 16/12/2026), ils se posent ici à la souris.
+  //
+  // ⚠ ILS SONT DESSINÉS PAR LE VRAI CODE DU JEU (`dessinerPnj`, ombre
+  // comprise), et triés à la profondeur avec les bâtiments : ce qu'on voit
+  // dans l'éditeur est exactement ce qu'on aura en jeu, y compris quand un
+  // auvent doit passer devant un marchand.
+  //
+  // ⚠ ON NE PEINT PAS LEUR BLOCAGE. Un PNJ est solide, mais son obstacle est
+  // calculé par le jeu à partir de sa position (cf. `obstaclesVille`) : le
+  // peindre en magenta ici en ferait une SECONDE source de vérité, qui
+  // mentirait dès qu'on déplace le bonhomme d'une case.
+  const planchesPnj = new Map();   // chemin → image chargée
+
+  // Vers quel bord mène la porte qu'un garde surveille. Il lui tourne le dos,
+  // et c'est le plan qui porte l'information (cf. `sortie` dans zones.js) :
+  // seul un garde en a besoin, d'où le menu qui n'apparaît que pour lui.
+  const SORTIES = ["", "nord", "sud", "est", "ouest"];
 
   // LES COUCHES. Le héros est la couche 0. Un décor posé en négatif passe
   // TOUJOURS derrière lui, en positif TOUJOURS devant — au lieu d'être trié à
@@ -319,9 +362,11 @@
     bloque: [],       // [ligne][colonne] → booléen
     porte: [],        // [ligne][colonne] → "P" | "p" | null
     batiments: [],    // { id, colonne, ligne }
+    pnjs: [],         // { modele, colonne, ligne, sortie?, errance? } — cf. zones.js
     cibles: {},       // "col,lig" → { vers, col, lig }
     nom: "New Quarter", dc: 1, dl: 1,
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
+    pnjActif: null, sortieActive: "",
     coucheActive: 0, echelle: 1,
     decoupeId: null, brosse: 16, forme: "rond",
   };
@@ -331,7 +376,7 @@
   function neuf(L, H) {
     S.L = L; S.H = H;
     S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
-    S.batiments = []; S.cibles = {};
+    S.batiments = []; S.pnjs = []; S.cibles = {};
     // Un mur de ville tout autour : une carte sans bord laisse sortir le héros.
     for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = MUR_DEFAUT; }
     for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = MUR_DEFAUT; }
@@ -564,6 +609,13 @@
         ctx.imageSmoothingEnabled = false;
       } });
     }
+    // LES HABITANTS, dessinés par le VRAI code du jeu (ombre et nom compris)
+    // et triés à LEURS pieds, comme tout le reste : un auvent qui doit passer
+    // devant un marchand le fait ici exactement comme en jeu.
+    for (const pnj of pnjsVivants()) {
+      acteurs.push({ couche: 0, pieds: piedsPnj(pnj),
+                     dessiner: () => dessinerPnj(ctx, pnj) });
+    }
     // Même tri que le jeu : la couche d'abord, la profondeur ensuite.
     acteurs.sort((a, b) => (a.couche ?? 0) - (b.couche ?? 0) || a.pieds - b.pieds);
     for (const a of acteurs) a.dessiner();
@@ -659,6 +711,22 @@
                        (b.c1 - b.c0 + 1) * TUILE - 2, (b.l1 - b.l0 + 1) * TUILE - 2);
       }
     }
+    // L'APERÇU du PNJ qu'on s'apprête à poser, en semi-transparent — et le
+    // cadre de la case qu'il occupera. Sans lui on pose à l'aveugle : un
+    // bonhomme est centré sur sa case et la dépasse largement vers le haut.
+    if (apercu && S.outil === "pnj" && S.pnjActif) {
+      const m = PNJ_PAR_ID[S.pnjActif], img = planchesPnj.get(m?.planche);
+      if (img?.naturalWidth) {
+        const sp = m.sprite, i = sp.regard?.bas ?? 0;
+        const x = apercu.c * TUILE + TUILE / 2 - sp.caseL / 2;
+        const y = apercu.l * TUILE + TUILE / 2 - sp.caseH + (sp.ajustePieds ?? 0);
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(img, i * sp.caseL, 0, sp.caseL, sp.caseH, x, y, sp.caseL, sp.caseH);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
+        ctx.strokeRect(apercu.c * TUILE + 1, apercu.l * TUILE + 1, TUILE - 2, TUILE - 2);
+      }
+    }
     // Le rectangle en cours (Maj + glisser).
     if (rect0 && souris) {
       const c0 = Math.min(rect0.c, souris.c), c1 = Math.max(rect0.c, souris.c);
@@ -666,6 +734,53 @@
       ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2;
       ctx.strokeRect(c0 * TUILE + 1, l0 * TUILE + 1, (c1 - c0 + 1) * TUILE - 2, (l1 - l0 + 1) * TUILE - 2);
     }
+  }
+
+  // ──────────────────────────────────────── LES HABITANTS, EN CHAIR ET EN OS
+  //
+  // On ne redessine pas les PNJ « à peu près » : on construit de VRAIS PNJ
+  // avec le code du jeu (`pnjsDeLaZone`, le même que principal.js appelle au
+  // démarrage), et on les fait dessiner par `dessinerPnj`. Ombre, pose de
+  // repos, sens du regard d'un garde : tout vient de là, donc tout est juste.
+  // Si demain un PNJ change de pose au repos, l'éditeur le montre sans qu'on
+  // revienne ici.
+  //
+  // Ils sont fabriqués une fois et GARDÉS tant que la liste ne bouge pas : la
+  // scène est redessinée 60 fois par seconde, et recréer vingt bonshommes à
+  // chaque image coûterait cher pour rien (chaque création vérifie sa planche).
+  let pnjsCache = { cle: null, liste: [] };
+  function pnjsVivants() {
+    const cle = JSON.stringify(S.pnjs);
+    if (pnjsCache.cle !== cle) {
+      pnjsCache = { cle, liste: pnjsDeLaZone("editeur", { pnjs: S.pnjs }, PNJ_PAR_ID, planchesPnj) };
+    }
+    return pnjsCache.liste;
+  }
+
+  // La vignette d'un PNJ dans la palette : sa case « de face », découpée dans
+  // sa planche. Un nom seul ne dit pas de qui il s'agit — surtout que plusieurs
+  // partagent la même planche.
+  //
+  // ⚠ ON CADRE SUR LE BONHOMME, PAS SUR LA CASE. Une case de PNJ fait 104 px
+  // de large pour un personnage d'environ 45 : réduite en entier, elle ne
+  // montrait qu'un point au milieu de beaucoup de vide. On prend donc un carré
+  // de la moitié de la case, centré horizontalement et pris depuis le haut —
+  // la tête et le buste, qui sont ce qui distingue un PNJ d'un autre.
+  const VIGNETTE_PNJ = 34;
+  function vignettePnj(modele) {
+    const c = document.createElement("canvas");
+    c.className = "vignette"; c.width = c.height = VIGNETTE_PNJ;
+    c.style.width = c.style.height = VIGNETTE_PNJ + "px";
+    const img = planchesPnj.get(modele.planche);
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    if (img?.naturalWidth) {
+      const sp = modele.sprite, i = sp.regard?.bas ?? 0;
+      const cote = Math.min(sp.caseL / 2, sp.caseH);
+      g.drawImage(img, i * sp.caseL + (sp.caseL - cote) / 2, 0, cote, cote,
+                  0, 0, VIGNETTE_PNJ, VIGNETTE_PNJ);
+    }
+    return c;
   }
 
   // Le masque est peint en blanc : on le reteinte en vert pour le montrer.
@@ -732,7 +847,28 @@
     souris = caseSous(e); presse = e.button === 2 ? 2 : 1;
     const effacer = presse === 2;
     memoriser();
-    if (S.outil === "batiment") {
+    if (S.outil === "pnj") {
+      // ⚠ Un PNJ se pose à l'UNITÉ, comme un bâtiment : il est traité ICI et
+      // non dans `appliquer`, qui passe par le pinceau n×n — un pinceau 5×5
+      // y planterait vingt-cinq bonshommes d'un clic.
+      //
+      // Clic droit : on ôte celui qui est sur la case. Sinon on pose celui de
+      // la palette, en remplaçant un éventuel occupant — UN SEUL PNJ PAR CASE.
+      // Deux plantés au même endroit se bloquent mutuellement, et celui qui
+      // erre reste coincé dans le corps de l'autre : c'est le piège payé avec
+      // le moine en décembre, et `verifierPlacements` le crie au démarrage du
+      // jeu. Autant ne pas pouvoir le fabriquer.
+      const dejaLa = S.pnjs.findIndex((x) => x.colonne === souris.c && x.ligne === souris.l);
+      if (effacer) { if (dejaLa >= 0) S.pnjs.splice(dejaLa, 1); }
+      else if (S.pnjActif) {
+        if (dejaLa >= 0) S.pnjs.splice(dejaLa, 1);
+        const pose = { modele: S.pnjActif, colonne: souris.c, ligne: souris.l };
+        // `sortie` ne veut dire quelque chose que pour un GARDE : elle dit vers
+        // quel bord mène la porte qu'il surveille, pour qu'il lui tourne le dos.
+        if (S.pnjActif === "garde" && S.sortieActive) pose.sortie = S.sortieActive;
+        S.pnjs.push(pose);
+      }
+    } else if (S.outil === "batiment") {
       if (effacer) { const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1); }
       else if (S.batActif) {
         const pose = { id: S.batActif, colonne: souris.c, ligne: souris.l };
@@ -873,7 +1009,34 @@
     for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
-    if (S.outil === "porte") {
+    if (S.outil === "pnj") {
+      titreSol.textContent = "Habitants";
+      for (const m of PNJ_TOUS) {
+        // Le nom POUR LE RECONNAÎTRE, l'id parce que c'est LUI qu'on écrit
+        // dans le plan — et parce que les noms sont stockés en anglais et
+        // traduits au démarrage du jeu : hors du jeu, la liste serait un
+        // mélange des deux langues et on ne saurait pas quoi taper.
+        const b = bouton(s, "", S.pnjActif === m.id,
+          () => { S.pnjActif = m.id; S.outil = "pnj"; });
+        b.append(Object.assign(document.createElement("span"), {
+          innerHTML: `${m.nom ?? m.id}<br><code style="opacity:.6">${m.id}</code>`,
+        }));
+        b.prepend(vignettePnj(m));
+      }
+      // LE SENS DU REGARD D'UN GARDE. Il ne se choisit pas bonhomme par
+      // bonhomme : on dit vers quel bord mène la porte, et le jeu en déduit
+      // que le garde lui tourne le DOS. C'est ce qui empêche de poser une
+      // sentinelle qui contemple le mur qu'elle garde.
+      if (S.pnjActif === "garde") {
+        const t = document.createElement("div");
+        t.style.cssText = "padding:4px 8px 0;opacity:.75";
+        t.textContent = "Sa porte mène vers le bord…";
+        s.appendChild(t);
+        const r = document.createElement("div"); r.className = "choix"; s.appendChild(r);
+        for (const v of SORTIES)
+          bouton(r, v || "(aucune — garnison)", S.sortieActive === v, () => { S.sortieActive = v; });
+      }
+    } else if (S.outil === "porte") {
       titreSol.textContent = "Type de porte";
       for (const p of PORTES) bouton(s, p.nom, S.porteActive === p.car, () => { S.porteActive = p.car; });
     } else {
@@ -969,6 +1132,14 @@
       po.push(`    { colonne: ${c}, ligne: ${l}, vers: "${t.vers || "???"}", `
             + `entree: { colonne: ${t.col ?? 1}, ligne: ${t.lig ?? 1} } },`);
     }
+    // LES HABITANTS. On réécrit `errance` telle qu'elle est arrivée : elle se
+    // règle encore à la main dans le fichier (un rectangle de flânerie ne se
+    // dessine pas à la souris), et un aller-retour par l'éditeur ne doit
+    // SURTOUT PAS la faire disparaître.
+    const pn = S.pnjs.map((x) => `    { modele: ${JSON.stringify(x.modele)}, `
+      + `colonne: ${x.colonne}, ligne: ${x.ligne}`
+      + (x.sortie ? `, sortie: ${JSON.stringify(x.sortie)}` : "")
+      + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "") + ` },`).join("\n");
     document.getElementById("sortie").value =
 `export const NOUVEAU_QUARTIER = {
   nom: ${JSON.stringify(S.nom)},
@@ -983,6 +1154,9 @@ ${po.join("\n")}
   ],
   batiments: [
 ${b}
+  ],
+  pnjs: [
+${pn}
   ],
 };`;
   }
@@ -1026,6 +1200,7 @@ ${b}
         S.bloque[l][c] = sol ? Boolean(sol.mur) : false;
       }
       S.batiments = (z.batiments ?? []).map((b) => ({ ...b }));
+      S.pnjs = (z.pnjs ?? []).map((p) => ({ ...p }));
       S.cibles = {};
       for (const p of z.portails ?? [])
         S.cibles[`${p.colonne},${p.ligne}`] = { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
@@ -1071,7 +1246,7 @@ ${b}
   //
   // Et surtout : la bibliothèque s'EXPORTE EN FICHIER (bouton « Sauvegarder »).
   // Le navigateur peut être vidé par mégarde ; un .json sur le disque, non.
-  const FORMAT = 2;
+  const FORMAT = 3;
   const CLE = "brutal-editeur-carte";
 
   // Les migrations, dans l'ordre. `migrations[n]` fait passer de n à n+1.
@@ -1085,6 +1260,13 @@ ${b}
         carte.sol = (carte.sol ?? []).map((rangee) => rangee.map(
           (v) => vieux[v] ?? SOL_PAR_ID[v]?.car ?? "."));
       }
+      return doc;
+    },
+    // v2 → v3 : les cartes gagnent leurs HABITANTS (`pnjs`). Une carte d'avant
+    // n'en avait pas — on lui met une liste vide, et rien d'autre ne bouge.
+    // (La règle 2 du format : on AJOUTE un champ, on n'en renomme aucun.)
+    2(doc) {
+      for (const carte of Object.values(doc.cartes ?? {})) carte.pnjs ??= [];
       return doc;
     },
   };
@@ -1121,7 +1303,7 @@ ${b}
     return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
              sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
              bloque: S.bloque, porte: S.porte,
-             batiments: S.batiments, cibles: S.cibles };
+             batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles };
   }
   function depuisDoc(d) {
     S.nom = d.nom ?? "Carte"; S.L = d.L; S.H = d.H;
@@ -1130,6 +1312,7 @@ ${b}
     S.bloque = d.bloque ?? vide(false);
     S.porte = d.porte ?? vide(null);
     S.batiments = d.batiments ?? [];
+    S.pnjs = d.pnjs ?? [];
     S.cibles = d.cibles ?? {};
   }
 
@@ -1485,6 +1668,15 @@ ${b}
 
   // ──────────────────────────────────────────────────────────── DÉMARRAGE
   await attendreTuiles();
+  // LES PLANCHES DES PNJ. Sans elles, `creerPnj` crie en console et le
+  // bonhomme n'est pas dessiné du tout — pas même son ombre. On les charge
+  // depuis PNJ_TOUS, donc un PNJ ajouté au jeu apparaît ici tout seul, sans
+  // qu'on revienne toucher cette page (même principe que la palette de sols,
+  // tirée des tuiles du jeu).
+  await Promise.all([...new Set(PNJ_TOUS.map((m) => m.planche))].map(
+    (chemin) => chargerImage(chemin)
+      .then((img) => planchesPnj.set(chemin, img))
+      .catch(() => console.warn(`planche de PNJ introuvable : ${chemin}`))));
   if (!relire()) {
     neuf(40, 30);
     BIB = { format: FORMAT, cartes: {}, plateau: {}, courante: "quartier" };

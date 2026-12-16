@@ -82,6 +82,13 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
+- **L'éditeur pose les PNJ, mais pas leur FLÂNERIE.** Depuis le 16/12, les
+  habitants vivent dans le plan de leur quartier (`pnjs` dans `data/zones.js`)
+  et se posent à la souris (outil 9). Ce qui manque encore : le **rectangle
+  d'errance** (`errance`), qui se règle à la main dans le fichier. Il survit à
+  un aller-retour par l'éditeur — c'est vérifié — mais le dessiner à la souris
+  demanderait un outil de rectangle, comme les portes. À faire si Brioche en a
+  besoin, pas avant : deux PNJ sur vingt-quatre errent.
 - **La paroi rocheuse** des deux quartiers du haut est peinte à la tuile `#` :
   à l'écran c'est une dalle grise plate. Un vrai dessin de falaise ferait le
   travail. Proposé, pas tranché.
