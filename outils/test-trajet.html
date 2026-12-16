@@ -1,0 +1,189 @@
+<!doctype html>
+<!--
+  ⚠ OUTIL DE CHANTIER (hors jeu) — À NE PAS EMBARQUER DANS L'EXPORT FINAL.
+
+  VOIR UN PNJ FAIRE SA TOURNÉE, sans lancer le jeu ni traverser la ville.
+
+  Un trajet (cf. `trajet` dans jeu/data/zones.js) se règle en secondes : une
+  pause de 2 s ou de 6 s, ça ne se juge pas en lisant un tableau de chiffres,
+  ça se regarde. Cette page fait tourner le VRAI moteur (`mettreAJourPnj`) sur
+  une grille vide : on voit le bonhomme partir, s'arrêter, jouer son animation
+  et repartir — et on relit sa tournée dans le journal, à gauche.
+
+  Elle a déjà payé : au premier essai, un PNJ qui revenait en diagonale
+  changeait d'axe à CHAQUE IMAGE et clignotait entre deux poses de marche. Sur
+  le papier, le trajet avait l'air juste.
+
+  Ouvrir : outils/test-trajet.html (depuis un serveur local, comme le jeu).
+-->
+<meta charset="utf-8">
+<base href="../">
+<title>Brütàl — test des trajets de PNJ</title>
+<style>
+  :root { --or: #c8a86a; }
+  body { margin: 0; background: #14110d; color: #e8e0cc;
+         font-family: system-ui, sans-serif; font-size: 13px;
+         display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+  #gauche { background: #1e1a14; border-right: 1px solid #3a3227; padding: 10px;
+            overflow-y: auto; }
+  h1 { font-size: 15px; color: var(--or); margin: 0 0 10px; }
+  label { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  select, button, textarea { font: inherit; padding: 4px 8px; background: #2a241b;
+         color: #e8e0cc; border: 1px solid #52463355; border-radius: 6px; }
+  button { cursor: pointer; background: #6b5426; border-color: #8a6a2a; }
+  textarea { width: 100%; height: 150px; font-family: ui-monospace, monospace;
+             font-size: 12px; }
+  #journal { margin-top: 10px; font-family: ui-monospace, monospace; font-size: 12px;
+             white-space: pre; opacity: .85; max-height: 34vh; overflow-y: auto; }
+  canvas { display: block; }
+  .aide { opacity: .7; line-height: 1.45; margin-top: 10px; }
+  code { color: var(--or); }
+</style>
+
+<div id="gauche">
+  <h1>Trajets de PNJ</h1>
+  <label>Qui <select id="sel-pnj"></select></label>
+  <label>Tournée <select id="sel-cas"></select></label>
+  <label>Vitesse <select id="sel-vit">
+    <option value="1">×1 (temps réel)</option>
+    <option value="3">×3</option>
+    <option value="8">×8</option>
+  </select></label>
+  <button id="b-rejouer">Rejouer depuis le début</button>
+  <p class="aide">La tournée, telle qu'on l'écrit dans
+    <code>jeu/data/zones.js</code>. Modifiable ici&nbsp;:</p>
+  <textarea id="txt" spellcheck="false"></textarea>
+  <button id="b-appliquer">Appliquer</button>
+  <div id="journal"></div>
+  <p class="aide">
+    Le <b>cercle doré</b> est une étape, <b>D</b> le départ. La pause s'écrit en
+    secondes (<code>2</code>) ou en intervalle (<code>[3, 6]</code>, tiré au
+    hasard — à préférer dès qu'il y a plusieurs PNJ, sinon les rondes se
+    synchronisent). <code>anim</code> joue une animation du modèle à l'arrivée.
+  </p>
+</div>
+<canvas id="vue"></canvas>
+
+<script type="module">
+  import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
+  import { pnjsDeLaZone, mettreAJourPnj, dessinerPnj } from "./jeu/entities/pnj.js";
+  import { chargerImage } from "./jeu/core/sprites.js";
+  import { TUILE } from "./jeu/world/carte.js";
+
+  const CASES_L = 24, CASES_H = 18;
+  const canvas = document.getElementById("vue");
+  canvas.width = CASES_L * TUILE; canvas.height = CASES_H * TUILE;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // Les planches, comme le jeu les précharge. Sans elles, `creerPnj` crie et le
+  // bonhomme n'est pas dessiné du tout — pas même son ombre.
+  const planches = new Map();
+  await Promise.all([...new Set(PNJ_TOUS.map((m) => m.planche))].map(
+    (c) => chargerImage(c).then((i) => planches.set(c, i)).catch(() => {})));
+
+  // Trois tournées d'exemple, qui couvrent ce qu'on veut pouvoir juger.
+  const CAS = {
+    "aller-retour (pauses de 2 s)": {
+      mode: "aller-retour",
+      etapes: [{ colonne: 5, ligne: 4, pause: 2 }, { colonne: 5, ligne: 13, pause: 2 }],
+    },
+    "ronde en boucle, 4 coins": {
+      mode: "boucle",
+      etapes: [{ colonne: 5, ligne: 4 }, { colonne: 18, ligne: 4, pause: [1, 3] },
+               { colonne: 18, ligne: 13 }, { colonne: 5, ligne: 13, pause: [1, 3] }],
+    },
+    "halte avec animation": {
+      mode: "aller-retour",
+      etapes: [{ colonne: 5, ligne: 9 },
+               { colonne: 16, ligne: 9, pause: 1, anim: "soin" }],
+    },
+  };
+
+  const selPnj = document.getElementById("sel-pnj");
+  for (const m of PNJ_TOUS)
+    selPnj.append(new Option(`${m.nom ?? m.id} (${m.id})`, m.id));
+  selPnj.value = "fanatique";
+  const selCas = document.getElementById("sel-cas");
+  for (const n of Object.keys(CAS)) selCas.append(new Option(n, n));
+  const txt = document.getElementById("txt");
+
+  let pnj = null, trajet = null, t = 0;
+  function monter(depuisTexte = false) {
+    try {
+      trajet = depuisTexte ? eval(`(${txt.value})`) : structuredClone(CAS[selCas.value]);
+    } catch (e) { alert("Trajet illisible : " + e.message); return; }
+    txt.value = JSON.stringify(trajet, null, 2);
+    const depart = trajet.etapes[0];
+    [pnj] = pnjsDeLaZone("essai", { pnjs: [{
+      modele: selPnj.value, colonne: depart.colonne, ligne: depart.ligne, trajet,
+    }] }, PNJ_PAR_ID, planches);
+    t = 0;
+    document.getElementById("journal").textContent = "";
+  }
+  selPnj.onchange = selCas.onchange = () => monter();
+  document.getElementById("b-rejouer").onclick = () => monter();
+  document.getElementById("b-appliquer").onclick = () => monter(true);
+  monter();
+
+  // Le journal : une ligne par changement d'état. C'est lui qui dit si la pause
+  // dure vraiment ce qu'on a demandé — l'œil ne compte pas les secondes.
+  let dernier = "";
+  function noter() {
+    const etat = `${pnj.mode}${pnj.enAttente ? " " + pnj.animAttente : ""} étape ${pnj.etape}`;
+    if (etat === dernier) return;
+    dernier = etat;
+    const j = document.getElementById("journal");
+    j.textContent = `${t.toFixed(1).padStart(5)}s  ${etat}\n` + j.textContent;
+  }
+
+  const heros = { x: -9999, y: -9999 };   // très loin : il n'interfère jamais
+  let avant = performance.now();
+  function boucle(now) {
+    const vit = Number(document.getElementById("sel-vit").value);
+    const dt = Math.min(0.05, (now - avant) / 1000) * vit;
+    avant = now; t += dt;
+    mettreAJourPnj(pnj, dt, heros, () => true);   // terrain entièrement libre
+    noter();
+
+    ctx.fillStyle = "#2b2721"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.beginPath();
+    for (let c = 0; c <= CASES_L; c++) { ctx.moveTo(c * TUILE + .5, 0); ctx.lineTo(c * TUILE + .5, canvas.height); }
+    for (let l = 0; l <= CASES_H; l++) { ctx.moveTo(0, l * TUILE + .5); ctx.lineTo(canvas.width, l * TUILE + .5); }
+    ctx.stroke();
+
+    const centre = (e) => [e.colonne * TUILE + TUILE / 2, e.ligne * TUILE + TUILE / 2];
+    ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(...centre(trajet.etapes[0]));
+    for (const e of trajet.etapes.slice(1)) ctx.lineTo(...centre(e));
+    if (trajet.mode === "boucle") ctx.lineTo(...centre(trajet.etapes[0]));
+    ctx.stroke();
+    for (const [n, e] of trajet.etapes.entries()) {
+      const [x, y] = centre(e);
+      ctx.fillStyle = n === pnj.etape ? "#ffffff" : "#ffd98a";
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill();
+      ctx.fillStyle = "#17120a"; ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(n === 0 ? "D" : String(n), x, y + 1);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    dessinerPnj(ctx, pnj);
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+
+  // Pour un script de test : avancer N secondes d'un coup et rendre le journal.
+  window.__jouer = (secondes) => {
+    const journal = [];
+    for (let i = 0; i < secondes * 60; i++) {
+      mettreAJourPnj(pnj, 1 / 60, heros, () => true);
+      if (i % 30 === 0) journal.push({
+        t: +(i / 60).toFixed(1), etape: pnj.etape, mode: pnj.mode,
+        c: Math.round((pnj.x + pnj.modele.sprite.caseL / 2 - 16) / TUILE),
+        l: Math.round((pnj.y + pnj.modele.sprite.caseH - 16) / TUILE),
+        anim: pnj.enAttente ? pnj.animAttente : null });
+    }
+    return journal;
+  };
+  window.__pret = true;
+</script>

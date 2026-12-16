@@ -42,6 +42,15 @@
 //             alors le DOS — il surveille ce qui arrive, pas le mur.
 //   errance = s'il FLÂNE : { colonnes: [de, à], lignes: [de, à], halte }, en
 //             cases elles aussi. `halte` = { colonne, ligne, chance, pause }.
+//   trajet  = s'il fait une TOURNÉE ÉCRITE (une ronde, un va-et-vient) :
+//             { mode: "aller-retour" | "boucle", etapes: [ … ] }, chaque étape
+//             étant { colonne, ligne, pause?, anim? }. `pause` est un nombre de
+//             secondes ou DEUX (un intervalle tiré au hasard — préférable dès
+//             qu'il y a plusieurs PNJ, sinon les rondes se synchronisent et la
+//             garnison marche au pas). `anim` joue une animation du modèle à
+//             l'arrivée sur l'étape (le moine qui prie). Cf. entities/pnj.js.
+//             ⚠ Trajet ET errance sur le même PNJ : c'est le trajet qui gagne.
+//             Un bonhomme ne peut pas à la fois suivre sa ronde et flâner.
 // Les positions étaient écrites en PIXELS dans principal.js jusqu'au
 // 16/12/2026 (`x: 17 * TUILE - 36`) : invisibles pour l'éditeur de carte, et
 // impossibles à déplacer sans recalculer des décalages de sprite à la main.
