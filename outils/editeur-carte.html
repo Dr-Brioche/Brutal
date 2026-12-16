@@ -46,7 +46,19 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--fond); color: #e8e0cc;
          font-family: system-ui, sans-serif; font-size: 13px;
-         display: grid; grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
+         display: grid; grid-template-rows: auto auto 1fr; height: 100vh; overflow: hidden; }
+  #onglets { display: flex; gap: 6px; align-items: center; padding: 6px 12px;
+             background: #17130e; border-bottom: 1px solid var(--bord); }
+  .onglet { background: #241f18; border-color: #52463355; }
+  .onglet.actif { background: var(--or); color: #17120a; border-color: var(--or); font-weight: 600; }
+  #bib { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  #plateau-vue { display: none; overflow: auto; background: #0d0b08; position: relative; }
+  body.plateau #corps { display: none; }
+  body.plateau #barre { display: none; }
+  body.plateau #plateau-vue { display: block; }
+  #plateau-aide { position: sticky; top: 0; z-index: 2; padding: 8px 12px;
+                  background: #1e1a14e8; border-bottom: 1px solid var(--bord); font-size: 12px; }
+  #plateau-aide b { color: var(--or); }
 
   #barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
            padding: 8px 12px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
@@ -101,9 +113,23 @@
   .rangee { display: flex; gap: 6px; padding: 6px 10px; }
 </style>
 
+<div id="onglets">
+  <button class="onglet actif" data-vue="editeur">Éditeur</button>
+  <button class="onglet" data-vue="plateau">Plan de la cité</button>
+  <span id="bib">
+    <label>Carte <select id="sel-carte"></select></label>
+    <button id="b-nouvelle">Nouvelle</button>
+    <button id="b-dupliquer">Dupliquer</button>
+    <button id="b-supprimer">Supprimer</button>
+    <button class="action" id="b-sauver">Sauvegarder (.json)</button>
+    <button id="b-charger">Charger…</button>
+    <input type="file" id="f-charger" accept=".json,application/json" hidden>
+  </span>
+</div>
+
 <div id="barre">
-  <label>Partir de
-    <select id="sel-zone"><option value="">— carte vierge —</option></select>
+  <label>Copier depuis
+    <select id="sel-zone"><option value="">— rien —</option></select>
   </label>
   <label>Taille <input type="number" id="in-l" min="8" max="200" value="40">×<input type="number" id="in-h" min="8" max="200" value="30"></label>
   <button id="b-taille">Appliquer</button>
@@ -119,6 +145,11 @@
   <label><input type="checkbox" id="c-nain"> Nain à la souris</label>
   <button id="b-annuler">Annuler (Ctrl+Z)</button>
   <span id="etat"></span>
+</div>
+
+<div id="plateau-vue">
+  <div id="plateau-aide"></div>
+  <canvas id="plan"></canvas>
 </div>
 
 <div id="corps">
@@ -770,18 +801,126 @@ ${b}
   };
 
   // ──────────────────────────────────────────── GARDER LE TRAVAIL EN COURS
+  // ══════════════════════════════════════════════════════════════════════
+  // LA BIBLIOTHÈQUE : plusieurs cartes, gardées entre deux visites
+  //
+  // ⚠ CE FORMAT DOIT SURVIVRE AUX FUTURES VERSIONS DE L'ÉDITEUR. C'est une
+  // demande explicite de Brioche : l'outil va bouger, et les cartes déjà
+  // dessinées ne doivent pas se casser pour autant. Trois règles, à tenir
+  // chaque fois qu'on touche ici :
+  //
+  //   1. LE DOCUMENT PORTE SON NUMÉRO DE FORMAT (`format`). On ne lit jamais
+  //      un document sans l'avoir fait passer par `migrer()`.
+  //   2. ON N'ENLÈVE NI NE RENOMME UN CHAMP. On en ajoute, et on écrit la
+  //      migration qui remplit le nouveau depuis l'ancien. Les anciens champs
+  //      inconnus sont RECOPIÉS tels quels, pour qu'une version plus récente
+  //      de l'éditeur ne perde pas ce qu'une plus ancienne ne comprend pas.
+  //   3. LE SOL EST RANGÉ EN CARACTÈRES (`.`, `=`, `#`…), PAS EN IDENTIFIANTS.
+  //      Les caractères sont le format du jeu lui-même, écrit dans tous les
+  //      plans de zones.js : ils ne bougeront pas. Les identifiants de tuiles,
+  //      si. Un caractère inconnu au rechargement retombe sur le dallage au
+  //      lieu de faire planter la carte.
+  //
+  // Et surtout : la bibliothèque s'EXPORTE EN FICHIER (bouton « Sauvegarder »).
+  // Le navigateur peut être vidé par mégarde ; un .json sur le disque, non.
+  const FORMAT = 2;
   const CLE = "brutal-editeur-carte";
+
+  // Les migrations, dans l'ordre. `migrations[n]` fait passer de n à n+1.
+  const migrations = {
+    // v1 → v2 : le sol était rangé en identifiants de tuiles ("dallage",
+    // "taille"…). On le repasse en caractères, qui ne bougeront plus.
+    1(doc) {
+      const vieux = { dallage: ".", rue: "=", caverne: ",", planches: "w",
+                      roche: "#", taille: "H", mine: "M", descente: ">" };
+      for (const carte of Object.values(doc.cartes ?? {})) {
+        carte.sol = (carte.sol ?? []).map((rangee) => rangee.map(
+          (v) => vieux[v] ?? SOL_PAR_ID[v]?.car ?? "."));
+      }
+      return doc;
+    },
+  };
+
+  function migrer(doc) {
+    if (!doc || typeof doc !== "object") return null;
+    // Un document d'avant la bibliothèque : une seule carte, à la racine.
+    if (!doc.cartes && doc.sol) doc = { format: 1, cartes: { carte1: { ...doc, nom: doc.nom ?? "Carte 1" } },
+                                        courante: "carte1", plateau: {} };
+    let v = doc.format ?? 1;
+    while (v < FORMAT) {
+      const m = migrations[v];
+      if (!m) { console.warn(`⛔ pas de migration ${v} → ${v + 1}`); break; }
+      doc = m(doc); v++;
+    }
+    // ⚠ ON NE RABAISSE JAMAIS LE NUMÉRO. Un document écrit par une version
+    // PLUS RÉCENTE de l'éditeur garde le sien : sinon, en le réenregistrant
+    // avec un numéro plus bas, une version future le ferait repasser par des
+    // migrations déjà appliquées. On l'ouvre quand même — au pire on ne
+    // comprend pas deux ou trois champs, et on les recopie tels quels.
+    if (v > FORMAT) console.warn(`⚠ document en format ${v}, éditeur en ${FORMAT} :`
+      + ` certains réglages peuvent ne pas être compris. Ils sont conservés.`);
+    doc.format = Math.max(v, FORMAT);
+    doc.cartes ??= {}; doc.plateau ??= {};
+    return doc;
+  }
+
+  // La bibliothèque en mémoire. `brut` garde TOUT ce qui a été lu, y compris
+  // des champs qu'on ne connaît pas : on les réécrit tels quels.
+  let BIB = { format: FORMAT, cartes: {}, plateau: {}, courante: null };
+
+  // L'état courant ⇄ une entrée de bibliothèque.
+  function versDoc() {
+    return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
+             sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
+             bloque: S.bloque, porte: S.porte,
+             batiments: S.batiments, cibles: S.cibles };
+  }
+  function depuisDoc(d) {
+    S.nom = d.nom ?? "Carte"; S.L = d.L; S.H = d.H;
+    S.dc = d.dc ?? 1; S.dl = d.dl ?? 1;
+    S.sol = (d.sol ?? []).map((r) => r.map((car) => SOL_PAR_CAR[car]?.id ?? SOL_DEFAUT));
+    S.bloque = d.bloque ?? vide(false);
+    S.porte = d.porte ?? vide(null);
+    S.batiments = d.batiments ?? [];
+    S.cibles = d.cibles ?? {};
+  }
+
   function sauver() {
-    try { localStorage.setItem(CLE, JSON.stringify({ L: S.L, H: S.H, nom: S.nom, dc: S.dc, dl: S.dl, sol: S.sol,
-      bloque: S.bloque, porte: S.porte, batiments: S.batiments, cibles: S.cibles })); } catch {}
+    if (!BIB.courante) return;
+    BIB.cartes[BIB.courante] = { ...(BIB.cartes[BIB.courante] ?? {}), ...versDoc() };
+    try { localStorage.setItem(CLE, JSON.stringify(BIB)); } catch {}
   }
   function relire() {
     try {
-      const t = JSON.parse(localStorage.getItem(CLE) ?? "null");
-      if (!t?.sol?.length) return false;
-      Object.assign(S, t);
+      const doc = migrer(JSON.parse(localStorage.getItem(CLE) ?? "null"));
+      if (!doc || !Object.keys(doc.cartes).length) return false;
+      BIB = doc;
+      BIB.courante = BIB.cartes[BIB.courante] ? BIB.courante : Object.keys(BIB.cartes)[0];
+      depuisDoc(BIB.cartes[BIB.courante]);
       return true;
-    } catch { return false; }
+    } catch (e) {
+      // ⚠ ON NE JETTE PAS UNE SAUVEGARDE ILLISIBLE. On la met de côté avant
+      // de repartir à neuf : elle contient peut-être des heures de travail
+      // récupérables à la main, et l'écraser en silence serait impardonnable.
+      try {
+        const brut = localStorage.getItem(CLE);
+        if (brut) localStorage.setItem(`${CLE}-casse-${Date.now()}`, brut);
+      } catch {}
+      console.warn("bibliothèque illisible, mise de côté sous "
+        + `« ${CLE}-casse-… » :`, e);
+      return false;
+    }
+  }
+
+  // Un identifiant de carte stable, dérivé du nom : c'est lui qui servira de
+  // `vers` dans les portails, donc il doit ressembler à un id de zone.
+  function idDepuisNom(nom) {
+    const base = (nom || "quartier").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "quartier";
+    let id = base, n = 2;
+    while (BIB.cartes[id] && id !== BIB.courante) id = `${base}-${n++}`;
+    return id;
   }
 
   // ─────────────────────────────────────────────────────────── RACCOURCIS
@@ -813,10 +952,257 @@ ${b}
     document.getElementById("in-h").value = S.H;
   }
 
+  // ══════════════════════════════════════════════════════════════════════
+  // LA BARRE DE BIBLIOTHÈQUE
+  const selCarte = document.getElementById("sel-carte");
+  function majBibliotheque() {
+    selCarte.innerHTML = "";
+    for (const [id, c] of Object.entries(BIB.cartes))
+      selCarte.appendChild(Object.assign(document.createElement("option"),
+        { value: id, textContent: `${c.nom} (${c.L}×${c.H})`, selected: id === BIB.courante }));
+  }
+  function ouvrir(id) {
+    sauver();
+    BIB.courante = id;
+    depuisDoc(BIB.cartes[id]);
+    annulations = [];
+    rafraichir(); majBibliotheque();
+  }
+  selCarte.onchange = () => ouvrir(selCarte.value);
+  document.getElementById("b-nouvelle").onclick = () => {
+    sauver();
+    const nom = prompt("Nom de la nouvelle carte ?", "Nouveau quartier");
+    if (nom === null) return;
+    S.nom = nom; const id = idDepuisNom(nom);
+    neuf(40, 30); S.dc = 1; S.dl = 1;
+    BIB.courante = id; BIB.cartes[id] = versDoc();
+    annulations = []; rafraichir(); majBibliotheque();
+  };
+  document.getElementById("b-dupliquer").onclick = () => {
+    sauver();
+    const copie = structuredClone(BIB.cartes[BIB.courante]);
+    copie.nom += " (copie)";
+    const id = idDepuisNom(copie.nom);
+    BIB.cartes[id] = copie; ouvrir(id);
+  };
+  document.getElementById("b-supprimer").onclick = () => {
+    const c = BIB.cartes[BIB.courante];
+    if (!confirm(`Supprimer « ${c.nom} » ? C'est définitif.`)) return;
+    delete BIB.cartes[BIB.courante]; delete BIB.plateau[BIB.courante];
+    const restant = Object.keys(BIB.cartes)[0];
+    if (restant) ouvrir(restant);
+    else { BIB.courante = null; document.getElementById("b-nouvelle").click(); }
+  };
+  // SAUVEGARDER SUR LE DISQUE. Le navigateur peut être vidé par mégarde ; un
+  // fichier, non. C'est la vraie garantie que le travail ne se perd pas.
+  document.getElementById("b-sauver").onclick = () => {
+    sauver();
+    const blob = new Blob([JSON.stringify(BIB, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `brutal-cartes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    etat.textContent = "bibliothèque sauvegardée";
+  };
+  const fichier = document.getElementById("f-charger");
+  document.getElementById("b-charger").onclick = () => fichier.click();
+  fichier.onchange = async () => {
+    const f = fichier.files?.[0]; if (!f) return;
+    try {
+      const doc = migrer(JSON.parse(await f.text()));
+      if (!doc || !Object.keys(doc.cartes).length) throw new Error("aucune carte");
+      // On FUSIONNE au lieu de remplacer : charger un fichier ne doit pas
+      // effacer ce qui est déjà là. Un nom en double prend un suffixe.
+      for (const [id, c] of Object.entries(doc.cartes)) {
+        let cible = id, n = 2;
+        while (BIB.cartes[cible]) cible = `${id}-${n++}`;
+        BIB.cartes[cible] = c;
+        if (doc.plateau?.[id]) BIB.plateau[cible] = doc.plateau[id];
+      }
+      ouvrir(Object.keys(doc.cartes)[0]);
+      etat.textContent = `${Object.keys(doc.cartes).length} carte(s) chargée(s)`;
+    } catch (e) { alert(`Fichier illisible : ${e.message}`); }
+    fichier.value = "";
+  };
+
+  // ══════════════════════════════════════════════════════════════════════
+  // L'ONGLET « PLAN DE LA CITÉ »
+  //
+  // Toutes les cartes posées côte à côte, à petite échelle, pour voir comment
+  // le quartier s'emboîte avec les autres — et pour RELIER LES PORTES :
+  // point 1 sur la porte, point 2 sur la case d'arrivée de l'autre carte.
+  // C'est ce qui remplace la saisie à la main des `entree: { colonne, ligne }`.
+  const ECH = 4;                       // pixels par case sur le plan
+  const MARGE_PLAN = 5;                // cases de marge : le nom s'écrit AU-DESSUS
+  const planCanvas = document.getElementById("plan");
+  const planCtx = planCanvas.getContext("2d");
+  const planAide = document.getElementById("plateau-aide");
+  let point1 = null, attrape = null, vignettesPlan = new Map();
+
+  // Les cartes du JEU entrent aussi sur le plan : on dessine la cité entière,
+  // pas seulement les nouveautés. Elles ne se modifient pas ici — ce sont
+  // leurs portes à elles qui vivent dans jeu/data/zones.js.
+  function toutesLesCartes() {
+    const out = [];
+    for (const [id, c] of Object.entries(BIB.cartes))
+      out.push({ id, nom: c.nom, L: c.L, H: c.H, doc: c, mienne: true });
+    for (const [id, z] of Object.entries(ZONES))
+      out.push({ id, nom: z.nom, L: z.plan[0].length, H: z.plan.length, zone: z, mienne: false });
+    return out;
+  }
+  function pos(id, i) {
+    BIB.plateau[id] ??= { x: 2 + (i % 3) * 70, y: MARGE_PLAN + Math.floor(i / 3) * 55 };
+    return BIB.plateau[id];
+  }
+  // Le schéma d'une carte : sol clair, blocage sombre, portes en cyan. Mis en
+  // cache — le redessiner case par case à chaque image coûterait cher.
+  function vignettePlan(c) {
+    const cle = c.mienne ? `${c.id}:${JSON.stringify(c.doc.porte)}:${JSON.stringify(c.doc.bloque)}` : c.id;
+    if (vignettesPlan.has(cle)) return vignettesPlan.get(cle);
+    const cv = document.createElement("canvas");
+    cv.width = c.L * ECH; cv.height = c.H * ECH;
+    const g = cv.getContext("2d");
+    for (let l = 0; l < c.H; l++) for (let co = 0; co < c.L; co++) {
+      let bloque, porte, route;
+      if (c.mienne) {
+        bloque = c.doc.bloque?.[l]?.[co]; porte = c.doc.porte?.[l]?.[co];
+        route = c.doc.sol?.[l]?.[co] === "=";
+      } else {
+        const car = c.zone.plan[l][co];
+        porte = (car === "P" || car === "p") ? car : null;
+        bloque = TUILES[car]?.solide === true; route = car === "=";
+      }
+      g.fillStyle = porte ? "#58d8ff" : bloque ? "#2a2520" : route ? "#8b7a52" : "#6f6a60";
+      g.fillRect(co * ECH, l * ECH, ECH, ECH);
+    }
+    const url = cv.toDataURL();
+    const img = new Image(); img.src = url;
+    vignettesPlan.set(cle, img);
+    if (vignettesPlan.size > 40) vignettesPlan.delete(vignettesPlan.keys().next().value);
+    return img;
+  }
+  function portesDe(c) {
+    const out = [];
+    if (c.mienne) {
+      for (let l = 0; l < c.H; l++) for (let co = 0; co < c.L; co++)
+        if (c.doc.porte?.[l]?.[co]) out.push({ col: co, lig: l, cible: c.doc.cibles?.[`${co},${l}`] });
+    } else {
+      for (const p of c.zone.portails ?? [])
+        out.push({ col: p.colonne, lig: p.ligne,
+                   cible: { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne } });
+    }
+    return out;
+  }
+  function dessinerPlan() {
+    const cartes = toutesLesCartes();
+    cartes.forEach((c, i) => { c.p = pos(c.id, i); });
+    const maxX = Math.max(400, ...cartes.map((c) => (c.p.x + c.L) * ECH + 40));
+    const maxY = Math.max(300, ...cartes.map((c) => (c.p.y + c.H) * ECH + 60));
+    planCanvas.width = maxX; planCanvas.height = maxY;
+    planCtx.fillStyle = "#0d0b08"; planCtx.fillRect(0, 0, maxX, maxY);
+    const pt = (c, col, lig) => ({ x: (c.p.x + col) * ECH + ECH / 2, y: (c.p.y + lig) * ECH + ECH / 2 });
+
+    for (const c of cartes) {
+      const x = c.p.x * ECH, y = c.p.y * ECH;
+      const img = vignettePlan(c);
+      if (img.complete && img.naturalWidth) planCtx.drawImage(img, x, y);
+      planCtx.strokeStyle = c.mienne ? "#c8a86a" : "#6a6055";
+      planCtx.lineWidth = c.id === BIB.courante ? 3 : 1.5;
+      planCtx.strokeRect(x - 1, y - 1, c.L * ECH + 2, c.H * ECH + 2);
+      planCtx.fillStyle = c.mienne ? "#e8e0cc" : "#8d8475";
+      planCtx.font = "12px system-ui"; planCtx.textBaseline = "bottom";
+      planCtx.fillText(`${c.nom}  ${c.L}×${c.H}${c.mienne ? "" : "  (jeu)"}`, x, y - 4);
+    }
+    // Les liens déjà posés.
+    for (const c of cartes) {
+      for (const g of portesDe(c)) {
+        const a = pt(c, g.col, g.lig);
+        planCtx.fillStyle = "#58d8ff";
+        planCtx.beginPath(); planCtx.arc(a.x, a.y, 3.5, 0, 7); planCtx.fill();
+        const dest = g.cible?.vers && cartes.find((k) => k.id === g.cible.vers);
+        if (!dest) continue;
+        const b = pt(dest, g.cible.col, g.cible.lig);
+        planCtx.strokeStyle = "rgba(88,216,255,0.55)"; planCtx.lineWidth = 1.5;
+        planCtx.beginPath(); planCtx.moveTo(a.x, a.y); planCtx.lineTo(b.x, b.y); planCtx.stroke();
+        planCtx.fillStyle = "rgba(255,217,138,0.9)";
+        planCtx.beginPath(); planCtx.arc(b.x, b.y, 2.5, 0, 7); planCtx.fill();
+      }
+    }
+    if (point1) {
+      const c = cartes.find((k) => k.id === point1.carte);
+      if (c) {
+        const a = pt(c, point1.col, point1.lig);
+        planCtx.strokeStyle = "#ffd98a"; planCtx.lineWidth = 2;
+        planCtx.beginPath(); planCtx.arc(a.x, a.y, 7, 0, 7); planCtx.stroke();
+      }
+    }
+    planAide.innerHTML = point1
+      ? `<b>Point 1 posé</b> : porte de « ${BIB.cartes[point1.carte]?.nom ?? point1.carte} » `
+        + `en ${point1.col}/${point1.lig}. <b>Clique maintenant la case d'arrivée</b> sur une autre `
+        + `carte (point 2). <b>Échap</b> pour annuler.`
+      : `<b>Glisse</b> une carte pour la placer. <b>Clique une porte</b> (point cyan) pour commencer `
+        + `un lien, puis la case d'arrivée sur l'autre carte. Les cartes marquées « (jeu) » sont `
+        + `celles de <code>jeu/data/zones.js</code> : on peut leur envoyer une porte, mais changer `
+        + `LEURS portes se fait dans le fichier.`;
+  }
+  function carteSous(mx, my, cartes) {
+    for (let i = cartes.length - 1; i >= 0; i--) {
+      const c = cartes[i], x = c.p.x * ECH, y = c.p.y * ECH;
+      if (mx >= x && mx < x + c.L * ECH && my >= y && my < y + c.H * ECH) return c;
+    }
+    return null;
+  }
+  planCanvas.addEventListener("pointerdown", (e) => {
+    const r = planCanvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const cartes = toutesLesCartes(); cartes.forEach((c, i) => { c.p = pos(c.id, i); });
+    const c = carteSous(mx, my, cartes);
+    if (!c) { point1 = null; dessinerPlan(); return; }
+    const col = Math.floor(mx / ECH) - c.p.x, lig = Math.floor(my / ECH) - c.p.y;
+    if (point1) {                       // POINT 2 : la case d'arrivée
+      if (point1.carte === c.id) { point1 = null; dessinerPlan(); return; }
+      const src = BIB.cartes[point1.carte];
+      src.cibles[`${point1.col},${point1.lig}`] = { vers: c.id, col, lig };
+      if (point1.carte === BIB.courante) { S.cibles = src.cibles; rafraichir(); }
+      point1 = null; sauver(); dessinerPlan(); return;
+    }
+    const porte = portesDe(c).find((g) => g.col === col && g.lig === lig);
+    if (porte && c.mienne) { point1 = { carte: c.id, col, lig }; dessinerPlan(); return; }
+    attrape = { id: c.id, dx: mx / ECH - c.p.x, dy: my / ECH - c.p.y };
+    planCanvas.setPointerCapture(e.pointerId);
+  });
+  planCanvas.addEventListener("pointermove", (e) => {
+    if (!attrape) return;
+    const r = planCanvas.getBoundingClientRect();
+    BIB.plateau[attrape.id] = {
+      x: Math.max(0, Math.round((e.clientX - r.left) / ECH - attrape.dx)),
+      y: Math.max(MARGE_PLAN, Math.round((e.clientY - r.top) / ECH - attrape.dy)),
+    };
+    dessinerPlan();
+  });
+  planCanvas.addEventListener("pointerup", () => { if (attrape) { attrape = null; sauver(); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && point1) { point1 = null; dessinerPlan(); } });
+
+  // ── les onglets
+  for (const b of document.querySelectorAll(".onglet")) {
+    b.onclick = () => {
+      for (const o of document.querySelectorAll(".onglet")) o.classList.toggle("actif", o === b);
+      document.body.classList.toggle("plateau", b.dataset.vue === "plateau");
+      // ⚠ On sauve APRÈS avoir dessiné : c'est `dessinerPlan` qui attribue
+      // leur place aux cartes qui n'en ont pas encore, et sans ce second
+      // enregistrement elles la reperdaient à chaque visite.
+      if (b.dataset.vue === "plateau") { sauver(); dessinerPlan(); sauver(); }
+    };
+  }
+
   // ──────────────────────────────────────────────────────────── DÉMARRAGE
   await attendreTuiles();
-  if (!relire()) neuf(40, 30);
-  majPalette(); rafraichir();
+  if (!relire()) {
+    neuf(40, 30);
+    BIB = { format: FORMAT, cartes: {}, plateau: {}, courante: "quartier" };
+    BIB.cartes.quartier = versDoc();
+  }
+  majPalette(); majBibliotheque(); rafraichir();
 
   let avant = performance.now();
   function boucle(t) {
