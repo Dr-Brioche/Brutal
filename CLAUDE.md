@@ -3,6 +3,18 @@
 > Ce fichier est relu par Claude au début de chaque session de travail.
 > Il définit comment on travaille sur ce projet. Modifiable à tout moment par Brioche.
 
+## ⚠ PREMIÈRE CHOSE À FAIRE : lire `docs/ou-on-en-est.md`
+
+Ce fichier-ci dit **comment** on travaille ; `docs/ou-on-en-est.md` dit **où on
+en est** — le chantier en cours, ce qui attend derrière, et les pièges déjà
+payés. Il existe parce que Brioche **efface la conversation** quand elle
+devient trop lourde (une longue discussion coûte cher à relire à chaque
+message) : c'est lui qui survit à l'effacement, pas le fil.
+
+**Le tenir à jour fait partie de chaque chantier**, dans le même mouvement que
+le commit — jamais « plus tard ». Une tâche finie sans ce fichier à jour est
+une tâche qui obligera la session suivante à tout redécouvrir.
+
 ## Le projet en bref
 
 - **Brutal** est un jeu web, jouable **en solo, en local** (pas de multijoueur, pas de serveur).
