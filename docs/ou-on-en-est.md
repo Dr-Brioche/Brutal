@@ -82,17 +82,6 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
-- **LE CIRCUIT ORANGE N'EST PAS DÉCOUPÉ.** Brioche a fourni cinq planches de
-  sol le 16/12 ; quatre sont intégrées (trois dallages + seize dalles ornées).
-  La cinquième est un **circuit de conduits lumineux** qui serpente : ce n'est
-  pas un pavage mais un CHEMIN, de la même nature que les rues pavées — il lui
-  faut une bande de 17 cases (droits, coudes, T, croix, culs-de-sac), pas une
-  découpe en carrés. La source attend dans
-  `images/tuiles/sources/circuit-orange-A-DECOUPER.png`. Voir
-  `outils/importer_route.py` et la section « Les CHEMINS » de
-  `images/tuiles/LISEZMOI.md`. **Question à Brioche** : le découper en chemin,
-  ou en faire des décors à poser ?
-
 - **UN NOUVEAU BÂTIMENT = UN COUP DE `calculer_collisions.py`.** Dès que
   Brioche fournit un dessin, relancer
   `python3.13 outils/calculer_collisions.py` : le contour qui arrête le héros

@@ -318,6 +318,19 @@ d'un pixel autour de chaque case ; une fois le sol découpé il devient
 transparent, et la rue se retrouve hachurée de fentes claires tous les 32 px.
 L'importer pousse maintenant le chemin jusqu'au bord **du côté où il continue**.
 Si une nouvelle planche refait des fentes, c'est là qu'il faut regarder.
+⚠ **LE CIRCUIT DE CONDUITS** (`c`) est un chemin lui aussi, mais sa bande est
+**peinte par `outils/generer_circuit.py`**, pas découpée d'un dessin. Le dessin
+fourni est une illustration d'ensemble : ses conduits sont espacés de 144, 253,
+415 px — ils ne tombent sur aucune grille — et son ruban ferait 1,6 px de large
+à l'échelle du jeu. Le script reprend son motif (double ruban, sillon central,
+liseré, ombre) et ses couleurs relevées au pixel, et peint les 17 cas.
+⚠ Son piège, payé : le ruban se trace par **distance au squelette** du chemin,
+pas en empilant une bande par branche — sinon chaque coude gagne un
+décrochement là où la seconde bande réécrit la première. Et le profil s'indexe
+par la **distance entière au centre** : le centre d'une case de 32 px tombant
+entre deux pixels, un `round()` sautait une couche sur deux et le ruban sortait
+uni, sans son sillon.
+
 ⚠ Un chemin n'est PAS une planche d'autotuilage : c'est une **bande** de 17
 cases carrées (`chargerPlanche(chemin, "bande")`). Une bande passée au garde-fou
 des autotuiles serait refusée — et le chemin disparaîtrait sans message visible
