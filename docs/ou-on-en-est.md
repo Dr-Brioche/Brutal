@@ -1,0 +1,109 @@
+# OÙ ON EN EST — à relire au début de chaque session
+
+> **Ce fichier remplace la mémoire de la conversation.** Brioche efface le fil
+> quand il devient trop lourd (une longue discussion coûte cher à relire à
+> chaque message). Tout ce qu'une session suivante doit savoir pour reprendre
+> le travail sans poser de questions est ICI.
+>
+> **Règle : on le met à jour À LA FIN de chaque chantier**, dans le même
+> mouvement que le commit — jamais « plus tard ». Il doit tenir en une page :
+> ce n'est pas un journal, c'est un point de reprise. Ce qui est fini et
+> expliqué ailleurs (`concept.md`, `tests.md`, les en-têtes de fichiers) n'a
+> pas à être recopié ici, juste pointé.
+
+---
+
+## LE CHANTIER EN COURS : habiller les sets d'armure SUR LA CARTE
+
+Jusqu'à récemment, l'armure ne se voyait qu'en combat : sur la carte, le nain
+gardait la même tête quoi qu'il porte. Maintenant une armure peut déclarer ses
+deux planches d'exploration et on le voit marcher dedans. **C'est la tâche en
+cours, et elle se fait set par set : Brioche fournit les exports un par un.**
+
+**Faits** : plate de sang · plate bénie de Dunïr · plate d'onyx.
+**Restent à habiller**, quand Brioche donnera les exports :
+
+| set | pièce de torse | planche de COMBAT (à ne pas écraser !) |
+|---|---|---|
+| mailles | `maille-de-forge` | `images/heros/nain-forge.png` |
+| croisé | `plate-croise` | — |
+| barbare | `plastron-barbare` | — |
+| âge de pierre | `armure-stone-age` | — |
+
+### Comment on monte un set (la recette complète)
+
+1. Décompresser l'export du générateur dans le dossier de travail (il contient
+   `rotations/` et `animations/Running/`).
+2. `python3.13 outils/importer_skin_carte.py <dossier> <set>`
+   → écrit `images/heros/carte-<set>.png` et `carte-<set>-course.png`,
+   et **affiche les lignes à coller** dans `jeu/data/items.js`.
+3. Coller ces lignes sur la **pièce de TORSE** du set (`plancheCarte`,
+   `plancheCourse`, et `imagesCourse` si le script le dit).
+4. `python3.13 outils/importer_skin_carte.py --verifier` → doit afficher
+   « ✔ tous les skins sont calés sur le nain de base ».
+5. Copier les sources dans `images/heros/sources-skins-carte/<set>/`
+   (sans le `metadata.json`).
+6. Tester en jeu : `window.__equiper("armure", "<id>")`, vérifier que **x/y ne
+   bougent pas** au moment où l'on s'équipe, regarder les 4 sens + la course,
+   et qu'une armure sans skin ramène bien le nain de base.
+7. Mettre à jour la liste des faits dans `docs/concept.md` (§ « ET SUR LA
+   CARTE AUSSI »), lancer `python3.13 outils/auditer_excel.py`, commettre
+   `[visuel]`.
+
+### Les trois pièges déjà payés (ne pas les repayer)
+
+- **Le préfixe est `carte-`, JAMAIS `nain-`.** Les planches de combat de
+  certains sets s'appellent déjà `nain-onyx.png`, `nain-forge.png` : avec le
+  même préfixe, l'import écraserait la planche de combat **en silence**.
+  L'importeur refuse désormais d'écrire sur un `nain-*`.
+- **Le calage n'est pas négociable** : on change d'armure EN JEU, sur place.
+  Si le skin n'est pas au pixel près sur l'ancien, le nain **saute**.
+  L'importeur pose les pieds sur la même ligne de sol et le corps au même
+  endroit horizontalement, direction par direction, avec **un seul décalage
+  par direction** (recadrer image par image supprimerait le rebond du pas).
+- **Un cycle peut faire moins de 8 images.** On ne tient pas la dernière pose
+  (ça fait un temps d'arrêt à chaque foulée) : l'armure déclare
+  `imagesCourse: { bas: 7 }` et le jeu boucle sur ce qu'il a.
+
+---
+
+## CE QUI ATTEND DERRIÈRE
+
+- **Le mur.** Brioche a une image pour la muraille, à voir **après les sets**.
+  Le kit actuel (dix pièces, famille « Muraille » de l'éditeur) est fini et en
+  ligne ; sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
+  ⚠ Sa pierre est **mauve**, celle des portes de quartier est **grise** : les
+  deux ne se fondent pas. Question posée, pas tranchée.
+- **La paroi rocheuse** des deux quartiers du haut est peinte à la tuile `#` :
+  à l'écran c'est une dalle grise plate. Un vrai dessin de falaise ferait le
+  travail. Proposé, pas tranché.
+- Vieux restes : Renaud et Baldrik partagent la planche du marchand ; les
+  marchands / le maître d'arène / le clochard n'ont pas d'animation d'attente ;
+  `nain-onyx.png` et `nain-forge.png` (COMBAT) utilisent le VIEUX dessin du
+  héros ; `objet-1.mp3` reste à enregistrer ; passe anti-emoji inachevée
+  (`🃏 Deck`, `🔹`, `🪙`) ; un tenancier derrière le comptoir de la taverne
+  (la couche est prête).
+
+---
+
+## RAPPELS DE CHANTIER (ce qui n'est écrit nulle part ailleurs)
+
+- **`python3` est en 3.11 avec une PIL cassée → toujours `python3.13`.**
+  Pas de scipy sur la machine.
+- **Deux branches.** On développe sur `claude/brutal-v2-75hb9h`, puis on
+  reporte par `cherry-pick` sur `claude/epic-wright-69hom4`, qui est la
+  branche publiée par GitHub Pages. Toujours
+  `git fetch origin claude/epic-wright-69hom4` puis
+  `git checkout -B claude/epic-wright-69hom4 origin/claude/epic-wright-69hom4`
+  AVANT de cherry-picker. Brioche a donné son accord pour pousser sans
+  redemander.
+- **Serveur local de test** : `python3 -m http.server 8900` depuis la racine.
+  Playwright et Chromium sont déjà installés (ne jamais lancer
+  `playwright install`) ; les scripts de test doivent être en `.cjs`.
+- **Lancer le jeu dans un test** : clic `#bouton-jouer`, attendre 700 ms, clic
+  `#demarrage-nouvelle`, attendre 2800 ms.
+- **Crochets de debug** (dans les blocs `TODO EXPORT FINAL` de `index.html`) :
+  `window.__allerZone(id, col, lig)`, `__heros`, `__godmode()`,
+  `__sansRencontre()`, `__equiper(slot, id)`.
+- **Avant tout test visuel : lire `docs/tests.md`.** On ne traverse pas le jeu
+  pour vérifier un visuel, on fait une page de test.
