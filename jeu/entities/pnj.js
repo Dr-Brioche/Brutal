@@ -147,9 +147,18 @@ function verifierPlanche(pnj) {
 // LA BOÎTE DE BLOCAGE d'un PNJ : le rectangle, à ses pieds, qu'on ne traverse
 // pas. Une seule définition, partagée par les obstacles de la ville et par le
 // contrôle ci-dessous — avant, elle était recopiée et les deux pouvaient diverger.
+//
+// ⚠ ELLE TIENT ENTIÈREMENT DANS LA RANGÉE DU PNJ (corrigé le 16/12). Avec
+// l'ancien `- 26`, elle débordait de 10 px sur la rangée du DESSUS : un PNJ
+// posé en rangée N bloquait donc 2 px de la rangée N-1, et le héros qui
+// longeait cette rangée-là s'arrêtait net sans rien voir qui le gêne. Ça
+// coupait l'avenue des Forges en trois, aux trois gardes de la caserne. Avec
+// `- 16`, la boîte va de `rangée × 32` à `+ 18` : elle ne mord plus sur rien.
+// (Le correctif avait d'abord été bricolé dans le helper des gardes de porte,
+// en les descendant de 10 px. La cause était ici, pour TOUS les PNJ.)
 export function boitePnj(pnj) {
   const s = pnj.modele.sprite;
-  return { x: pnj.x + s.caseL / 2 - 16, y: pnj.y + s.caseH - 26, w: 32, h: 18 };
+  return { x: pnj.x + s.caseL / 2 - 16, y: pnj.y + s.caseH - 16, w: 32, h: 18 };
 }
 
 // GARDE-FOU, au démarrage : DEUX PNJ NE DOIVENT JAMAIS OCCUPER LA MÊME PLACE.

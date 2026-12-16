@@ -347,7 +347,7 @@ Raccourcis utiles :
   | PNJ / objet | zone | `__allerZone` | ce qu'il ouvre |
   |---|---|---|---|
   | **Renaud** (marchand) | `city` | 17 / 30 | boutique, **tout est gratuit** en test |
-  | le clochard | `city` | 2 / 17 | dialogue |
+  | le clochard | `city` | 5 / 16 | dialogue *(il a glissé : son coin est devenu la porte des Forges)* |
   | la fontaine · le coffre | `city` | 36 / 21 · 39 / 22 | soin · coffre perso |
   | **Ferran** (forgeron) | `forges` | 16 / 28 | la Forge |
   | panneau **SCIERIE** | `forges` | 29 / 32 | achat / récolte |

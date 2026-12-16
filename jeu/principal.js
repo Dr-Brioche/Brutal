@@ -268,7 +268,7 @@ export async function demarrerJeu(donneesInitiales = null) {
   // où il était le seul à bouger. Les gardes de porte patrouillent aussi.
   const terrainLibrePour = (pnj) => (x, y) => {
     const s = pnj.modele.sprite;
-    const bx = x + s.caseL / 2 - 16, by = y + s.caseH - 26;
+    const bx = x + s.caseL / 2 - 16, by = y + s.caseH - 16;  // cf. boitePnj
     const chevauche = (o) =>
       bx < o.x + o.w && bx + 32 > o.x && by < o.y + o.h && by + 18 > o.y;
     // LE HÉROS d'abord : s'il bouche le passage, le PNJ ATTEND qu'on dégage
@@ -393,21 +393,20 @@ export async function demarrerJeu(donneesInitiales = null) {
   // vers lequel la porte mène, et c'est la table ci-dessous qui le fait, pour
   // qu'on ne puisse plus se tromper.
   //
-  // ⚠ LE `y` D'UN PNJ N'EST PAS CELUI DE SA RANGÉE. La formule historique
-  // `ligne * TUILE - 72` pose sa boîte de blocage À CHEVAL sur la limite : 10 px
-  // dans la rangée du dessus, 8 px dans la sienne. Un garde posé en rangée 16
-  // mordait donc de 2 px sur la rangée 15 — et le héros qui longeait la rangée
-  // 15 se retrouvait bloqué net, sans rien voir qui le gêne. D'où `- 62` ici :
-  // la boîte tient ENTIÈREMENT dans la rangée demandée, et les rangées voisines
-  // restent franchissables. Pour un garde planté au bord d'un passage, c'est la
-  // différence entre « il encadre la porte » et « il la bouche ».
+  // Le `y` suit la formule commune à TOUS les PNJ (`ligne * TUILE - 72`). Elle
+  // a longtemps posé problème — la boîte de blocage d'un garde posé en rangée N
+  // mordait de 2 px sur la rangée N-1, et le héros qui longeait celle-ci se
+  // retrouvait bloqué net sans rien voir qui le gêne. Le helper a d'abord
+  // bricolé un `- 62` pour s'en sortir ; la vraie cause était dans `boitePnj`
+  // (cf. jeu/entities/pnj.js) et elle y est corrigée, pour tous les PNJ d'un
+  // coup. D'où le retour à la formule commune ici.
   // Vers où mène la porte → de quel côté regarde son garde (l'opposé).
   const DOS_A_LA_PORTE = { nord: "bas", sud: "haut", est: "gauche", ouest: "droite" };
   const gardeDePorte = (zone, colonne, ligne, sortie) => creerPnj({
     modele: GARDE, zone,
     planche: planches.get(GARDE.planche),
     x: colonne * TUILE - 36,
-    y: ligne * TUILE - 62,
+    y: ligne * TUILE - 72,
     xMin: colonne * TUILE - 36,
     xMax: colonne * TUILE - 36,
     regardRepos: DOS_A_LA_PORTE[sortie],
@@ -419,17 +418,20 @@ export async function demarrerJeu(donneesInitiales = null) {
   // maçonnerie dessinée, de profil vers l'ouest : la porte est dans son dos, il
   // surveille l'avenue.
   const gardePorteEst = gardeDePorte("city", 48, 13, "est");
-  // PORTE SUD DE LA GRAND-RUE (vers les Forges), vue de DESSUS : passage
-  // VERTICAL (colonnes 28-29, rangée 29), garde à gauche, de dos — il regarde
-  // la place d'où l'on vient.
-  const gardePorteSud = gardeDePorte("city", 27, 28, "sud");
-  // LES DEUX PORTES DU BORD NORD, vues de FACE : passages VERTICAUX, garde à
-  // gauche. Celle du centre monte en Haute Ville, celle de l'est aux Bas-Fonds.
+  // PORTE OUEST DE LA GRAND-RUE (vers les Forges) : elle était au bord SUD, et
+  // elle a changé de côté le 16/12 pour que la cité forme un CARRÉ. Vue de
+  // PROFIL, passage HORIZONTAL (colonne 3, rangées 19-20) : garde au-dessus,
+  // de profil vers l'est — la porte est dans son dos.
+  const gardePorteOuest = gardeDePorte("city", 4, 18, "ouest");
+  // PORTE NORD DE LA GRAND-RUE (vers la Haute Ville), vue de FACE : passage
+  // VERTICAL (colonnes 30-32, rangée 5), garde à gauche.
   const gardePorteHV = gardeDePorte("city", 29, 6, "nord");
-  const gardePorteBF = gardeDePorte("city", 44, 6, "nord");
-  // LES PORTES DE RETOUR des deux nouveaux quartiers (bord sud, vues de dessus).
+  // LES PORTES DES TROIS AUTRES QUARTIERS, une par bord mitoyen.
+  const gardeForgeEst   = gardeDePorte("forges", 36, 18, "est");
   const gardeHauteVille = gardeDePorte("haute-ville", 40, 42, "sud");
+  const gardeHVOuest    = gardeDePorte("haute-ville", 4, 40, "ouest");
   const gardeBasFonds   = gardeDePorte("bas-fonds", 22, 30, "sud");
+  const gardeBFEst      = gardeDePorte("bas-fonds", 40, 30, "est");
   // LA PORTE ROYALE, en Haute Ville : LA SEULE À ESCORTE. Quatre gardes en
   // ligne sur son parvis, posés SYMÉTRIQUEMENT de part et d'autre de son arche.
   // C'est ce qui dit d'un coup d'œil que la citadelle n'est pas une porte de
@@ -446,9 +448,9 @@ export async function demarrerJeu(donneesInitiales = null) {
   const gardesRoyaux = [27, 29, 33, 35].map(
     (colonne) => gardeDePorte("haute-ville", colonne, 14, "nord"));
 
-  // PORTE NORD DES FORGES (retour vers la Grand-Rue), vue de FACE : son passage
-  // est VERTICAL (colonnes 12-14, rangée 4). Même règle, garde à gauche, dos à
-  // elle.
+  // PORTE NORD DES FORGES (vers les BAS-FONDS, qui sont juste au-dessus) : vue
+  // de FACE, passage VERTICAL (colonnes 12-14, rangée 4). Garde à gauche, dos
+  // à elle.
   const gardeForgeNord = gardeDePorte("forges", 11, 5, "nord");
 
   // LA GARNISON DU POSTE DE GARDE DES FORGES, au pied de sa tour, sur
@@ -492,13 +494,16 @@ export async function demarrerJeu(donneesInitiales = null) {
   // pivote JAMAIS vers le héros (`regardFixe` sur son modèle — un bonhomme assis
   // en tailleur ne fait pas volte-face), et il regarde VERS LE BAS. De profil,
   // jambes tendues sur le côté et rien sous lui, il avait l'air de flotter.
+  // ⚠ IL A GLISSÉ DE TROIS CASES LE 16/12 : son coin nord-ouest est devenu la
+  // PORTE DES FORGES, et il se serait retrouvé assis dans la maçonnerie. Le
+  // voilà au pied de cette porte — c'est d'ailleurs la place d'un mendiant.
   const clochardPnj = creerPnj({
     modele: CLOCHARD,
     planche: planches.get(CLOCHARD.planche),
-    x: 2 * TUILE - 36,
-    y: 17 * TUILE - 72,
-    xMin: 2 * TUILE - 36,
-    xMax: 2 * TUILE - 36,
+    x: 5 * TUILE - 36,
+    y: 16 * TUILE - 72,
+    xMin: 5 * TUILE - 36,
+    xMax: 5 * TUILE - 36,
   });
 
   // TOUS LES PNJ DE LA VILLE, en une liste. Elle sert aux quatre traitements
@@ -511,8 +516,9 @@ export async function demarrerJeu(donneesInitiales = null) {
   // LES GARDES, à part : ils sortent tous du même moule et ils répondent tous
   // par `parlerAuGarde`. Les lister ici évite d'avoir à ajouter une ligne
   // nominative dans l'aiguillage de la touche Action à chaque porte ouverte.
-  const gardes = [gardePorteEst, gardePorteSud, gardePorteHV, gardePorteBF,
-                  gardeForgeNord, gardeHauteVille, gardeBasFonds,
+  const gardes = [gardePorteEst, gardePorteOuest, gardePorteHV,
+                  gardeForgeNord, gardeForgeEst,
+                  gardeHauteVille, gardeHVOuest, gardeBasFonds, gardeBFEst,
                   ...gardesRoyaux,
                   gardeForgePorte, gardeForgeTour, gardeForgeRonde];
   const pnjsVille = [fanatique, marchand, forgeron, courtier, commissaire,

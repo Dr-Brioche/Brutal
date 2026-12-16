@@ -27,7 +27,33 @@
 // data/ennemis.js). La composition d'un groupe (taille + types) est tirée par
 // composerGroupe(). Une zone sans `monstres` est sûre (aucune rencontre).
 
-// ----- La ville de Brütàl (cité naine, sûre) -------------------------------
+// ═══════════════════════════════════════════════════════════════════════════
+// LA CITÉ EST UN CARRÉ DE QUATRE QUARTIERS (16/12/2026, décision de Brioche).
+//
+//        ┌───────────────┬───────────────┐
+//        │   BAS-FONDS   │  HAUTE VILLE  │   ← adossés à la PAROI ROCHEUSE
+//        │   (l'arène)   │  (le palais)  │
+//        ├───────────────┼───────────────┤
+//        │    FORGES     │   GRAND-RUE   │ ──→ souterrains de l'Est
+//        └───────────────┴───────────────┘
+//
+// RÈGLE : deux quartiers voisins se touchent par UN SEUL couple de portes, et
+// ces deux portes sont sur des BORDS OPPOSÉS. On sort de la Grand-Rue par le
+// haut, on arrive en Haute Ville par le bas. On sort des Forges par la droite,
+// on arrive en Grand-Rue par la gauche. Sans ça, la cité n'a pas de carte
+// mentale : on finit par ne plus savoir où l'on est.
+//
+// Les DIAGONALES ne se touchent pas : des Bas-Fonds on ne tombe pas dans la
+// Grand-Rue, il faut passer par la Haute Ville ou par les Forges.
+//
+// LES DEUX QUARTIERS DU HAUT sont ADOSSÉS À LA ROCHE : leur bord nord n'est
+// pas un mur de ville mais la falaise (`#`), et c'est dedans que sont taillés
+// la porte du palais et celle de l'arène. Son bord est dentelé par blocs de
+// six colonnes — à la règle, ça se lit comme une bordure de carte, pas comme
+// une paroi.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ----- La Grand-Rue — quartier d'arrivée (cité naine, sûre) ----------------
 export const CITY = {
   nom: "Brütàl — the City",
   musique: "ambiance-city",
@@ -47,12 +73,12 @@ export const CITY = {
   // qui part de la porte (ligne 13), un axe nord-sud au centre, et un anneau
   // qui fait le tour du quartier central en passant devant les boutiques.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHBBBBBBBBBH",
-    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
-    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
-    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBBBBBBB.....=BBBBBBBBBH",
-    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBpppBBB.....=BBBpppBBBH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHH",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=.........H",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=.........H",
+    "H.BBBBBBBBBB=...........=..BBBBBBBBB.....=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBBBBBBB.....=.........H",
+    "H.BBBBBBBBBB=BBBBBBBBBB.=..BBBpppBBB.....=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=................=.........H",
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.........H",
     "H...........=...........=................=.........H",
@@ -63,22 +89,22 @@ export const CITY = {
     "H.BBBBBBBBBB=BBBBBBBBBB.=BBBBBBBBBBBBBBBB=.......BBB",
     "H================================================PBB",
     "H...........=...........=................=.......PBB",
-    "H...........=...........=................=.......BBB",
-    "H...........=...........=................=BBBBBBBBBH",
-    "H...........=...........=................=BBBBBBBBBH",
-    "H...........=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=................=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=................=.........H",
+    "BBBB........=...........=................=.......BBB",
+    "BBBB........=...........=................=BBBBBBBBBH",
+    "BBBB........=...........=................=BBBBBBBBBH",
+    "BBBP........=...........=................=BBBBBBBBBH",
+    "BBBPBBBBBB..=...........=................=BBBBBBBBBH",
+    "BBBBBBBBBB..=...........=................=BBBBBBBBBH",
+    "H....BBBBB..=...........=................=BBBBBBBBBH",
+    "H....BBBBB..=...........=................=BBBBBBBBBH",
+    "H....BBBBB..=BBBBBBBBBB.=................=.........H",
     "H...........=BBBBBBBBBB.=................=.........H",
     "H...........=BBBBBBBBBB.=................=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
-    "H..BBBBBBB..=BBBBBBBBBB.=BBBPPBBBB.......=BBBBBBBBBH",
-    "H..BBBBBBB..=...........=BBBBBBBBB.......=BBBBBBBBBH",
-    "HHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBBHHHHHHHHHHHHHHHHHH",
+    "H....BBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
+    "H....BBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
+    "H....BBBBB..=BBBBBBBBBB.=................=BBBBBBBBBH",
+    "H....BBBBB..=...........=................=BBBBBBBBBH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   
   ],
   portails: [
@@ -102,36 +128,31 @@ export const CITY = {
     // DEUX seuils, CENTRÉS sur le dessin et posés sur sa PREMIÈRE RANGÉE :
     // trois débordaient du passage, et un cran plus haut ils flottaient
     // devant la porte au lieu d'être dedans.
-    { colonne: 28, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    { colonne: 29, ligne: 29, vers: "forges", entree: { colonne: 13, ligne: 5 } },
-    // LES DEUX PORTES DU BORD NORD, vues DE FACE : leur arche est visible, on
-    // monte dedans et on passe. Pas de seuil au sol (tuile `p`) — quand on voit
-    // l'ouverture, l'indice fait doublon. La Haute Ville au centre (les
-    // notables : banque, hôtel des ventes, temple), les Bas-Fonds à l'est
-    // (l'arène, la taverne, les taudis).
+    // LA PORTE DES FORGES, bord OUEST, vue de PROFIL. Elle était au bord SUD :
+    // elle a changé de côté le 16/12 pour que la cité tienne debout comme un
+    // CARRÉ DE QUATRE QUARTIERS (cf. l'en-tête de ce fichier).
+    { colonne: 3, ligne: 19, vers: "forges", entree: { colonne: 36, ligne: 19 } },
+    { colonne: 3, ligne: 20, vers: "forges", entree: { colonne: 36, ligne: 19 } },
+    // LA PORTE DE LA HAUTE VILLE, bord NORD, vue DE FACE : son arche est
+    // visible, on monte dedans et on passe. Pas de seuil au sol (tuile `p`) —
+    // quand on voit l'ouverture, l'indice fait doublon. Les Bas-Fonds ne
+    // touchent PAS la Grand-Rue : ils sont en diagonale, on y va par la Haute
+    // Ville ou par les Forges.
     { colonne: 30, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
     { colonne: 31, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
     { colonne: 32, ligne: 5, vers: "haute-ville", entree: { colonne: 41, ligne: 42 } },
-    { colonne: 45, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
-    { colonne: 46, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
-    { colonne: 47, ligne: 5, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
   ],
   batiments: [
     { id: "maison",          colonne: 2,  ligne: 13 },
     { id: "drapier",         colonne: 13, ligne: 13 },
     { id: "marche-couvert",  colonne: 25, ligne: 13 },
     { id: "porte-grand-rue-flanc-g", colonne: 49, ligne: 16 },
-    { id: "echoppe-auvent",  colonne: 3,  ligne: 30 },
+    { id: "echoppe-auvent",  colonne: 5,  ligne: 30 },
     // MONTÉ D'UNE RANGÉE (15/12) : posé en 30 il touchait le mur du bas, et
     // Renaud n'avait pas une case où se tenir DEVANT sa boutique.
     { id: "magasin-general", colonne: 13, ligne: 29 },
     { id: "porte-haute-ville", colonne: 27, ligne: 5 },
-    { id: "porte-bas-fonds",   colonne: 42, ligne: 5 },
-    // Vue DE DESSUS, et elle SORT DU CADRE par le bas : il n'en reste que deux
-    // ou trois rangées de toiture, et les seuils sont devant elle. C'est le
-    // bon sens de lecture — un bâtiment en bas de l'écran montre son toit,
-    // un bâtiment en haut montre sa façade.
-    { id: "porte-forges-dos", colonne: 25, ligne: 34 },
+    { id: "porte-forges-flanc-d", colonne: -1, ligne: 21 },
     { id: "poste-garde",     colonne: 42, ligne: 30 },
   ],
 };
@@ -179,12 +200,12 @@ export const FORGES = {
     "H....................=............=....H",
     "H....................=...BBBBBBBBB=....H",
     "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
-    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
-    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
-    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=....H",
-    "H======================================H",
-    "H....................=............=....H",
-    "H....BBBBBBBBBBBBBBBB=............=....H",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=..BBB",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=..BBB",
+    "HBBBBBBBBBBBBBBBBB...=...BBBBBBBBB=..BBB",
+    "H====================================PBB",
+    "H....................=............=..PBB",
+    "H....BBBBBBBBBBBBBBBB=............=..BBB",
     "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
     "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
     "H....BBBBBBBBBBBBBBBB=..BBBBBBBBBB=....H",
@@ -197,22 +218,28 @@ export const FORGES = {
     "H....BBBBBBBBBB..BBBB=..BBBBBBBBBB=....H",
     "H======================================H",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  
   ],
   batiments: [
     // LA PORTE vers la Grand-Rue, au bord NORD. On la voit DE DOS — son toit
     // et sa muraille — parce qu'on l'aborde par-derrière. Aucune arche
     // visible : c'est le SEUIL au sol, par-dessus le dessin, qui dit qu'on
     // sort par là.
-    { id: "porte-grand-rue", colonne: 9,  ligne: 4 },
+    { id: "porte-bas-fonds", colonne: 9,  ligne: 4 },
+    { id: "porte-grand-rue-flanc-g", colonne: 37, ligne: 21 },
     { id: "guilde",              colonne: 1,  ligne: 18 },
     { id: "poste-garde",         colonne: 25, ligne: 18 },
     { id: "forge-cour",          colonne: 5,  ligne: 31 },
     { id: "entrepot",            colonne: 24, ligne: 31 },
   ],
   portails: [
-    { colonne: 12, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
-    { colonne: 13, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
-    { colonne: 14, ligne: 4, vers: "city", entree: { colonne: 28, ligne: 28 } },
+    // Bord NORD, vue DE FACE : vers les BAS-FONDS, qui sont juste au-dessus.
+    { colonne: 12, ligne: 4, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
+    { colonne: 13, ligne: 4, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
+    { colonne: 14, ligne: 4, vers: "bas-fonds", entree: { colonne: 23, ligne: 30 } },
+    // Bord EST, vue DE PROFIL : vers la GRAND-RUE, qui est juste à côté.
+    { colonne: 37, ligne: 19, vers: "city", entree: { colonne: 4, ligne: 19 } },
+    { colonne: 37, ligne: 20, vers: "city", entree: { colonne: 4, ligne: 19 } },
   ],
 };
 
@@ -245,11 +272,11 @@ export const HAUTE_VILLE = {
   // On monte dessus, et le pupitre — une couche triée à part — passe entre le
   // commissaire et nous. Sans ce couloir, Magnar serait injoignable.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
-    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
-    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
-    "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
+    "########################################################",
+    "########################################################",
+    "########################################################",
+    "H.BBBB##################.BBBBB######BB....##############",
+    "H.BBBBBBBBBB######BBBB...BBBBBBBBBBBBB..........######.H",
     "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
     "H.BBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBB.................H",
     "H.BBBBBBBBBBBBBBBBBBBB.................................H",
@@ -284,18 +311,22 @@ export const HAUTE_VILLE = {
     "H.................BBBBBBBBBBBBBBBB.....................H",
     "H.................BBBBBBBBBBBBBBBB.....................H",
     "H.................BBBBBBBBBBBBBBBB.....................H",
-    "H.................BBBBBBBBBBBBBBBB.....................H",
-    "H.................BBBBBBBBBBBBBBBB.....................H",
-    "H.................BBBBBBBBBBBBBBBB.....................H",
-    "H.................BBBBBBBBBBBBBBBB.....................H",
-    "H.....................................BBBPPBBB.........H",
-    "H.....................................BBBBBBBB.........H",
+    "BBBB..............BBBBBBBBBBBBBBBB.....................H",
+    "BBBB..............BBBBBBBBBBBBBBBB.....................H",
+    "BBBP..............BBBBBBBBBBBBBBBB.....................H",
+    "BBBP..............BBBBBBBBBBBBBBBB.....................H",
+    "BBBB..................................BBBPPBBB.........H",
+    "BBBB..................................BBBBBBBB.........H",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHH",
+  
   ],
   portails: [
     // Retour vers la Grand-Rue, bord SUD, vue de dessus : deux seuils devant.
     { colonne: 41, ligne: 43, vers: "city", entree: { colonne: 31, ligne: 6 } },
     { colonne: 42, ligne: 43, vers: "city", entree: { colonne: 31, ligne: 6 } },
+    // Bord OUEST, vue DE PROFIL : vers les BAS-FONDS, qui sont juste à côté.
+    { colonne: 3, ligne: 41, vers: "bas-fonds", entree: { colonne: 40, ligne: 31 } },
+    { colonne: 3, ligne: 42, vers: "bas-fonds", entree: { colonne: 40, ligne: 31 } },
   ],
   batiments: [
     { id: "temple",        colonne: 2,  ligne: 14 },
@@ -307,6 +338,7 @@ export const HAUTE_VILLE = {
     { id: "comptoir-tour", colonne: 41, ligne: 33 },
     { id: "banque",        colonne: 18, ligne: 42 },
     { id: "porte-grand-rue-dos", colonne: 38, ligne: 48 },
+    { id: "porte-bas-fonds-flanc-d", colonne: -1, ligne: 44 },
   ],
 };
 
@@ -326,11 +358,11 @@ export const BAS_FONDS = {
   // Une seule rue pavée, celle du parvis : un quartier pauvre ne se paie pas
   // des dalles, le reste est de la terre battue.
   plan: [
-    "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "H..............BBBBBBBBBBBBBB..............H",
-    "H..............BBBBBBBBBBBBBB..............H",
-    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
-    "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
+    "############################################",
+    "############################################",
+    "############################################",
+    "H.....##################BBBBB.######BBBBBB##",
+    "H...........######BBBBBBBBBBB..BBBBBBBBBBBBH",
     "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
     "H..............BBBBBBBBBBBBBB..BBBBBBBBBBBBH",
     "H..........................................H",
@@ -355,15 +387,20 @@ export const BAS_FONDS = {
     "H.BBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
     "H.BBBBBBB.....BBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
     "H.BBBBBBB.....BBBBBBB.BBBBBBBBBB.BBBBBBBBBBH",
-    "H.BBBBBBB.....BBBBBBB......................H",
-    "H.BBBBBBB.....BBBBBBB......................H",
-    "H...................BBBPPBBB...............H",
-    "H...................BBBBBBBB...............H",
-    "HHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHHHHHHHH",
+    "H.BBBBBBB.....BBBBBBB....................BBB",
+    "H.BBBBBBB.....BBBBBBB....................BBB",
+    "H...................BBBPPBBB.............PBB",
+    "H...................BBBBBBBB.............PBB",
+    "HHHHHHHHHHHHHHHHHHHHBBBBBBBBHHHHHHHHHHHHHBBB",
+  
   ],
   portails: [
-    { colonne: 23, ligne: 31, vers: "city", entree: { colonne: 46, ligne: 6 } },
-    { colonne: 24, ligne: 31, vers: "city", entree: { colonne: 46, ligne: 6 } },
+    // Bord SUD, vue DE DESSUS : vers les FORGES, qui sont juste en dessous.
+    { colonne: 23, ligne: 31, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    { colonne: 24, ligne: 31, vers: "forges", entree: { colonne: 13, ligne: 5 } },
+    // Bord EST, vue DE PROFIL : vers la HAUTE VILLE, qui est juste à côté.
+    { colonne: 41, ligne: 31, vers: "haute-ville", entree: { colonne: 4, ligne: 41 } },
+    { colonne: 41, ligne: 32, vers: "haute-ville", entree: { colonne: 4, ligne: 41 } },
   ],
   batiments: [
     { id: "porte-arene",     colonne: 15, ligne: 13 },
@@ -371,7 +408,8 @@ export const BAS_FONDS = {
     { id: "taverne",         colonne: 2,  ligne: 30 },
     { id: "taudis",          colonne: 22, ligne: 28 },
     { id: "taudis",          colonne: 33, ligne: 28 },
-    { id: "porte-grand-rue-dos", colonne: 20, ligne: 36 },
+    { id: "porte-forges-dos",          colonne: 20, ligne: 36 },
+    { id: "porte-haute-ville-flanc-g", colonne: 41, ligne: 34 },
   ],
 };
 
