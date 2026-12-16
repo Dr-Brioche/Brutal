@@ -2884,7 +2884,11 @@ export async function demarrerJeu(donneesInitiales = null) {
           { pieds: fontaine.solY, dessiner: () => dessinerFontaine(ctx, fontaine) },
           { pieds: coffreObjet.solY, dessiner: () => dessinerCoffre(ctx, coffreObjet) },
         );
-        acteurs.sort((a, b) => a.pieds - b.pieds);
+        // D'ABORD LA COUCHE, ENSUITE LA PROFONDEUR. Le héros, les PNJ et le
+        // mobilier n'ont pas de couche : ils sont donc en 0, et un décor posé
+        // en −1 passe toujours derrière eux, en +1 toujours devant (cf.
+        // jeu/world/batiments.js).
+        acteurs.sort((a, b) => (a.couche ?? 0) - (b.couche ?? 0) || a.pieds - b.pieds);
         for (const a of acteurs) a.dessiner();
         // Le SEUIL des portes, EN DERNIER et en transparence : il doit se voir
         // par-dessus le corps de garde qui recouvre la case (cf. world/carte.js).

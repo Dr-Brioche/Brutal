@@ -298,6 +298,23 @@ function bornerALaCarte(ctx, carte) {
   return true;
 }
 
+// LA COUCHE D'UNE POSE (`couche` dans `batiments` de la zone, cf. data/zones.js).
+//
+// Par défaut tout se trie à la PROFONDEUR : le héros passe devant ce dont la
+// ligne de base est plus haute que ses pieds, derrière le reste. C'est le bon
+// réglage pour un bâtiment — mais pas pour tout. Un feuillage, une arche, une
+// bannière tendue au-dessus de la rue doivent passer devant le héros OÙ QU'IL
+// SOIT ; un fond de falaise doit rester derrière lui de même.
+//
+// D'où une couche par pose, le héros étant la couche 0 : négatif = toujours
+// DERRIÈRE lui, positif = toujours DEVANT. On trie d'abord par couche, puis
+// par profondeur à l'intérieur d'une couche — un décor de premier plan garde
+// donc sa propre profondeur par rapport aux autres décors de premier plan.
+//
+// ⚠ À MANIER AVEC PARCIMONIE. Une couche ≠ 0, c'est renoncer à la profondeur :
+// en +1 le décor cache le héros même quand il passe devant, en −1 le héros
+// marche par-dessus même quand il passe derrière. C'est fait pour des éléments
+// PLATS (feuillage, voiles, parapets, fond de paroi), pas pour des bâtiments.
 export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
   const acteurs = [];
   const force = nuit ? 1 : 0.62;   // le même feu ; c'est la nuit qui change
@@ -308,36 +325,68 @@ export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
     if (!fond.pret) continue;
     const x = pose.colonne * TUILE;
     const bas = (pose.ligne + 1) * TUILE;
-    const haut = bas - fond.img.naturalHeight;
     // Chaque bâtiment bat à son propre rythme : deux braseros voisins qui
     // clignotent ensemble, ça fait une guirlande, pas du feu.
     const dephasage = (pose.colonne * 0.37 + pose.ligne * 0.91) % 10;
+    // Toutes les couches du dessin partagent la couche de la POSE : elles
+    // gardent leur ordre entre elles (par profondeur), et l'ensemble se place
+    // devant ou derrière le héros d'un bloc.
+    const couche = pose.couche ?? 0;
+
+    // L'ÉCHELLE de la pose (`echelle`, 1 par défaut) : le même dessin posé
+    // plus petit. Elle n'est pas appliquée image par image mais par une
+    // TRANSFORMATION du contexte, ancrée au coin bas gauche du dessin — tout
+    // ce qui se peint dans ce repère suit tout seul, feux et fumée compris,
+    // sans qu'aucune de ces fonctions ait à connaître l'échelle.
+    //
+    // ⚠ CE N'EST PAS LA BONNE FAÇON DE FAIRE UN PETIT BÂTIMENT. Réduire à
+    // l'affichage, c'est rééchantillonner un dessin déjà réduit une fois à
+    // l'import : les pixels s'adoucissent. Pour une taille qu'on garde, le
+    // propre est de réimporter depuis la source (outils/importer_batiment.py),
+    // qui redescend du grand format d'un seul coup. L'échelle est là pour
+    // ESSAYER vite, et pour les décors secondaires.
+    const e = pose.echelle ?? 1;
+    const hFond = fond.img.naturalHeight * e;
+    const haut = bas - hFond;
+    const dansLeRepere = (f) => {
+      const borne = bornerALaCarte(ctx, carte);
+      ctx.save();
+      ctx.translate(x, bas);
+      ctx.scale(e, e);
+      // Au ratio 1 on garde le rendu net du jeu ; en dessous, le lissage vaut
+      // mieux que le plus-proche-voisin, qui fait des rangées de pixels
+      // inégales — une marche sur deux deux fois plus haute que l'autre.
+      ctx.imageSmoothingEnabled = e !== 1;
+      f(0, -fond.img.naturalHeight);
+      ctx.restore();
+      if (borne) ctx.restore();
+    };
 
     const couches = couchesDe(def);
     // Sans couche posée par-dessus, le bâtiment est d'un seul tenant : il se
     // trie à sa vraie ligne de base, et personne ne peut passer dedans.
     // Avec des couches, le fond part TOUT AU FOND (ligne de base = son haut) :
     // tout ce qui marche à l'intérieur du dessin passe devant lui.
-    acteurs.push({ pieds: couches.length ? haut : bas, dessiner: () => {
-      const borne = bornerALaCarte(ctx, carte);
-      ctx.drawImage(fond.img, x, haut);
-      dessinerFeux(ctx, def.fichier, fond.img, x, haut, dephasage, force);
-      if (borne) ctx.restore();
+    acteurs.push({ couche, pieds: couches.length ? haut : bas, dessiner: () => {
+      dansLeRepere((x0, y0) => {
+        ctx.drawImage(fond.img, x0, y0);
+        dessinerFeux(ctx, def.fichier, fond.img, x0, y0, dephasage, force);
+      });
     } });
-    couches.forEach((couche, i) => {
-      const image = imageDe(couche.fichier);
+    couches.forEach((sous, i) => {
+      const image = imageDe(sous.fichier);
       if (!image.pret) return;
-      const pieds = couche.base == null ? bas : haut + couche.base;
-      acteurs.push({ pieds, dessiner: () => {
-        const borne = bornerALaCarte(ctx, carte);
-        if (couche.fumee) dessinerFumee(ctx, image.img, x, haut, dephasage);
-        else {
-          ctx.drawImage(image.img, x, haut);
-          // Les braseros du muret, la lanterne du pupitre : leur lumière est sur
-          // LEUR couche, sinon elle passerait derrière ce qu'elle éclaire.
-          dessinerFeux(ctx, couche.fichier, image.img, x, haut, dephasage + 1.3 * (i + 1), force);
-        }
-        if (borne) ctx.restore();
+      const pieds = sous.base == null ? bas : haut + sous.base * e;
+      acteurs.push({ couche, pieds, dessiner: () => {
+        dansLeRepere((x0, y0) => {
+          if (sous.fumee) dessinerFumee(ctx, image.img, x0, y0, dephasage);
+          else {
+            ctx.drawImage(image.img, x0, y0);
+            // Les braseros du muret, la lanterne du pupitre : leur lumière est
+            // sur LEUR couche, sinon elle passerait derrière ce qu'elle éclaire.
+            dessinerFeux(ctx, sous.fichier, image.img, x0, y0, dephasage + 1.3 * (i + 1), force);
+          }
+        });
       } });
     });
   }
