@@ -1366,11 +1366,31 @@ ${pn}
   for (const id of Object.keys(ZONES))
     selZone.appendChild(Object.assign(document.createElement("option"), { value: id, textContent: id }));
   selZone.onchange = () => {
-    memoriser();
+    // ⚠ ON NE REMPLACE JAMAIS LA CARTE OUVERTE. Jusqu'au 16/12, choisir un
+    // quartier du jeu ici ÉCRASAIT la carte en cours dans la bibliothèque :
+    // un coup d'œil à la Haute Ville effaçait le quartier qu'on était en train
+    // de dessiner, et seul un Ctrl+Z immédiat le rattrapait — à condition de
+    // n'avoir pas fermé l'onglet. On range donc la copie dans une ENTRÉE
+    // NEUVE, et on bascule dessus : le chantier d'à côté reste intact, et les
+    // deux cohabitent dans la liste des cartes.
+    sauver();
     const z = ZONES[selZone.value];
+    if (z) {
+      // Deux copies du même quartier ne doivent pas se marcher dessus — ni
+      // dans la bibliothèque, ni À L'ŒIL : c'est le NOM qu'on lit dans la
+      // liste, pas l'identifiant. Deux « (copie) » identiques seraient
+      // impossibles à distinguer, et on retoucherait la mauvaise.
+      let nom = `${z.nom} (copie)`, n = 2;
+      while (BIB.cartes[idDepuisNom(nom)]) nom = `${z.nom} (copie ${n++})`;
+      BIB.courante = idDepuisNom(nom);
+      BIB.cartes[BIB.courante] = versDoc();   // l'entrée existe avant d'être remplie
+      annulations = [];
+      S.nom = nom;
+    }
+    memoriser();
     if (!z) { neuf(Number(document.getElementById("in-l").value), Number(document.getElementById("in-h").value)); }
     else {
-      S.L = z.plan[0].length; S.H = z.plan.length; S.nom = z.nom;
+      S.L = z.plan[0].length; S.H = z.plan.length;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
       S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
@@ -1390,7 +1410,7 @@ ${pn}
         S.cibles[`${p.colonne},${p.ligne}`] = { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
       majChamps();
     }
-    rafraichir();
+    rafraichir(); majBibliotheque();
   };
   document.getElementById("b-taille").onclick = () => {
     const L = Number(document.getElementById("in-l").value);
