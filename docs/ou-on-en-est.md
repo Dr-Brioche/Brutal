@@ -82,6 +82,13 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
+- **UN NOUVEAU BÂTIMENT = UN COUP DE `calculer_collisions.py`.** Dès que
+  Brioche fournit un dessin, relancer
+  `python3.13 outils/calculer_collisions.py` : le contour qui arrête le héros
+  est déduit du dessin, et les retouches faites au pinceau
+  (`COLLISIONS_RETOUCHEES`) ne sont jamais écrasées. Sans ce passage, le
+  nouveau bâtiment bloquerait encore à la case — et rien ne le signalerait.
+
 - **L'éditeur pose les PNJ et trace leurs TOURNÉES, mais pas leur FLÂNERIE.**
   Depuis le 16/12, les habitants vivent dans le plan de leur quartier (`pnjs`
   dans `data/zones.js`), se posent à la souris (outil 9) et on leur trace un
