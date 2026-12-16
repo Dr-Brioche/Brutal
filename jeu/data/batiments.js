@@ -184,3 +184,54 @@ export const BATIMENTS = {
 export function batimentDef(id) {
   return BATIMENTS[id] ?? null;
 }
+
+// --- RANGEMENT : les mêmes bâtiments, groupés par FAMILLE -------------------
+//
+// À quoi ça sert : la palette de l'éditeur de cartes (outils/editeur-carte.html)
+// affichait une seule liste de cinquante vignettes, où l'on cherchait son angle
+// de muraille à l'œil. Elle affiche maintenant un titre par famille.
+//
+// On n'a PAS mis la famille sur chaque bâtiment : ça aurait fait cinquante
+// lignes de plus dans le catalogue, et le rangement n'est pas une propriété du
+// bâtiment — c'est une vue par-dessus. L'ordre ci-dessous est celui des
+// sections du fichier, pour qu'on retrouve dans la palette ce qu'on lit ici.
+//
+// ⚠ Un bâtiment oublié ici n'est PAS perdu : `famillesRangees()` ramasse les
+// restes dans « Divers ». Si « Divers » se remplit, c'est qu'on a ajouté un
+// bâtiment sans le ranger.
+export const FAMILLES = {
+  "Commerces":           ["maison-commerce", "echoppe-auvent", "comptoir-tour", "marche-couvert",
+                          "drapier", "entrepot", "magasin-general", "guilde", "banque", "hotel-ventes"],
+  "Habiter":             ["maison", "taudis"],
+  "Boire":               ["taverne"],
+  "Culte":               ["temple"],
+  "Portes de quartier":  ["porte-grand-rue", "porte-grand-rue-flanc-g", "porte-grand-rue-flanc-d",
+                          "porte-grand-rue-dos", "porte-forges", "porte-forges-flanc-g",
+                          "porte-forges-flanc-d", "porte-forges-dos", "porte-haute-ville",
+                          "porte-haute-ville-flanc-g", "porte-haute-ville-flanc-d",
+                          "porte-haute-ville-dos", "porte-bas-fonds", "porte-bas-fonds-flanc-g",
+                          "porte-bas-fonds-flanc-d", "porte-bas-fonds-dos"],
+  "Garde":               ["poste-garde", "poste-garde-dos", "poste-garde-gauche", "poste-garde-droite"],
+  "Monuments":           ["statue-roi"],
+  "Métiers":             ["forge", "forge-cour"],
+  "Portes monumentales": ["porte-arene", "porte-royale"],
+  "Muraille":            ["muraille-h", "muraille-h-tour-g", "muraille-h-tour-d",
+                          "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
+                          "muraille-angle-no", "muraille-angle-ne",
+                          "muraille-angle-so", "muraille-angle-se"],
+};
+
+/** Les familles à afficher : celles ci-dessus, purgées des bâtiments
+ *  disparus, plus un « Divers » qui ramasse ceux qu'on a oublié de ranger. */
+export function famillesRangees() {
+  const vu = new Set();
+  const sortie = [];
+  for (const [nom, ids] of Object.entries(FAMILLES)) {
+    const vivants = ids.filter((id) => BATIMENTS[id]);
+    for (const id of vivants) vu.add(id);
+    if (vivants.length) sortie.push([nom, vivants]);
+  }
+  const restes = Object.keys(BATIMENTS).filter((id) => !vu.has(id));
+  if (restes.length) sortie.push(["Divers", restes]);
+  return sortie;
+}

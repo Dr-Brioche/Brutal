@@ -90,8 +90,16 @@
               margin-right: 6px; border-radius: 3px; border: 1px solid #0007; }
   #sols button { flex: 1 1 100%; }
 
-  #liste-bat { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 10px 14px; }
-  #liste-bat button { display: flex; flex-direction: column; align-items: center; gap: 3px;
+  #liste-bat { padding: 0 10px 14px; }
+  .groupe-bat { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 9px; }
+  /* ⚠ `display:grid` écrase le `hidden` du navigateur : il faut le redire. */
+  .groupe-bat[hidden] { display: none; }
+  .titre-famille { display: block; width: 100%; text-align: left; margin: 0 0 5px;
+                   padding: 4px 7px; font-size: 11px; letter-spacing: .4px;
+                   background: #231c13; border-color: #4a3a22; color: var(--or); }
+  .titre-famille::before { content: "▾ "; opacity: .75; }
+  .titre-famille.plie::before { content: "▸ "; }
+  #liste-bat .groupe-bat button { display: flex; flex-direction: column; align-items: center; gap: 3px;
                       padding: 4px; font-size: 10px; line-height: 1.1; word-break: break-word; }
   #liste-bat img { image-rendering: pixelated; max-width: 100%; height: 42px;
                    object-fit: contain; }
@@ -233,7 +241,7 @@
 
 <script type="module">
   import { ZONES } from "./jeu/data/zones.js";
-  import { BATIMENTS } from "./jeu/data/batiments.js";
+  import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
@@ -884,20 +892,42 @@
       const nom = n === 0 ? "0 · héros" : (n > 0 ? `+${n} · devant` : `${n} · derrière`);
       bouton(k, nom, S.coucheActive === n, () => { S.coucheActive = n; });
     }
-    for (const b of document.querySelectorAll("#liste-bat button"))
+    for (const b of document.querySelectorAll("#liste-bat .groupe-bat button"))
       b.classList.toggle("actif", b.dataset.id === S.batActif);
     majDecoupe();
   }
 
+  // La palette des bâtiments, RANGÉE PAR FAMILLE (cf. jeu/data/batiments.js).
+  // Une liste de cinquante vignettes à la file, on y cherchait son angle de
+  // muraille à l'œil ; les titres font le tri. Chaque famille se replie d'un
+  // clic sur son titre, et l'éditeur se souvient de ce qui est replié.
   const liste = document.getElementById("liste-bat");
-  for (const id of Object.keys(BATIMENTS)) {
-    const b = document.createElement("button");
-    b.dataset.id = id;
-    const img = document.createElement("img");
-    img.src = BATIMENTS[id].fichier; img.alt = id; img.loading = "lazy";
-    b.append(img, document.createTextNode(id));
-    b.onclick = () => { S.batActif = id; S.outil = "batiment"; majPalette(); };
-    liste.appendChild(b);
+  const REPLIES = "brutal-editeur-familles-repliees";
+  let repliees = new Set();
+  try { repliees = new Set(JSON.parse(localStorage.getItem(REPLIES) || "[]")); } catch { /* vide */ }
+  for (const [famille, ids] of famillesRangees()) {
+    const titre = document.createElement("button");
+    titre.className = "titre-famille";
+    titre.textContent = `${famille} (${ids.length})`;
+    const groupe = document.createElement("div");
+    groupe.className = "groupe-bat";
+    const plier = () => {
+      groupe.hidden = repliees.has(famille);
+      titre.classList.toggle("plie", groupe.hidden);
+      try { localStorage.setItem(REPLIES, JSON.stringify([...repliees])); } catch { /* tant pis */ }
+    };
+    titre.onclick = () => { repliees.has(famille) ? repliees.delete(famille) : repliees.add(famille); plier(); };
+    for (const id of ids) {
+      const b = document.createElement("button");
+      b.dataset.id = id;
+      const img = document.createElement("img");
+      img.src = BATIMENTS[id].fichier; img.alt = id; img.loading = "lazy";
+      b.append(img, document.createTextNode(id));
+      b.onclick = () => { S.batActif = id; S.outil = "batiment"; majPalette(); };
+      groupe.appendChild(b);
+    }
+    liste.append(titre, groupe);
+    plier();
   }
 
   // Le tableau des portes : une ligne par case de passage, à remplir.

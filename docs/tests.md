@@ -96,9 +96,20 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   Une tuile ajoutée là apparaît toute seule dans l'outil, sans rien toucher
   ici. (Son champ `bloquant` dit quel caractère écrire quand ce sol doit
   bloquer ; `B` par défaut.)
+- **La palette de bâtiments est RANGÉE PAR FAMILLE** (Commerces, Habiter,
+  Portes de quartier, Muraille…), chaque titre se repliant d'un clic — et
+  l'éditeur se souvient de ce qui est replié. L'ordre et les familles sortent
+  de `FAMILLES` dans `jeu/data/batiments.js` : un bâtiment ajouté sans être
+  rangé tombe dans **« Divers »**, qui ne doit normalement jamais apparaître.
+- **La MURAILLE est un kit** : deux pans courants à répéter, quatre bouts à
+  tour, quatre angles. Les pièces se **chevauchent d'une dizaine de pixels** au
+  raccord (bord à bord, elles laissent un fil de jour), et les pans courants
+  font un nombre entier de cases exprès pour qu'on puisse les enchaîner.
+  `python3.13 outils/importer_muraille.py --verifier` remesure les raccords.
 - **Empreinte auto** : poser un bâtiment bloque son socle et laisse **deux
   rangées praticables** au-dessus — c'est ce qui permet de passer derrière lui.
-  À rogner au pinceau si le toit déborde.
+  À rogner au pinceau si le toit déborde. ⚠ Une muraille n'arrête personne
+  toute seule : c'est cette empreinte qui ferme le passage.
 - **Couche** (le héros est en 0) : un élément en **−1** passe toujours derrière
   lui, en **+1** toujours devant, au lieu d'être trié à la profondeur. Pour des
   éléments **plats** (feuillage, voiles, parapets, fond de paroi) — sur un
