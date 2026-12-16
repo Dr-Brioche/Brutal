@@ -64,9 +64,12 @@ function tirerAttente(p) {
 // mis à jour, dessiné et abordable que dans la sienne. Par défaut "city" — le
 // quartier d'arrivée, celui qui existait quand il n'y en avait qu'un.
 export function creerPnj({ modele, planche, x, y, xMin, xMax, errance = null, zone = "city",
-                           regardRepos = undefined }) {
+                           trajet = null, regardRepos = undefined }) {
   const pnj = {
-    modele, planche, x, y, xMin, xMax, errance, zone,
+    modele, planche, x, y, xMin, xMax, errance, trajet, zone,
+    etape: 0,              // l'étape du trajet qu'il vise en ce moment
+    sens: 1,               // +1 / -1 : le sens de parcours, pour l'aller-retour
+    bloqueDepuis: 0,       // depuis combien de temps un obstacle l'empêche d'avancer
     reste: 0,              // ce qu'il reste à parcourir sur la portion en cours
     direction: "droite",   // sens de MARCHE : "gauche" | "droite"
     regard: "bas",         // sens du REGARD face au héros : bas|haut|gauche|droite
@@ -172,6 +175,13 @@ export function pnjsDeLaZone(idZone, zone, modeles, planches) {
       modele, zone: idZone, planche: planches.get(modele.planche),
       x, y, xMin: x, xMax: x,
       regardRepos: pose.sortie ? DOS_A_LA_PORTE[pose.sortie] : undefined,
+      // LE TRAJET, lui aussi écrit en CASES dans le plan. On garde les champs
+      // d'origine (`pause`, `anim`) et on ajoute les pixels : le moteur vise
+      // des pixels, mais le plan reste lisible en colonnes et en lignes.
+      trajet: pose.trajet?.etapes?.length ? {
+        mode: pose.trajet.mode ?? "aller-retour",
+        etapes: pose.trajet.etapes.map((e) => ({ ...e, ...coin(e.colonne, e.ligne) })),
+      } : null,
       errance: e ? {
         xMin: coin(e.colonnes[0], e.lignes[0]).x, xMax: coin(e.colonnes[1], e.lignes[0]).x,
         yMin: coin(e.colonnes[0], e.lignes[0]).y, yMax: coin(e.colonnes[0], e.lignes[1]).y,
@@ -356,6 +366,9 @@ export function mettreAJourPnj(pnj, dt, heros, libre = null) {
     return;
   }
 
+  // PNJ qui suit un TRAJET écrit : il a une tournée à faire.
+  if (pnj.trajet) { majTrajet(pnj, dt, libre); return; }
+
   // PNJ qui flâne : sinon, il vaque à ses occupations.
   if (pnj.errance) { majErrance(pnj, dt, libre); return; }
 
@@ -397,6 +410,127 @@ export function regarderHeros(pnj, heros) {
 // De temps en temps, au lieu d'un cap au hasard, il se met en tête d'aller
 // jusqu'à sa HALTE (un point qui l'intéresse — pour le moine, la porte de la
 // ville) et il y reste planté un moment.
+// ════════════════════════════════════════════════════════════════════════════
+//  LE TRAJET : une TOURNÉE ÉCRITE, par opposition à la flânerie
+// ════════════════════════════════════════════════════════════════════════════
+// L'errance envoie un PNJ au hasard dans un rectangle : c'est ce qu'il faut
+// pour un flâneur, mais pas pour une sentinelle qui fait sa ronde, un porteur
+// qui va de l'entrepôt à la forge, ou n'importe qui dont on veut savoir où il
+// sera. Un trajet est une SUITE D'ÉTAPES, parcourue dans l'ordre :
+//
+//   trajet: {
+//     mode: "aller-retour",            // ou "boucle"
+//     etapes: [
+//       { colonne: 27, ligne: 20, pause: 2 },
+//       { colonne: 33, ligne: 20, pause: [3, 6], anim: "attenteTete" },
+//     ],
+//   }
+//
+// · `pause` : un nombre de secondes, ou DEUX (un intervalle tiré au hasard).
+//   L'intervalle vaut mieux dès qu'il y a plusieurs PNJ : des rondes réglées
+//   à la seconde près se synchronisent, et une garnison au pas cadencé fait
+//   mécanique, pas vivante.
+// · `anim` : une animation du modèle, jouée EN ARRIVANT sur l'étape (le moine
+//   qui prie au pied des marches). Elle va jusqu'au bout avant la suite : le
+//   verrou d'attente de `mettreAJourPnj` s'en charge déjà. Un nom d'animation
+//   que le modèle n'a pas est signalé en console plutôt qu'ignoré en silence.
+// · `mode` : "aller-retour" repart en sens inverse arrivé au bout (A→B→C→B→A) ;
+//   "boucle" revient à la première étape (A→B→C→A).
+//
+// ⚠ IL AVANCE AXE PAR AXE, jamais en diagonale — comme la halte de l'errance,
+// et pour la même raison : les planches n'ont que quatre orientations, une
+// diagonale obligerait à choisir laquelle montrer et le personnage glisserait
+// de travers.
+const BLOQUE_AVANT_DE_RENONCER = 1.5;   // s d'obstacle avant de passer à la suite
+
+function majTrajet(pnj, dt, libre) {
+  if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "arret"; return; }
+  const etapes = pnj.trajet.etapes;
+  if (!etapes?.length) { pnj.mode = "arret"; return; }
+  const but = etapes[pnj.etape];
+  const dx = but.x - pnj.x, dy = but.y - pnj.y;
+
+  // ARRIVÉ : on souffle le temps demandé, on joue l'animation s'il y en a une,
+  // puis on vise l'étape suivante.
+  if (Math.abs(dx) < 2 && Math.abs(dy) < 2) {
+    pnj.x = but.x; pnj.y = but.y;
+    pnj.mode = "arret";
+    pnj.bloqueDepuis = 0;
+    if (but.pause) {
+      pnj.pause = Array.isArray(but.pause) ? alea(but.pause[0], but.pause[1]) : but.pause;
+    }
+    if (but.anim && !jouerAnimation(pnj, but.anim)) {
+      // Une animation absente ne doit pas disparaître sans bruit : c'est une
+      // faute de frappe dans le plan du quartier, et sans ce message on
+      // chercherait pourquoi le bonhomme ne fait rien à l'arrivée.
+      console.error(`⛔ PNJ « ${pnj.modele.id} » : l'animation « ${but.anim} » de son trajet `
+        + `n'existe pas (connues : ${Object.keys(pnj.modele.sprite.anims).join(", ")}).`);
+      delete but.anim;   // on ne le redira pas à chaque tour de ronde
+    }
+    pnj.etape = etapeSuivante(pnj);
+    return;
+  }
+
+  // EN ROUTE : ON FINIT UN AXE AVANT D'ATTAQUER L'AUTRE — l'horizontale
+  // d'abord, puis la verticale. Le trajet se fait donc en L.
+  //
+  // ⚠ Surtout PAS « on corrige l'axe le plus en retard » : quand les deux
+  // écarts sont égaux, ça change d'axe À CHAQUE IMAGE. Mesuré au banc d'essai :
+  // le PNJ descendait en diagonale par un escalier d'un pixel, et comme la
+  // direction donne la pose à dessiner, il clignotait soixante fois par
+  // seconde entre « marche à gauche » et « marche en haut ». C'est le même
+  // défaut que l'errance a déjà payé — elle, elle fixe un cap et s'y tient.
+  if (Math.abs(dx) > 1) pnj.direction = dx > 0 ? "droite" : "gauche";
+  else pnj.direction = dy > 0 ? "bas" : "haut";
+  const pas = VITESSE * dt;
+  let nx = pnj.x, ny = pnj.y;
+  if (pnj.direction === "gauche") nx = Math.max(but.x, pnj.x - pas);
+  else if (pnj.direction === "droite") nx = Math.min(but.x, pnj.x + pas);
+  else if (pnj.direction === "haut") ny = Math.max(but.y, pnj.y - pas);
+  else ny = Math.min(but.y, pnj.y + pas);
+
+  const verdict = libre ? libre(nx, ny) : true;
+  // LE HÉROS BOUCHE LE PASSAGE : on patiente, on ne renonce pas. C'est lui qui
+  // s'écartera, et une ronde qui change d'avis parce qu'on s'est mis devant
+  // n'aurait plus rien d'une ronde.
+  if (verdict === "attendre") { pnj.mode = "arret"; return; }
+  if (verdict !== true) {
+    // UN VRAI OBSTACLE (mur, autre PNJ). On insiste un court moment — le
+    // gêneur peut être un PNJ en train de passer — puis on abandonne CETTE
+    // étape pour la suivante, au lieu de pousser contre un mur jusqu'à la fin
+    // des temps. Le trajet est écrit à la main : s'il traverse un mur, c'est
+    // une erreur de tracé, et on la dit une fois.
+    pnj.mode = "arret";
+    pnj.bloqueDepuis = (pnj.bloqueDepuis ?? 0) + dt;
+    if (pnj.bloqueDepuis >= BLOQUE_AVANT_DE_RENONCER) {
+      if (!pnj.trajetCrie) {
+        console.warn(`⚠ PNJ « ${pnj.modele.id} » : étape ${pnj.etape} de son trajet `
+          + `inatteignable (obstacle). Il passe à la suivante — le tracé est à revoir `
+          + `dans data/zones.js.`);
+        pnj.trajetCrie = true;
+      }
+      pnj.bloqueDepuis = 0;
+      pnj.etape = etapeSuivante(pnj);
+    }
+    return;
+  }
+  pnj.bloqueDepuis = 0;
+  pnj.mode = "marche";
+  pnj.x = nx; pnj.y = ny;
+}
+
+// Quelle étape viser après celle-ci ? C'est le seul endroit où les deux modes
+// diffèrent, et il tient en quatre lignes — d'où le choix de ne pas en faire
+// deux fonctions.
+function etapeSuivante(pnj) {
+  const n = pnj.trajet.etapes.length;
+  if (n < 2) return 0;
+  if (pnj.trajet.mode === "boucle") return (pnj.etape + 1) % n;
+  // Aller-retour : on rebondit sur les deux bouts. `sens` vaut +1 ou -1.
+  if (pnj.etape + pnj.sens >= n || pnj.etape + pnj.sens < 0) pnj.sens = -pnj.sens;
+  return pnj.etape + pnj.sens;
+}
+
 function majErrance(pnj, dt, libre) {
   if (pnj.pause > 0) { pnj.pause -= dt; pnj.mode = "arret"; return; }
   const e = pnj.errance;

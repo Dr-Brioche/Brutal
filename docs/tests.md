@@ -15,6 +15,7 @@ partie. On ouvre une page de test qui appelle directement le module concerné.
 |---|---|
 | Le héros en combat (armure de set, skin d'arme) | `outils/test-armures.html` |
 | Plusieurs monstres à l'écran (barres qui se chevauchent) | `outils/test-armures.html`, menu « Monstres » |
+| **La TOURNÉE d'un PNJ** (trajet, pauses, animation) | **`outils/test-trajet.html`** |
 | Les règles du Fou du roi (marché, butin, fuite) | `outils/test-fou.html` |
 | La mise en scène du Fou (combat gelé → marché → reprise) | `outils/test-fou-marche.html` |
 | La fiche de personnage (stats et leur détail) | `outils/test-fiche.html` |
@@ -177,6 +178,15 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 - Pour finir : **Copier** (ou **Télécharger .js**) et coller dans
   `jeu/data/zones.js`, puis ajouter la zone à `ZONES` en bas du fichier.
 
+⚠ **PILOTER L'ÉDITEUR DEPUIS UN SCRIPT : réveiller la barre d'état d'abord.**
+Tant qu'aucune souris n'a survolé le canvas, la barre du haut est courte ; dès
+qu'elle affiche « colonne 11 · rangée 5 — 40 × 34 cases », elle passe sur deux
+lignes et **tout le canvas descend d'une rangée**. Le PREMIER clic d'un script
+tombe donc une case trop haut, et seulement le premier — le genre de faux bug
+qui coûte une demi-heure. Un `hover` sur le canvas avant de cliquer suffit. Et
+viser avec `locator.click({ position })`, jamais des coordonnées d'écran
+calculées une fois pour toutes.
+
 ⚠ **LE FORMAT DE SAUVEGARDE DOIT SURVIVRE AUX VERSIONS DE L'ÉDITEUR.** L'outil
 va bouger, et les cartes déjà dessinées ne doivent pas se casser pour autant.
 Trois règles, à tenir chaque fois qu'on touche à son stockage :
@@ -287,6 +297,18 @@ sont pas tous sur la même ligne.
 ⚠ Un PNJ qui gagne un cycle de marche doit avoir SON PROPRE bloc `sprite` :
 `SPRITE_TOUR_4` est partagé par cinq PNJ qui n'ont que 4 cases, et un numéro
 de case hors planche ne dessine RIEN sans lever d'erreur.
+
+`outils/test-trajet.html` : fait faire SA TOURNÉE à un PNJ sur une grille
+vide, avec le VRAI moteur (`mettreAJourPnj`). Un trajet (cf. `trajet` dans
+`jeu/data/zones.js`) se règle en secondes : une pause de 2 s ou de 6 s, ça ne
+se juge pas en lisant un tableau de chiffres, ça se regarde. Trois tournées
+d'exemple (aller-retour, boucle à quatre coins, halte avec animation), un
+champ pour coller la sienne, et un journal qui dit l'état seconde par seconde —
+l'œil ne compte pas les secondes. Expose `window.__jouer(secondes)`.
+⚠ Cette page a déjà payé : au premier essai, un PNJ qui revenait en diagonale
+changeait d'axe à CHAQUE IMAGE et clignotait entre deux poses de marche. Sur le
+papier, le trajet avait l'air juste. Un trajet se fait donc en **L** — toute
+l'horizontale, puis toute la verticale.
 
 `outils/test-pnj.html` : montre un PNJ **dans ses quatre regards d'un coup** (de
 face, les deux profils, de dos), fabriqué par le VRAI `creerPnj()` et dessiné par

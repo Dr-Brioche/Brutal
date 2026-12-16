@@ -31,6 +31,10 @@
                     ce qui arrête le héros. Clic droit = l'inverse de l'outil.
     4. Porte      — marquer la case par laquelle on change de quartier, puis
                     remplir sa destination dans le tableau du bas.
+    6. Trajet     — la TOURNÉE d'un PNJ : par où il passe, combien de temps
+                    il s'arrête, et ce qu'il y fait. L'errance envoie un PNJ au
+                    hasard dans un rectangle ; un trajet dit exactement où il
+                    sera — c'est ce qu'il faut pour une ronde.
     5. PNJ        — poser les HABITANTS. Un quartier n'est pas qu'un décor, et
                     les bonshommes occupent de la place : tant que leurs
                     positions vivaient dans principal.js (en pixels), on
@@ -182,6 +186,9 @@
     <h2>Couche (le héros est en 0)</h2>
     <div class="choix" id="couches"></div>
 
+    <h2 id="t-trajet" hidden>Trajet</h2>
+    <div id="p-trajet" hidden></div>
+
     <h2 id="t-decoupe" hidden>Découpe</h2>
     <div id="p-decoupe" hidden>
       <div class="choix" id="forme-pinceau"></div>
@@ -206,7 +213,7 @@
     <div id="liste-bat"></div>
 
     <div id="aide">
-      <b>1-9</b> outils · <b>Échap</b> lâcher l'outil · <b>G</b> grille · <b>B</b> blocage<br>
+      <b>1-9</b> et <b>0</b> outils · <b>Échap</b> lâcher l'outil · <b>G</b> grille · <b>B</b> blocage<br>
       <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
       <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
       <b>Maj + glisser</b> = rectangle<br><br>
@@ -230,6 +237,14 @@
       ⚠ Son <b>rectangle de flânerie</b> (`errance`) se règle encore à la main
       dans <code>jeu/data/zones.js</code> : il n'est pas perdu quand on
       réexporte, mais il ne se dessine pas à la souris.<br><br>
+      <b>Les trajets (outil 0).</b> Clique un PNJ pour prendre sa tournée en
+      main, puis les cases où il doit passer ; clic droit sur une étape pour
+      l'enlever. Sa case de départ est l'étape <b>D</b>, et elle ne s'enlève
+      pas. Le tableau règle, par étape, la <b>pause</b> (en secondes, ou
+      <code>3-6</code> pour un intervalle tiré au hasard) et l'<b>animation</b>
+      à y jouer — seules celles que ce PNJ sait jouer sont proposées.
+      <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au
+      départ.<br><br>
       <b>La taille (10 à 100 %).</b> Pratique pour essayer vite, et pour les
       décors secondaires. ⚠ Pour une taille qu'on <b>garde</b>, le propre est
       de réimporter le dessin depuis sa source
@@ -329,6 +344,7 @@
     { id: "regler",    nom: "7 · Régler (couche + taille)" },
     { id: "decoupe",   nom: "8 · Découpe (objet devant)" },
     { id: "pnj",       nom: "9 · PNJ (habitants)" },
+    { id: "trajet",    nom: "0 · Trajet d'un PNJ" },
   ];
 
   // ───────────────────────────────────────────────────── LES HABITANTS
@@ -374,6 +390,7 @@
     nom: "New Quarter", dc: 1, dl: 1,
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     pnjActif: null, sortieActive: "",
+    trajetDe: null,   // l'index, dans S.pnjs, du PNJ dont on trace la tournée
     coucheActive: 0, echelle: 1,
     decoupeId: null, brosse: 16, forme: "rond",
   };
@@ -718,6 +735,48 @@
                        (b.c1 - b.c0 + 1) * TUILE - 2, (b.l1 - b.l0 + 1) * TUILE - 2);
       }
     }
+    // LES TRAJETS, par-dessus la scène : une ligne brisée d'étape en étape,
+    // numérotée. Celui qu'on tient en main est en doré et plus épais, les
+    // autres restent visibles en sourdine — on règle une ronde en voyant les
+    // autres, sinon on fait se croiser deux gardes sans s'en apercevoir.
+    for (const [i, pose] of S.pnjs.entries()) {
+      const et = pose.trajet?.etapes;
+      if (!et || et.length < 2) continue;
+      const tenu = i === S.trajetDe && S.outil === "trajet";
+      const centre = (e) => [e.colonne * TUILE + TUILE / 2, e.ligne * TUILE + TUILE / 2];
+      ctx.strokeStyle = tenu ? "#ffd98a" : "rgba(255,217,138,0.35)";
+      ctx.lineWidth = tenu ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(...centre(et[0]));
+      for (const e of et.slice(1)) ctx.lineTo(...centre(e));
+      // En BOUCLE, le dernier revient au premier : sans ce segment on croirait
+      // à un aller-retour, et c'est justement la différence entre les deux.
+      if (pose.trajet.mode === "boucle") ctx.lineTo(...centre(et[0]));
+      ctx.stroke();
+      for (const [n, e] of et.entries()) {
+        const [x, y] = centre(e);
+        ctx.fillStyle = tenu ? "#ffd98a" : "rgba(255,217,138,0.45)";
+        ctx.beginPath(); ctx.arc(x, y, tenu ? 9 : 6, 0, 7); ctx.fill();
+        if (!tenu) continue;
+        ctx.fillStyle = "#17120a";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(n === 0 ? "D" : String(n), x, y + 1);
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        // La pause et l'animation se lisent SUR la carte : sans ça il faut
+        // compter les lignes du tableau pour savoir à quelle étape on est.
+        const notes = [e.pause ? `${Array.isArray(e.pause) ? e.pause.join("-") : e.pause}s` : null,
+                       e.anim].filter(Boolean).join(" · ");
+        if (notes) {
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.fillStyle = "rgba(0,0,0,0.65)";
+          const l = ctx.measureText(notes).width + 6;
+          ctx.fillRect(x + 11, y - 8, l, 15);
+          ctx.fillStyle = "#ffd98a";
+          ctx.fillText(notes, x + 14, y + 3);
+        }
+      }
+    }
     // L'APERÇU du PNJ qu'on s'apprête à poser, en semi-transparent — et le
     // cadre de la case qu'il occupera. Sans lui on pose à l'aveugle : un
     // bonhomme est centré sur sa case et la dépasse largement vers le haut.
@@ -882,6 +941,35 @@
         if (S.pnjActif === "garde" && S.sortieActive) pose.sortie = S.sortieActive;
         S.pnjs.push(pose);
       }
+    } else if (S.outil === "trajet") {
+      // DEUX TEMPS, et c'est ce qui rend l'outil lisible :
+      //   · on clique un PNJ → on prend sa tournée en main ;
+      //   · on clique ailleurs → on ajoute une étape à cette tournée.
+      // Clic droit sur une étape = on l'enlève.
+      const surPnj = S.pnjs.findIndex((x) => x.colonne === souris.c && x.ligne === souris.l);
+      if (surPnj >= 0 && !effacer) {
+        S.trajetDe = surPnj;
+        const p = S.pnjs[surPnj];
+        // La PREMIÈRE étape est la case où il se tient. Sans elle, un
+        // aller-retour ne reviendrait jamais à son point de départ : il
+        // partirait de chez lui une fois, puis ferait la navette entre les
+        // seules étapes cliquées.
+        p.trajet ??= { mode: "aller-retour",
+                       etapes: [{ colonne: p.colonne, ligne: p.ligne }] };
+      } else if (S.trajetDe != null) {
+        const p = S.pnjs[S.trajetDe];
+        if (!p?.trajet) { S.trajetDe = null; }
+        else if (effacer) {
+          const i = p.trajet.etapes.findIndex(
+            (e) => e.colonne === souris.c && e.ligne === souris.l);
+          // On ne retire jamais l'étape 0 : c'est son point de départ, et un
+          // trajet qui ne commence pas chez lui n'a pas de sens.
+          if (i > 0) p.trajet.etapes.splice(i, 1);
+        } else {
+          p.trajet.etapes.push({ colonne: souris.c, ligne: souris.l });
+        }
+      }
+      majTrajet();
     } else if (S.outil === "batiment") {
       if (effacer) { const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1); }
       else if (S.batActif) {
@@ -979,6 +1067,81 @@
     return url;
   }
 
+  // ───────────────────────────────────────────── LE PANNEAU DU TRAJET
+  // Une tournée se LIT dans un tableau, pas sur la carte : la carte dit par où
+  // il passe, le tableau dit combien de temps il s'arrête et ce qu'il y fait.
+  // Les deux ensemble, sinon on règle une pause au jugé.
+  function majTrajet() {
+    for (const id of ["t-trajet", "p-trajet"])
+      document.getElementById(id).hidden = S.outil !== "trajet";
+    const d = document.getElementById("p-trajet");
+    if (S.outil !== "trajet") return;
+    const p = S.trajetDe != null ? S.pnjs[S.trajetDe] : null;
+    if (!p) {
+      d.innerHTML = `<div style="padding:6px 8px;opacity:.7">Clique un PNJ pour`
+        + ` prendre sa tournée en main, puis clique les cases où il doit passer.`
+        + `<br>Clic droit sur une étape pour l'enlever.</div>`;
+      return;
+    }
+    const m = PNJ_PAR_ID[p.modele];
+    const et = p.trajet?.etapes ?? [];
+    // Les animations que CE modèle sait jouer. On ne propose jamais un nom
+    // qu'il n'a pas : c'est la seule façon de ne pas écrire dans le plan une
+    // animation qui ne se jouera jamais (le moine en a, un garde non).
+    const anims = Object.keys(m?.sprite?.anims ?? {});
+    const lignes = et.map((e, i) => `
+      <tr>
+        <td>${i === 0 ? "départ" : i}</td>
+        <td>${e.colonne} / ${e.ligne}</td>
+        <td><input type="text" data-i="${i}" data-champ="pause" style="width:62px"
+             value="${e.pause == null ? "" : (Array.isArray(e.pause) ? e.pause.join("-") : e.pause)}"
+             placeholder="s"></td>
+        <td><select data-i="${i}" data-champ="anim">
+          <option value="">—</option>
+          ${anims.map((a) => `<option value="${a}"${e.anim === a ? " selected" : ""}>${a}</option>`).join("")}
+        </select></td>
+      </tr>`).join("");
+    d.innerHTML = `
+      <div class="rangee"><b style="color:var(--or)">${m?.nom ?? p.modele}</b>
+        <span style="opacity:.6">${p.colonne} / ${p.ligne}</span></div>
+      <div class="rangee"><label>Parcours
+        <select id="tr-mode">
+          <option value="aller-retour"${p.trajet?.mode !== "boucle" ? " selected" : ""}>aller-retour</option>
+          <option value="boucle"${p.trajet?.mode === "boucle" ? " selected" : ""}>boucle</option>
+        </select></label>
+        <button id="tr-effacer">Ôter le trajet</button></div>
+      <table id="t-trajet-etapes"><tbody>
+        <tr><th>étape</th><th>case</th><th>pause</th><th>animation</th></tr>
+        ${lignes}
+      </tbody></table>
+      <div style="padding:4px 8px;opacity:.7">La <b>pause</b> est en secondes.
+        Deux nombres séparés d'un tiret (<code>3-6</code>) = tirée au hasard dans
+        l'intervalle — à préférer dès qu'il y a plusieurs PNJ, sinon les rondes
+        se synchronisent et la garnison marche au pas.
+        ${anims.length ? "" : "<br>Ce PNJ n'a aucune animation à jouer."}</div>`;
+    d.querySelector("#tr-mode").onchange = (e) => {
+      p.trajet.mode = e.target.value; majSortie(); sauver();
+    };
+    d.querySelector("#tr-effacer").onclick = () => {
+      delete p.trajet; S.trajetDe = null; majTrajet(); majSortie(); sauver(); rafraichir();
+    };
+    for (const ch of d.querySelectorAll("[data-champ]")) {
+      ch.onchange = () => {
+        const e = p.trajet.etapes[Number(ch.dataset.i)];
+        if (ch.dataset.champ === "anim") {
+          if (ch.value) e.anim = ch.value; else delete e.anim;
+        } else {
+          // « 3-6 » → un intervalle ; « 2 » → une durée fixe ; vide → rien.
+          const v = ch.value.trim();
+          const bornes = v.split("-").map(Number).filter((n) => !Number.isNaN(n));
+          if (!v || !bornes.length) delete e.pause;
+          else e.pause = bornes.length > 1 ? [bornes[0], bornes[1]] : bornes[0];
+        }
+        majSortie(); sauver();
+      };
+    }
+  }
+
   // Le panneau de la découpe : ce qu'on y règle, et la ligne de catalogue à
   // coller dans jeu/data/batiments.js une fois le .png déposé.
   function majDecoupe() {
@@ -1025,6 +1188,7 @@
     // raccourci 10, que personne ne tape, et surtout décalerait les chiffres
     // des autres si on le mettait en tête.
     bouton(o, "Aucun · Échap", !S.outil, () => { S.outil = null; });
+    majTrajet();
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
     if (S.outil === "pnj") {
@@ -1157,7 +1321,9 @@
     const pn = S.pnjs.map((x) => `    { modele: ${JSON.stringify(x.modele)}, `
       + `colonne: ${x.colonne}, ligne: ${x.ligne}`
       + (x.sortie ? `, sortie: ${JSON.stringify(x.sortie)}` : "")
-      + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "") + ` },`).join("\n");
+      + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "")
+      + (x.trajet?.etapes?.length > 1 ? `,\n      trajet: ${JSON.stringify(x.trajet)}` : "")
+      + ` },`).join("\n");
     document.getElementById("sortie").value =
 `export const NOUVEAU_QUARTIER = {
   nom: ${JSON.stringify(S.nom)},
@@ -1376,7 +1542,11 @@ ${pn}
   addEventListener("keydown", (e) => {
     if (e.target.matches("input, select, textarea")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); return; }
-    const n = Number(e.key);
+    // ⚠ LA TOUCHE « 0 » EST LE DIXIÈME OUTIL, pas le zéroième. Avec dix outils
+    // il n'y a plus de chiffre libre : `0` prend la place qui suit `9`, comme
+    // sur un clavier de téléphone. Sans cette ligne, l'outil de trajet aurait
+    // été le seul inatteignable au clavier — et il porte « 0 · » dans son nom.
+    const n = e.key === "0" ? 10 : Number(e.key);
     if (n >= 1 && n <= OUTILS.length) { S.outil = OUTILS[n - 1].id; majPalette(); }
     if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
@@ -1389,6 +1559,7 @@ ${pn}
     if (e.key === "Escape") {
       if (rect0) rect0 = null;
       else if (S.decoupeId != null) { S.decoupeId = null; majDecoupe(); }
+      else if (S.trajetDe != null) S.trajetDe = null;
       else S.outil = null;
       majPalette(); rafraichir();
     }
