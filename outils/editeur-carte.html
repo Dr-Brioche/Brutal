@@ -193,6 +193,9 @@
     <h2>Couche (le héros est en 0)</h2>
     <div class="choix" id="couches"></div>
 
+    <h2 id="t-collision" hidden>Blocage du bâtiment</h2>
+    <div id="p-collision" hidden></div>
+
     <h2 id="t-trajet" hidden>Trajet</h2>
     <div id="p-trajet" hidden></div>
 
@@ -290,6 +293,7 @@
   import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
   import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
+  import { COLLISIONS } from "./jeu/data/collisions.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
   import { attendreTuiles } from "./jeu/world/tileset.js";
   import { prechargerBatiments, acteursBatiments, centrageX } from "./jeu/world/batiments.js";
@@ -360,6 +364,7 @@
     { id: "decoupe",   nom: "8 · Découpe (objet devant)" },
     { id: "pnj",       nom: "9 · PNJ (habitants)" },
     { id: "trajet",    nom: "0 · Trajet d'un PNJ" },
+    { id: "collision", nom: "Blocage d'un bâtiment" },
   ];
 
   // ───────────────────────────────────────────────────── LES HABITANTS
@@ -407,6 +412,8 @@
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     pnjActif: null, sortieActive: "",
     regleId: null,    // le bâtiment que les flèches du clavier décalent
+    collisionId: null, // le bâtiment dont on repeint le blocage
+    grosPinceau: 2,   // rayon du pinceau de blocage, en sous-cases de 8 px
     trajetDe: null,   // l'index, dans S.pnjs, du PNJ dont on trace la tournée
     coucheActive: 0, echelle: 1,
     decoupeId: null, brosse: 16, forme: "rond",
@@ -752,6 +759,25 @@
       ctx.fillStyle = "#17120a"; ctx.textBaseline = "top";
       ctx.fillText(t, x + 4, y + 2);
     }
+    // LE BLOCAGE DU BÂTIMENT PRIS EN MAIN, en magenta par-dessus son dessin.
+    // Le même magenta que le blocage des cases, et pour la même raison : sur
+    // les toits de tuiles rouges, qui sont la moitié des bâtiments du jeu, un
+    // rouge devient invisible.
+    if (S.outil === "collision" && S.collisionId) {
+      const pose = S.batiments.find((b) => b.id === S.collisionId);
+      const img = pose && imageBat(pose.id);
+      if (pose && img?.naturalWidth) {
+        const e = pose.echelle ?? 1, { x, bas } = posePx(pose);
+        const haut = bas - img.naturalHeight * e;
+        ctx.fillStyle = "rgba(226, 64, 214, 0.45)";
+        for (const [rx, ry, rw, rh] of BIB.collisions?.[S.collisionId]
+             ?? COLLISIONS[S.collisionId] ?? [])
+          ctx.fillRect(x + rx * e, haut + ry * e, rw * e, rh * e);
+        ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x, haut, img.naturalWidth * e, img.naturalHeight * e);
+        ctx.setLineDash([]);
+      }
+    }
     // LE BÂTIMENT SÉLECTIONNÉ : un cadre doré sur ses bords RÉELS (ceux du
     // dessin, pas ceux de sa boîte en cases) et son décalage écrit à côté.
     // Sans ce repère, les flèches ajustent à l'aveugle — on ne voit ni de
@@ -862,6 +888,92 @@
     }
   }
 
+  // ════════════════════════════════════════════════════════════════════════
+  //  LE BLOCAGE D'UN BÂTIMENT, AU PINCEAU
+  // ════════════════════════════════════════════════════════════════════════
+  // Le héros se déplace au pixel ; le `B` du plan bloque par cases de 32. La
+  // forme fine d'un bâtiment (jeu/data/collisions.js) est calculée depuis son
+  // dessin — mais un calcul ne devine pas tout : un auvent sous lequel on doit
+  // pouvoir marcher, une cour qu'on traverse, un perron qu'on monte. On la
+  // repeint donc ici, au pinceau, SUR le dessin.
+  //
+  // ⚠ ON PEINT PAR SOUS-CASES DE 8 px, pas au pixel libre. Trois raisons : le
+  // résultat se range en quelques rectangles au lieu de centaines (le moteur
+  // les teste à chaque image), 8 px est déjà quatre fois plus fin que la case
+  // du jeu, et un contour à la sous-case reste net à l'œil — une forme peinte
+  // au pixel donnerait des bords en dents de scie qu'on passerait à corriger.
+  //
+  // ⚠ LA FORME APPARTIENT AU BÂTIMENT, PAS À LA POSE. La corriger une fois vaut
+  // pour TOUTES ses poses, dans tous les quartiers : c'est ce que Brioche a
+  // demandé, et c'est ce qui évite de repeindre dix fois la même façade.
+  const PAS_COLL = 8;
+  const masquesColl = new Map();   // id → tableau [ligne][colonne] de booléens
+
+  // Le masque d'un bâtiment : celui qu'on a déjà peint, sinon la forme connue
+  // du jeu (retouchée ou calculée), sinon vide.
+  function masqueColl(id) {
+    if (masquesColl.has(id)) return masquesColl.get(id);
+    const img = imageBat(id);
+    const l = Math.ceil(img.naturalWidth / PAS_COLL);
+    const h = Math.ceil(img.naturalHeight / PAS_COLL);
+    const m = Array.from({ length: h }, () => Array(l).fill(false));
+    for (const [x, y, w, hh] of (BIB.collisions?.[id] ?? COLLISIONS[id] ?? [])) {
+      for (let sy = Math.floor(y / PAS_COLL); sy < Math.ceil((y + hh) / PAS_COLL); sy++)
+        for (let sx = Math.floor(x / PAS_COLL); sx < Math.ceil((x + w) / PAS_COLL); sx++)
+          if (m[sy]?.[sx] !== undefined) m[sy][sx] = true;
+    }
+    masquesColl.set(id, m);
+    return m;
+  }
+
+  // Les rectangles maximaux d'un masque — le MÊME découpage glouton que
+  // outils/calculer_collisions.py, pour que ce qu'on peint ici et ce que le
+  // script calcule soient de la même nature.
+  function rectsColl(m) {
+    const reste = m.map((r) => r.slice());
+    const out = [];
+    for (let y = 0; y < reste.length; y++) {
+      for (let x = 0; x < reste[0].length; x++) {
+        if (!reste[y][x]) continue;
+        let x1 = x;
+        while (x1 + 1 < reste[0].length && reste[y][x1 + 1]) x1++;
+        let y1 = y;
+        while (y1 + 1 < reste.length
+               && reste[y1 + 1].slice(x, x1 + 1).every(Boolean)) y1++;
+        for (let l = y; l <= y1; l++) for (let c = x; c <= x1; c++) reste[l][c] = false;
+        out.push([x * PAS_COLL, y * PAS_COLL,
+                  (x1 - x + 1) * PAS_COLL, (y1 - y + 1) * PAS_COLL]);
+        x = x1;
+      }
+    }
+    return out;
+  }
+
+  // Peindre là où est la souris, sur le bâtiment pris en main. Appelée au clic
+  // ET au glissé : un contour se trace d'un trait, pas en cliquant cent fois.
+  function peindreSousLaSouris(effacer) {
+    if (!S.collisionId || !souris) return;
+    const pose = S.batiments.find((b) => b.id === S.collisionId);
+    if (!pose) return;
+    const e = pose.echelle ?? 1, { x, bas } = posePx(pose);
+    const haut = bas - imageBat(pose.id).naturalHeight * e;
+    peindreColl(S.collisionId, (souris.px - x) / e, (souris.py - haut) / e, effacer);
+  }
+
+  // Peindre : `ix`,`iy` sont en pixels DU DESSIN (pas de l'écran).
+  function peindreColl(id, ix, iy, effacer) {
+    const m = masqueColl(id);
+    const r = S.grosPinceau;
+    const cx = Math.floor(ix / PAS_COLL), cy = Math.floor(iy / PAS_COLL);
+    for (let dy = -r + 1; dy <= r - 1; dy++)
+      for (let dx = -r + 1; dx <= r - 1; dx++) {
+        const x = cx + dx, y = cy + dy;
+        if (m[y]?.[x] !== undefined) m[y][x] = !effacer;
+      }
+    BIB.collisions ??= {};
+    BIB.collisions[id] = rectsColl(m);
+  }
+
   // ──────────────────────────────────────── LES HABITANTS, EN CHAIR ET EN OS
   //
   // On ne redessine pas les PNJ « à peu près » : on construit de VRAIS PNJ
@@ -930,6 +1042,7 @@
     // La découpe a son PROPRE pinceau, en pixels du dessin : le pavé de cases
     // du pinceau de sol n'a rien à y faire.
     if (S.outil === "decoupe") { appliquer(c, l, effacer); return; }
+    if (S.outil === "collision") return;   // peint dans le pointerdown/move, pas par cases
     const r = Math.floor((S.pinceau - 1) / 2);
     for (let dl = -r; dl <= r; dl++) for (let dc = -r; dc <= r; dc++) {
       const x = c + dc, y = l + dl;
@@ -1001,6 +1114,17 @@
         if (S.pnjActif === "garde" && S.sortieActive) pose.sortie = S.sortieActive;
         S.pnjs.push(pose);
       }
+    } else if (S.outil === "collision") {
+      // Premier clic sur un bâtiment : on le prend en main. Ensuite le pinceau
+      // peint son blocage. Comme la Découpe, on travaille en pixels DU DESSIN
+      // (pas de l'écran) : le résultat reste juste quel que soit le zoom.
+      const i = batimentSous(souris.px, souris.py);
+      if (i >= 0 && S.collisionId !== S.batiments[i].id && !effacer) {
+        S.collisionId = S.batiments[i].id;   // on le prend en main
+      } else {
+        peindreSousLaSouris(effacer);
+      }
+      majCollision();
     } else if (S.outil === "trajet") {
       // DEUX TEMPS, et c'est ce qui rend l'outil lisible :
       //   · on clique un PNJ → on prend sa tournée en main ;
@@ -1082,7 +1206,9 @@
     souris = caseSous(e);
     apercu = { c: souris.c, l: souris.l };
     etat.textContent = `colonne ${souris.c} · rangée ${souris.l}   —   ${S.L} × ${S.H} cases`;
-    if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
+    if (presse && S.outil === "collision") {
+      peindreSousLaSouris(presse === 2); majCollision(); rafraichir();
+    } else if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
         && S.outil !== "regler") {
       poser(souris.c, souris.l, presse === 2); rafraichir();
     }
@@ -1131,6 +1257,58 @@
     const url = d.toDataURL();
     vignettes.set(car, url);
     return url;
+  }
+
+  // ───────────────────────────────────── LE PANNEAU DU BLOCAGE D'UN BÂTIMENT
+  function majCollision() {
+    for (const id of ["t-collision", "p-collision"])
+      document.getElementById(id).hidden = S.outil !== "collision";
+    if (S.outil !== "collision") return;
+    const d = document.getElementById("p-collision");
+    if (!S.collisionId) {
+      d.innerHTML = `<div style="padding:6px 8px;opacity:.7">Clique un bâtiment`
+        + ` pour reprendre son blocage, puis peins dessus. Clic droit = effacer.`
+        + `<br>La forme vaut pour <b>toutes</b> les poses de ce bâtiment.</div>`;
+      return;
+    }
+    const id = S.collisionId;
+    const rects = BIB.collisions?.[id] ?? COLLISIONS[id] ?? [];
+    const repris = Boolean(BIB.collisions?.[id]);
+    d.innerHTML = `
+      <div class="rangee"><b style="color:var(--or)">${id}</b>
+        <span style="opacity:.6">${rects.length} rectangle(s)</span></div>
+      <div class="rangee"><label style="flex:1">Pinceau
+        <input type="range" id="coll-brosse" min="1" max="10" step="1"
+               value="${S.grosPinceau}" style="flex:1">
+        <b id="coll-val" style="width:52px;text-align:right">${(S.grosPinceau * 2 - 1) * 8} px</b></label></div>
+      <div class="rangee">
+        <button id="coll-reset">Revenir au calcul</button>
+        <button class="action" id="coll-copier">Copier la ligne</button>
+      </div>
+      <div style="padding:4px 8px;opacity:.75">
+        ${repris ? "Repris à la main." : "Contour calculé depuis le dessin."}
+        À coller dans <code>COLLISIONS_RETOUCHEES</code>
+        (<code>jeu/data/collisions.js</code>) : c'est là que ça devient
+        définitif, et le recalcul automatique n'y touche plus.</div>
+      <div class="rangee" style="padding-top:0">
+        <textarea id="coll-sortie" readonly spellcheck="false"
+          style="width:100%;height:110px">  ${JSON.stringify(id)}: ${JSON.stringify(rects)},</textarea></div>`;
+    const b = d.querySelector("#coll-brosse");
+    b.oninput = () => {
+      S.grosPinceau = Number(b.value);
+      d.querySelector("#coll-val").textContent = `${(S.grosPinceau * 2 - 1) * 8} px`;
+    };
+    d.querySelector("#coll-reset").onclick = () => {
+      // On oublie la retouche : le masque se reconstruira depuis la forme
+      // calculée au prochain affichage.
+      delete BIB.collisions?.[id];
+      masquesColl.delete(id);
+      majCollision(); sauver(); rafraichir();
+    };
+    d.querySelector("#coll-copier").onclick = async () => {
+      await navigator.clipboard.writeText(d.querySelector("#coll-sortie").value);
+      etat.textContent = `blocage de ${id} copié`;
+    };
   }
 
   // ───────────────────────────────────────────── LE PANNEAU DU TRAJET
@@ -1254,7 +1432,7 @@
     // raccourci 10, que personne ne tape, et surtout décalerait les chiffres
     // des autres si on le mettait en tête.
     bouton(o, "Aucun · Échap", !S.outil, () => { S.outil = null; });
-    majTrajet();
+    majTrajet(); majCollision();
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
     if (S.outil === "pnj") {
@@ -1626,7 +1804,7 @@ ${pn}
     if (v > FORMAT) console.warn(`⚠ document en format ${v}, éditeur en ${FORMAT} :`
       + ` certains réglages peuvent ne pas être compris. Ils sont conservés.`);
     doc.format = Math.max(v, FORMAT);
-    doc.cartes ??= {}; doc.plateau ??= {}; doc.decoupes ??= {};
+    doc.cartes ??= {}; doc.plateau ??= {}; doc.decoupes ??= {}; doc.collisions ??= {};
     return doc;
   }
 
@@ -1733,6 +1911,7 @@ ${pn}
       else if (S.decoupeId != null) { S.decoupeId = null; majDecoupe(); }
       else if (S.trajetDe != null) S.trajetDe = null;
       else if (S.regleId != null) S.regleId = null;
+      else if (S.collisionId) S.collisionId = null;
       else S.outil = null;
       majPalette(); rafraichir();
     }

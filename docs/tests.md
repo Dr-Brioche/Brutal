@@ -112,6 +112,22 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   raccord (bord à bord, elles laissent un fil de jour), et les pans courants
   font un nombre entier de cases exprès pour qu'on puisse les enchaîner.
   `python3.13 outils/importer_muraille.py --verifier` remesure les raccords.
+- **LE BLOCAGE D'UN BÂTIMENT SE PEINT AU PINCEAU** (outil « Blocage d'un
+  bâtiment »). Le héros se déplace au pixel ; le `B` du plan bloque par cases de
+  32. Chaque bâtiment porte donc sa propre forme (`jeu/data/collisions.js`),
+  **calculée depuis son dessin** par `python3.13 outils/calculer_collisions.py`
+  — le but est de limiter la retouche, pas de la remplacer.
+  On clique un bâtiment pour le prendre en main, puis on peint : clic gauche
+  bloque, clic droit libère, le glissé trace. Le pinceau travaille par
+  **sous-cases de 8 px** (quatre fois plus fin que la case) : le résultat tient
+  en quelques rectangles au lieu de centaines, et le moteur les teste à chaque
+  image. « Revenir au calcul » jette la retouche.
+  ⚠ **La forme appartient au BÂTIMENT, pas à la pose** : la corriger une fois
+  vaut pour toutes ses poses, dans tous les quartiers.
+  ⚠ **La couture** : le navigateur ne peut pas écrire dans le dépôt. L'outil
+  donne la ligne à coller dans `COLLISIONS_RETOUCHEES` (`jeu/data/collisions.js`)
+  — c'est là que ça devient définitif, et le recalcul automatique n'y touche
+  plus jamais. Même principe que l'outil Découpe.
 - **LES BÂTIMENTS SONT CENTRÉS sur les cases qu'ils occupent** (16/12/2026).
   Les dessins sont rognés au plus juste et leur largeur n'est presque jamais un
   multiple de 32 : une maison de 374 px fait **11,69 cases**. Posée par son
