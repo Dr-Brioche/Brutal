@@ -30,6 +30,14 @@
 //   variantes : true = la planche fournit une 2ᵉ version du remplissage (case en
 //               haut à droite), tirée au hasard pour casser la répétition.
 
+// `bloquant` : le caractère à employer quand CE SOL doit bloquer le passage.
+// Il ne sert pas au jeu, mais à l'ÉDITEUR DE CARTE (outils/editeur-carte.html),
+// qui tient le décor et le blocage sur deux couches séparées et doit savoir
+// les recombiner. Par défaut c'est `B` (l'empreinte : ça bloque et ça ne
+// dessine que le sol de ville) — à ne préciser que lorsque ça n'irait pas,
+// comme sous terre, où un sol qui bloque est de la roche.
+// ⚠ UNE TUILE AJOUTÉE ICI APPARAÎT TOUTE SEULE DANS LA PALETTE DE L'ÉDITEUR :
+// c'est voulu, pour qu'on n'ait jamais à toucher l'éditeur en amenant un décor.
 export const TUILES = {
   "#": {
     id: "mur", nom: "Stone wall", solide: true,
@@ -92,6 +100,7 @@ export const TUILES = {
   },
   ",": {
     id: "sol-caverne", nom: "Cavern floor", solide: false, rencontre: true,
+    bloquant: "#",   // sous terre, un sol qui bloque est de la roche, pas un mur de ville
     // TEXTURE CONTINUE (et non une planche d'autotuilage) : le sol des mines
     // est une étendue SANS bord, qu'on parcourt longtemps. Une planche
     // recompose chaque case à partir des mêmes six carrés — au bout de dix
