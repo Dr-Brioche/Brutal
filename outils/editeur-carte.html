@@ -98,7 +98,10 @@
   #liste-bat button.actif { background: #6b5426; border-color: var(--or); }
 
   canvas { image-rendering: pixelated; display: block; }
-  #aide { padding: 8px 10px 16px; opacity: .7; line-height: 1.5; font-size: 11px; }
+  #aide, #aide-decoupe { padding: 8px 10px 16px; opacity: .78; line-height: 1.5; font-size: 11px; }
+  #aide-decoupe pre { margin: 6px 0 0; padding: 6px 7px; background: #0d0b08;
+      border: 1px solid var(--bord); border-radius: 5px; font-size: 10px;
+      color: #d9c89a; white-space: pre-wrap; }
   #aide code { background: #0005; padding: 0 3px; border-radius: 3px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -165,6 +168,22 @@
 
     <h2>Couche (le héros est en 0)</h2>
     <div class="choix" id="couches"></div>
+
+    <h2 id="t-decoupe" hidden>Découpe</h2>
+    <div id="p-decoupe" hidden>
+      <div class="choix" id="forme-pinceau"></div>
+      <div class="rangee"><label style="flex:1">Épaisseur
+        <input type="range" id="in-brosse" min="2" max="80" step="2" value="16" style="flex:1">
+        <b id="val-brosse" style="width:38px;text-align:right">16</b></label></div>
+      <div class="rangee"><label style="flex:1">Ligne de base
+        <input type="number" id="in-base" value="0" style="width:70px"></label>
+        <button id="b-base-auto">Au bas</button></div>
+      <div class="rangee">
+        <button class="action" id="b-decoupe-png">Télécharger le .png</button>
+        <button id="b-decoupe-vider">Effacer</button>
+      </div>
+      <div id="aide-decoupe"></div>
+    </div>
 
     <h2>Bâtiment</h2>
     <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
@@ -275,6 +294,7 @@
     { id: "porte",     nom: "5 · Porte" },
     { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
     { id: "regler",    nom: "7 · Régler (couche + taille)" },
+    { id: "decoupe",   nom: "8 · Découpe (objet devant)" },
   ];
 
   // LES COUCHES. Le héros est la couche 0. Un décor posé en négatif passe
@@ -295,6 +315,7 @@
     nom: "New Quarter", dc: 1, dl: 1,
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     coucheActive: 0, echelle: 1,
+    decoupeId: null, brosse: 16, forme: "rond",
   };
   let annulations = [];
 
@@ -399,6 +420,90 @@
     return -1;
   }
 
+  // ══════════════════════════════════════════════════════════════════════
+  // LA DÉCOUPE : extraire un bout d'un dessin pour le mettre sur sa propre couche
+  //
+  // Le besoin (Brioche, 16/12) : sur un dessin où l'on marche, certains objets
+  // — un tonneau, un pilier, une rambarde — doivent passer DEVANT le héros
+  // quand il est derrière eux. Le jeu sait déjà faire ça : c'est le champ
+  // `couches` du catalogue (jeu/data/batiments.js), avec sa `base` — la
+  // hauteur, dans le dessin, à partir de laquelle la pièce passe devant.
+  // Jusqu'ici ces découpes se faisaient à la main, hors du jeu.
+  //
+  // Ici on les peint : un pinceau (rond ou carré, épaisseur réglable) marque
+  // la zone, l'éditeur en fait une COPIE transparente ailleurs, et on règle sa
+  // ligne de base en la voyant jouer contre un nain.
+  //
+  // ⚠ CE QUE L'ÉDITEUR NE PEUT PAS FAIRE : écrire dans le dépôt. Il donne donc
+  // le .png à déposer dans images/batiments/ et la ligne de catalogue à coller.
+  // C'est la seule couture, et elle est explicite plutôt que magique.
+  //
+  // Le masque est rangé PAR BÂTIMENT (pas par pose) : le catalogue l'est
+  // aussi, donc une découpe vaut pour toutes les copies du même dessin.
+  const masques = new Map();     // id → canvas du masque (taille du dessin)
+  const decoupes = new Map();    // id → canvas de la copie découpée
+
+  function masqueDe(id) {
+    if (masques.has(id)) return masques.get(id);
+    const img = imageBat(id);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, img.naturalWidth); c.height = Math.max(1, img.naturalHeight);
+    const enregistre = BIB.decoupes?.[id]?.masque;
+    if (enregistre) {
+      const im = new Image();
+      im.onload = () => { c.getContext("2d").drawImage(im, 0, 0);
+                          decoupes.delete(id); boitesMasque.delete(id); };
+      im.src = enregistre;
+    }
+    masques.set(id, c);
+    return c;
+  }
+  function peindreMasque(id, ix, iy, effacer) {
+    const c = masqueDe(id), g = c.getContext("2d");
+    g.globalCompositeOperation = effacer ? "destination-out" : "source-over";
+    g.fillStyle = "#fff";
+    const r = S.brosse / 2;
+    if (S.forme === "rond") { g.beginPath(); g.arc(ix, iy, r, 0, 7); g.fill(); }
+    else g.fillRect(ix - r, iy - r, S.brosse, S.brosse);
+    g.globalCompositeOperation = "source-over";
+    decoupes.delete(id); boitesMasque.delete(id);
+    BIB.decoupes ??= {};
+    BIB.decoupes[id] = { ...(BIB.decoupes[id] ?? { base: null }), masque: c.toDataURL() };
+  }
+  // La copie découpée : le dessin, gardé seulement là où le masque est peint.
+  function decoupeDe(id) {
+    if (decoupes.has(id)) return decoupes.get(id);
+    const img = imageBat(id), m = masqueDe(id);
+    const c = document.createElement("canvas");
+    c.width = m.width; c.height = m.height;
+    const g = c.getContext("2d");
+    g.drawImage(m, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    if (img.naturalWidth) g.drawImage(img, 0, 0);
+    decoupes.set(id, c);
+    return c;
+  }
+  const boitesMasque = new Map();
+  function boiteMasque(id) {
+    if (boitesMasque.has(id)) return boitesMasque.get(id);
+    const m = masqueDe(id);
+    const g = m.getContext("2d", { willReadFrequently: true });
+    const d = g.getImageData(0, 0, m.width, m.height).data;
+    let x0 = m.width, y0 = m.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+      if (d[(y * m.width + x) * 4 + 3] > 10) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    const b = x1 < 0 ? null : { x0, y0, x1, y1 };
+    boitesMasque.set(id, b);
+    return b;
+  }
+  function aUneDecoupe(id) {
+    return Boolean(BIB.decoupes?.[id]?.masque) && boiteMasque(id);
+  }
+
   // ─────────────────────────────────────────────────────────── L'AFFICHAGE
   const canvas = document.getElementById("vue");
   const ctx = canvas.getContext("2d");
@@ -431,6 +536,25 @@
       const hx = souris.px - 32, hy = souris.py - 54;
       acteurs.push({ couche: 0, pieds: souris.py,
                      dessiner: () => ctx.drawImage(nain, 0, 0, 64, 64, hx, hy, 64, 64) });
+    }
+    // LES DÉCOUPES : la copie d'un bout du dessin, triée à SA ligne de base.
+    // C'est ce qui fait qu'un tonneau passe devant le héros quand il est
+    // derrière, et derrière quand il est devant.
+    for (const pose of S.batiments) {
+      if (!aUneDecoupe(pose.id)) continue;
+      const img = imageBat(pose.id); if (!img.naturalWidth) continue;
+      const e = pose.echelle ?? 1;
+      const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+      const haut = bas - img.naturalHeight * e;
+      const base = BIB.decoupes[pose.id].base;
+      acteurs.push({ couche: pose.couche ?? 0,
+                     pieds: base == null ? bas : haut + base * e,
+                     dessiner: () => {
+        const d = decoupeDe(pose.id);
+        ctx.imageSmoothingEnabled = e !== 1;
+        ctx.drawImage(d, x, haut, d.width * e, d.height * e);
+        ctx.imageSmoothingEnabled = false;
+      } });
     }
     // Même tri que le jeu : la couche d'abord, la profondeur ensuite.
     acteurs.sort((a, b) => (a.couche ?? 0) - (b.couche ?? 0) || a.pieds - b.pieds);
@@ -475,6 +599,28 @@
       ctx.moveTo(x - 4, y + TUILE / 2); ctx.lineTo(x + TUILE + 4, y + TUILE / 2);
       ctx.stroke();
     }
+    // LE MASQUE EN COURS, en vert, et sa LIGNE DE BASE : sans les voir on
+    // peint à l'aveugle et on règle la hauteur au jugé.
+    if (S.outil === "decoupe" && S.decoupeId != null) {
+      const pose = S.batiments[S.decoupeId];
+      if (pose) {
+        const img = imageBat(pose.id), e = pose.echelle ?? 1;
+        const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+        const haut = bas - img.naturalHeight * e;
+        const m = masqueDe(pose.id);
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.imageSmoothingEnabled = e !== 1;
+        ctx.drawImage(teinte(m), x, haut, m.width * e, m.height * e);
+        ctx.restore();
+        const base = BIB.decoupes?.[pose.id]?.base;
+        const y = base == null ? bas : haut + base * e;
+        ctx.strokeStyle = "#7dff9a"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + img.naturalWidth * e, y); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
     // L'ÉTIQUETTE DE COUCHE, sur les éléments qui ne sont pas en 0. Sans elle
     // on ne peut pas savoir pourquoi un décor passe devant le héros.
     for (const pose of S.batiments) {
@@ -514,9 +660,27 @@
     }
   }
 
+  // Le masque est peint en blanc : on le reteinte en vert pour le montrer.
+  const teintes = new Map();
+  function teinte(m) {
+    let c = teintes.get(m);
+    if (!c) { c = document.createElement("canvas"); teintes.set(m, c); }
+    if (c.width !== m.width || c.height !== m.height) { c.width = m.width; c.height = m.height; }
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    g.drawImage(m, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = "#2f7d4a"; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "source-over";
+    return c;
+  }
+
   // ─────────────────────────────────────────────────────────── LES ACTIONS
   function poser(c, l, effacer = false) {
     if (c < 0 || l < 0 || c >= S.L || l >= S.H) return;
+    // La découpe a son PROPRE pinceau, en pixels du dessin : le pavé de cases
+    // du pinceau de sol n'a rien à y faire.
+    if (S.outil === "decoupe") { appliquer(c, l, effacer); return; }
     const r = Math.floor((S.pinceau - 1) / 2);
     for (let dl = -r; dl <= r; dl++) for (let dc = -r; dc <= r; dc++) {
       const x = c + dc, y = l + dl;
@@ -572,6 +736,19 @@
       }
     } else if (S.outil === "gomme-bat") {
       const i = batimentSous(souris.px, souris.py); if (i >= 0) S.batiments.splice(i, 1);
+    } else if (S.outil === "decoupe") {
+      const i = batimentSous(souris.px, souris.py);
+      if (i >= 0) S.decoupeId = i;
+      const pose = S.batiments[S.decoupeId];
+      if (pose) {
+        const img = imageBat(pose.id), e = pose.echelle ?? 1;
+        const x = pose.colonne * TUILE, bas = (pose.ligne + 1) * TUILE;
+        const haut = bas - img.naturalHeight * e;
+        // Le pinceau travaille en pixels du DESSIN, pas de l'écran : la
+        // découpe reste nette quel que soit le zoom ou l'échelle de la pose.
+        peindreMasque(pose.id, (souris.px - x) / e, (souris.py - haut) / e, effacer);
+        majDecoupe();
+      }
     } else if (S.outil === "regler") {
       // On clique un élément déjà posé pour lui appliquer la couche ET la
       // taille choisies : c'est le seul moyen de corriger sans tout reposer.
@@ -593,7 +770,8 @@
     souris = caseSous(e);
     apercu = { c: souris.c, l: souris.l };
     etat.textContent = `colonne ${souris.c} · rangée ${souris.l}   —   ${S.L} × ${S.H} cases`;
-    if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat") {
+    if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
+        && S.outil !== "regler") {
       poser(souris.c, souris.l, presse === 2); rafraichir();
     }
   });
@@ -643,6 +821,45 @@
     return url;
   }
 
+  // Le panneau de la découpe : ce qu'on y règle, et la ligne de catalogue à
+  // coller dans jeu/data/batiments.js une fois le .png déposé.
+  function majDecoupe() {
+    const actif = S.outil === "decoupe";
+    document.getElementById("t-decoupe").hidden = !actif;
+    document.getElementById("p-decoupe").hidden = !actif;
+    if (!actif) return;
+    const f = document.getElementById("forme-pinceau"); f.innerHTML = "";
+    for (const [id, nom] of [["rond", "Rond"], ["carre", "Carré"]])
+      bouton(f, nom, S.forme === id, () => { S.forme = id; });
+    const pose = S.batiments[S.decoupeId];
+    const aide = document.getElementById("aide-decoupe");
+    if (!pose) {
+      aide.innerHTML = "Clique un bâtiment posé, puis peins la partie qui doit "
+        + "passer <b>devant</b> le héros quand il est derrière elle "
+        + "(un tonneau, un pilier, une rambarde).";
+      return;
+    }
+    const id = pose.id, b = boiteMasque(id);
+    const base = BIB.decoupes?.[id]?.base;
+    document.getElementById("in-base").value = base ?? "";
+    if (!b) {
+      aide.innerHTML = `<b>${id}</b> — rien de peint pour l'instant. `
+        + "Clic gauche pour peindre, clic droit pour effacer.";
+      return;
+    }
+    const fichier = `${id}-devant.png`;
+    aide.innerHTML = `<b>${id}</b> — zone peinte : ${b.x1 - b.x0 + 1}×${b.y1 - b.y0 + 1} px, `
+      + `en bas à ${b.y1}.<br>Dépose le .png dans <code>images/batiments/</code>, `
+      + `puis ajoute à <code>jeu/data/batiments.js</code> :`
+      + `<pre>"${id}": {\n  fichier: "images/batiments/${id}.png",\n  couches: [\n`
+      + `    { fichier: "images/batiments/${fichier}"${base == null ? "" : `, base: ${base}`} },\n`
+      + `  ],\n},</pre>`
+      + (base == null
+         ? "<i>Sans <code>base</code>, la pièce passe devant TOUT le monde.</i>"
+         : "<i>Avec <code>base</code>, elle passe devant le héros seulement quand "
+           + "il est au-dessus de cette ligne.</i>");
+  }
+
   function majPalette() {
     const o = document.getElementById("outils"); o.innerHTML = "";
     for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
@@ -669,6 +886,7 @@
     }
     for (const b of document.querySelectorAll("#liste-bat button"))
       b.classList.toggle("actif", b.dataset.id === S.batActif);
+    majDecoupe();
   }
 
   const liste = document.getElementById("liste-bat");
@@ -860,7 +1078,7 @@ ${b}
     if (v > FORMAT) console.warn(`⚠ document en format ${v}, éditeur en ${FORMAT} :`
       + ` certains réglages peuvent ne pas être compris. Ils sont conservés.`);
     doc.format = Math.max(v, FORMAT);
-    doc.cartes ??= {}; doc.plateau ??= {};
+    doc.cartes ??= {}; doc.plateau ??= {}; doc.decoupes ??= {};
     return doc;
   }
 
@@ -933,6 +1151,46 @@ ${b}
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
   });
   document.getElementById("sel-zoom").onchange = (e) => { zoom = Number(e.target.value); };
+  const brosse = document.getElementById("in-brosse");
+  brosse.oninput = () => {
+    S.brosse = Number(brosse.value);
+    document.getElementById("val-brosse").textContent = brosse.value;
+  };
+  document.getElementById("in-base").onchange = (e) => {
+    const pose = S.batiments[S.decoupeId]; if (!pose) return;
+    BIB.decoupes ??= {}; BIB.decoupes[pose.id] ??= {};
+    BIB.decoupes[pose.id].base = e.target.value === "" ? null : Number(e.target.value);
+    majDecoupe(); sauver();
+  };
+  document.getElementById("b-base-auto").onclick = () => {
+    const pose = S.batiments[S.decoupeId]; if (!pose) return;
+    const b = boiteMasque(pose.id); if (!b) return;
+    BIB.decoupes[pose.id].base = b.y1;
+    majDecoupe(); sauver();
+  };
+  document.getElementById("b-decoupe-vider").onclick = () => {
+    const pose = S.batiments[S.decoupeId]; if (!pose) return;
+    const m = masqueDe(pose.id);
+    m.getContext("2d").clearRect(0, 0, m.width, m.height);
+    decoupes.delete(pose.id); boitesMasque.delete(pose.id);
+    delete BIB.decoupes[pose.id];
+    majDecoupe(); sauver();
+  };
+  document.getElementById("b-decoupe-png").onclick = () => {
+    const pose = S.batiments[S.decoupeId]; if (!pose) return;
+    if (!boiteMasque(pose.id)) { alert("Rien de peint à découper."); return; }
+    // ⚠ LE .PNG GARDE LA TAILLE DU DESSIN ENTIER, transparent ailleurs. C'est
+    // la convention du jeu : une couche se superpose au dessin SANS calage à
+    // refaire. Recadrer la pièce obligerait à rentrer un décalage à la main.
+    decoupeDe(pose.id).toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${pose.id}-devant.png`;
+      a.click(); URL.revokeObjectURL(a.href);
+      etat.textContent = `${pose.id}-devant.png téléchargé`;
+    });
+  };
+
   const curseur = document.getElementById("in-echelle");
   curseur.oninput = () => {
     S.echelle = Number(curseur.value) / 100;
