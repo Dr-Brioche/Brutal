@@ -126,6 +126,13 @@
   th { color: var(--or); font-weight: 600; }
   td select, td input { padding: 1px 3px; font-size: 11px; width: 100%; }
   td input { width: 46px; }
+  #integration { padding: 2px 12px 14px; line-height: 1.5; }
+  #integration h3 { font-size: 12px; color: var(--or); margin: 10px 0 4px;
+                    text-transform: uppercase; letter-spacing: .04em; }
+  #integration code { background: #0d0b08; border: 1px solid #52463355; border-radius: 4px;
+                      padding: 1px 5px; font-size: 12px; display: inline-block; }
+  #integration .fait { opacity: .55; }
+  #integration .manque { color: #ffb4a0; }
   #sortie { width: 100%; height: 230px; margin: 0; padding: 8px; background: #0d0b08;
             border: 1px solid var(--bord); border-radius: 6px; color: #d9c89a;
             font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.35;
@@ -267,6 +274,7 @@
       <button id="b-vider">Tout effacer</button>
     </div>
     <div class="rangee" style="padding-top:0"><textarea id="sortie" readonly spellcheck="false"></textarea></div>
+    <div id="integration"></div>
   </div>
 </div>
 
@@ -388,6 +396,7 @@
     pnjs: [],         // { modele, colonne, ligne, sortie?, errance? } — cf. zones.js
     cibles: {},       // "col,lig" → { vers, col, lig }
     nom: "New Quarter", dc: 1, dl: 1,
+    origine: null,    // l'id de la zone du jeu d'où cette carte a été copiée
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     pnjActif: null, sortieActive: "",
     trajetDe: null,   // l'index, dans S.pnjs, du PNJ dont on trace la tournée
@@ -400,7 +409,7 @@
   function neuf(L, H) {
     S.L = L; S.H = H;
     S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
-    S.batiments = []; S.pnjs = []; S.cibles = {};
+    S.batiments = []; S.pnjs = []; S.cibles = {}; S.origine = null;
     // Un mur de ville tout autour : une carte sans bord laisse sortir le héros.
     for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = MUR_DEFAUT; }
     for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = MUR_DEFAUT; }
@@ -1302,6 +1311,27 @@
   }
 
   // ───────────────────────────────────────────────────────────── L'EXPORT
+  //
+  // ⚠ CE QUI SORT D'ICI N'EST QUE LE PREMIER TIERS DU TRAVAIL. Une zone collée
+  // dans jeu/data/zones.js ne se joue pas pour autant : il faut encore
+  // l'INSCRIRE AU REGISTRE `ZONES` (sinon le jeu ne sait pas la nommer), et
+  // qu'une PORTE d'un quartier déjà en place pointe vers elle (sinon elle est
+  // injoignable autrement qu'en trichant). Rien ne le disait, et une carte
+  // pouvait être « dans le jeu » tout en restant inaccessible, sans le moindre
+  // message. Les trois étapes sont donc écrites sous le bloc, avec leur texte
+  // tout prêt.
+  //
+  // Le bloc s'appelait TOUJOURS `NOUVEAU_QUARTIER`, même pour une retouche des
+  // Bas-Fonds : il fallait le renommer à la main à chaque fois, et un oubli
+  // créait un doublon silencieux. Le nom se déduit maintenant de la carte —
+  // ou de la zone d'origine quand elle en a une.
+
+  // L'id de zone que cette carte doit porter dans le jeu, et le nom de la
+  // constante qui va avec. La convention du fichier est stricte et vérifiée
+  // sur les cinq zones existantes : « haute-ville » ↔ HAUTE_VILLE.
+  function idZoneCourante() { return S.origine ?? idDepuisNom(S.nom); }
+  const constanteDe = (id) => id.toUpperCase().replace(/-/g, "_");
+
   function majSortie() {
     const p = plan().map((l) => `    "${l}",`).join("\n");
     const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne}`
@@ -1324,8 +1354,10 @@
       + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "")
       + (x.trajet?.etapes?.length > 1 ? `,\n      trajet: ${JSON.stringify(x.trajet)}` : "")
       + ` },`).join("\n");
+    const idZone = idZoneCourante(), CONST = constanteDe(idZone);
+    majIntegration(idZone, CONST);
     document.getElementById("sortie").value =
-`export const NOUVEAU_QUARTIER = {
+`export const ${CONST} = {
   nom: ${JSON.stringify(S.nom)},
   musique: "ambiance-city",
   ville: true,
@@ -1343,6 +1375,41 @@ ${b}
 ${pn}
   ],
 };`;
+  }
+
+  // LES DEUX ÉTAPES QUI SUIVENT LE COLLAGE, écrites noir sur blanc avec leur
+  // texte prêt. Elles ne sont pas dans le textarea exprès : celui-ci doit
+  // rester collable TEL QUEL dans zones.js, sans qu'on ait à enlever des
+  // commentaires d'abord.
+  function majIntegration(idZone, CONST) {
+    const d = document.getElementById("integration");
+    if (!d) return;
+    // La zone existe-t-elle déjà dans le jeu ? Une retouche et une création ne
+    // demandent pas le même travail, et le dire évite de chercher.
+    const existe = Boolean(ZONES[idZone]);
+    // Une porte d'un AUTRE quartier mène-t-elle ici ? C'est ça qui rend la
+    // carte atteignable. On lit les zones du jeu, pas celles de l'éditeur :
+    // c'est le jeu qui décide.
+    const menent = Object.entries(ZONES).filter(([id, z]) =>
+      id !== idZone && (z.portails ?? []).some((p) => p.vers === idZone))
+      .map(([id]) => id);
+    d.innerHTML = `
+      <h3>Ensuite, dans le même fichier</h3>
+      <div class="${existe ? "fait" : ""}">
+        ${existe ? "✓ Déjà au registre" : "① Ajouter au registre"}
+        <code>ZONES</code> (tout en bas) :<br>
+        <code>"${idZone}": ${CONST},</code>
+      </div>
+      <div class="${menent.length ? "fait" : "manque"}" style="margin-top:8px">
+        ${menent.length
+          ? `✓ On y entre depuis : ${menent.join(", ")}`
+          : `② <b>Aucune porte ne mène ici.</b> Le quartier serait dans le jeu`
+            + ` mais injoignable. Il faut qu'un portail d'un quartier existant`
+            + ` porte <code>vers: "${idZone}"</code> — ça se relie dans`
+            + ` l'onglet « Plan de la cité », ou à la main dans zones.js.`}
+      </div>
+      <div style="margin-top:8px;opacity:.6">Le navigateur ne peut pas écrire
+        dans le dépôt : ce bloc se colle à la main (ou on le donne à Claude).</div>`;
   }
 
   document.getElementById("b-copier").onclick = async () => {
@@ -1386,6 +1453,12 @@ ${pn}
       BIB.cartes[BIB.courante] = versDoc();   // l'entrée existe avant d'être remplie
       annulations = [];
       S.nom = nom;
+      // D'OÙ ELLE VIENT. Une carte copiée depuis le jeu doit y RETOURNER sous
+      // son vrai nom : sans ça, l'export d'une retouche des Bas-Fonds
+      // s'appellerait THE_SLUMS_COPIE et créerait un doublon au lieu de
+      // remplacer l'original. (Champ facultatif : son absence est exactement
+      // le comportement d'avant, donc rien à migrer.)
+      S.origine = selZone.value;
     }
     memoriser();
     if (!z) { neuf(Number(document.getElementById("in-l").value), Number(document.getElementById("in-h").value)); }
@@ -1507,7 +1580,8 @@ ${pn}
     return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
              sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
              bloque: S.bloque, porte: S.porte,
-             batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles };
+             batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles,
+             origine: S.origine ?? null };
   }
   function depuisDoc(d) {
     S.nom = d.nom ?? "Carte"; S.L = d.L; S.H = d.H;
@@ -1518,6 +1592,7 @@ ${pn}
     S.batiments = d.batiments ?? [];
     S.pnjs = d.pnjs ?? [];
     S.cibles = d.cibles ?? {};
+    S.origine = d.origine ?? null;
   }
 
   function sauver() {

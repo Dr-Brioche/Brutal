@@ -179,8 +179,20 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'`entree` du portail, qu'on saisissait à la main. On peut envoyer une porte
   vers une carte du jeu ; changer les portes DU jeu se fait dans
   `jeu/data/zones.js`.
-- Pour finir : **Copier** (ou **Télécharger .js**) et coller dans
-  `jeu/data/zones.js`, puis ajouter la zone à `ZONES` en bas du fichier.
+- **POUR FINIR — trois étapes, pas une.** Le panneau de droite les écrit
+  maintenant toutes, avec leur texte prêt, et coche celles qui sont déjà faites :
+  1. **Copier** (ou **Télécharger .js**) et coller le bloc dans
+     `jeu/data/zones.js`. Il porte **le bon nom de constante**, déduit du nom de
+     la carte (« Le Vieux Port » → `LE_VIEUX_PORT`) — ou de la zone d'origine
+     quand la carte a été copiée depuis le jeu, pour qu'une retouche de la Haute
+     Ville ressorte bien en `HAUTE_VILLE` et remplace l'original au lieu d'en
+     créer un double.
+  2. **L'inscrire au registre `ZONES`**, tout en bas du fichier.
+  3. **Qu'une porte d'un quartier existant pointe vers elle.** Sans ça la zone
+     est dans le jeu mais **injoignable**, et rien ne le signale : l'éditeur le
+     dit désormais en clair tant qu'aucun portail ne mène à elle.
+  ⚠ Le navigateur ne peut pas écrire dans le dépôt : le collage est manuel.
+  C'est une règle de sécurité du web, pas un manque de l'outil.
 
 ⚠ **PILOTER L'ÉDITEUR DEPUIS UN SCRIPT : réveiller la barre d'état d'abord.**
 Tant qu'aucune souris n'a survolé le canvas, la barre du haut est courte ; dès
