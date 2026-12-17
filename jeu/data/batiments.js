@@ -259,6 +259,12 @@ export const BATIMENTS = {
   "paroi-angle-se":     { fichier: "images/batiments/paroi-angle-se.png", sansPassage: true },
 
   "muraille-h":         { fichier: "images/batiments/muraille-h.png", sansPassage: true },
+  // ⚠ LE PAN DU BAS EST UN AUTRE DESSIN que celui du haut : la bande du bas du
+  // cadre est plus épaisse (186 px contre 176 dans la source) et ses blocs ne
+  // tombent pas aux mêmes endroits. Mis l'un au-dessus de l'autre pour ceinturer
+  // un quartier, un seul pan donnait deux fois le MÊME mur et ne raccordait pas
+  // avec les angles du bas.
+  "muraille-h-bas":     { fichier: "images/batiments/muraille-h-bas.png", sansPassage: true },
   "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png", sansPassage: true },
   "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png", sansPassage: true },
   "muraille-v":         { fichier: "images/batiments/muraille-v.png", sansPassage: true },
@@ -346,7 +352,7 @@ export const FAMILLES = {
                           "muret-v-court", "muret-v-long", "muret-v-moyen"],
   "Paroi rocheuse":      ["paroi-h", "paroi-v", "paroi-angle-no", "paroi-angle-ne",
                           "paroi-angle-so", "paroi-angle-se"],
-  "Muraille":            ["muraille-h", "muraille-h-tour-g", "muraille-h-tour-d",
+  "Muraille":            ["muraille-h", "muraille-h-bas", "muraille-h-tour-g", "muraille-h-tour-d",
                           "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",
                           "muraille-angle-so", "muraille-angle-se"],

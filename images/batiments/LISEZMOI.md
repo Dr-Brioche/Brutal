@@ -538,7 +538,14 @@ carte, ou il faudra un dessin de bout.
 Des morceaux qui se mettent bout à bout pour ceinturer un quartier : deux pans
 courants à répéter, quatre angles, quatre bouts à tour.
 
-**Six d'entre eux viennent d'un SEUL dessin** (17/12/2026) :
+⚠ **DEUX pans horizontaux, pas un.** `muraille-h` vient de la bande du HAUT du
+cadre, `muraille-h-bas` de celle du BAS — ce ne sont pas les mêmes dessins. La
+bande du bas est plus épaisse (186 px contre 176 dans la source) et ses blocs
+ne tombent pas aux mêmes endroits. Avec un seul pan, ceinturer un quartier
+donnait deux fois le même mur, et le haut ne raccordait pas avec les angles du
+bas. (Oubli corrigé le 17/12, signalé par Brioche.)
+
+**Sept pièces viennent d'un SEUL dessin** (17/12/2026) :
 `sources/muraille-cadre.webp` est une muraille complète — les quatre angles, et
 entre eux des pans **volontairement répétitifs**. C'est tout l'intérêt de ce
 dessin-là, et il règle d'un coup ce qui avait coûté le plus cher à la première

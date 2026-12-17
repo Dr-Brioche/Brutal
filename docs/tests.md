@@ -128,6 +128,11 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
   moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
   images d'affilée sans attendre.
+- **« REDIMENSIONNER » (ex-« Appliquer ») NE VIDE PLUS LA CARTE.** Il remettait
+  la carte à zéro et ne recopiait que le sol, le blocage et les portes :
+  redimensionner effaçait donc tous les décors et tous les habitants, en
+  laissant le sol — d'où l'impression d'un bouton qui « supprime tout sauf le
+  sol ». Il redimensionne, point.
 - **LES RACCOURCIS D'OUTILS ONT BOUGÉ** (17/12/2026) : deux outils ont été
   retirés, donc les chiffres se sont décalés. 1 Sol · 2 Bâtiment · **3 Blocage**
   (un seul outil : le clic droit fait l'inverse du sens choisi à gauche) ·

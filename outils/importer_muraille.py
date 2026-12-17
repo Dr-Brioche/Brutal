@@ -24,7 +24,8 @@ la taille du jeu.
 
 CE QU'ON EN TIRE (six pièces)
 -----------------------------
-  muraille-h          le pan courant HORIZONTAL, à répéter
+  muraille-h          le pan courant HORIZONTAL du bord NORD, à répéter
+  muraille-h-bas      le même pour le bord SUD (le dessin n'est pas le même)
   muraille-v          le pan courant VERTICAL, à répéter
   muraille-angle-no   les quatre angles à tour (brasero, bannière, lucarne)
   muraille-angle-ne
@@ -125,6 +126,16 @@ def coupes():
     return [
         # Le pan courant horizontal, pris dans la bande du HAUT.
         ("muraille-h", (X0, BANDE_H_HAUT[0], x1, BANDE_H_HAUT[1]), ("x", 11)),
+        # ⚠ ET CELUI DE LA BANDE DU BAS (17/12/2026). Je n'en avais sorti qu'un
+        # seul, en me disant que les deux bandes se valaient — elles montrent
+        # toutes deux leur face vers le bas. C'est vrai de loin, faux de près :
+        # le dessin du bas est plus épais (186 px contre 176) et ses blocs ne
+        # tombent pas aux mêmes endroits. Mis l'un au-dessus de l'autre pour
+        # fermer un quartier, on voyait deux fois le MÊME mur, et le haut ne
+        # raccordait pas avec les angles du bas. Il y a donc deux pans
+        # horizontaux : `muraille-h` pour le bord NORD, `muraille-h-bas` pour
+        # le bord SUD — comme les angles, qui vont déjà par quatre.
+        ("muraille-h-bas", (X0B, BANDE_H_BAS[0], x1b, BANDE_H_BAS[1]), ("x", 11)),
         # Le pan courant vertical, pris dans la bande de GAUCHE.
         ("muraille-v", (BANDE_V_GAUCHE[0], Y0, BANDE_V_GAUCHE[1], y1), ("y", 9)),
         # LES ANGLES : tout ce qui n'est pas répétable. Chacun garde un bout de
