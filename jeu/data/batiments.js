@@ -187,6 +187,27 @@ export const BATIMENTS = {
   // bord arrière du bassin (mesuré, cf. outils/calculer_collisions.py).
   "fontaine":           { fichier: "images/batiments/fontaine.png", eau: true, enLAir: 44 },
 
+  // LES MURETS DE RUE — de quoi meubler une rue là où une vraie muraille
+  // serait hors de propos : fermer un fond de cour, border un escalier,
+  // séparer deux étals. Trois vus de FACE (`-h-`, un mur qui court d'est en
+  // ouest) et trois vus de DESSUS (`-v-`, qui court du nord au sud), comme les
+  // portes de quartier et la muraille.
+  //
+  // ⚠ UNE SEULE ÉCHELLE POUR LES SIX, relevée sur la planche entière
+  // (`outils/importer_murets.py`) : un bloc du dessin = une case du jeu. Deux
+  // murets voisins dont les blocs n'auraient pas la même taille se verraient
+  // immédiatement, bien plus qu'un muret un peu trop long.
+  //
+  // Pas de `sansPassage` : un muret est BAS (deux assises, à hauteur de taille
+  // du nain). Le calcul des collisions ne lui creuse de toute façon aucune
+  // bande — elle n'est creusée qu'à partir de neuf rangées de haut.
+  "muret-h-court":      { fichier: "images/batiments/muret-h-court.png" },
+  "muret-h-long":       { fichier: "images/batiments/muret-h-long.png" },
+  "muret-h-haut":       { fichier: "images/batiments/muret-h-haut.png" },
+  "muret-v-court":      { fichier: "images/batiments/muret-v-court.png" },
+  "muret-v-long":       { fichier: "images/batiments/muret-v-long.png" },
+  "muret-v-moyen":      { fichier: "images/batiments/muret-v-moyen.png" },
+
   // LA PAROI ROCHEUSE — un mur de décor qu'on ne franchit pas, pour fermer un
   // quartier sans y mettre de la pierre taillée. Découpée dans un enclos entier
   // (`sources/paroi-cadre.webp`) par `outils/importer_paroi.py`.
@@ -288,6 +309,8 @@ export const FAMILLES = {
   "Portes monumentales": ["porte-arene", "porte-royale"],
   "Dalles ornées":       [...Array.from({ length: 16 },
                            (_, i) => `dalle-${String(i + 1).padStart(2, "0")}`)],
+  "Murets de rue":       ["muret-h-court", "muret-h-long", "muret-h-haut",
+                          "muret-v-court", "muret-v-long", "muret-v-moyen"],
   "Paroi rocheuse":      ["paroi-h", "paroi-v", "paroi-angle-no", "paroi-angle-ne",
                           "paroi-angle-so", "paroi-angle-se"],
   "Muraille":            ["muraille-h", "muraille-h-tour-g", "muraille-h-tour-d",
