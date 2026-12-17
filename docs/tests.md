@@ -128,6 +128,20 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
   moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
   images d'affilée sans attendre.
+- **UN SEUL OUTIL PINCEAU, TROIS MODES** (17/12/2026). Il y avait deux outils
+  distincts dans la barre — « Découpe » et « Blocage bât. » — qui font pourtant
+  le même geste : prendre un bâtiment en main et peindre dessus. Brioche
+  n'avait même pas trouvé le second. Ils sont maintenant trois **modes** d'un
+  même outil (touche **8**), choisis dans la colonne de gauche :
+  **Découpe** (la pièce qui passe devant le héros), **Blocage** (la forme fine
+  qui l'arrête) et **Peinture** (des couleurs, directement sur le dessin).
+  ⚠ **La peinture ne vit QUE dans l'éditeur.** Le jeu ne lit que le fichier
+  PNG : pour qu'une retouche compte, il faut « Télécharger le .png » et
+  remplacer `images/batiments/<id>.png` dans le dépôt. Même couture que la
+  Découpe — le navigateur ne peut pas écrire dans le dépôt.
+  ⚠ **Le PNG n'est encodé qu'au RELÂCHÉ du bouton**, pas à chaque coup de
+  pinceau. `toDataURL` réencode toute l'image : à soixante traits par seconde
+  sur un dessin de 450 × 440, l'éditeur se traînait.
 - **L'EMPREINTE DE BLOCAGE SUIT LE BÂTIMENT** (17/12/2026). Elle n'était peinte
   qu'à la POSE : déplacé ou supprimé, un décor laissait derrière lui un bloc de
   cases infranchissables au milieu de la rue — invisible tant qu'on n'appuie
