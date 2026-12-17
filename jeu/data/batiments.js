@@ -174,7 +174,23 @@ export const BATIMENTS = {
 
   // --- Métiers -------------------------------------------------------------
   "forge":            { fichier: "images/batiments/forge.png" },
-  "forge-cour":       { fichier: "images/batiments/forge-cour.png", devant: true },
+  // LA FORGE À COUR (redessinée le 17/12 : plus grande, et une vraie cour où
+  // circuler). TROIS COUCHES, comme l'hôtel des ventes :
+  //   le fond — la maison, la coulée de lave, les râteliers, le dallage ;
+  //   l'ENCLUME au milieu, derrière laquelle le forgeron se tient ;
+  //   le MUR DE CLÔTURE, qui passe devant tout le monde.
+  // ⚠ `lave: true` fait COULER la lave (cf. `FLUIDES` dans world/batiments.js).
+  // Elle est peinte dans le dessin ; ce qui bouge, c'est la lumière qui court
+  // dessus, de la cascade jusqu'au four. Une coulée immobile se remarque
+  // autant qu'une fontaine figée.
+  "forge-cour": {
+    fichier: "images/batiments/forge-cour.png",
+    lave: true,
+    couches: [
+      { fichier: "images/batiments/forge-cour-enclume.png", base: 345 },
+      { fichier: "images/batiments/forge-cour-devant.png" },
+    ],
+  },
 
   // --- Portes monumentales (elles se collent contre un bord de carte) -------
   "porte-arene":      { fichier: "images/batiments/porte-arene.png", devant: true },
