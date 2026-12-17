@@ -146,6 +146,27 @@ export const TUILES = {
     style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
   },
 
+  // LA BORDURE DE PIERRE (17/12/2026, planche de Brioche).
+  // Un ourlet posé À PLAT sur le sol : on le suit le long d'une allée, ou on
+  // le tend à la jonction de deux textures pour que la couture cesse d'être
+  // une ligne nue. Ce n'est ni un mur (on marche dessus) ni un muret (celui-là
+  // se voit de face). C'est un CHEMIN au sens du moteur : il se découpe selon
+  // ses quatre voisins, et la case garde son sol dessous.
+  // Sa bande de 16 cases est montée par `outils/importer_bordures.py`.
+  "o": {
+    id: "bordure", nom: "Stone kerb", solide: false,
+    route: "images/tuiles/bordure-pierre.png",
+    // ⚠ `dessous: "auto"` — elle prend le sol de son VOISINAGE au lieu d'en
+    // imposer un. Contrairement au circuit, qui pose toujours son dallage, on
+    // veut pouvoir l'ourler aussi bien sur la roche que sur les pavés : avec
+    // un sol fixe, chaque jonction de textures gagnerait une bande de dallage
+    // étrangère là où on voulait justement une couture propre. Le détail est
+    // dans `solSousChemin()` (jeu/world/carte.js).
+    dessous: "auto",
+    groupe: "sol-ville",
+    style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
+  },
+
   "B": {
     id: "empreinte", nom: "Building footprint", solide: true,
     // L'EMPREINTE D'UN BÂTIMENT ILLUSTRÉ (cf. jeu/world/batiments.js) : une

@@ -11,6 +11,65 @@ images/tuiles/
   sol-caverne.png   ← le sol des souterrains
 ```
 
+## LA BORDURE DE PIERRE : un ourlet qui prend le sol d'à côté (17/12/2026)
+
+Un petit ourlet posé **à plat** sur le sol : on le suit le long d'une allée, ou
+on le tend à la **jonction de deux textures** pour que la couture cesse d'être
+une ligne nue. Ce n'est ni un mur (on marche dessus) ni un muret (celui-là se
+voit de face). Techniquement, c'est un **chemin** au sens du moteur — il se
+découpe selon ses quatre voisins — branché sur le caractère `o`.
+
+```bash
+python3.13 outils/importer_bordures.py             # la planche → bande de 16
+python3.13 outils/importer_bordures.py --verifier  # relit, cherche les fentes
+```
+
+⚠ **LA PLANCHE N'EST PAS UNE GRILLE DE CASES**, contrairement à ce qu'attend
+`importer_route.py` : ce sont seize **morceaux assemblés**, posés librement,
+chacun long de plusieurs pierres. L'importeur les retrouve, devine à quel cas
+chacun correspond, et n'en découpe **que la case du nœud**.
+
+**Comment il devine le cas, sans table écrite à la main** : il lit l'épaisseur
+de matière sur les quatre bords de la boîte de chaque morceau.
+
+| ce qu'il lit sur un bord | ce que ça veut dire |
+|---|---|
+| ~49 px (l'épaisseur du ruban) | le ruban **sort** par là → une branche |
+| 55-58 px | un **bout arrondi** (cul-de-sac) |
+| toute la longueur du côté | le ruban **longe** ce bord, il n'en sort pas |
+
+Les seize morceaux donnent les seize masques sans trou ni doublon, et le script
+refuse d'écrire sinon.
+
+⚠ **UN CUL-DE-SAC SE CENTRE SUR SON BOUT, PAS SUR LE BORD DE SA BOÎTE.** Au
+premier essai, la case était prise à une demi-case du bord : le bout arrondi
+touchait le bord de la case et le cul-de-sac avait l'air de **continuer** dans
+la case suivante. Le bout est plus large que le ruban (66 px contre 49) : on
+relève donc les tranches qui dépassent l'épaisseur du ruban, et on se centre
+sur elles.
+
+⚠ **L'ÉCHELLE A ÉTÉ CHOISIE CONTRE LE NAIN, à trois valeurs.** À 77 px de
+source par case — ce qui n'est pas un chiffre rond mais une mesure, le pan
+droit faisant 307 px pour quatre pierres — une pierre de bordure occupe
+exactement une case et le ruban fait 20 px de large : un trottoir. À 98 px il
+s'amincit, à 128 px c'est un trait.
+
+⚠ **`dessous: "auto"` — elle prend le sol de son VOISINAGE.** Une rue pavée
+impose son dallage (`dessous: "."`), et c'est bien. Une bordure, non : avec un
+sol fixe, chaque jonction de textures gagnerait une bande de dallage étrangère
+là où on voulait justement une couture propre. Elle compte donc les **huit**
+voisins qui ne sont pas elle-même et prend la matière la plus fréquente (huit
+et pas quatre, pour qu'un coude, qui n'a que deux voisins libres de côté,
+tranche comme le reste de la ligne). Le code est dans `solSousChemin()`
+(`jeu/world/carte.js`).
+
+⚠ **Sa bande fait 16 cases, pas 17** : une bordure ne forme jamais une nappe,
+donc la dix-septième case (« entièrement pavée », posée quand les huit voisins
+sont du chemin) n'a pas de sens pour elle. Le moteur le gère déjà — il ne
+cherche la case pleine que si la bande en a dix-sept.
+
+---
+
 ## LES TEXTURES CONTINUES : choisir leur TAILLE (17/12/2026)
 
 Une **texture continue** (`texture:` dans `jeu/data/tuiles.js`) est une image
