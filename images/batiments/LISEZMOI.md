@@ -486,6 +486,46 @@ prendrait le fond déjà troué pour l'original.
 
 ---
 
+## Les CAISSES (seize décors, 17/12/2026)
+
+De quoi meubler un entrepôt, un quai, un fond de boutique, une ruelle de
+marchands : quatre caisses seules, quatre caisses ouvertes ou défoncées, et
+huit piles et tas. Famille « Caisses » de l'éditeur.
+
+```bash
+python3.13 outils/importer_caisses.py             # la planche → 16 décors
+python3.13 outils/importer_caisses.py --verifier  # relit ce qui a été écrit
+```
+
+⚠ **UNE SEULE ÉCHELLE POUR LES SEIZE**, comme pour les murets, et pour la même
+raison : ces morceaux sont faits pour être posés les uns à côté des autres. Si
+chacun était mis à sa propre taille, deux piles voisines n'auraient pas des
+caisses de la même taille — et ça se verrait bien plus qu'une pile un peu trop
+grande.
+
+⚠ **TOUS LES MORCEAUX NE SONT PAS DES CAISSES SEULES.** Une pile de trois fait
+trois fois la hauteur : la prendre comme référence écraserait tout le lot. La
+table `PIECES` de l'importeur dit donc, pour chacun, s'il compte dans la mesure
+(`seule`) — huit sur seize. On en prend la **médiane**, pas la moyenne : la
+planche contient une caisse couchée (185 px) et une très élancée (283) qui
+tireraient une moyenne.
+
+⚠ **ON DILATE AVANT DE REGROUPER.** Le couvercle de `caisse-couvercle` est
+appuyé contre sa caisse sans la toucher tout à fait : sans les 5 px de
+dilatation, le détourage en ferait deux décors séparés. La boîte est ensuite
+remesurée sur les pixels vrais, pas sur la version dilatée.
+
+**L'échelle a été choisie contre le nain**, à trois valeurs : à 32 px une
+caisse lui arrive à mi-cuisse — un cageot ; à 48 px à la poitrine — un coffre
+de cargaison qu'on ne porte pas ; à **40 px** à la ceinture, ce qui est une
+caisse qu'un docker soulève. Les piles font alors 1,5 case de haut.
+
+⚠ **Un décor nouveau = un coup de `calculer_collisions.py`**, sinon le héros
+traverse les caisses sans que rien ne le signale. L'importeur le rappelle à la
+fin de son passage.
+
+---
+
 ## Les MURETS DE RUE (six pièces)
 
 De quoi meubler une rue là où une vraie muraille serait hors de propos :
