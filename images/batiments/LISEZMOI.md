@@ -641,13 +641,32 @@ les créneaux tombaient à la moitié des blocs de la porte, la muraille faisait
 maquette.
 
 **Les quatre bouts à tour ne sont pas dans le cadre** — un cadre n'a que des
-angles, pas de mur qui s'arrête net. Ils restent découpés sur les anciennes
-planches par `importer_muraille_bouts.py`, au MÊME raccord (160 / 124). Mis à
-côté d'un pan du cadre ils tombent juste au pixel, mais ce n'est pas le même
-trait : leurs blocs n'ont pas tout à fait la même taille. Ça se voit si on les
-aligne sur un mur droit, beaucoup moins quand le bout ferme une muraille — ce
-pour quoi il est fait. Le jour où Brioche dessinera un bout à tour DANS le
-style du cadre, ce script n'aura plus de raison d'être.
+angles, pas de mur qui s'arrête net. Ils ont donc leur propre dessin,
+`sources/muraille-tours.webp`, monté par `importer_muraille_bouts.py` au MÊME
+raccord (160 / 124) — vérifié à ±0,6 px sur les quatre.
+
+> **Refaits le 17/12/2026, au trait du cadre.** Ils venaient jusque-là des deux
+> anciennes planches, qui n'avaient ni le même trait ni la même échelle : un
+> bloc de créneau y faisait 76 px d'un côté, 56 de l'autre, et alignés sur un
+> mur droit ça se voyait. C'était noté ici comme « à demander à Brioche » ; il
+> les a redessinés. `sources/muraille-horizontale.webp` et
+> `muraille-verticale.webp` ne servent plus à rien et restent pour mémoire.
+
+⚠ **MÊME AU BON TRAIT, ON NE LES MET PAS À LA MÊME ÉCHELLE MAIS AU MÊME
+RACCORD.** Mesurés sur la nouvelle planche, le bras horizontal fait 213 px et
+les deux bras verticaux 184 et 171 — 7 % d'écart entre eux. Chaque bras est
+donc mesuré sur SA PARTIE DROITE (jamais sur une tour, jamais sur un bout qui
+s'amincit) et ramené à la tranche du cadre.
+
+⚠ **LE DRAPEAU DE `muraille-v-tour-b` DÉBORDE DE 44 px, ET IL BLOQUE.** Le
+calcul des collisions ne sait pas qu'une hampe plantée sur une tour est en
+hauteur : il voit de la matière, il pose un obstacle. Le héros bute donc dans
+le vide à côté de cette tour, sur un peu plus d'une case. Ce n'est pas une
+régression — l'ancien `muraille-v-tour-h` débordait déjà de 54 px — et aucune
+muraille n'est encore posée, donc personne ne l'a rencontré. `enLAir` ne sait
+couper que le HAUT d'un dessin, pas une boîte sur le côté. Le jour où une
+muraille se pose vraiment, une entrée dans `COLLISIONS_RETOUCHEES` règlera le
+cas sans toucher au moteur.
 
 **OÙ POSER CHAQUE PIÈCE.** L'éditeur pose un bâtiment par sa rangée du BAS, et
 les pièces n'ont pas la même hauteur : un angle descend plus bas que son bras
