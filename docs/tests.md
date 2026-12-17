@@ -128,6 +128,14 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
   moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
   images d'affilée sans attendre.
+- **L'EMPREINTE DE BLOCAGE SUIT LE BÂTIMENT** (17/12/2026). Elle n'était peinte
+  qu'à la POSE : déplacé ou supprimé, un décor laissait derrière lui un bloc de
+  cases infranchissables au milieu de la rue — invisible tant qu'on n'appuie
+  pas sur **B**, et qu'on ne découvrait qu'en jouant, en butant sur un mur qui
+  n'est plus là. Pour vérifier : poser un bâtiment, appuyer sur **B**, le
+  déplacer, regarder si du magenta reste à l'ancienne place.
+  ⚠ Ce qui se perd au passage : un blocage peint **à la main** sous l'ancienne
+  boîte. On ne sait pas le distinguer de celui du bâtiment.
 - **L'AIDE DE L'ÉDITEUR EST DANS LES BULLES, pas dans la colonne** (17/12/2026).
   Le pavé de texte qui tenait le bas de la colonne de gauche a disparu : son
   contenu est redécoupé en explications **par outil**, qui apparaissent sous la
