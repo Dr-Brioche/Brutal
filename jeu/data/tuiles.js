@@ -107,6 +107,29 @@ export const TUILES = {
     style: "sol", couleurs: { damier: ["#2e2420", "#29201d"] },
   },
 
+  // DEUX ROCHES NUES (17/12/2026, dessins de Brioche) : pas des dalles taillées
+  // mais la pierre du sol telle quelle — de quoi faire une caverne, une cour en
+  // terre battue, l'arrière d'un quartier qu'on n'a pas pavé.
+  //
+  // ⚠ ELLES FONT 12 CASES DE CÔTÉ, PAS 4. Une texture continue règle deux
+  // choses d'un coup : tous les combien le motif revient, et la taille du
+  // grain. À 4 cases (128 px), les plaques de roche tombent à 5 px — le sol
+  // devient un aplat — ET on voit le motif battre tous les quatre pas. À 12
+  // cases (384 px), un motif fait de 15 à 40 px, soit entre un demi et une
+  // case, et la répétition ne se lit plus. Montées par
+  // `outils/importer_texture_sol.py`, qui mesure le raccord au passage.
+  "t": {
+    id: "sol-roche-sombre", nom: "Dark bedrock", solide: false,
+    texture: "images/tuiles/sol-roche-sombre.png",
+    // Repli si l'image manque : la teinte moyenne relevée sur le dessin.
+    style: "sol", couleurs: { damier: ["#4d3433", "#473031"] },
+  },
+  "r": {
+    id: "sol-roche-mauve", nom: "Mauve bedrock", solide: false,
+    texture: "images/tuiles/sol-roche-mauve.png",
+    style: "sol", couleurs: { damier: ["#7e5b63", "#76555d"] },
+  },
+
   // LE CIRCUIT DE CONDUITS (16/12/2026, d'après un dessin de Brioche).
   // Un ruban POSÉ SUR le sol, comme la rue pavée : la case garde son dallage
   // (`dessous`) et le conduit se dessine par-dessus, découpé selon ses voisins.

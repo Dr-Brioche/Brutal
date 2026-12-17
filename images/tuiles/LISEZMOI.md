@@ -11,6 +11,47 @@ images/tuiles/
   sol-caverne.png   ← le sol des souterrains
 ```
 
+## LES TEXTURES CONTINUES : choisir leur TAILLE (17/12/2026)
+
+Une **texture continue** (`texture:` dans `jeu/data/tuiles.js`) est une image
+carrée et raccordable dans laquelle le jeu découpe chaque case **à la position
+de cette case dans le monde**. Deux cases voisines prennent deux morceaux
+voisins : la roche court d'une case à l'autre, et le motif ne revient que tous
+les `côté ÷ 32` pas. C'est ce qu'il faut pour une étendue **sans bord** qu'on
+parcourt longtemps — une planche d'autotuilage recompose chaque case à partir
+des mêmes six carrés, et l'œil repère le motif au bout de dix cases.
+
+```bash
+python3.13 outils/importer_texture_sol.py <source.webp> <nom> [--cases=12]
+python3.13 outils/importer_texture_sol.py --verifier   # relit celles montées
+```
+
+⚠ **LA TAILLE N'EST PAS UNE FORMALITÉ : elle règle DEUX choses à la fois.**
+
+- **tous les combien le motif revient** — à 4 cases (128 px) le sol *bat*, on
+  voit la répétition en marchant ; à 12 cases (384 px) on ne la lit plus ;
+- **la taille du grain** — réduire une source de 1254 px à 128, c'est diviser
+  par dix : les plaques de roche tombent à 5 px et le sol vire à l'aplat.
+
+Mesuré sur les deux roches de Brioche : leur motif se décorrèle au bout de 50 à
+130 px, soit dix à vingt motifs par côté. À **384 px (12 cases)**, un motif fait
+de 15 à 40 px — entre un demi et une case. C'est le défaut de l'outil.
+
+⚠ **L'OUTIL NE REND PAS UNE IMAGE RACCORDABLE, IL VÉRIFIE QU'ELLE L'EST.**
+Recoller les bords soi-même (miroir, fondu) laisse une bande molle au milieu du
+dessin, bien plus visible qu'une petite marche. Si la source ne boucle pas, il
+refuse et il faut redemander le dessin, ou le passer dans un outil fait pour ça
+(texturize.app/tools/make-seamless).
+
+**Comment on juge un raccord** : pas dans l'absolu — une texture bruitée a de
+gros écarts partout — mais en comparant l'écart **au raccord** à l'écart entre
+deux colonnes **voisines**. En dessous de 2, la couture est noyée dans le
+grain ; au-delà de 3, elle dessine une grille. Les deux roches sont à 1,1–1,4
+une fois réduites, et le rendu moteur le confirme : saut de 2,6 à 3,3 aux
+raccords pour un grain de 2,5.
+
+---
+
 ## ⚠ LES SOLS DALLÉS SONT DES TILESETS, PAS DES DESSINS (17/12/2026)
 
 `sol-dallage-lisse`, `sol-dallage-liseres` et `sol-dalles-usees` ne sont pas
