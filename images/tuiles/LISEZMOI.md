@@ -11,6 +11,33 @@ images/tuiles/
   sol-caverne.png   ← le sol des souterrains
 ```
 
+## ⚠ LES SOLS DALLÉS SONT DES TILESETS, PAS DES DESSINS (17/12/2026)
+
+`sol-dallage-lisse`, `sol-dallage-liseres` et `sol-dalles-usees` ne sont pas
+« une image de sol » : ce sont des **grilles de 4 × 4 dalles carrées**, chacune
+dessinée pour être posée seule sur une case du jeu.
+
+Je les avais importées en réduisant la planche entière de 1254 px à 128 px.
+Faux d'une poignée de pixels, et ça se voyait : le dessin a une marge sur ses
+bords, donc 1254 / 4 ne tombe pas sur les joints. Chaque case du jeu montrait
+un bout de dalle PLUS un bout de sa voisine, le joint traversant la case au
+lieu d'en border le pourtour.
+
+```bash
+python3.13 outils/importer_tileset_sol.py            # recoupe sur les joints
+python3.13 outils/importer_tileset_sol.py --verifier # remesure, n'écrit rien
+```
+
+Le script **relève les joints** — les lignes sombres qui séparent les dalles —
+et découpe chaque dalle entre deux joints, avant de la ramener à 32 px pile.
+Mesuré : les dalles font de 310 à 316 px dans la source, soit 2 % de
+dispersion. ⚠ Il ne cherche pas les joints n'importe où : il part des positions
+théoriques et glisse chacune vers la ligne la plus sombre de son voisinage.
+Une fissure dessinée sur une dalle est sombre elle aussi, mais sur quelques
+pixels seulement — la moyenne de la ligne ne bouge pas.
+
+---
+
 ## L'idée en une phrase
 
 **Tu dessines une flaque de sol posée toute seule au milieu du vide. Le jeu la
