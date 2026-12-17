@@ -456,7 +456,7 @@
       "decoupe": "Montre comment le dessin est découpé et ce qu'il occupe. Sert à vérifier une planche fraîchement importée.",
       "collision": "Le <b>pinceau de blocage</b> : il rogne au pixel la zone infranchissable d'un bâtiment, quand l'empreinte automatique est trop large (un toit qui déborde) ou trop étroite. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. ⚠ La retouche est enregistrée <b>pour ce modèle</b> : elle s'appliquera partout où on le reposera.",
       "pnj": "Pose un habitant sur une case, <b>clic droit</b> pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la profondeur : si un auvent doit lui passer devant, ça se voit ici. Les <b>flèches</b> tournent celui qu'on vient de poser.<br>⚠ On ne peint <b>pas</b> son blocage : le jeu le calcule à partir de sa position ; le peindre ici ferait une seconde vérité.",
-      "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ.",
+      "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ — et un clic sur l'étape <b>D</b> referme la boucle d'un geste.",
       "aucun": "Lâche l'outil en cours : la souris ne pose plus rien. <b>Échap</b> fait la même chose, en défaisant d'abord ce qui est en cours (un rectangle entamé, une sélection, une tournée)."
   };
 
@@ -979,6 +979,25 @@
                        (b.c1 - b.c0 + 1) * TUILE - 2, (b.l1 - b.l0 + 1) * TUILE - 2);
       }
     }
+    // LE BONHOMME DONT ON TIENT LA TOURNÉE, en surbrillance. Avant, seul son
+    // TRAJET passait en doré — donc un PNJ qu'on vient de prendre en main et
+    // qui n'a pas encore d'étape ne montrait rien du tout : on ne savait pas
+    // si le clic avait pris. Un halo sous ses pieds le dit tout de suite.
+    if (S.outil === "trajet" && S.trajetDe != null) {
+      const p = S.pnjs[S.trajetDe];
+      if (p) {
+        const x = p.colonne * TUILE + TUILE / 2, y = p.ligne * TUILE + TUILE / 2;
+        ctx.save();
+        // Un anneau AU SOL, pas un cadre autour du sprite : un PNJ déborde
+        // largement de sa case vers le haut, un cadre engloberait ses voisins.
+        ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.ellipse(x, y + TUILE * 0.28, TUILE * 0.62, TUILE * 0.3, 0, 0, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     // LES TRAJETS, par-dessus la scène : une ligne brisée d'étape en étape,
     // numérotée. Celui qu'on tient en main est en doré et plus épais, les
     // autres restent visibles en sourdine — on règle une ronde en voyant les
@@ -1005,6 +1024,16 @@
         ctx.fillStyle = "#17120a";
         ctx.font = "bold 12px ui-monospace, monospace";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        // LA CIBLE D'ACCROCHE. Survoler le départ quand il y a déjà de quoi
+        // fermer une boucle montre un cercle d'attente : le clic ne posera PAS
+        // une étape de plus là-dessus, il refermera (ou rouvrira) le parcours.
+        if (n === 0 && et.length > 1 && apercu
+            && apercu.c === e.colonne && apercu.l === e.ligne) {
+          ctx.save();
+          ctx.strokeStyle = "#fff6dd"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.stroke();
+          ctx.restore();
+        }
         ctx.fillText(n === 0 ? "D" : String(n), x, y + 1);
         ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
         // La pause et l'animation se lisent SUR la carte : sans ça il faut
@@ -1325,7 +1354,24 @@
       //   · on clique ailleurs → on ajoute une étape à cette tournée.
       // Clic droit sur une étape = on l'enlève.
       const surPnj = S.pnjs.findIndex((x) => x.colonne === souris.c && x.ligne === souris.l);
-      if (surPnj >= 0 && !effacer) {
+      // L'ACCROCHE AU POINT DE DÉPART (17/12/2026, demande de Brioche).
+      // Pour fermer une ronde il fallait aller chercher « boucle » dans la
+      // liste déroulante du panneau — alors que le geste naturel, quand on
+      // vient de poser la dernière étape, est de CLIQUER LE DÉPART. C'est ce
+      // que fait ce raccourci, et il se défait du même clic : recliquer le
+      // départ rouvre le parcours en aller-retour. Rien d'irréversible.
+      //
+      // ⚠ IL PASSE AVANT LA PRISE EN MAIN D'UN PNJ, et c'est volontaire : un
+      // bonhomme qui n'a pas encore bougé est ASSIS SUR SA CASE DE DÉPART, donc
+      // les deux gestes visent le même pixel. Tant qu'on tient déjà sa tournée,
+      // ce clic ne peut rien vouloir dire d'autre que « referme la boucle ».
+      const tenu = S.trajetDe != null ? S.pnjs[S.trajetDe] : null;
+      const d0 = tenu?.trajet?.etapes?.[0];
+      const surDepart = tenu?.trajet?.etapes?.length > 1
+        && d0.colonne === souris.c && d0.ligne === souris.l;
+      if (surDepart && !effacer) {
+        tenu.trajet.mode = tenu.trajet.mode === "boucle" ? "aller-retour" : "boucle";
+      } else if (surPnj >= 0 && !effacer) {
         S.trajetDe = surPnj;
         const p = S.pnjs[surPnj];
         // La PREMIÈRE étape est la case où il se tient. Sans elle, un
@@ -1735,7 +1781,9 @@
         <tr><th>étape</th><th>case</th><th>pause</th><th>animation</th></tr>
         ${lignes}
       </tbody></table>
-      <div style="padding:4px 8px;opacity:.7">La <b>pause</b> est en secondes.
+      <div style="padding:4px 8px;opacity:.7">Un clic sur l'étape <b>D</b>
+        referme le parcours en <b>boucle</b> ; un autre le rouvre.<br>
+        La <b>pause</b> est en secondes.
         Deux nombres séparés d'un tiret (<code>3-6</code>) = tirée au hasard dans
         l'intervalle — à préférer dès qu'il y a plusieurs PNJ, sinon les rondes
         se synchronisent et la garnison marche au pas.
