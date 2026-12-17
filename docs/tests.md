@@ -199,6 +199,19 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   `jeu/data/zones.js`. Il n'est **pas perdu** par un aller-retour (vérifié), mais
   il ne se dessine pas à la souris.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.
+- **L'OUTIL SÉLECTION (`S`)** : cliquer un bâtiment ou un habitant l'attrape,
+  et on le glisse où l'on veut. Il cherche **l'habitant d'abord**, le décor
+  ensuite — un bonhomme est petit et se tient devant son échoppe ; en cherchant
+  le décor en premier, on ne pourrait jamais saisir un marchand.
+  Il mémorise **par où on l'a pris** : sans ça, l'élément saute pour se centrer
+  sous le curseur au premier pixel de glissé, et on croit l'avoir déplacé alors
+  qu'on l'a recentré.
+  Une fois en main : les **flèches** ajustent (un **pixel** pour un décor, 8
+  avec Maj ; une **case** pour un habitant, qui n'existe qu'en cases dans le
+  plan), **Suppr** l'enlève, **Échap** le lâche.
+  ⚠ Le clic vise par `posePx`, comme le dessin : avant, `batimentSous` calculait
+  la position à part et ratait jusqu'à seize pixels depuis que les bâtiments
+  sont centrés sur leurs cases.
 - **LES OUTILS SONT DANS LA BARRE DU HAUT** (icône + nom, 17/12/2026), et la
   colonne de gauche montre **la palette de l'outil choisi** — les sols pour les
   outils qui peignent des cases, les bâtiments pour ceux qui posent un décor,
@@ -211,6 +224,11 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   (`TRACES_OUTILS`), pas des emoji et pas `jeu/ui/icones.js` : ce sont des
   icônes d'outil, elles n'ont rien à faire dans le catalogue que l'export Steam
   embarque. Même convention : viewBox 24×24, trait 1,6, `currentColor`.
+  ⚠ Piège de TEST, payé deux fois : viser un bouton de palette par son rôle et
+  son nom (`getByRole`) ne marche plus depuis que les boutons portent une
+  vignette — le nom accessible n'est plus le libellé. On croit à une régression
+  de l'éditeur alors que c'est le script qui clique à côté. Viser par le texte
+  exact depuis le DOM.
   ⚠ Piège payé : masquer une palette avec l'attribut `hidden` ne faisait RIEN,
   parce que `.choix { display: flex }` l'emporte sur la feuille du navigateur.
   D'où le `[hidden] { display: none !important }` en tête de la page.
