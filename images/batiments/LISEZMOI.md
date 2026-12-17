@@ -51,6 +51,7 @@ dans `docs/prompts-images.md`.
 | `maison.png` | 9,2 × 12,1 | **sa silhouette**, pas sa porte — voir ci-dessous |
 | `taudis.png` | 9,9 × 10,2 | **sa silhouette**, pas sa porte |
 | `statue-roi.png` | 9 × 12,6 | **le pas de ses marches** (36 px) comparé à celui de la porte royale (38 px) — un monument n'a ni porte ni tonneau |
+| `fontaine.png` | 6 × 6,07 | **mise à trois échelles à côté du nain** — ni porte ni tonneau |
 
 **MESURER UN MONUMENT** (ni porte, ni tonneau, ni bonhomme à l'échelle) : on
 compare le **pas de son escalier** à celui d'un bâtiment déjà calé. C'est un
@@ -339,6 +340,57 @@ avoir l'air accrochée à la muraille plutôt que posée à côté. Sa moitié
 extérieure est coupée net par le bord du monde : tous les bâtiments sont rognés
 à la carte (`bornerALaCarte`, dans jeu/world/batiments.js). Sans ce rognage, on
 verrait un bout de corps de garde flotter dans le noir hors de la carte.
+
+---
+
+## L'EAU QUI BOUGE (17/12/2026)
+
+Une fontaine immobile se remarque encore plus qu'une cheminée sans fumée : de
+l'eau qui tombe sans bouger, l'œil le voit tout de suite. Même principe que les
+feux — **l'eau est peinte dans le dessin, on ne la repeint pas**. Ce qu'on
+ajoute, c'est la lumière qui court dessus.
+
+Ça se déclenche avec **`eau: true`** dans `jeu/data/batiments.js`, et seulement
+là : sans ce drapeau, on irait chercher du turquoise dans tous les dessins du
+jeu et une enseigne bleue se mettrait à onduler.
+
+**On relève l'eau dans le dessin**, sans coordonnées écrites à la main : un
+pixel d'eau est TURQUOISE — son vert dépasse nettement son rouge. Mesuré sur la
+fontaine : l'eau a v−r de +30 à +41, la pierre mauve +4, l'or −49. Aucun
+recouvrement, donc aucun réglage à faire pour un nouveau bassin.
+
+**Deux eaux, qui ne bougent pas pareil.** Un jet qui TOMBE et une nappe qui
+ONDULE sont deux mouvements opposés : vertical et rapide d'un côté, horizontal
+et lent de l'autre. Les mélanger donnerait un bassin qui a l'air de couler par
+le fond. On les sépare par la **forme**, pas par la couleur (elles ont la
+même) : un jet est **fin et haut**, la nappe est large.
+
+⚠ **La houle doit SE DÉPLACER, pas respirer.** Au premier essai ses crêtes
+faisaient 44 px pour un bassin de 192 : à peine quatre sur toute la largeur,
+donc un dégradé si étalé que c'était tout le bassin qui s'éclaircissait et
+s'assombrissait ensemble. On voyait une lampe qu'on monte et qu'on baisse, pas
+de l'eau. Resserrées à 29 px, les crêtes se lisent comme des vagues qui
+traversent — mesuré : l'éclat moyen du bassin ne varie plus que de 0,9 sur 255.
+
+⚠ **Les calques sont RECADRÉS sur leur eau**, pas sur le dessin entier. Sur la
+fontaine, l'eau n'occupe qu'un cinquième de l'image : garder deux calques
+pleine taille, c'est repeindre quatre fois trop de pixels soixante fois par
+seconde. Mesuré sur la même machine : **1,24 ms par image → 0,42 ms** (le
+budget d'une image est de 16,7 ms).
+
+**Pour juger** : `outils/test-fontaine.html` montre le bâtiment à taille réelle
+et en ×3, avec un curseur de vitesse du temps et l'affichage du masque d'eau
+(rouge = jet, vert = nappe). La page suit le catalogue : tout bâtiment qui
+déclare `eau: true` y apparaît tout seul.
+
+⚠ **`enLAir: <px>`** dit quelle hauteur du HAUT du dessin ne touche pas le sol,
+et ne doit donc rien arrêter. La colonne centrale d'une fontaine se dresse au
+milieu de son bassin : dans le dessin elle recouvre du sol situé bien plus au
+nord, et sans ce réglage on butait sur un mur invisible en passant derrière.
+La bande praticable ne règle pas ce cas — elle n'est creusée qu'à partir de
+9 rangées, et une fontaine en fait six. La valeur se **mesure** sur le dessin :
+la ligne où la silhouette s'élargit d'un coup, c'est le bord arrière du bassin
+(44 px pour la fontaine).
 
 ---
 

@@ -117,6 +117,17 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'éditeur se souvient de ce qui est replié. L'ordre et les familles sortent
   de `FAMILLES` dans `jeu/data/batiments.js` : un bâtiment ajouté sans être
   rangé tombe dans **« Divers »**, qui ne doit normalement jamais apparaître.
+- **L'EAU QUI BOUGE SE JUGE DANS `outils/test-fontaine.html`**, pas en ville.
+  La page montre le bâtiment à taille réelle ET en ×3, avec un curseur de
+  **vitesse du temps** (pour voir en deux secondes ce qui en prend dix) et
+  l'affichage du **masque d'eau** : rouge = le jet (fin et haut, il tombe),
+  vert = la nappe (large, elle ondule). Elle suit le catalogue — tout bâtiment
+  qui déclare `eau: true` y apparaît tout seul.
+  ⚠ **Une capture ne prouve rien toute seule** : l'horloge des lueurs
+  (`avancerLueurs`) n'avance QUE dans la boucle du jeu. Une page de test qui ne
+  l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
+  moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
+  images d'affilée sans attendre.
 - **L'AIDE DE L'ÉDITEUR EST DANS LES BULLES, pas dans la colonne** (17/12/2026).
   Le pavé de texte qui tenait le bas de la colonne de gauche a disparu : son
   contenu est redécoupé en explications **par outil**, qui apparaissent sous la

@@ -80,17 +80,28 @@ def batiments():
         f = re.search(r'fichier:\s*"([^"]+)"', corps)
         if not f or "sansCollision" in corps:
             continue
-        out.append((m.group(1), f.group(1), "sansPassage" in corps))
+        air = re.search(r"enLAir:\s*(\d+)", corps)
+        out.append((m.group(1), f.group(1), "sansPassage" in corps,
+                    int(air.group(1)) if air else 0))
     return out
 
 
-def masque(chemin, sans_passage=False):
+def masque(chemin, sans_passage=False, en_l_air=0):
     """La silhouette du dessin sur la grille de PAS px, bande praticable creusée.
 
     `sans_passage` : ne pas creuser la bande. À sortir pour un bâtiment ADOSSÉ,
     dont la façade est plate et monte d'un seul tenant — la banque est au bord
     sud de la Haute Ville, il n'y a rien derrière elle. La bande tombait alors
     en plein milieu de son mur, et on traversait la façade à hauteur du coffre.
+
+    `en_l_air` : hauteur, en pixels depuis le HAUT du dessin, de ce qui ne
+    touche pas le sol — et ne doit donc rien arrêter. La colonne centrale d'une
+    fontaine se dresse AU MILIEU de son bassin : dans le dessin elle recouvre
+    du sol situé bien plus au nord, et on butait sur un mur invisible en
+    passant derrière. La bande praticable ne règle pas ce cas : elle n'est
+    creusée qu'à partir de HAUTEUR_MINI rangées, et une fontaine en fait six.
+    La valeur se MESURE sur le dessin — la ligne où la silhouette s'élargit
+    d'un coup, c'est le bord arrière du bassin.
     """
     im = Image.open(RACINE / chemin).convert("RGBA")
     a = np.array(im)[..., 3] > SEUIL
@@ -108,6 +119,9 @@ def masque(chemin, sans_passage=False):
         y0 = bas - (SOCLE + BANDE) * TUILE // PAS
         y1 = bas - SOCLE * TUILE // PAS
         m[max(0, y0):max(0, y1), :] = False
+    # CE QUI EST EN L'AIR N'ARRÊTE RIEN.
+    if en_l_air:
+        m[:en_l_air // PAS, :] = False
     return m, im.size
 
 
@@ -162,16 +176,17 @@ def main():
 
     gardees = retouches()
     lignes, total = [], 0
-    for bid, chemin, sans_passage in batiments():
+    for bid, chemin, sans_passage, en_l_air in batiments():
         f = RACINE / chemin
         if not f.exists():
             print(f"⛔ {bid} : image absente ({chemin})")
             continue
-        m, (l, h) = masque(chemin, sans_passage)
+        m, (l, h) = masque(chemin, sans_passage, en_l_air)
         rects = rectangles(m)
         total += len(rects)
         marque = "  (retouché à la main : non recalculé)" if bid in gardees else ""
         if sans_passage: marque += "  (adossé : pas de passage derrière)"
+        if en_l_air: marque += f"  (les {en_l_air} px du haut sont en l'air)"
         print(f"  {bid:26s} {l:4d}×{h:<4d} → {len(rects):3d} rectangle(s){marque}")
         lignes.append(f'  "{bid}": {json.dumps(rects)},')
 
