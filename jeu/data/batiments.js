@@ -174,16 +174,16 @@ export const BATIMENTS = {
   // traverse, c'est une empreinte oubliée.
   //
   // Montées par `outils/importer_muraille.py` (qui garantit les raccords).
-  "muraille-h":         { fichier: "images/batiments/muraille-h.png" },
-  "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png" },
-  "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png" },
-  "muraille-v":         { fichier: "images/batiments/muraille-v.png" },
-  "muraille-v-tour-h":  { fichier: "images/batiments/muraille-v-tour-h.png" },
-  "muraille-v-tour-b":  { fichier: "images/batiments/muraille-v-tour-b.png" },
-  "muraille-angle-no":  { fichier: "images/batiments/muraille-angle-no.png" },
-  "muraille-angle-ne":  { fichier: "images/batiments/muraille-angle-ne.png" },
-  "muraille-angle-so":  { fichier: "images/batiments/muraille-angle-so.png" },
-  "muraille-angle-se":  { fichier: "images/batiments/muraille-angle-se.png" },
+  "muraille-h":         { fichier: "images/batiments/muraille-h.png", sansPassage: true },
+  "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png", sansPassage: true },
+  "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png", sansPassage: true },
+  "muraille-v":         { fichier: "images/batiments/muraille-v.png", sansPassage: true },
+  "muraille-v-tour-h":  { fichier: "images/batiments/muraille-v-tour-h.png", sansPassage: true },
+  "muraille-v-tour-b":  { fichier: "images/batiments/muraille-v-tour-b.png", sansPassage: true },
+  "muraille-angle-no":  { fichier: "images/batiments/muraille-angle-no.png", sansPassage: true },
+  "muraille-angle-ne":  { fichier: "images/batiments/muraille-angle-ne.png", sansPassage: true },
+  "muraille-angle-so":  { fichier: "images/batiments/muraille-angle-so.png", sansPassage: true },
+  "muraille-angle-se":  { fichier: "images/batiments/muraille-angle-se.png", sansPassage: true },
 };
 
 export function batimentDef(id) {

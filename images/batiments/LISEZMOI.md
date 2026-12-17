@@ -344,31 +344,49 @@ verrait un bout de corps de garde flotter dans le noir hors de la carte.
 
 ## La MURAILLE en kit (dix pièces)
 
-Dix morceaux qui se mettent bout à bout : deux pans courants, quatre bouts à
-tour, quatre angles. Montés par `python3.13 outils/importer_muraille.py`, qui
-les **détoure un par un** sur leurs trois planches sources et les met à
-l'échelle. `--verifier` remesure les raccords sans rien réécrire.
+Des morceaux qui se mettent bout à bout pour ceinturer un quartier : deux pans
+courants à répéter, quatre angles, quatre bouts à tour.
 
-**Le vrai problème, c'est le raccord, pas l'échelle.** Les trois planches ne
-sont pas dessinées à la même taille (un bloc de créneau fait 76 px sur l'une,
-56 sur l'autre, 86 sur la troisième) et le générateur dérive même d'une pièce à
-l'autre d'une même planche — le pan vertical à tour est 13 % plus étroit que le
-pan courant. Mis bout à bout tels quels, les morceaux font une **marche**.
+**Six d'entre eux viennent d'un SEUL dessin** (17/12/2026) :
+`sources/muraille-cadre.webp` est une muraille complète — les quatre angles, et
+entre eux des pans **volontairement répétitifs**. C'est tout l'intérêt de ce
+dessin-là, et il règle d'un coup ce qui avait coûté le plus cher à la première
+version du kit.
 
-On ne met donc pas les pièces à la même échelle, on les met **au même
-raccord** : chaque bras est mesuré sur sa partie droite (jamais sur une tour,
-jamais sur un bout qui s'amincit) et ramené à la tranche de référence —
+```bash
+python3.13 outils/importer_muraille.py            # le cadre → 6 pièces
+python3.13 outils/importer_muraille.py --verifier # remesure, n'écrit rien
+python3.13 outils/importer_muraille.py --planche  # remonte un cadre de contrôle
+python3.13 outils/importer_muraille_bouts.py      # les 4 bouts à tour
+```
 
-| tranche | valeur | ce que c'est |
+**Ce que le raccord a coûté, et pourquoi il ne coûte plus rien.** La première
+version venait de TROIS planches séparées, pas dessinées à la même taille — un
+bloc de créneau faisait 76 px sur l'une, 56 sur l'autre, 86 sur la troisième —
+et le générateur dérivait même d'une pièce à l'autre d'une même planche. Il
+fallait remettre chaque morceau « au bon raccord » en l'étirant, et deux pièces
+voisines ne tombaient jamais tout à fait juste. Le cadre, lui, est dessiné d'un
+seul tenant : ses pièces se raccordent parce qu'elles viennent du même trait.
+On ne fait plus qu'une chose, globale — mettre le cadre entier à la taille du
+jeu.
+
+**Où on coupe.** Pas à l'œil : sur la PÉRIODE du dessin, mesurée en comparant
+la planche avec elle-même décalée. Le motif se répète tous les **118 px** à
+l'horizontale et tous les **65 px** à la verticale ; chaque coupure tombe sur
+un multiple de cette période depuis le début du pan, sinon deux pièces mises
+bout à bout décalent le motif d'un demi-bloc — et un créneau coupé en deux se
+voit de loin. `--verifier` recalcule la période et refuse si elle a bougé.
+
+| tranche de référence | valeur | ce que c'est |
 |---|---|---|
-| hauteur d'un mur vu de face | **160 px** (5 cases) | les pièces `muraille-h…` |
-| largeur du chemin de ronde  | **112 px** (3,5 cases) | les pièces `muraille-v…` |
+| épaisseur d'un bras horizontal | **160 px** (5 cases) | la hauteur du mur vu de face |
+| épaisseur d'un bras vertical | **124 px** | la largeur du chemin de ronde |
+| pan courant horizontal | **11 cases** de long | `muraille-h` |
+| pan courant vertical | **9 cases** de haut | `muraille-v` |
 
-Un **angle** a les deux bras : il est donc redimensionné un chouïa différemment
-en x et en y (moins de 2 %, invisible) pour tomber juste des deux côtés. Les
-deux **pans courants** sont en plus arrondis à un nombre entier de cases dans
-le sens où on les répète (15 cases de long, 14 de haut) — sinon deux pans l'un
-derrière l'autre décalent la grille.
+Les deux pans courants sont les SEULES pièces retaillées à part, et de moins de
+2 % : arrondies à un nombre entier de cases dans le sens où on les répète,
+sinon deux pans l'un derrière l'autre décalent la grille.
 
 **Pourquoi 160 px de haut.** Mesuré contre deux repères du jeu : le nain
 (52 px) et la porte de quartier (192 px). À 160, la muraille fait trois nains
@@ -377,12 +395,48 @@ courtine, sinon la porte ne se lit plus comme une entrée. Essayée à 128 px :
 les créneaux tombaient à la moitié des blocs de la porte, la muraille faisait
 maquette.
 
+**Les quatre bouts à tour ne sont pas dans le cadre** — un cadre n'a que des
+angles, pas de mur qui s'arrête net. Ils restent découpés sur les anciennes
+planches par `importer_muraille_bouts.py`, au MÊME raccord (160 / 124). Mis à
+côté d'un pan du cadre ils tombent juste au pixel, mais ce n'est pas le même
+trait : leurs blocs n'ont pas tout à fait la même taille. Ça se voit si on les
+aligne sur un mur droit, beaucoup moins quand le bout ferme une muraille — ce
+pour quoi il est fait. Le jour où Brioche dessinera un bout à tour DANS le
+style du cadre, ce script n'aura plus de raison d'être.
+
+**OÙ POSER CHAQUE PIÈCE.** L'éditeur pose un bâtiment par sa rangée du BAS, et
+les pièces n'ont pas la même hauteur : un angle descend plus bas que son bras
+(il a une tour, parfois un soubassement). Posés sur la même rangée, l'angle et
+le pan ne raccordent donc pas. Les écarts se calculent, ils ne se cherchent pas
+à l'œil — `importer_muraille.py` les affiche à chaque montage :
+
+| bord | pièce | décalage |
+|---|---|---|
+| haut | `muraille-angle-no` | **26 px plus bas** que le pan h |
+| haut | `muraille-angle-ne` | **25 px plus bas** |
+| bas | `muraille-angle-so` / `-se` | **48 px plus bas** |
+| gauche | `muraille-angle-no` / `-so` | **70 px plus à gauche** que le pan v |
+| droite | `muraille-angle-ne` / `-se` | **92 px plus à gauche** |
+
+Dans l'éditeur, les **flèches** décalent de 1 px (8 px avec Maj), outil
+**Sélection** ou **Régler**. `outils/muraille-controle.webp` est le cadre
+remonté à partir des pièces écrites : c'est la référence à regarder pour voir
+à quoi doit ressembler un assemblage juste.
+
 ⚠ **Les pièces se CHEVAUCHENT d'une dizaine de pixels** quand on les pose. Les
 dessins s'amincissent sur leurs tout derniers pixels (le générateur arrondit
 ses bords) : collées bord à bord, elles laissent un fil de jour.
+
+⚠ **Toutes portent `sansPassage: true`.** Sans ça, le calcul automatique des
+collisions leur creuse la bande praticable qu'on laisse derrière un bâtiment
+pour pouvoir en faire le tour — et on marcherait DANS le mur, deux rangées
+au-dessus de son socle. Une muraille est le seul décor qui doive bloquer sur
+toute sa hauteur : c'est sa seule raison d'être. (Défaut présent depuis le
+premier kit, invisible parce qu'aucun quartier n'en posait encore.)
 
 ⚠ **La pierre de ce kit est MAUVE, celle des portes de quartier est GRISE.**
 Les deux ne se fondent pas l'une dans l'autre : une porte posée au milieu d'un
 pan de muraille se voit comme une pièce rapportée. Soit on l'assume (une porte
 d'un autre âge, en pierre plus noble), soit il faudra redemander l'une des deux
-dans la teinte de l'autre.
+dans la teinte de l'autre. **Toujours pas tranché** — le nouveau dessin est
+mauve lui aussi.
