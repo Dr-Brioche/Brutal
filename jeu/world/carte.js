@@ -549,6 +549,37 @@ function masqueRoute(carte, c, l, chemin) {
     | (routeIci(carte, c, l + 1, chemin) ? 4 : 0)
     | (routeIci(carte, c - 1, l, chemin) ? 8 : 0);
 }
+// LE SOL SOUS UN CHEMIN. Normalement il est écrit dans la tuile (`dessous`) :
+// la rue pavée se pose sur le dallage de la ville, point. Mais une BORDURE,
+// elle, doit pouvoir s'ourler n'importe où — le long d'une allée de dallage
+// comme à la jonction de deux roches ; c'est même tout son intérêt. Si elle
+// imposait son propre sol, chaque jonction gagnerait une bande de dallage
+// étrangère là où on voulait justement une couture propre.
+//
+// `dessous: "auto"` lui fait donc prendre le sol de son VOISINAGE : la matière
+// la plus fréquente parmi les huit voisins qui ne sont pas ce même chemin. On
+// compte les huit (pas les quatre) pour qu'un coude, qui n'a que deux voisins
+// libres de côté, tranche quand même comme le reste de la ligne. À égalité,
+// l'ordre de lecture décide — c'est arbitraire mais stable, donc deux cases
+// voisines ne clignoteront jamais l'une contre l'autre.
+function solSousChemin(carte, c, l, def) {
+  if (def.dessous !== "auto") return [TUILES[def.dessous], def.dessous];
+  const comptes = new Map();
+  for (let dl = -1; dl <= 1; dl++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dc && !dl) continue;
+      const car = tuile(carte, c + dc, l + dl);
+      const d = tuileDef(car);
+      if (!d || d.route === def.route || d.solide) continue;
+      comptes.set(car, (comptes.get(car) ?? 0) + 1);
+    }
+  }
+  let meilleur = null, n = 0;
+  for (const [car, k] of comptes) if (k > n) { meilleur = car; n = k; }
+  const car = meilleur ?? ".";
+  return [TUILES[car], car];
+}
+
 // Au MILIEU d'une place (les 8 voisins sont du chemin), la croisée garderait ses
 // quatre coins de pierre : on pose la case entièrement pavée à la place.
 function routeEntouree(carte, c, l, chemin) {
@@ -571,8 +602,8 @@ function dessinerTuile(ctx, carte, c, l) {
   // chemin appartient à son groupe, il passe dessous sans la moindre couture.
   if (def.route) {
     const chemin = def.route;
-    const sous = TUILES[def.dessous];
-    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, def.dessous);
+    const [sous, carSous] = solSousChemin(carte, c, l, def);
+    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, carSous);
     const img = plancheDe(chemin);
     if (img) {
       dessinerRoute(ctx, img, x, y, TUILE,
