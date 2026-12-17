@@ -48,8 +48,9 @@ dans `docs/prompts-images.md`.
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 | `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
 | `taverne.png` (+ `-comptoir`, `-devant`, `-fumee`) | 18,6 × 14,4 | sa porte (120 px) |
-| `maison.png` | 9,2 × 12,1 | **sa silhouette**, pas sa porte — voir ci-dessous |
-| `taudis.png` | 9,9 × 10,2 | **sa silhouette**, pas sa porte |
+| `maison-terrasse.png` | 8,75 × 13,5 | sa porte |
+| `maison-longue.png` | 12,7 × 11,5 | sa porte (+ `--fumee`) |
+| `maison-fleurie.png` | 6,85 × 12 | sa porte (+ `--fumee`) |
 | `statue-roi.png` | 9 × 12,6 | **le pas de ses marches** (36 px) comparé à celui de la porte royale (38 px) — un monument n'a ni porte ni tonneau |
 | `fontaine.png` | 6 × 6,07 | **mise à trois échelles à côté du nain** — ni porte ni tonneau |
 
@@ -242,11 +243,17 @@ décider AVANT de tracer l'empreinte `B` du quartier.
 
 ## Quand la PORTE est dessinée trop petite
 
-La maison et le taudis (14/12) ont une porte qui ne fait qu'un dixième de leur
-hauteur, là où les autres bâtiments sont à un sixième. Calés dessus, ils
-devenaient des tours de 17 cases : plus hauts que le poste de garde, pour une
-chaumière d'une pièce. Leur tonneau disait l'inverse — 8 cases — et c'était
-trop petit, le nain dépassait la porte.
+⚠ **Les deux bâtiments qui illustraient ce cas — `maison` et `taudis` — ont été
+RETIRÉS le 17/12** : Brioche a jugé leurs dessins faux, et trois maisons
+ordinaires les remplacent (`maison-terrasse`, `maison-longue`,
+`maison-fleurie`), toutes calées sur leur porte sans difficulté. On garde la
+méthode ci-dessous : elle resservira au premier dessin dont la porte ment.
+
+Ces deux-là avaient une porte qui ne faisait qu'un dixième de leur hauteur, là
+où les autres bâtiments sont à un sixième. Calés dessus, ils devenaient des
+tours de 17 cases : plus hauts que le poste de garde, pour une chaumière d'une
+pièce. Leur tonneau disait l'inverse — 8 cases — et c'était trop petit, le nain
+dépassait la porte.
 
 Dans ce cas-là, ni l'un ni l'autre : **on met le bâtiment à trois échelles
 côte à côte avec un nain, et on regarde.** Dix minutes, et le doute est levé.

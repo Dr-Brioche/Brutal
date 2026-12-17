@@ -55,13 +55,26 @@ export const BATIMENTS = {
   },
 
   // --- Habiter -------------------------------------------------------------
-  "maison": {
-    fichier: "images/batiments/maison.png",
-    couches: [{ fichier: "images/batiments/maison-fumee.png", fumee: true, base: 0 }],
+  // TROIS MAISONS ORDINAIRES (17/12/2026). Elles remplacent l'ancienne `maison`
+  // et le `taudis`, retirés sur décision de Brioche : leurs dessins n'étaient
+  // pas justes. Toutes les trois sont calées sur LEUR PORTE, comme la maison de
+  // commerce — c'est ce qui garantit que deux bâtiments voisins sont à la même
+  // échelle même s'ils sortent de deux générations différentes.
+  //
+  // ⚠ LA FUMÉE EST UN CALQUE À PART pour les deux maisons qui en ont une. Elle
+  // est peinte dans le dessin, et une fumée IMMOBILE se remarque tout de suite
+  // — bien plus qu'une flamme figée. Sortie en calque, le jeu la fait monter,
+  // dériver et se dissiper (cf. `dessinerFumee`).
+  "maison-terrasse": {
+    fichier: "images/batiments/maison-terrasse.png",
   },
-  "taudis": {
-    fichier: "images/batiments/taudis.png",
-    couches: [{ fichier: "images/batiments/taudis-fumee.png", fumee: true, base: 0 }],
+  "maison-longue": {
+    fichier: "images/batiments/maison-longue.png",
+    couches: [{ fichier: "images/batiments/maison-longue-fumee.png", fumee: true, base: 0 }],
+  },
+  "maison-fleurie": {
+    fichier: "images/batiments/maison-fleurie.png",
+    couches: [{ fichier: "images/batiments/maison-fleurie-fumee.png", fumee: true, base: 0 }],
   },
 
   // --- Boire ---------------------------------------------------------------
@@ -294,7 +307,7 @@ Object.assign(BATIMENTS, DALLES_ORNEES);
 export const FAMILLES = {
   "Commerces":           ["maison-commerce", "echoppe-auvent", "comptoir-tour", "marche-couvert",
                           "drapier", "entrepot", "magasin-general", "guilde", "banque", "hotel-ventes"],
-  "Habiter":             ["maison", "taudis"],
+  "Habiter":             ["maison-terrasse", "maison-longue", "maison-fleurie"],
   "Boire":               ["taverne"],
   "Culte":               ["temple"],
   "Portes de quartier":  ["porte-grand-rue", "porte-grand-rue-flanc-g", "porte-grand-rue-flanc-d",
