@@ -643,7 +643,41 @@ python3.13 outils/importer_muraille.py            # le cadre → 6 pièces
 python3.13 outils/importer_muraille.py --verifier # remesure, n'écrit rien
 python3.13 outils/importer_muraille.py --planche  # remonte un cadre de contrôle
 python3.13 outils/importer_muraille_bouts.py      # les 4 bouts à tour
+python3.13 outils/importer_muraille_portes.py     # les 4 vues de la PORTE
 ```
+
+**LA PORTE DE MURAILLE (17/12/2026), quatre vues.** Le jeu avait déjà quatre
+portes de quartier, mais leur pierre est GRISE alors que celle du kit est
+MAUVE : posées l'une contre l'autre, elles ne se fondent pas — c'était le
+défaut ouvert noté plus bas. Celle-ci est dessinée dans la pierre de la
+muraille. Les grises restent : elles sont posées sur les cartes existantes, et
+ce sont deux ouvrages différents.
+
+⚠ **ON RACCORDE, ON N'UNIFORMISE PAS** — encore. Les quatre vues viennent de la
+même planche, mais ne touchent pas le même pan : la face et le dos se posent
+entre deux `muraille-h`, les flancs entre deux `muraille-v`. Chacune est donc
+ramenée à la taille d'image du pan QU'ELLE TOUCHE (185 px de haut pour les
+deux premières, 138 px de large pour les deux autres). Les facteurs qui en
+sortent diffèrent de 15 %, parce que le dessin des flancs est un peu plus gros
+relativement. On ne voit jamais une face et un flanc côte à côte — une carte a
+un bord nord OU un bord est.
+
+> L'échelle a d'abord été jugée à l'œil, pan + porte + pan à trois valeurs : à
+> 40 % les blocs de la porte ont la taille de ceux du pan, à 45 et 50 % ils
+> sont visiblement plus gros. Les deux règles ci-dessus retombent dessus
+> (0,393 et 0,454). On n'a **pas** pu les caler sur un pas de blocs mesuré :
+> l'autocorrélation ne prend pas sur ces pièces, qui sont des blocs pleins et
+> non des silhouettes découpées (corrélations de 0,18 à 0,33, donc du bruit).
+
+⚠ **LA VUE DE FLANC MONTRE ENFIN UNE OUVERTURE** — une fenêtre éclairée visible
+de biais. C'est exactement ce qui était demandé plus bas : l'ancienne ne
+montrait qu'un pan de mur avec sa lanterne, et seuls les deux seuils posés
+dessus disaient « passage ».
+
+⚠ **DEUX PIÈCES DE LA PLANCHE SE TOUCHENT** (le bas du dos et le haut du flanc
+droit partagent deux lignes de pixels) : un détourage par connexité en fait un
+seul morceau, même sans dilatation. L'importeur coupe donc la planche en deux à
+sa ligne la plus creuse avant de détourer.
 
 **Ce que le raccord a coûté, et pourquoi il ne coûte plus rien.** La première
 version venait de TROIS planches séparées, pas dessinées à la même taille — un
