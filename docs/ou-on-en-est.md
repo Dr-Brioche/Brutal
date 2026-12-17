@@ -15,13 +15,29 @@
 
 ## LE CHANTIER EN COURS : le MUR
 
-Le chantier des skins de carte est **terminé** (voir juste en dessous) : le
-prochain sujet est **la muraille**. Brioche a une image pour le mur. Le kit
-actuel — dix pièces, famille « Muraille » de l'éditeur — est fini et en ligne ;
-sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
-⚠ **La question en suspens, à trancher par Brioche** : la pierre du kit est
-**mauve**, celle des portes de quartier est **grise**. Les deux ne se fondent
-pas. Posée, jamais tranchée.
+Le kit de muraille — dix pièces, famille « Muraille » de l'éditeur — est **fini
+et en ligne**. Sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
+
+**Refait le 17/12 à partir d'un dessin de cadre entier** (`sources/muraille-cadre.webp`,
+fourni par Brioche, avec la répétition du mur voulue). Six pièces sur dix en
+sortent — les deux pans courants et les quatre angles — toutes au même trait et
+à la même échelle, ce qui supprime le rattrapage de raccord que les trois
+anciennes planches imposaient. Les quatre bouts à tour, qu'un cadre ne contient
+pas, restent montés sur les anciennes planches
+(`outils/importer_muraille_bouts.py`), au même raccord.
+`outils/muraille-controle.webp` montre le cadre remonté à partir des pièces :
+c'est la référence d'un assemblage juste.
+
+**CE QUI RESTE À FAIRE SUR LE MUR** :
+- ⚠ **Aucun quartier n'en pose encore.** Le kit existe, il est vérifié, mais la
+  ville n'a pas de muraille : c'est une décision de level design (quel quartier,
+  quel bord, où passent les portes) que Brioche n'a pas prise.
+- ⚠ **La pierre du kit est MAUVE, celle des portes de quartier est GRISE.** Les
+  deux ne se fondent pas. **Posée, jamais tranchée** — le nouveau dessin est
+  mauve lui aussi.
+- Un **bout à tour dans le style du cadre** rendrait
+  `importer_muraille_bouts.py` inutile. À demander à Brioche si le mélange des
+  deux traits se voit à l'usage.
 
 ---
 
