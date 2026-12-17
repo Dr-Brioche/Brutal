@@ -33,6 +33,16 @@ charge plus tard que le fond.
 ⚠ CHAQUE COUCHE GARDE LA TAILLE DU DESSIN ENTIER, transparente ailleurs. C'est
 la convention du jeu (cf. l'outil Découpe de l'éditeur) : une couche se
 superpose au dessin SANS calage à refaire.
+
+⚠ PIÈGE DÉJÀ PAYÉ — L'OUTIL SE MORDAIT LA QUEUE. Il lisait `nom.png`, en
+retirait le devant, et réécrivait `nom.png` par-dessus. Au deuxième passage il
+recoupait donc un trou : la couche `-devant` ressortait VIDE. Ajouter la forge
+au tableau a suffi pour vider d'un coup celles de la scierie, de la tannerie et
+de l'hôtel des ventes — trois barrières disparues, trois cours qu'on traverse.
+→ On garde maintenant une copie INTACTE dans `sources/nom-entier.png`, et c'est
+TOUJOURS d'elle qu'on repart. L'outil se relance donc autant qu'on veut. Si on
+réimporte le bâtiment (le fond redevient plein), la copie est refaite toute
+seule au passage suivant.
 """
 
 import pathlib
@@ -41,6 +51,7 @@ from PIL import Image
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 BAT = RACINE / "images" / "batiments"
+SOURCES = BAT / "sources"
 
 # Les rectangles sont donnés en FRACTIONS du dessin, pas en pixels : ils
 # restent justes si on réimporte le bâtiment à une autre taille.
@@ -55,6 +66,13 @@ COUPES = {
         # on passe DERRIÈRE la charrette, pas dedans.
         ("devant", (0.280, 0.800, 0.846, 1.0), True),
     ],
+    "forge-cour": [
+        # L'ENCLUME, au milieu de la cour : c'est derrière elle que se tient le
+        # forgeron. Elle reste aussi dans le fond (cf. l'en-tête).
+        ("enclume", (0.360, 0.450, 0.655, 0.735), False),
+        # Le mur de clôture, devant, avec ses deux lanternes.
+        ("devant", (0.0, 0.812, 1.0, 1.0), True),
+    ],
     "hotel-ventes": [
         # LE PUPITRE du commissaire, celui derrière lequel il se tient. Les
         # autres meubles (coffres, armure, hache, calice) restent dans le fond :
@@ -66,6 +84,19 @@ COUPES = {
 }
 
 
+def deja_coupe(fond, couches):
+    """Vrai si toutes les zones « à retirer » sont déjà transparentes."""
+    L, H = fond.size
+    zones = [c for c in couches if c[2]]
+    if not zones:
+        return False
+    for _, (fx0, fy0, fx1, fy1), _ in zones:
+        bout = fond.crop((round(fx0 * L), round(fy0 * H), round(fx1 * L), round(fy1 * H)))
+        if bout.getchannel("A").getextrema()[1] > 0:
+            return False
+    return True
+
+
 def decouper():
     for nom, couches in COUPES.items():
         src = BAT / f"{nom}.png"
@@ -73,7 +104,20 @@ def decouper():
             raise SystemExit(f"⛔ dessin absent : {src.relative_to(RACINE)}")
         fond = Image.open(src).convert("RGBA")
         L, H = fond.size
-        print(f"{nom} ({L}×{H})")
+        # ON REPART TOUJOURS DU DESSIN INTACT (cf. l'en-tête). Le fond posé dans
+        # images/ a déjà ses trous : le recouper donnerait des couches vides.
+        entier = SOURCES / f"{nom}-entier.png"
+        if deja_coupe(fond, couches) and entier.exists():
+            fond = Image.open(entier).convert("RGBA")
+            if fond.size != (L, H):
+                raise SystemExit(f"⛔ {entier.name} ne fait pas la taille de {nom}.png "
+                                 f"({fond.size} contre {(L, H)}) — réimporte le bâtiment.")
+            venu = "copie intacte"
+        else:
+            SOURCES.mkdir(parents=True, exist_ok=True)
+            fond.save(entier)
+            venu = "dessin neuf, copie intacte mise de côté"
+        print(f"{nom} ({L}×{H}) — {venu}")
         for suffixe, (fx0, fy0, fx1, fy1), retirer in couches:
             x0, y0 = round(fx0 * L), round(fy0 * H)
             x1, y1 = round(fx1 * L), round(fy1 * H)
