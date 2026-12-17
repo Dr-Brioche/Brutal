@@ -69,9 +69,12 @@ c'est la référence d'un assemblage juste.
 - ⚠ **Aucun quartier n'en pose encore.** Le kit existe, il est vérifié, mais la
   ville n'a pas de muraille : c'est une décision de level design (quel quartier,
   quel bord, où passent les portes) que Brioche n'a pas prise.
-- ⚠ **La pierre du kit est MAUVE, celle des portes de quartier est GRISE.** Les
-  deux ne se fondent pas. **Posée, jamais tranchée** — le nouveau dessin est
-  mauve lui aussi.
+- ~~La pierre du kit est MAUVE, celle des portes de quartier est GRISE~~ —
+  **réglé le 17/12** : Brioche a dessiné une **porte de muraille** dans la
+  pierre mauve, en quatre vues (face, dos, deux flancs), montée par
+  `outils/importer_muraille_portes.py`. Les portes de quartier grises restent,
+  elles sont posées sur les cartes existantes. Et le flanc montre **enfin une
+  ouverture** éclairée, ce qui manquait aux anciens.
 - ~~Un bout à tour dans le style du cadre~~ — **fait le 17/12** : Brioche a
   redessiné les quatre bouts au trait du cadre
   (`sources/muraille-tours.webp`), ils raccordent à ±0,6 px et le mur monté

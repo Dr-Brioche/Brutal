@@ -290,6 +290,22 @@ export const BATIMENTS = {
   "muraille-angle-ne":  { fichier: "images/batiments/muraille-angle-ne.png", sansPassage: true },
   "muraille-angle-so":  { fichier: "images/batiments/muraille-angle-so.png", sansPassage: true },
   "muraille-angle-se":  { fichier: "images/batiments/muraille-angle-se.png", sansPassage: true },
+  // LA PORTE DE LA MURAILLE (17/12/2026), dans la pierre MAUVE du kit — les
+  // quatre portes de quartier, elles, sont en pierre grise et ne se fondent
+  // pas dedans. Les deux coexistent : les grises sont posées sur les cartes
+  // existantes, et ce sont deux ouvrages différents.
+  // Quelle vue poser dépend du bord (cf. images/batiments/LISEZMOI.md) :
+  // NORD la face · SUD le dos · EST/OUEST un flanc.
+  // ⚠ PAS de `sansPassage`, contrairement au reste du kit : une porte n'est
+  // pas une courtine. Les quatre portes de quartier n'en ont pas non plus, et
+  // c'est leur comportement qu'on veut ici. (En pratique le drapeau serait
+  // sans effet à cette taille — la bande praticable n'est creusée qu'à partir
+  // de 9 rangées et la porte en fait 6 — mais autant que le catalogue dise ce
+  // qu'on veut, pas ce qui se trouve être sans conséquence.)
+  "muraille-porte":         { fichier: "images/batiments/muraille-porte.png" },
+  "muraille-porte-dos":     { fichier: "images/batiments/muraille-porte-dos.png" },
+  "muraille-porte-flanc-g": { fichier: "images/batiments/muraille-porte-flanc-g.png" },
+  "muraille-porte-flanc-d": { fichier: "images/batiments/muraille-porte-flanc-d.png" },
 
   // --- Caisses (17/12/2026, planche de Brioche) -----------------------------
   // De quoi meubler un entrepôt, un quai, un fond de boutique, une ruelle de
@@ -394,7 +410,9 @@ export const FAMILLES = {
   "Muraille":            ["muraille-h", "muraille-h-bas", "muraille-h-tour-g", "muraille-h-tour-d",
                           "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",
-                          "muraille-angle-so", "muraille-angle-se"],
+                          "muraille-angle-so", "muraille-angle-se",
+                          "muraille-porte", "muraille-porte-dos",
+                          "muraille-porte-flanc-g", "muraille-porte-flanc-d"],
   // Les quatre caisses SEULES d'abord, puis les piles et les tas : on cherche
   // d'abord « une caisse », et seulement ensuite « de quoi remplir un coin ».
   "Caisses":             ["caisse-croix", "caisse-haute", "caisse-large", "caisse-etroite",
