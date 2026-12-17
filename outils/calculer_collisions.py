@@ -220,7 +220,7 @@ def main():
     # On RELIT ce qu'on vient d'écrire : c'est la seule preuve que le bloc est
     # bien passé dans le fichier.
     relu = SORTIE.read_text()
-    manquants = [bid for bid, _, _ in batiments() if f'"{bid}":' not in relu]
+    manquants = [bid for bid, *_ in batiments() if f'"{bid}":' not in relu]
     if manquants:
         print(f"\n⛔ absents du fichier après écriture : {', '.join(manquants)}")
         return 1
