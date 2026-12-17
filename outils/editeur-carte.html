@@ -144,11 +144,23 @@
   #liste-bat button.actif { background: #6b5426; border-color: var(--or); }
 
   canvas { image-rendering: pixelated; display: block; }
-  #aide, #aide-decoupe { padding: 8px 10px 16px; opacity: .78; line-height: 1.5; font-size: 11px; }
+
+  /* LA BULLE D'EXPLICATION. Elle remplace le pavé d'aide qui occupait le bas
+     de la colonne de gauche : un mur de texte qu'on ne lit plus au bout de
+     deux jours, et qui mangeait la place de la palette. L'explication arrive
+     maintenant SOUS LA SOURIS, après 2 s sur un outil — le temps de dire
+     « c'était quoi, déjà, celui-là ? » sans gêner qui sait déjà. */
+  #bulle { position: fixed; z-index: 50; max-width: 330px; pointer-events: none;
+      padding: 8px 10px; font-size: 11.5px; line-height: 1.55; color: #efe6cf;
+      background: #1b1710f2; border: 1px solid var(--or); border-radius: 7px;
+      box-shadow: 0 6px 18px #000a; opacity: 0; transition: opacity .12s; }
+  #bulle.vu { opacity: 1; }
+  #bulle b { color: var(--or); }
+  #bulle code { background: #0006; padding: 0 3px; border-radius: 3px; }
+  #aide-decoupe { padding: 8px 10px 16px; opacity: .78; line-height: 1.5; font-size: 11px; }
   #aide-decoupe pre { margin: 6px 0 0; padding: 6px 7px; background: #0d0b08;
       border: 1px solid var(--bord); border-radius: 5px; font-size: 10px;
       color: #d9c89a; white-space: pre-wrap; }
-  #aide code { background: #0005; padding: 0 3px; border-radius: 3px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
   th, td { padding: 3px 4px; text-align: left; border-bottom: 1px solid #ffffff14; }
@@ -261,58 +273,10 @@
       <div id="liste-bat"></div>
     </div>
 
-    <div id="aide">
-      Les outils sont dans la <b>barre du haut</b> ; la colonne de gauche montre
-      la palette de l'outil choisi.<br>
-      <b>1-9</b> et <b>0</b> outils · <b>Échap</b> lâcher l'outil · <b>G</b> grille · <b>B</b> blocage<br>
-      <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
-      <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
-      <b>Maj + glisser</b> = rectangle<br><br>
-      L'empreinte auto bloque le <b>socle</b> et laisse <b>deux rangées
-      praticables</b> au-dessus : c'est ce qui permet de passer derrière un
-      bâtiment. À rogner à la main au pinceau si le toit déborde.<br><br>
-      <b>Les couches.</b> Le héros est en 0. Un élément en <b>−1</b> passe
-      toujours derrière lui, en <b>+1</b> toujours devant, au lieu d'être trié
-      à la profondeur. C'est fait pour des éléments <b>plats</b> (feuillage,
-      voiles, parapets, fond de paroi) : sur un bâtiment, ça supprime justement
-      ce qui lui donne du volume. L'outil <b>Couche</b> change celle d'un
-      élément déjà posé — et sa <b>taille</b> en même temps.<br><br>
-      <b>Caler un bâtiment.</b> Les dessins ne tombent pas sur la grille : leur
-      largeur n'est presque jamais un multiple de 32 px (une maison de 374 px
-      fait 11,69 cases). Ils sont donc <b>centrés</b> sur les cases qu'ils
-      occupent, au lieu de porter tout l'écart d'un seul côté. Pour ajuster :
-      outil <b>Régler</b>, un clic sur le bâtiment, puis les <b>flèches</b>
-      (1 px, ou 8 px avec Maj). Un bâtiment qu'on vient de poser est
-      sélectionné d'office.<br><br>
-      <b>Les habitants (outil 9).</b> On pose un PNJ sur une case, clic droit
-      pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la
-      profondeur comme le reste : si un auvent doit lui passer devant, ça se
-      voit ici. Pour un <b>garde</b>, dire vers quel bord mène la porte qu'il
-      surveille suffit — il lui tournera le dos tout seul.<br>
-      ⚠ On ne peint <b>pas</b> son blocage : un PNJ est solide, mais le jeu
-      calcule son obstacle à partir de sa position. Le peindre ici ferait une
-      seconde vérité, qui mentirait dès qu'on le déplace.<br>
-      ⚠ Son <b>rectangle de flânerie</b> (`errance`) se règle encore à la main
-      dans <code>jeu/data/zones.js</code> : il n'est pas perdu quand on
-      réexporte, mais il ne se dessine pas à la souris.<br><br>
-      <b>Les trajets (outil 0).</b> Clique un PNJ pour prendre sa tournée en
-      main, puis les cases où il doit passer ; clic droit sur une étape pour
-      l'enlever. Sa case de départ est l'étape <b>D</b>, et elle ne s'enlève
-      pas. Le tableau règle, par étape, la <b>pause</b> (en secondes, ou
-      <code>3-6</code> pour un intervalle tiré au hasard) et l'<b>animation</b>
-      à y jouer — seules celles que ce PNJ sait jouer sont proposées.
-      <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au
-      départ.<br><br>
-      <b>La taille (10 à 100 %).</b> Pratique pour essayer vite, et pour les
-      décors secondaires. ⚠ Pour une taille qu'on <b>garde</b>, le propre est
-      de réimporter le dessin depuis sa source
-      (<code>outils/importer_batiment.py</code>) : réduire à l'affichage
-      rééchantillonne un dessin déjà réduit une fois, et les pixels
-      s'adoucissent.
-    </div>
   </div>
 
   <div id="scene"><canvas id="vue"></canvas></div>
+  <div id="bulle" hidden></div>
 
   <div class="colonne" id="droite">
     <h2>Portes de la carte</h2>
@@ -422,6 +386,80 @@
   // sous l'icône, et c'est l'icône qu'on vise une fois qu'on la connaît.
   // `touche` est le raccourci clavier, affiché en petit sous le nom.
   // `coupe: true` marque le début d'un groupe (un trait vertical devant).
+  // ───────────────────────────────────── LA BULLE D'EXPLICATION
+  //
+  // ⚠ DEUX SECONDES, PAS MOINS. Une bulle qui saute au premier survol gêne
+  // celui qui sait déjà : la souris traverse la barre d'outils à chaque aller
+  // et retour vers le canvas, et un cartouche qui clignote sous le curseur
+  // finit par cacher précisément ce qu'on vise. Le délai est ce qui distingue
+  // « je passe » de « je cherche ».
+  //
+  // Elle suit la souris tant qu'elle n'est pas affichée, puis se fige : un
+  // texte qu'on lit ne doit pas glisser sous l'œil. Elle se replie au moindre
+  // départ, clic ou molette.
+  const bulle = document.getElementById("bulle");
+  const DELAI_BULLE = 2000;
+  let minuterieBulle = null;
+
+  function cacherBulle() {
+    clearTimeout(minuterieBulle); minuterieBulle = null;
+    bulle.classList.remove("vu");
+    // `hidden` plutôt qu'une simple opacité : invisible mais encore mesurable,
+    // elle élargirait la page quand on survole un outil près du bord droit.
+    bulle.hidden = true;
+  }
+
+  // Posée sous le curseur, puis RAMENÉE DANS L'ÉCRAN si elle déborde — sinon
+  // la bulle d'un outil de droite part hors de la fenêtre, donc invisible.
+  function montrerBulle(html, x, y) {
+    bulle.innerHTML = html;
+    bulle.hidden = false;
+    bulle.style.left = "0px"; bulle.style.top = "0px";
+    const b = bulle.getBoundingClientRect();
+    const px = Math.max(6, Math.min(x + 14, innerWidth - b.width - 6));
+    const py = y + 20 + b.height > innerHeight ? Math.max(6, y - 12 - b.height) : y + 20;
+    bulle.style.left = `${px}px`; bulle.style.top = `${py}px`;
+    bulle.classList.add("vu");
+  }
+
+  // Branche la bulle sur un bouton. `pointermove` relance le compte à rebours
+  // tant que la souris bouge : on explique à qui s'ARRÊTE sur l'outil.
+  function surveiller(el, html) {
+    if (!html) return;
+    el.addEventListener("pointermove", (e) => {
+      if (bulle.classList.contains("vu")) return;   // déjà ouverte : on la laisse
+      clearTimeout(minuterieBulle);
+      const { clientX: x, clientY: y } = e;
+      minuterieBulle = setTimeout(() => montrerBulle(html, x, y), DELAI_BULLE);
+    });
+    el.addEventListener("pointerleave", cacherBulle);
+    el.addEventListener("pointerdown", cacherBulle);
+  }
+  addEventListener("wheel", cacherBulle, { passive: true });
+  addEventListener("keydown", cacherBulle);
+
+  // ─────────────────────────────── CE QUE FAIT CHAQUE OUTIL (la bulle)
+  //
+  // Ces textes remplacent le pavé d'aide qui tenait le bas de la colonne de
+  // gauche. Un mur de texte permanent n'est plus lu au bout de deux jours et
+  // prenait la place de la palette ; là, l'explication vient SOUS LA SOURIS,
+  // après 2 s sur l'outil, et seulement pour celui qu'on regarde.
+  const AIDES = {
+      "selection": "Attrape ce qui est <b>déjà posé</b> — bâtiment ou habitant — et le déplace où l'on veut. Clic sur l'élément, puis glisser, ou les <b>flèches</b> (1 px pour un décor, 1 case pour un habitant ; ×8 avec Maj). <b>Suppr</b> l'enlève. Le panneau de gauche montre alors ses réglages : sa <b>couche</b>, sa <b>taille</b>, son <b>sens</b>.",
+      "sol": "Peint la texture choisie à gauche. <b>Glisser</b> trace un trait continu, <b>Maj + glisser</b> remplit un rectangle, <b>clic droit</b> revient au sol par défaut. Les raccords (bords, coins) se calculent tout seuls.",
+      "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. Le blocage au sol est calculé d'office : socle bloqué, <b>deux rangées praticables</b> au-dessus pour pouvoir passer derrière.",
+      "marchable": "Rend des cases <b>praticables</b> : efface le blocage peint à la main. C'est l'inverse de « Bloquer ». <b>Maj + glisser</b> pour un rectangle.",
+      "bloque": "Rend des cases <b>infranchissables</b> — un mur, un rebord, un trou. Ça ne dessine rien : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>. <b>Maj + glisser</b> pour un rectangle.",
+      "porte": "Marque la case par où l'on <b>change de quartier</b>. Son arrivée (quelle carte, quelle case) se relie dans la vue <b>Plateau</b> : un point sur la porte, un point sur la case d'arrivée de l'autre carte.",
+      "gomme-bat": "Enlève un décor posé. Un clic suffit : on vise n'importe quel pixel du dessin, pas forcément son pied.",
+      "regler": "Décale un décor <b>au pixel près</b>. Clic dessus, puis les <b>flèches</b> (1 px, ou 8 px avec Maj) pour le caler contre son voisin. Un bâtiment qu'on vient de poser est déjà pris en main.",
+      "decoupe": "Montre comment le dessin est découpé et ce qu'il occupe. Sert à vérifier une planche fraîchement importée.",
+      "collision": "Le <b>pinceau de blocage</b> : il rogne au pixel la zone infranchissable d'un bâtiment, quand l'empreinte automatique est trop large (un toit qui déborde) ou trop étroite. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. ⚠ La retouche est enregistrée <b>pour ce modèle</b> : elle s'appliquera partout où on le reposera.",
+      "pnj": "Pose un habitant sur une case, <b>clic droit</b> pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la profondeur : si un auvent doit lui passer devant, ça se voit ici. Les <b>flèches</b> tournent celui qu'on vient de poser.<br>⚠ On ne peint <b>pas</b> son blocage : le jeu le calcule à partir de sa position ; le peindre ici ferait une seconde vérité.",
+      "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ.",
+      "aucun": "Lâche l'outil en cours : la souris ne pose plus rien. <b>Échap</b> fait la même chose, en défaisant d'abord ce qui est en cours (un rectangle entamé, une sélection, une tournée)."
+  };
+
   const OUTILS = [
     // LA SÉLECTION EN PREMIER : c'est l'outil qu'on prend quand on ne veut
     // rien peindre, juste attraper ce qui est posé et le mettre ailleurs.
@@ -737,6 +775,7 @@
   const etat = document.getElementById("etat");
   const nain = new Image(); nain.src = "images/heros/nain.png";
   let zoom = 1, souris = null, apercu = null, rect0 = null;
+  let derniere = null;   // la dernière case peinte, pour relier le trait
   let carte = null, besoinCarte = true;
 
   function rafraichir() { besoinCarte = true; majPortes(); majSortie(); majChamps(); sauver(); }
@@ -1347,6 +1386,7 @@
       rect0 = { c: souris.c, l: souris.l };
     } else {
       poser(souris.c, souris.l, effacer);
+      derniere = { c: souris.c, l: souris.l };
     }
     rafraichir();
   });
@@ -1369,12 +1409,37 @@
       peindreSousLaSouris(presse === 2); majCollision(); rafraichir();
     } else if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
         && S.outil !== "regler") {
-      poser(souris.c, souris.l, presse === 2); rafraichir();
+      // ⚠ ON RELIE LA DERNIÈRE CASE À CELLE-CI, on ne peint pas seulement sous
+      // la souris. `pointermove` n'est appelé qu'une fois par image : à la
+      // vitesse où l'on trace un mur, deux appels peuvent être distants de
+      // cinq cases, et le pinceau laissait des POINTILLÉS. On tire donc le
+      // segment manquant, ce qui rend le trait continu quelle que soit la
+      // vitesse du geste.
+      traitDepuis(derniere, souris, presse === 2);
+      derniere = { c: souris.c, l: souris.l };
+      rafraichir();
     }
   });
+
+  // Peint toutes les cases d'un segment, à la Bresenham : que des pas entiers,
+  // pas une case sautée, pas une case peinte deux fois.
+  function traitDepuis(de, a, effacer) {
+    if (!de) { poser(a.c, a.l, effacer); return; }
+    let x = de.c, y = de.l;
+    const dx = Math.abs(a.c - x), sx = x < a.c ? 1 : -1;
+    const dy = -Math.abs(a.l - y), sy = y < a.l ? 1 : -1;
+    let err = dx + dy;
+    for (let garde = 0; garde < 4000; garde++) {
+      poser(x, y, effacer);
+      if (x === a.c && y === a.l) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x += sx; }
+      if (e2 <= dx) { err += dx; y += sy; }
+    }
+  }
   canvas.addEventListener("pointerup", (e) => {
     if (rect0 && souris) { rectangle(rect0.c, rect0.l, souris.c, souris.l, presse === 2); rafraichir(); }
-    rect0 = null; presse = 0;
+    rect0 = null; presse = 0; derniere = null;
   });
   canvas.addEventListener("pointerleave", () => { souris = null; apercu = null; });
   document.getElementById("scene").addEventListener("wheel", (e) => {
@@ -1651,6 +1716,7 @@
       b.innerHTML = `${icoOutil(id)}<span>${nom}</span>`
         + (touche ? `<i>${touche.toUpperCase()}</i>` : "");
       b.onclick = () => { fn(); majPalette(); rafraichir(); };
+      surveiller(b, AIDES[id]);
       o.appendChild(b);
       return b;
     };
@@ -1712,29 +1778,42 @@
     // sols en haut de l'écran et les bâtiments sous la ligne de flottaison —
     // il fallait défiler pour voir ce qu'on allait poser. Chaque outil montre
     // maintenant SA palette, et elle seule.
-    const famille = {
-      selection: "rien",
-      sol: "sol", marchable: "sol", bloque: "sol", porte: "sol",
-      batiment: "bat", "gomme-bat": "bat", regler: "bat",
-      decoupe: "bat", collision: "bat",
-      pnj: "pnj", trajet: "pnj",
-    }[S.outil] ?? "rien";
+    //
+    // ⚠ ON DIT, OUTIL PAR OUTIL, CE QU'IL MONTRE — pas par grandes familles.
+    // Les familles (« sol », « bât. ») étaient trop larges d'un cran et la
+    // colonne mentait encore : « Bloquer » affichait la palette des matières de
+    // sol, alors qu'il ne pose aucune matière ; « Découpe » et « Ôter bâtiment »
+    // déroulaient la liste complète des décors à poser, qu'on ne pose pas avec
+    // eux. D'où l'impression que la colonne ne suit pas. Ici chaque outil
+    // énumère SES blocs, et tout ce qui n'y est pas se referme.
+    //
+    // Les panneaux `p-selection`, `p-collision`, `p-trajet` et `p-decoupe` ne
+    // sont PAS dans cette table : ils s'ouvrent et se remplissent tout seuls
+    // (majSelection, majCollision, majTrajet, majDecoupe), eux aussi d'après
+    // `S.outil`. La table ne gère que les palettes partagées.
+    const BLOCS = ["t-sol", "sols", "t-pinceau", "tailles",
+                   "t-couche", "couches", "t-batiment", "p-batiment"];
+    const PALETTE = {
+      // `#sols` sert DEUX palettes : les matières de sol et les habitants (son
+      // titre change selon l'outil, cf. plus bas).
+      sol:       ["t-sol", "sols", "t-pinceau", "tailles"],
+      // Ces trois-là peignent des cases — donc la taille du pinceau — mais
+      // n'ont pas de matière à choisir : ils touchent la carte des obstacles.
+      marchable: ["t-pinceau", "tailles"],
+      bloque:    ["t-pinceau", "tailles"],
+      porte:     ["t-pinceau", "tailles"],
+      // Le seul outil qui POSE un décor : la liste des décors, et la couche
+      // sur laquelle il va atterrir.
+      batiment:  ["t-couche", "couches", "t-batiment", "p-batiment"],
+      pnj:       ["t-sol", "sols"],
+      // selection, gomme-bat, regler, decoupe, collision, trajet : rien de
+      // partagé. Ils travaillent sur un élément DÉJÀ posé, et leur propre
+      // panneau dit tout ce qu'il y a à dire.
+    }[S.outil] ?? [];
     const montrer = (id, oui) => {
       const e = document.getElementById(id); if (e) e.hidden = !oui;
     };
-    // `#sols` sert DEUX palettes : les matières de sol, et les habitants (son
-    // titre change). La Sélection, elle, n'a rien à proposer — on ne pose rien
-    // avec elle, on déplace ce qui est déjà là.
-    montrer("t-sol", famille === "sol" || famille === "pnj");
-    montrer("sols", famille === "sol" || famille === "pnj");
-    // Le pinceau ne sert qu'aux outils qui PEIGNENT des cases.
-    montrer("t-pinceau", famille === "sol");
-    montrer("tailles", famille === "sol");
-    // La couche et la taille ne valent que pour un élément posé.
-    montrer("t-couche", famille === "bat");
-    montrer("couches", famille === "bat");
-    montrer("t-batiment", famille === "bat");
-    montrer("p-batiment", famille === "bat");
+    for (const id of BLOCS) montrer(id, PALETTE.includes(id));
 
     const t = document.getElementById("tailles"); t.innerHTML = "";
     for (const n of [1, 3, 5, 7]) bouton(t, `${n}×${n}`, S.pinceau === n, () => { S.pinceau = n; });
