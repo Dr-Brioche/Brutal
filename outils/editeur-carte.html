@@ -523,7 +523,7 @@
     bloque: [],       // [ligne][colonne] → booléen
     porte: [],        // [ligne][colonne] → "P" | "p" | null
     batiments: [],    // { id, colonne, ligne }
-    pnjs: [],         // { modele, colonne, ligne, sortie?, errance? } — cf. zones.js
+    pnjs: [],         // { modele, colonne, ligne, regard?, sortie?, errance?, trajet? }
     cibles: {},       // "col,lig" → { vers, col, lig }
     nom: "New Quarter", dc: 1, dl: 1,
     origine: null,    // l'id de la zone du jeu d'où cette carte a été copiée
@@ -1149,6 +1149,13 @@
     const cle = JSON.stringify(S.pnjs);
     if (pnjsCache.cle !== cle) {
       pnjsCache = { cle, liste: pnjsDeLaZone("editeur", { pnjs: S.pnjs }, PNJ_PAR_ID, planchesPnj) };
+      // ⚠ AU REPOS, PAS EN MARCHE. `creerPnj` les fabrique en mode « marche »
+      // et c'est la boucle du jeu qui les met à l'arrêt à la première image —
+      // boucle que l'éditeur ne fait pas tourner. Sans cette ligne, tout le
+      // monde restait sur une image de pas, et surtout le SENS DU REGARD ne se
+      // voyait pas : il n'est lu qu'en mode « arrêt ». On les pose donc dans
+      // l'état où ils passent l'essentiel de leur vie en jeu : plantés là.
+      for (const pnj of pnjsCache.liste) pnj.mode = "arret";
     }
     return pnjsCache.liste;
   }
@@ -1293,6 +1300,13 @@
         // quel bord mène la porte qu'il surveille, pour qu'il lui tourne le dos.
         if (S.pnjActif === "garde" && S.sortieActive) pose.sortie = S.sortieActive;
         S.pnjs.push(pose);
+        // IL RESTE PRIS EN MAIN, comme un bâtiment qu'on vient de poser : les
+        // FLÈCHES règlent alors vers où il regarde (demande de Brioche, 17/12).
+        // On ne se trompe pas de geste pour autant — avec cet outil on pose en
+        // cliquant, donc les flèches sont libres ; c'est l'outil Sélection qui
+        // les utilise pour DÉPLACER.
+        S.selection = { type: "pnj", i: S.pnjs.length - 1 };
+        majSelection();
       }
     } else if (S.outil === "collision") {
       // Premier clic sur un bâtiment : on le prend en main. Ensuite le pinceau
@@ -1519,23 +1533,106 @@
     const estPnj = sel.type === "pnj";
     const nom = estPnj ? (PNJ_PAR_ID[pose.modele]?.nom ?? pose.modele) : pose.id;
     const dec = pose.decalage;
+    // ── ON NE SE CONTENTE PLUS DE LE DÉPLACER (17/12/2026, demande de Brioche).
+    // Attraper un élément et ne rien pouvoir lui changer obligeait à ressortir
+    // l'outil Régler (pour la couche et la taille d'un décor) ou à retaper le
+    // plan à la main (pour le regard d'un habitant). Tout ce qui se règle sur
+    // un élément POSÉ se règle donc ici, sous les yeux, sur celui qu'on tient.
+    const regardActuel = pose.regard
+      ?? (pose.sortie ? { nord: "bas", sud: "haut", est: "gauche", ouest: "droite" }[pose.sortie] : null)
+      ?? PNJ_PAR_ID[pose.modele]?.regardRepos ?? "bas";
     d.innerHTML = `
       <div class="rangee"><b style="color:var(--or)">${nom}</b>
         <span style="opacity:.6">${estPnj ? "habitant" : "décor"}</span></div>
       <div class="rangee"><span style="opacity:.75">case ${pose.colonne} / ${pose.ligne}`
         + (dec ? ` · décalé de ${dec.x >= 0 ? "+" : ""}${dec.x} / ${dec.y >= 0 ? "+" : ""}${dec.y} px` : "")
-        + `</span></div>
+        + `</span></div>`
+      + (estPnj ? `
+      <div style="padding:2px 8px;opacity:.75">Regard</div>
+      <div class="choix" id="sel-regard"></div>
+      ${pose.modele === "garde" ? `
+        <div class="rangee"><label style="flex:1">Porte au
+          <select id="sel-sortie" style="flex:1">
+            <option value="">— (regard libre)</option>
+            <option value="nord">nord</option><option value="sud">sud</option>
+            <option value="est">est</option><option value="ouest">ouest</option>
+          </select></label></div>` : ""}`
+      : `
+      <div style="padding:2px 8px;opacity:.75">Couche</div>
+      <div class="choix" id="sel-couche"></div>
+      <div class="rangee"><label style="flex:1">Taille
+        <input type="range" id="sel-echelle" min="10" max="100" step="5"
+               value="${Math.round((pose.echelle ?? 1) * 100)}" style="flex:1">
+        <b id="sel-val-echelle" style="width:42px;text-align:right">${Math.round((pose.echelle ?? 1) * 100)} %</b></label></div>`)
+      + `
       <div class="rangee"><button id="sel-oter">Ôter (Suppr)</button>
         ${dec ? `<button id="sel-recentrer">Recentrer</button>` : ""}</div>
-      <div style="padding:4px 8px;opacity:.7">Les <b>flèches</b> ajustent :
+      <div style="padding:4px 8px;opacity:.7">Les <b>flèches</b> le déplacent :
         ${estPnj ? "d'une case" : "d'un pixel (8 avec Maj)"}.</div>`;
+
+    const applique = () => { majSelection(); majSortie(); sauver(); rafraichir(); };
+
+    if (estPnj) {
+      // LES QUATRE SENS DU REGARD. Un bonhomme qui fixe le vide pendant qu'on
+      // passe devant lui fait décor ; c'est le seul réglage qui le rattache à
+      // ce qui l'entoure (sa vitrine, la porte, la place).
+      const r = d.querySelector("#sel-regard");
+      // ⚠ ON N'OFFRE QUE LES SENS QUE SA PLANCHE SAIT DESSINER. Les neuf
+      // modèles les ont tous les quatre aujourd'hui, mais un PNJ importé d'une
+      // planche incomplète afficherait un bouton qui ne donne rien : `creerPnj`
+      // crierait en console et le bonhomme resterait de face, sans qu'on
+      // comprenne pourquoi le bouton « ne marche pas ».
+      const dispo = PNJ_PAR_ID[pose.modele]?.sprite?.regard ?? {};
+      for (const [sens, libelle] of [["bas", "↓ bas"], ["haut", "↑ haut"],
+                                     ["gauche", "← gauche"], ["droite", "→ droite"]]) {
+        if (dispo[sens] === undefined) continue;
+        bouton(r, libelle, regardActuel === sens, () => {
+          // Choisir le regard du MODÈLE revient à ne rien écrire : le plan
+          // reste propre, et le PNJ suivra son modèle s'il change un jour.
+          if (sens === PNJ_PAR_ID[pose.modele]?.regardRepos) delete pose.regard;
+          else pose.regard = sens;
+          applique();
+        });
+      }
+      const so = d.querySelector("#sel-sortie");
+      if (so) {
+        so.value = pose.sortie ?? "";
+        so.onchange = () => {
+          if (so.value) { pose.sortie = so.value; delete pose.regard; }
+          else delete pose.sortie;
+          applique();
+        };
+      }
+    } else {
+      const k = d.querySelector("#sel-couche");
+      for (const n of COUCHES) {
+        const lib = n === 0 ? "0 · héros" : (n > 0 ? `+${n} · devant` : `${n} · derrière`);
+        bouton(k, lib, (pose.couche ?? 0) === n, () => {
+          if (n === 0) delete pose.couche; else pose.couche = n;
+          applique();
+        });
+      }
+      // ⚠ La taille se règle EN DIRECT (`oninput`) mais ne se réenregistre
+      // qu'au relâché : chaque pas redessine la scène, et sauvegarder la
+      // bibliothèque vingt fois pendant qu'on glisse la poignée n'apporte rien.
+      const ech = d.querySelector("#sel-echelle");
+      const val = d.querySelector("#sel-val-echelle");
+      ech.oninput = () => {
+        const e = Number(ech.value) / 100;
+        if (e === 1) delete pose.echelle; else pose.echelle = e;
+        val.textContent = `${ech.value} %`;
+        rafraichir();
+      };
+      ech.onchange = applique;
+    }
+
     d.querySelector("#sel-oter").onclick = () => {
       memoriser();
       if (estPnj) S.pnjs.splice(sel.i, 1); else S.batiments.splice(sel.i, 1);
       S.selection = null; majSelection(); majSortie(); sauver(); rafraichir();
     };
     d.querySelector("#sel-recentrer")?.addEventListener("click", () => {
-      delete pose.decalage; majSelection(); majSortie(); sauver(); rafraichir();
+      delete pose.decalage; applique();
     });
   }
 
@@ -1928,6 +2025,7 @@
     // SURTOUT PAS la faire disparaître.
     const pn = S.pnjs.map((x) => `    { modele: ${JSON.stringify(x.modele)}, `
       + `colonne: ${x.colonne}, ligne: ${x.ligne}`
+      + (x.regard ? `, regard: ${JSON.stringify(x.regard)}` : "")
       + (x.sortie ? `, sortie: ${JSON.stringify(x.sortie)}` : "")
       + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "")
       + (x.trajet?.etapes?.length > 1 ? `,\n      trajet: ${JSON.stringify(x.trajet)}` : "")
@@ -2233,6 +2331,8 @@ ${pn}
     // il place le dessin au mieux, l'œil fait le reste. On garde le décalage
     // dans la pose, donc il part dans l'export et survit au rechargement.
     const FLECHES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const REGARD_FLECHE = { ArrowLeft: "gauche", ArrowRight: "droite",
+                            ArrowUp: "haut", ArrowDown: "bas" };
     if (FLECHES[e.key] && S.selection) {
       e.preventDefault();   // sinon la vue défile sous les pieds
       const [dx, dy] = FLECHES[e.key];
@@ -2249,10 +2349,21 @@ ${pn}
           if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
         }
       } else {
-        // Un habitant occupe UNE CASE : le décaler d'un pixel n'aurait aucun
-        // sens, le plan ne retient que sa colonne et sa rangée.
         const pose = S.pnjs[S.selection.i];
-        if (pose) {
+        if (pose && S.outil === "pnj") {
+          // AVEC L'OUTIL HABITANTS, LES FLÈCHES TOURNENT LE BONHOMME. On vient
+          // de le poser d'un clic : sa place est déjà dite, et ce qui manque
+          // c'est vers où il regarde. Une flèche = ce côté-là, sans cycle à
+          // deviner (Bas = il regarde vers le bas de l'écran, vers nous).
+          const sens = REGARD_FLECHE[e.key];
+          if (PNJ_PAR_ID[pose.modele]?.sprite?.regard?.[sens] !== undefined) {
+            pose.regard = sens;
+            majSelection();
+          }
+        } else if (pose) {
+          // AVEC L'OUTIL SÉLECTION, elles le DÉPLACENT. Un habitant occupe UNE
+          // CASE : le décaler d'un pixel n'aurait aucun sens, le plan ne
+          // retient que sa colonne et sa rangée.
           pose.colonne = Math.min(S.L - 1, Math.max(0, pose.colonne + dx));
           pose.ligne = Math.min(S.H - 1, Math.max(0, pose.ligne + dy));
         }

@@ -40,6 +40,10 @@
 //   sortie  = POUR UN GARDE DE PORTE seulement : vers quel bord mène la porte
 //             qu'il garde ("nord" | "sud" | "est" | "ouest"). Il lui tourne
 //             alors le DOS — il surveille ce qui arrive, pas le mur.
+//   regard  = vers où il REGARDE quand il ne fait rien ("bas" | "haut" |
+//             "gauche" | "droite"). Se règle aux flèches du clavier dans
+//             l'éditeur, outil Habitants. Absent = le regard par défaut de son
+//             modèle (`regardRepos` dans data/pnj.js). L'emporte sur `sortie`.
 //   errance = s'il FLÂNE : { colonnes: [de, à], lignes: [de, à], halte }, en
 //             cases elles aussi. `halte` = { colonne, ligne, chance, pause }.
 //   trajet  = s'il fait une TOURNÉE ÉCRITE (une ronde, un va-et-vient) :

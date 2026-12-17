@@ -174,7 +174,15 @@ export function pnjsDeLaZone(idZone, zone, modeles, planches) {
     return creerPnj({
       modele, zone: idZone, planche: planches.get(modele.planche),
       x, y, xMin: x, xMax: x,
-      regardRepos: pose.sortie ? DOS_A_LA_PORTE[pose.sortie] : undefined,
+      // VERS OÙ IL REGARDE AU REPOS, du plus précis au plus général :
+      //   · `regard` écrit sur la pose — réglé à la souris dans l'éditeur ;
+      //   · sinon, pour un garde, le dos à la porte qu'il surveille ;
+      //   · sinon le `regardRepos` du modèle.
+      // Le cas du garde reste déduit de `sortie` EXPRÈS : dire « la porte est
+      // au nord » se vérifie d'un coup d'œil sur le plan, alors que « il
+      // regarde en bas » demande de se rappeler qu'un garde tourne le dos à
+      // ce qu'il garde. On ne remplace donc pas l'un par l'autre.
+      regardRepos: pose.regard ?? (pose.sortie ? DOS_A_LA_PORTE[pose.sortie] : undefined),
       // LE TRAJET, lui aussi écrit en CASES dans le plan. On garde les champs
       // d'origine (`pause`, `anim`) et on ajoute les pixels : le moteur vise
       // des pixels, mais le plan reste lisible en colonnes et en lignes.
