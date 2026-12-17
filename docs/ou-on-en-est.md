@@ -129,6 +129,9 @@ Brioche dessinera un nouveau set.
   `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
   Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le
   raccourci de test déménage dessus ou disparaît.
+- **LES MURETS DE RUE sont au catalogue (17/12), mais posés nulle part.**
+  Famille « Murets de rue » de l'éditeur, six pièces (3 vues de face, 3 vues de
+  dessus), un bloc = une case — cf. `images/batiments/LISEZMOI.md`.
 - **LA PAROI ROCHEUSE est au catalogue (17/12), mais posée nulle part.**
   Famille « Paroi rocheuse » de l'éditeur, six pièces (2 pans + 4 angles),
   découpées dans un enclos entier — cf. `images/batiments/LISEZMOI.md`.

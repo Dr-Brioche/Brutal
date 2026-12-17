@@ -394,6 +394,46 @@ la ligne où la silhouette s'élargit d'un coup, c'est le bord arrière du bassi
 
 ---
 
+## Les MURETS DE RUE (six pièces)
+
+De quoi meubler une rue là où une vraie muraille serait hors de propos :
+fermer un fond de cour, border un escalier, séparer deux étals. Trois vus de
+FACE (`muret-h-…`, un mur qui court d'est en ouest) et trois vus de DESSUS
+(`muret-v-…`, qui court du nord au sud) — même convention que la muraille et
+les portes de quartier.
+
+```bash
+python3.13 outils/importer_murets.py     # la planche → 6 pièces
+```
+
+⚠ **UNE SEULE ÉCHELLE POUR LES SIX.** Ils sont faits pour être posés les uns à
+côté des autres : si chacun était mis à sa propre taille, deux murets voisins
+n'auraient pas des blocs de la même taille, et ça se verrait immédiatement —
+bien plus qu'un muret un peu trop long. On relève donc la taille d'un bloc sur
+la planche entière (la **médiane** des six mesures, pas la moyenne : un
+morceau dont le dernier bloc est rogné tirerait une moyenne) et on ramène ce
+bloc à **une case** du jeu.
+
+**Pourquoi un bloc = 32 px.** Un muret fait deux assises, soit ~40 px : les
+deux tiers du nain (58 px), donc à hauteur de taille. On s'y appuie, on voit
+par-dessus. À un bloc de 64 px il faudrait se hisser, et ce serait une muraille.
+
+⚠ **On n'arrondit PAS à un nombre entier de cases**, contrairement aux pans de
+muraille. Un pan de muraille se répète bout à bout et un demi-pixel d'écart
+décale toute la file ; un muret se pose à l'unité, là où il manque quelque
+chose, et son blocage est calculé au pixel — rien ne l'oblige à tomber sur la
+grille, et l'y forcer déformerait ses blocs.
+
+⚠ **La planche se relit par la FORME, pas par la position.** Les morceaux de
+la rangée du bas ne commencent pas tous à la même hauteur (un muret de trois
+blocs démarre bien plus bas qu'un de six) : séparer les deux rangées « au
+milieu de la planche » faisait passer le plus long des verticaux dans la
+rangée des horizontaux, et il sortait sous un nom de muret vu de face. Un
+muret vu de face est plus large que haut, un muret vu de dessus plus haut que
+large : ça, ça ne ment pas.
+
+---
+
 ## La PAROI ROCHEUSE en kit (six pièces)
 
 Un mur de décor **infranchissable** pour fermer un quartier sans y mettre de la
