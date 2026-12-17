@@ -3,31 +3,33 @@
 
     python3.13 outils/importer_muraille_bouts.py
 
-POURQUOI UN SCRIPT À PART (17/12/2026)
---------------------------------------
-Le gros du kit vient maintenant d'un seul dessin, `muraille-cadre.webp`, monté
-par `outils/importer_muraille.py` : les deux pans courants et les quatre
-angles. Mais un CADRE n'a que des angles — il n'y a pas, dedans, de mur qui
-s'arrête net et se termine par une tour. Ces quatre bouts-là restent donc
-découpés sur les anciennes planches, qui, elles, en avaient.
+POURQUOI UN SCRIPT À PART
+-------------------------
+Le gros du kit vient d'un seul dessin, `muraille-cadre.webp`, monté par
+`outils/importer_muraille.py` : les deux pans courants et les quatre angles.
+Mais un CADRE n'a que des angles — il n'y a pas, dedans, de mur qui s'arrête
+net et se termine par une tour. Ces quatre bouts-là viennent donc d'une
+planche à eux, `muraille-tours.webp` :
 
   muraille-h-tour-g / -d   un mur horizontal qui finit par une tour
   muraille-v-tour-h / -b   un mur vertical qui finit par une tour
 
-⚠ ILS NE SONT PAS DESSINÉS À LA MÊME ÉCHELLE QUE LE CADRE, ni d'ailleurs entre
-eux : un bloc de créneau fait 76 px sur une planche, 56 sur l'autre. On ne les
-met donc pas à la même échelle, on les met au même RACCORD — chaque bras est
-mesuré sur sa partie droite (jamais sur une tour, jamais sur un bout qui
-s'amincit) et ramené à la tranche de référence. Ces deux tranches sont celles
-du CADRE : c'est lui qui fait loi maintenant, et elles sont recopiées ici
-depuis `importer_muraille.py`.
+⚠ MÊME TRAIT QUE LE CADRE DEPUIS LE 17/12/2026. Avant, ces quatre bouts
+étaient découpés dans les deux anciennes planches (`muraille-horizontale.webp`
+et `muraille-verticale.webp`), qui n'avaient ni le même trait ni la même
+échelle que le cadre : un bloc de créneau y faisait 76 px d'un côté, 56 de
+l'autre, et mis côte à côte sur un mur droit, ça se voyait. Brioche a redessiné
+les quatre bouts dans le style du cadre — c'était justement ce qui était noté
+comme « à demander » dans `images/batiments/LISEZMOI.md`. Les deux anciennes
+planches ne servent plus à rien et restent dans `sources/` pour mémoire.
 
-⚠ CE N'EST PAS LE MÊME TRAIT. Mis à côté d'un pan du cadre, un bout à tour
-raccorde juste (c'est mesuré) mais ses blocs n'ont pas tout à fait la même
-taille. À l'usage, ça se voit si on les met côte à côte sur un mur droit ;
-beaucoup moins quand le bout ferme une muraille, ce pour quoi il est fait.
-Le jour où Brioche dessinera un bout à tour DANS le style du cadre, ce script
-n'aura plus de raison d'être.
+⚠ ON NE LES MET PAS À LA MÊME ÉCHELLE, ON LES MET AU MÊME RACCORD. Même au bon
+trait, une pièce dessinée à part n'a pas l'épaisseur exacte du cadre : mesuré
+sur cette planche, le bras horizontal fait 213 px et les deux bras verticaux
+184 et 171 — 7 % d'écart entre eux. Chaque bras est donc mesuré sur SA PARTIE
+DROITE (jamais sur une tour, jamais sur un bout qui s'amincit) et ramené à la
+tranche de référence. Ces deux tranches sont celles du CADRE : c'est lui qui
+fait loi, et elles sont recopiées ici depuis `importer_muraille.py`.
 """
 
 import argparse
@@ -49,28 +51,24 @@ TUILE = 32
 HAUT_MUR = 160            # épaisseur moyenne d'un bras horizontal
 LARG_MUR = 124            # épaisseur moyenne d'un bras vertical (chemin de ronde)
 
-# Les pièces de chaque planche, DANS L'ORDRE où le découpage les trouve
-# (de haut en bas, puis de gauche à droite).
+# Les pièces de la planche, DANS L'ORDRE où le découpage les trouve
+# (de haut en bas par bandes de 100 px, puis de gauche à droite).
 #   nom      : le fichier écrit, et l'id du catalogue
 #   bras_h   : la tranche en x (fraction de la largeur) où mesurer la hauteur
 #              du bras horizontal — None s'il n'y en a pas
 #   bras_v   : la tranche en y où mesurer la largeur du bras vertical
 #   cases    : ("x", n) ou ("y", n) force la pièce à n cases pile dans le sens
 #              où on la répète (uniquement les pans courants)
-# ⚠ ON DÉCOUPE TOUTE LA PLANCHE mais on n'ÉCRIT que les bouts (`garde`). Le
-# détourage repère les morceaux par leur ordre sur la planche : sauter celui du
-# milieu décalerait tous les suivants, et on écrirait un pan courant à la place
-# d'une tour sans que rien ne le signale.
+# ⚠ LES TRANCHES ÉVITENT LA TOUR ET LES BOUTS. Mesurée sur toute la pièce, la
+# « hauteur du mur » d'un bout à tour serait celle de la tour, drapeau compris.
+# Chaque tranche est relevée sur le profil de la pièce : pour `h-tour-g`, les
+# colonnes du bras donnent 211 à 217 px, celles de la tour 238 à 329.
 PLANCHES = {
-    "muraille-horizontale.webp": [
-        dict(nom="muraille-h-tour-g", bras_h=(0.40, 0.98), bras_v=None, garde=True),
-        dict(nom="muraille-h",        bras_h=(0.03, 0.97), bras_v=None),
-        dict(nom="muraille-h-tour-d", bras_h=(0.02, 0.65), bras_v=None, garde=True),
-    ],
-    "muraille-verticale.webp": [
-        dict(nom="muraille-v-tour-h", bras_h=None, bras_v=(0.50, 0.98), garde=True),
-        dict(nom="muraille-v",        bras_h=None, bras_v=(0.03, 0.97)),
-        dict(nom="muraille-v-tour-b", bras_h=None, bras_v=(0.02, 0.55), garde=True),
+    "muraille-tours.webp": [
+        dict(nom="muraille-h-tour-g", bras_h=(0.50, 0.98), bras_v=None, garde=True),
+        dict(nom="muraille-h-tour-d", bras_h=(0.02, 0.48), bras_v=None, garde=True),
+        dict(nom="muraille-v-tour-h", bras_h=None, bras_v=(0.52, 0.88), garde=True),
+        dict(nom="muraille-v-tour-b", bras_h=None, bras_v=(0.10, 0.30), garde=True),
     ],
 }
 

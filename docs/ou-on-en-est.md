@@ -72,9 +72,12 @@ c'est la référence d'un assemblage juste.
 - ⚠ **La pierre du kit est MAUVE, celle des portes de quartier est GRISE.** Les
   deux ne se fondent pas. **Posée, jamais tranchée** — le nouveau dessin est
   mauve lui aussi.
-- Un **bout à tour dans le style du cadre** rendrait
-  `importer_muraille_bouts.py` inutile. À demander à Brioche si le mélange des
-  deux traits se voit à l'usage.
+- ~~Un bout à tour dans le style du cadre~~ — **fait le 17/12** : Brioche a
+  redessiné les quatre bouts au trait du cadre
+  (`sources/muraille-tours.webp`), ils raccordent à ±0,6 px et le mur monté
+  bout + pans + bout est continu. Les deux anciennes planches ne servent plus.
+  ⚠ Reste un défaut connu : le **drapeau de `muraille-v-tour-b` bloque** (44 px
+  de débord dans le vide) — cf. `images/batiments/LISEZMOI.md`.
 
 ---
 
