@@ -174,6 +174,19 @@ export const BATIMENTS = {
   // traverse, c'est une empreinte oubliée.
   //
   // Montées par `outils/importer_muraille.py` (qui garantit les raccords).
+  // LA FONTAINE. `eau: true` fait courir la lumière sur son eau (cf.
+  // `dessinerEau` dans jeu/world/batiments.js) : les jets tombent, le bassin
+  // ondule. Rien n'est repeint — l'eau est dans le dessin, c'est la lumière
+  // par-dessus qui bouge. Le drapeau est NÉCESSAIRE : sans lui on irait
+  // chercher du turquoise dans tous les dessins du jeu, et une enseigne bleue
+  // se mettrait à onduler.
+  // `enLAir: 44` : les 44 premiers pixels du dessin sont la COLONNE CENTRALE,
+  // qui se dresse au milieu du bassin — elle recouvre du sol situé bien plus au
+  // nord. Sans ce réglage on butait sur un mur invisible en passant derrière la
+  // fontaine. 44 px, c'est la ligne où la silhouette s'élargit d'un coup : le
+  // bord arrière du bassin (mesuré, cf. outils/calculer_collisions.py).
+  "fontaine":           { fichier: "images/batiments/fontaine.png", eau: true, enLAir: 44 },
+
   "muraille-h":         { fichier: "images/batiments/muraille-h.png", sansPassage: true },
   "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png", sansPassage: true },
   "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png", sansPassage: true },
@@ -252,7 +265,7 @@ export const FAMILLES = {
                           "porte-haute-ville-dos", "porte-bas-fonds", "porte-bas-fonds-flanc-g",
                           "porte-bas-fonds-flanc-d", "porte-bas-fonds-dos"],
   "Garde":               ["poste-garde", "poste-garde-dos", "poste-garde-gauche", "poste-garde-droite"],
-  "Monuments":           ["statue-roi"],
+  "Monuments":           ["statue-roi", "fontaine"],
   "Métiers":             ["forge", "forge-cour"],
   "Portes monumentales": ["porte-arene", "porte-royale"],
   "Dalles ornées":       [...Array.from({ length: 16 },

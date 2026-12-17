@@ -86,6 +86,7 @@ rendu** du jeu : ce qu'on y voit est ce qu'on aura en jeu.
 | 🛡️ [Essayer armures et armes](https://dr-brioche.github.io/Brutal/outils/test-armures.html) | Lancer un combat avec l'armure et l'arme choisies dans deux menus. |
 | 🧍 [Voir un PNJ](https://dr-brioche.github.io/Brutal/outils/test-pnj.html) | Un personnage dans ses quatre regards d'un coup. |
 | 🚶 [Tournée d'un PNJ](https://dr-brioche.github.io/Brutal/outils/test-trajet.html) | Le voir faire sa ronde : trajet, pauses, animation. |
+| 💧 [L'eau qui bouge](https://dr-brioche.github.io/Brutal/outils/test-fontaine.html) | La fontaine animée, à taille réelle et en ×3, avec le masque d'eau. |
 | ✏️ [Les icônes d'interface](https://dr-brioche.github.io/Brutal/outils/test-icones.html) | Toutes les icônes aux tailles où le jeu s'en sert (16 et 22 px). |
 
 ⚠ Ces pages lisent **la version en ligne** du jeu : elles montrent donc l'état

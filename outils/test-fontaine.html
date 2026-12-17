@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Brutal — l'eau qui bouge</title>
+<!-- ⚠ LA PAGE EST DANS outils/, LE JEU EST À LA RACINE. Sans cette base, tout
+     chemin d'image partirait de outils/ et rien ne se chargerait. -->
+<base href="../">
+<style>
+  :root { --or: #d8b85a; --bord: #52463355; }
+  body { margin: 0; background: #16130f; color: #e8dfc8; font: 13px system-ui, sans-serif; }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--bord); }
+  h1 { margin: 0 0 4px; font-size: 15px; color: var(--or); font-weight: 600; }
+  p { margin: 0; opacity: .72; }
+  .rangee { display: flex; gap: 18px; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .boite { background: #221d17; border: 1px solid var(--bord); border-radius: 8px; padding: 10px; }
+  .boite h2 { margin: 0 0 8px; font-size: 12px; color: var(--or); font-weight: 600; }
+  canvas { image-rendering: pixelated; display: block; background: #3a342c; border-radius: 4px; }
+  label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  input[type=range] { flex: 1; }
+  b { color: var(--or); font-variant-numeric: tabular-nums; }
+  button { background: #2b2419; color: #e8dfc8; border: 1px solid var(--bord);
+           border-radius: 5px; padding: 4px 10px; cursor: pointer; font: inherit; }
+  button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>L'eau qui bouge</h1>
+  <p>Le bâtiment est dessiné par le <b>vrai code du jeu</b> (<code>acteursBatiments</code>) :
+     ce qu'on voit ici est ce qu'on aura en ville. Le zoom ×3 sert à juger le
+     mouvement, pas la netteté.</p>
+</header>
+
+<div class="rangee">
+  <div class="boite">
+    <h2>Taille réelle</h2>
+    <canvas id="un" width="240" height="240"></canvas>
+  </div>
+  <div class="boite">
+    <h2>×3 — pour juger le mouvement</h2>
+    <canvas id="gros" width="720" height="720"></canvas>
+  </div>
+  <div class="boite" style="min-width:260px">
+    <h2>Réglages</h2>
+    <div id="choix" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+    <label>Vitesse du temps <input type="range" id="vit" min="0" max="300" value="100">
+      <b id="vvit">100 %</b></label>
+    <label><input type="checkbox" id="masque"> Montrer le masque d'eau</label>
+    <p style="margin-top:10px">
+      <b>Rouge</b> = le jet (fin et haut : il tombe).<br>
+      <b>Vert</b> = la nappe (large : elle ondule).<br>
+      La séparation se fait sur la <b>forme</b> de la plage d'eau,
+      pas sur sa couleur — les deux ont la même.
+    </p>
+  </div>
+</div>
+
+<script type="module">
+import { acteursBatiments, prechargerBatiments } from "./jeu/world/batiments.js";
+import { avancerLueurs } from "./jeu/core/lueur.js";
+import { BATIMENTS } from "./jeu/data/batiments.js";
+
+// Tous les bâtiments qui déclarent de l'eau : la page suit le catalogue, elle
+// ne connaît pas « la fontaine ». Un deuxième bassin s'y ajoutera tout seul.
+const AVEC_EAU = Object.keys(BATIMENTS).filter((id) => BATIMENTS[id].eau);
+let courant = AVEC_EAU[0] ?? null;
+
+const un = document.getElementById("un").getContext("2d");
+const gros = document.getElementById("gros").getContext("2d");
+const vit = document.getElementById("vit"), vvit = document.getElementById("vvit");
+const caseMasque = document.getElementById("masque");
+
+const choix = document.getElementById("choix");
+for (const id of AVEC_EAU) {
+  const b = document.createElement("button");
+  b.textContent = id;
+  b.onclick = () => { courant = id; charger(); maj(); };
+  choix.appendChild(b);
+}
+function maj() {
+  for (const b of choix.children) b.classList.toggle("actif", b.textContent === courant);
+}
+vit.oninput = () => { vvit.textContent = `${vit.value} %`; };
+
+let zone = null;
+async function charger() {
+  zone = { batiments: [{ id: courant, colonne: 1, ligne: 6 }] };
+  await prechargerBatiments(zone);
+}
+
+// LE MASQUE D'EAU, relevé ici de la même façon que dans le jeu. On le refait
+// au lieu de l'exporter : la page de test ne doit pas obliger le moteur à
+// ouvrir ses tiroirs, et si les deux relevés divergeaient un jour, c'est
+// justement ce qu'on voudrait voir.
+function masqueDe(chemin) {
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => {
+      const L = img.naturalWidth, H = img.naturalHeight;
+      const c = document.createElement("canvas");
+      c.width = L; c.height = H;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const im = g.getImageData(0, 0, L, H), p = im.data;
+      const eau = new Uint8Array(L * H);
+      for (let i = 0, k = 0; i < p.length; i += 4, k++)
+        if (p[i + 3] > 200 && p[i + 1] - p[i] > 18 && p[i + 2] >= p[i + 1] - 8) eau[k] = 1;
+      const plage = (vertical) => {
+        const out = new Int32Array(L * H);
+        const lignes = vertical ? L : H, pas = vertical ? L : 1, saut = vertical ? 1 : L;
+        const long = vertical ? H : L;
+        for (let i = 0; i < lignes; i++) {
+          let k = 0;
+          while (k < long) {
+            const d = i * saut + k * pas;
+            if (!eau[d]) { k++; continue; }
+            let n = 0;
+            while (k + n < long && eau[i * saut + (k + n) * pas]) n++;
+            for (let j = 0; j < n; j++) out[i * saut + (k + j) * pas] = n;
+            k += n;
+          }
+        }
+        return out;
+      };
+      const large = plage(false), haut = plage(true);
+      const maxJet = Math.max(4, Math.round(L * 0.10));
+      for (let k = 0; k < eau.length; k++) {
+        if (!eau[k]) continue;
+        const jet = large[k] <= maxJet && haut[k] >= 15;
+        p[k * 4] = jet ? 255 : 80;
+        p[k * 4 + 1] = jet ? 80 : 255;
+        p[k * 4 + 2] = 80;
+      }
+      g.putImageData(im, 0, 0);
+      ok(c);
+    };
+    img.src = chemin;
+  });
+}
+const masques = new Map();
+
+function dessiner(ctx, echelle) {
+  const c = ctx.canvas;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.save();
+  ctx.scale(echelle, echelle);
+  ctx.imageSmoothingEnabled = false;
+  for (const a of acteursBatiments(ctx, zone, false, null)) a.dessiner();
+  if (caseMasque.checked) {
+    const m = masques.get(courant);
+    if (m) {
+      ctx.globalAlpha = 0.75;
+      ctx.drawImage(m, 1 * 32, 7 * 32 - m.height);
+      ctx.globalAlpha = 1;
+    }
+  }
+  ctx.restore();
+}
+
+let precedent = performance.now();
+function boucle(t) {
+  const dt = Math.min(0.1, (t - precedent) / 1000) * (Number(vit.value) / 100);
+  precedent = t;
+  avancerLueurs(dt);
+  if (zone) { dessiner(un, 1); dessiner(gros, 3); }
+  requestAnimationFrame(boucle);
+}
+
+await charger();
+maj();
+for (const id of AVEC_EAU) masques.set(id, await masqueDe(BATIMENTS[id].fichier));
+requestAnimationFrame(boucle);
+window.__pret = true;
+// Pour les captures : avance le temps d'un coup, sans attendre.
+window.__avancer = (s) => { avancerLueurs(s); if (zone) { dessiner(un, 1); dessiner(gros, 3); } };
+</script>
+</body>
+</html>

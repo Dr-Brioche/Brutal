@@ -222,6 +222,237 @@ function dessinerFumee(ctx, image, x, haut, decalage) {
   ctx.restore();
 }
 
+// ---- L'EAU ------------------------------------------------------------------
+// Même principe que les feux : l'eau est PEINTE DANS LE DESSIN, on ne la
+// repeint pas. Ce qu'on ajoute, c'est la LUMIÈRE qui court dessus — et c'est
+// elle qui donne le mouvement. Une fontaine immobile se remarque encore plus
+// qu'une cheminée sans fumée : de l'eau qui tombe sans bouger, l'œil le voit
+// tout de suite.
+//
+// ── ON RELÈVE L'EAU DANS LE DESSIN ──────────────────────────────────────────
+// Pas de coordonnées écrites à la main. Un pixel d'eau est TURQUOISE : son
+// vert dépasse nettement son rouge, et son bleu suit. C'est ce qui le sépare
+// proprement du reste du dessin — mesuré sur la fontaine : l'eau a v−r de +30
+// à +41, la pierre mauve +4, l'or −49. Aucun recouvrement.
+//
+// ── DEUX EAUX, QUI NE BOUGENT PAS PAREIL ────────────────────────────────────
+// Un jet qui TOMBE et une nappe qui ONDULE, c'est deux mouvements opposés :
+// vertical et rapide d'un côté, horizontal et lent de l'autre. Les mélanger
+// donnerait un bassin qui a l'air de couler par le fond.
+//
+// On les sépare par la FORME, pas par la couleur (elles ont la même) : un jet
+// est FIN ET HAUT — un ruban vertical de quelques pixels de large. La nappe
+// est large. Chaque pixel d'eau regarde donc la longueur de la plage d'eau à
+// laquelle il appartient, en largeur et en hauteur : fin en largeur et long en
+// hauteur = jet, tout le reste = nappe.
+const EAU = {
+  turquoise: 18,     // v − r minimum pour qu'un pixel compte comme de l'eau
+  trouMax: 3,        // trous refermés dans une rangée (cf. plus bas)
+  jetLarge: 0.10,    // au-delà de ce ratio de la largeur du dessin, plus un jet
+  jetHaut: 15,       // ... et il doit faire au moins ça de haut
+  jetPas: 13,        // px entre deux bandes claires qui descendent
+  jetVitesse: 54,    // px par seconde : la vitesse de chute apparente
+  jetForce: 0.34,
+  // ⚠ LA HOULE DOIT SE DÉPLACER, PAS RESPIRER. Au premier essai la bande
+  // faisait 44 px pour un bassin de 192 : à peine quatre crêtes sur toute la
+  // largeur, donc un dégradé si large que c'était TOUT LE BASSIN qui
+  // s'éclaircissait et s'assombrissait ensemble. On voyait une lampe qu'on
+  // monte et qu'on baisse, pas de l'eau. Des crêtes plus serrées et un peu
+  // plus rapides se lisent comme des vagues qui traversent.
+  nappePas: 29,      // la houle reste bien plus large que les bandes du jet
+  nappeVitesse: 9,   // et bien plus lente : c'est ce qui les distingue à l'œil
+  nappeForce: 0.17,
+};
+// La lumière ajoutée est TURQUOISE, pas blanche : du blanc sur de l'eau verte
+// la décolore, et le reflet se met à ressembler à de la vapeur.
+const COULEUR_EAU = [150, 214, 255];
+
+const eaux = new Map();   // chemin → { jet, nappe, L, H } | null
+
+// Les longueurs de plage, dans un sens ou dans l'autre : pour chaque pixel
+// marqué, la longueur de la suite ininterrompue à laquelle il appartient.
+function plages(masque, L, H, vertical) {
+  const out = new Int32Array(L * H);
+  const lignes = vertical ? L : H, pas = vertical ? L : 1, saut = vertical ? 1 : L;
+  const long = vertical ? H : L;
+  for (let i = 0; i < lignes; i++) {
+    let k = 0;
+    while (k < long) {
+      const d = i * saut + k * pas;
+      if (!masque[d]) { k++; continue; }
+      let n = 0;
+      while (k + n < long && masque[i * saut + (k + n) * pas]) n++;
+      for (let j = 0; j < n; j++) out[i * saut + (k + j) * pas] = n;
+      k += n;
+    }
+  }
+  return out;
+}
+
+function calqueEau(chemin, img) {
+  if (eaux.has(chemin)) return eaux.get(chemin);
+  let resultat = null;
+  try {
+    const L = img.naturalWidth, H = img.naturalHeight;
+    const brut = document.createElement("canvas");
+    brut.width = L; brut.height = H;
+    const g = brut.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const p = g.getImageData(0, 0, L, H).data;
+
+    // 1. QUI EST DE L'EAU, et avec quelle force. Les crêtes claires peintes
+    //    dans le dessin (les rides, l'écume au pied d'un jet) brillent plus
+    //    que le fond du bassin : elles doivent aussi scintiller plus.
+    const eau = new Uint8Array(L * H), force = new Float32Array(L * H);
+    for (let i = 0, k = 0; i < p.length; i += 4, k++) {
+      const r = p[i], v = p[i + 1], b = p[i + 2];
+      if (p[i + 3] > 200 && v - r > EAU.turquoise && b >= v - 8) {
+        eau[k] = 1;
+        force[k] = Math.min(1, 0.45 + (Math.max(r, v, b) / 255 - 0.45) * 1.4);
+      }
+    }
+    // 2. ON REFERME LES PETITS TROUS. Les reflets les plus clairs des rides
+    //    sont presque blancs : leur vert ne dépasse plus leur rouge, et ils
+    //    passaient donc à travers le filtre. Résultat, des pointillés morts au
+    //    milieu du bassin — et surtout des plages coupées en deux, donc des
+    //    bouts de nappe pris pour des jets. Trois pixels de trou suffisent.
+    for (let y = 0; y < H; y++) {
+      for (let x = 1; x < L - 1; x++) {
+        const k = y * L + x;
+        if (eau[k] || !eau[k - 1]) continue;
+        let n = 0;
+        while (n < EAU.trouMax && x + n < L && !eau[y * L + x + n]) n++;
+        if (n < EAU.trouMax && x + n < L && eau[y * L + x + n]) {
+          for (let j = 0; j < n; j++) { eau[k + j] = 1; force[k + j] = 0.9; }
+        }
+      }
+    }
+    if (!eau.some(Boolean)) { eaux.set(chemin, null); return null; }
+
+    // 3. JET OU NAPPE : par la forme de la plage, cf. l'en-tête.
+    const large = plages(eau, L, H, false), haut = plages(eau, L, H, true);
+    const maxJet = Math.max(4, Math.round(L * EAU.jetLarge));
+    // ⚠ CHAQUE CALQUE EST RECADRÉ SUR SON EAU, pas sur le dessin entier. Sur
+    // la fontaine, l'eau n'occupe qu'un cinquième de l'image : garder deux
+    // calques pleine taille, c'est repeindre quatre fois trop de pixels
+    // soixante fois par seconde. Mesuré avant/après sur la même machine :
+    // 1,24 ms par image → 0,4 ms. On retient donc le coin (`dx`, `dy`) pour
+    // reposer le calque exactement d'où il vient.
+    const faire = (estJet) => {
+      let x0 = L, y0 = H, x1 = -1, y1 = -1;
+      const sien = new Uint8Array(eau.length);
+      for (let k = 0; k < eau.length; k++) {
+        if (!eau[k]) continue;
+        const jet = large[k] <= maxJet && haut[k] >= EAU.jetHaut;
+        if (jet !== estJet) continue;
+        sien[k] = 1;
+        const x = k % L, y = (k / L) | 0;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      if (x1 < 0) return null;
+      const l = x1 - x0 + 1, h = y1 - y0 + 1;
+      const c = document.createElement("canvas");
+      c.width = l; c.height = h;
+      const cg = c.getContext("2d");
+      const im = cg.createImageData(l, h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < l; x++) {
+          const k = (y + y0) * L + x + x0;
+          if (!sien[k]) continue;
+          const j = (y * l + x) * 4;
+          im.data[j] = COULEUR_EAU[0];
+          im.data[j + 1] = COULEUR_EAU[1];
+          im.data[j + 2] = COULEUR_EAU[2];
+          im.data[j + 3] = Math.round(255 * force[k]);
+        }
+      }
+      cg.putImageData(im, 0, 0);
+      return { canvas: c, dx: x0, dy: y0, scratch: null };
+    };
+    resultat = { jet: faire(true), nappe: faire(false) };
+    if (!resultat.jet && !resultat.nappe) resultat = null;
+  } catch (e) {
+    // Un canvas « sali » par une image d'une autre origine refuse getImageData.
+    // Mieux vaut une fontaine immobile qu'une fontaine qui ne se dessine plus.
+    console.error("⛔ eau impossible à relever :", chemin, e);
+  }
+  eaux.set(chemin, resultat);
+  return resultat;
+}
+
+// LES DEUX MOTIFS QUI DÉFILENT. Ce ne sont pas des images d'eau : ce sont des
+// bandes de lumière douces. Posées SUR l'eau du dessin (et seulement sur elle),
+// elles donnent le mouvement ; posées ailleurs elles ne feraient qu'un voile.
+const motifs = new Map();
+let atelier = null;   // le contexte qui fabrique les motifs, et lui seul
+function motif(pas, vertical) {
+  const cle = `${pas}/${vertical}`;
+  if (motifs.has(cle)) return motifs.get(cle);
+  const c = document.createElement("canvas");
+  c.width = vertical ? 1 : pas; c.height = vertical ? pas : 1;
+  const g = c.getContext("2d");
+  const im = g.createImageData(c.width, c.height);
+  for (let i = 0; i < pas; i++) {
+    // Une crête nette et un long creux : une sinusoïde pure fait un dégradé
+    // qui respire, pas une bande qui passe. La puissance resserre la crête.
+    const a = Math.sin((i / pas) * Math.PI * 2) * 0.5 + 0.5;
+    im.data[i * 4] = 255; im.data[i * 4 + 1] = 255; im.data[i * 4 + 2] = 255;
+    im.data[i * 4 + 3] = Math.round(255 * a ** 2.2);
+  }
+  g.putImageData(im, 0, 0);
+  atelier ??= document.createElement("canvas").getContext("2d");
+  const m = atelier.createPattern(c, "repeat");
+  motifs.set(cle, m);
+  return m;
+}
+
+// Fait courir la lumière sur l'eau d'un bâtiment. `decalage` décale la phase :
+// deux fontaines voisines ne doivent pas onduler au même instant.
+function dessinerEau(ctx, chemin, img, x, y, decalage) {
+  const calque = calqueEau(chemin, img);
+  if (!calque) return;
+  const t = tempsLueurs() + decalage;
+
+  const passe = (couche, pas, vitesse, force, vertical) => {
+    if (!couche) return;
+    const { canvas: masque, dx, dy } = couche;
+    const L = masque.width, H = masque.height;
+    // Un canvas de travail PAR COUCHE, gardé : on y découpe le motif à la
+    // forme de l'eau (`source-in`), puis on pose le tout sur la scène. Le
+    // recréer à chaque image coûterait soixante allocations par seconde.
+    const bloc = couche.scratch ??= document.createElement("canvas");
+    if (bloc.width !== L) { bloc.width = L; bloc.height = H; }
+    const g = bloc.getContext("2d");
+    g.clearRect(0, 0, L, H);
+    g.globalCompositeOperation = "source-over";
+    g.drawImage(masque, 0, 0);
+    // `source-in` : ce qu'on peint maintenant ne tient QUE là où il y a de
+    // l'eau. C'est ce qui empêche la lumière de déborder sur la pierre.
+    g.globalCompositeOperation = "source-in";
+    const d = -((t * vitesse) % pas);     // négatif : les bandes descendent
+    g.save();
+    g.translate(vertical ? 0 : d, vertical ? d : 0);
+    g.fillStyle = motif(pas, vertical);
+    g.fillRect(vertical ? 0 : -d, vertical ? -d : 0, L + pas, H + pas);
+    g.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = force;
+    ctx.drawImage(bloc, x + dx, y + dy);
+    ctx.restore();
+  };
+
+  // Le jet TOMBE : bandes serrées, vite, à la verticale.
+  passe(calque.jet, EAU.jetPas, EAU.jetVitesse, EAU.jetForce, true);
+  // La nappe ONDULE : houle large, lente, de côté. Son amplitude respire en
+  // plus, très doucement — sinon la dérive seule fait tapis roulant.
+  passe(calque.nappe, EAU.nappePas, EAU.nappeVitesse,
+        EAU.nappeForce * (0.88 + 0.12 * Math.sin(t * 0.9 + decalage)), false);
+}
+
 // Trois oscillations de périodes incommensurables : jamais deux battements
 // identiques, donc l'œil n'y voit pas de boucle.
 function flamme(decalage) {
@@ -452,6 +683,10 @@ export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
     acteurs.push({ couche, pieds: couches.length ? haut : bas, dessiner: () => {
       dansLeRepere((x0, y0) => {
         ctx.drawImage(fond.img, x0, y0);
+        // `eau: true` dans le catalogue, et seulement là : on ne va pas
+        // chercher du turquoise dans tous les dessins du jeu. Une enseigne
+        // bleue, un vitrail, une bannière se mettraient à onduler.
+        if (def.eau) dessinerEau(ctx, def.fichier, fond.img, x0, y0, dephasage);
         dessinerFeux(ctx, def.fichier, fond.img, x0, y0, dephasage, force);
       });
     } });

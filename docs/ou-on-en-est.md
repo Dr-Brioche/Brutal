@@ -121,6 +121,14 @@ Brioche dessinera un nouveau set.
   ⚠ **AUCUN PNJ DU JEU N'A ENCORE DE TOURNÉE.** Le moteur et l'outil sont là et
   vérifiés, mais donner une ronde à un garde est une décision de gameplay que
   Brioche n'a pas prise.
+- **LA FONTAINE est au catalogue (17/12), mais posée nulle part.** Famille
+  « Monuments » de l'éditeur, 6 × 6,07 cases, avec son eau animée (`eau: true`,
+  cf. `images/batiments/LISEZMOI.md`). Comme la muraille, c'est une décision de
+  level design : quel quartier, quelle place.
+  ⚠ **Elle ne remplace PAS la fontaine de TEST** dessinée en dur dans
+  `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
+  Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le
+  raccourci de test déménage dessus ou disparaît.
 - **La paroi rocheuse** des deux quartiers du haut est peinte à la tuile `#` :
   à l'écran c'est une dalle grise plate. Un vrai dessin de falaise ferait le
   travail. Proposé, pas tranché.
