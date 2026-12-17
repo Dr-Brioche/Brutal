@@ -200,7 +200,7 @@
     <select id="sel-zone"><option value="">— rien —</option></select>
   </label>
   <label>Taille <input type="number" id="in-l" min="8" max="200" value="40">×<input type="number" id="in-h" min="8" max="200" value="30"></label>
-  <button id="b-taille">Appliquer</button>
+  <button id="b-taille">Redimensionner</button>
   <label>Nom <input id="in-nom" style="width:150px" value="New Quarter"></label>
   <label>Départ <input type="number" id="in-dc" value="1">/<input type="number" id="in-dl" value="1"></label>
   <label>Zoom <select id="sel-zoom">
@@ -2615,12 +2615,24 @@ ${pn}
     memoriser();
     // On GARDE ce qui est déjà dessiné : agrandir une carte ne doit pas
     // effacer le travail fait dessus.
-    const sol = S.sol, bloque = S.bloque, porte = S.porte, anciens = { L: S.L, H: S.H };
+    // ⚠ ON GARDE AUSSI LES BÂTIMENTS, LES HABITANTS ET LES LIAISONS
+    // (17/12/2026, signalé par Brioche). `neuf()` remet la carte à zéro, et on
+    // ne recopiait que les trois grilles : redimensionner effaçait donc tous
+    // les décors et tous les PNJ, en laissant le sol — ce qui donnait
+    // l'impression que le bouton « supprime tout sauf le sol ». Il
+    // redimensionne, point.
+    const sol = S.sol, bloque = S.bloque, porte = S.porte;
+    const anciens = { L: S.L, H: S.H };
+    const bats = S.batiments, pnjs = S.pnjs, cibles = S.cibles, origine = S.origine;
     neuf(L, H);
     for (let l = 0; l < Math.min(H, anciens.H); l++)
       for (let c = 0; c < Math.min(L, anciens.L); c++) {
         S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c]; S.porte[l][c] = porte[l][c];
       }
+    // Les décors gardent leur case telle quelle, même si elle tombe hors de la
+    // nouvelle taille : on peut poser à cheval sur le bord, et rétrécir puis
+    // réagrandir ne doit rien perdre en chemin.
+    S.batiments = bats; S.pnjs = pnjs; S.cibles = cibles; S.origine = origine;
     rafraichir();
   };
 
