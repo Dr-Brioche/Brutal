@@ -708,6 +708,23 @@ croit à un bug du jeu. Capturer **le canvas seul** : `page.locator("#jeu").scre
 la précédente fait peindre plusieurs combats sur le même canvas. Toujours
 invalider l'ancienne boucle (cf. `boucleId` dans `test-armures.html`).
 
+**MESURER LE SENS D'UN SCINTILLEMENT : il faut d'abord ENLEVER LE DESSIN FIXE.**
+(17/12/2026 — trois faux négatifs de suite, une demi-douzaine de tours perdus.)
+Pour savoir dans quel sens coule l'eau d'une fontaine, le réflexe est de
+superposer deux images décalées de `k` pixels et de garder le `k` qui colle le
+mieux. **Ça répond toujours `k = 0`**, même quand l'eau court visiblement : le
+fluide est *ajouté* par-dessus un bâtiment immobile, et décaler l'image
+désaligne TOUT le bâtiment — ce que ça coûte écrase largement ce que
+l'alignement du fluide fait gagner.
+→ La recette qui marche : capturer **une douzaine d'images** en avançant le
+temps d'un pas constant (`window.__avancer(0.04)` dans `test-fontaine.html`),
+calculer `image − moyenne des images` — il ne reste plus que ce qui bouge — et
+corréler CES résidus-là. Le sens sort net et chiffré (eau +50 px/s vers le bas,
+lave +25 px/s vers la droite).
+→ Et **capturer le canvas par son élément** (`(await page.$('#gros')).screenshot()`),
+jamais un rectangle en dur : une page de test qui se taille à son bâtiment
+change de géométrie d'un essai à l'autre, et on finit par mesurer du pavé.
+
 ---
 
 ## 5. Si tu dois VRAIMENT jouer (dernier recours)

@@ -13,7 +13,44 @@
 
 ---
 
-## LE CHANTIER EN COURS : le MUR
+## LE CHANTIER EN COURS : la FORGE À COUR et les FLUIDES
+
+**Nouvelle forge à cour (17/12).** Brioche a fourni un dessin plus grand, avec
+de la place pour circuler, qui remplace l'ancien sous le même id `forge-cour`.
+Elle fait **22 × 14,67 cases** (contre 15,9 × 10,1), découpée en trois couches
+par `outils/decouper_cour.py` : le fond, l'**enclume** (`base: 345`, le
+forgeron se tient derrière) et le **mur de clôture** devant. Vérifié en jeu :
+Ferran est à sa place devant l'enclume, « [Space] Talk » s'affiche.
+
+> ⚠ **LA PARCELLE DES FORGES EST TROP PETITE POUR ELLE, ET JE N'Y AI PAS
+> TOUCHÉ** (consigne de Brioche : « arrête de modifier les cartes »). La forge
+> déborde sur la **scierie**, dont le toit recouvre son mur est. Ça se voit.
+> C'est à Brioche de refaire la parcelle dans l'éditeur — soit en décalant la
+> scierie vers la droite, soit en déplaçant la forge.
+
+**Les FLUIDES (eau ET lave) partagent maintenant un seul mécanisme**
+(`FLUIDES` dans `jeu/world/batiments.js`) : on relève le fluide dans le dessin,
+on sépare jet et nappe **par la forme**, et on fait courir de la lumière
+dessus. Un nouveau bassin ou une nouvelle coulée = un drapeau `eau: true` ou
+`lave: true`, rien d'autre. Tout est détaillé dans
+`images/batiments/LISEZMOI.md` ; les trois pièges payés pour y arriver :
+
+1. la détection de la lave attrapait **tout le toit** (la tuile rouge est rouge
+   elle aussi) — le relevé qui tranche est `vert − bleu` ;
+2. elle attrapait ensuite les **fenêtres éclairées**, qu'aucune couleur ne
+   distingue — on jette les taches de moins de 200 px ;
+3. **l'eau de la fontaine REMONTAIT** depuis la veille (un signe moins de trop).
+   C'est Brioche qui l'a vu à l'écran, pas moi dans le code.
+
+**Corrigé au passage : `decouper_cour.py` se mordait la queue.** Il recoupait
+le fond DÉJÀ coupé : le relancer vidait les couches `-devant` de la scierie, de
+la tannerie et de l'hôtel des ventes (trois barrières disparues sans un mot).
+Il repart maintenant d'une copie intacte (`sources/*-entier.png`) et se relance
+sans dommage — vérifié au bit près.
+
+---
+
+## FINI (17/12/2026) : le MUR
 
 Le kit de muraille — dix pièces, famille « Muraille » de l'éditeur — est **fini
 et en ligne**. Sa méthode de montage est dans `images/batiments/LISEZMOI.md`.
@@ -123,8 +160,9 @@ Brioche dessinera un nouveau set.
   Brioche n'a pas prise.
 - **LA FONTAINE est au catalogue (17/12), mais posée nulle part.** Famille
   « Monuments » de l'éditeur, 6 × 6,07 cases, avec son eau animée (`eau: true`,
-  cf. `images/batiments/LISEZMOI.md`). Comme la muraille, c'est une décision de
-  level design : quel quartier, quelle place.
+  cf. `images/batiments/LISEZMOI.md`) — qui coule bien **vers le bas** depuis
+  le 17/12 au soir. Comme la muraille, c'est une décision de level design :
+  quel quartier, quelle place.
   ⚠ **Elle ne remplace PAS la fontaine de TEST** dessinée en dur dans
   `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
   Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Brutal — l'eau qui bouge</title>
+<title>Brutal — les fluides qui bougent</title>
 <!-- ⚠ LA PAGE EST DANS outils/, LE JEU EST À LA RACINE. Sans cette base, tout
      chemin d'image partirait de outils/ et rien ne se chargerait. -->
 <base href="../">
@@ -26,7 +26,7 @@
 </head>
 <body>
 <header>
-  <h1>L'eau qui bouge</h1>
+  <h1>Les fluides qui bougent</h1>
   <p>Le bâtiment est dessiné par le <b>vrai code du jeu</b> (<code>acteursBatiments</code>) :
      ce qu'on voit ici est ce qu'on aura en ville. Le zoom ×3 sert à juger le
      mouvement, pas la netteté.</p>
@@ -63,7 +63,11 @@ import { BATIMENTS } from "./jeu/data/batiments.js";
 
 // Tous les bâtiments qui déclarent de l'eau : la page suit le catalogue, elle
 // ne connaît pas « la fontaine ». Un deuxième bassin s'y ajoutera tout seul.
-const AVEC_EAU = Object.keys(BATIMENTS).filter((id) => BATIMENTS[id].eau);
+// Tous les bâtiments qui déclarent UN FLUIDE — eau ou lave. La page suit le
+// catalogue : un nouveau bassin, une nouvelle coulée, et ils apparaissent ici
+// sans qu'on revienne.
+const FLUIDES = ["eau", "lave"];
+const AVEC_EAU = Object.keys(BATIMENTS).filter((id) => FLUIDES.some((f) => BATIMENTS[id][f]));
 let courant = AVEC_EAU[0] ?? null;
 
 const un = document.getElementById("un").getContext("2d");
@@ -85,15 +89,36 @@ vit.oninput = () => { vvit.textContent = `${vit.value} %`; };
 
 let zone = null;
 async function charger() {
-  zone = { batiments: [{ id: courant, colonne: 1, ligne: 6 }] };
+  // ⚠ LA PAGE SE TAILLE AU BÂTIMENT. Elle était figée sur la fontaine
+  // (240 px) : la forge, trois fois plus large, n'y montrait que son coin
+  // bas-gauche — et on croyait que rien ne bougeait alors qu'on regardait du
+  // pavé. On lit la taille du dessin, on pose le bâtiment avec une case de
+  // marge, et on dimensionne les deux canvas dessus.
+  const img = new Image();
+  img.src = BATIMENTS[courant].fichier;
+  await img.decode().catch(() => {});
+  const L = Math.ceil((img.naturalWidth || 192) / 32) + 2;
+  const H = Math.ceil((img.naturalHeight || 192) / 32) + 2;
+  pose = { colonne: 1, ligne: H - 1 };
+  zone = { batiments: [{ id: courant, ...pose }] };
+  for (const [c, k] of [[un, 1], [gros, 3]]) {
+    c.canvas.width = L * 32 * k; c.canvas.height = H * 32 * k;
+  }
   await prechargerBatiments(zone);
 }
+let pose = { colonne: 1, ligne: 6 };
 
 // LE MASQUE D'EAU, relevé ici de la même façon que dans le jeu. On le refait
 // au lieu de l'exporter : la page de test ne doit pas obliger le moteur à
 // ouvrir ses tiroirs, et si les deux relevés divergeaient un jour, c'est
 // justement ce qu'on voudrait voir.
-function masqueDe(chemin) {
+function masqueDe(chemin, quel) {
+  // Les deux relevés du jeu, recopiés : la page de test ne doit pas obliger le
+  // moteur à ouvrir ses tiroirs, et si les deux divergeaient un jour, c'est
+  // justement ce qu'on voudrait voir ici.
+  const dedans = quel === "lave"
+    ? (r, v, b) => Math.max(r, v, b) > 200 && v - b > 80 && r - v > 55
+    : (r, v, b) => v - r > 18 && b >= v - 8;
   return new Promise((ok) => {
     const img = new Image();
     img.onload = () => {
@@ -105,7 +130,25 @@ function masqueDe(chemin) {
       const im = g.getImageData(0, 0, L, H), p = im.data;
       const eau = new Uint8Array(L * H);
       for (let i = 0, k = 0; i < p.length; i += 4, k++)
-        if (p[i + 3] > 200 && p[i + 1] - p[i] > 18 && p[i + 2] >= p[i + 1] - 8) eau[k] = 1;
+        if (p[i + 3] > 200 && dedans(p[i], p[i + 1], p[i + 2])) eau[k] = 1;
+      // On jette les taches trop petites, comme le jeu : sans ça, les fenêtres
+      // éclairées de la forge apparaissent en vert sur le masque alors que le
+      // jeu, lui, les ignore — et on croit à un bug qui n'existe pas.
+      const pile = new Int32Array(eau.length), liste = new Int32Array(eau.length);
+      const vu = new Uint8Array(eau.length);
+      for (let d = 0; d < eau.length; d++) {
+        if (!eau[d] || vu[d]) continue;
+        let n = 0, sommet = 0;
+        pile[sommet++] = d; vu[d] = 1;
+        while (sommet) {
+          const k = pile[--sommet];
+          liste[n++] = k;
+          const x = k % L;
+          for (const w of [x > 0 ? k - 1 : -1, x < L - 1 ? k + 1 : -1, k - L, k + L])
+            if (w >= 0 && w < eau.length && eau[w] && !vu[w]) { vu[w] = 1; pile[sommet++] = w; }
+        }
+        if (n < 200) for (let j = 0; j < n; j++) eau[liste[j]] = 0;
+      }
       const plage = (vertical) => {
         const out = new Int32Array(L * H);
         const lignes = vertical ? L : H, pas = vertical ? L : 1, saut = vertical ? 1 : L;
@@ -152,7 +195,7 @@ function dessiner(ctx, echelle) {
     const m = masques.get(courant);
     if (m) {
       ctx.globalAlpha = 0.75;
-      ctx.drawImage(m, 1 * 32, 7 * 32 - m.height);
+      ctx.drawImage(m, pose.colonne * 32, (pose.ligne + 1) * 32 - m.height);
       ctx.globalAlpha = 1;
     }
   }
@@ -170,7 +213,9 @@ function boucle(t) {
 
 await charger();
 maj();
-for (const id of AVEC_EAU) masques.set(id, await masqueDe(BATIMENTS[id].fichier));
+for (const id of AVEC_EAU)
+  masques.set(id, await masqueDe(BATIMENTS[id].fichier,
+                                 FLUIDES.find((f) => BATIMENTS[id][f])));
 requestAnimationFrame(boucle);
 window.__pret = true;
 // Pour les captures : avance le temps d'un coup, sans attendre.
