@@ -394,6 +394,60 @@ la ligne où la silhouette s'élargit d'un coup, c'est le bord arrière du bassi
 
 ---
 
+## La PAROI ROCHEUSE en kit (six pièces)
+
+Un mur de décor **infranchissable** pour fermer un quartier sans y mettre de la
+pierre taillée. Découpée dans un enclos entier, `sources/paroi-cadre.webp` :
+
+```bash
+python3.13 outils/importer_paroi.py            # les 6 pièces
+python3.13 outils/importer_paroi.py --planche  # + l'enclos de contrôle
+```
+
+⚠ **CE DESSIN N'EST PAS PÉRIODIQUE**, contrairement à celui de la muraille.
+Comparée à elle-même décalée, la muraille montre un creux net à 118 px (écart
+6,9) : une vraie répétition. Ici la courbe est **plate** — tous les décalages
+se valent (écart ~19). Le rocher est dessiné au hasard, et c'est tant mieux :
+une roche régulière ne ressemblerait à rien.
+
+**On coupe donc sur une CASSURE FRANCHE, pas sur une période.** Pour que deux
+pièces s'enchaînent sans marche, il suffit que la silhouette soit continue au
+raccord : à l'endroit de la coupe, le bord haut ET le bord bas de la bande
+doivent être à leur hauteur **médiane**. Coupé au milieu d'un bloc qui dépasse,
+le raccord fait une marche ; coupé là où la paroi est « à plat », n'importe
+quelle pièce suit n'importe quelle autre. Le script mesure cet écart à chaque
+coupe et refuse au-delà de 6 px (relevé : de 1 à 5 px).
+
+| tranche de référence | valeur |
+|---|---|
+| épaisseur d'une bande horizontale | **128 px** (4 cases) |
+| largeur d'une bande verticale | **137 px** |
+| pans courants | **9 cases** dans le sens où on les répète |
+
+**Pourquoi 4 cases d'épaisseur.** Mise à trois tailles à côté du nain : à 3,5
+cases c'est un muret sur lequel on croit pouvoir monter ; à 4, la face rocheuse
+fait une fois et demie sa hauteur — elle se lit comme infranchissable.
+
+**OÙ POSER LES ANGLES.** L'éditeur pose par le bas et par la gauche, et les
+pièces n'ont pas la même taille : chacune sait où passe sa paroi (son *ancre*),
+et le script affiche les décalages à chaque montage.
+
+| angle | hauteur / pan h | côté / pan v |
+|---|---|---|
+| `paroi-angle-no` | +126 px | −10 px |
+| `paroi-angle-ne` | +179 px | +111 px |
+| `paroi-angle-so` | −6 px | −6 px |
+| `paroi-angle-se` | −6 px | +82 px |
+
+`outils/paroi-controle.webp` est l'enclos remonté à partir des seules pièces
+écrites : c'est la référence d'un assemblage juste.
+
+⚠ **Pas de BOUT.** Un enclos n'a que des angles : une paroi qui s'arrête au
+milieu de nulle part montre une coupe nette. On la fait buter sur un bord de
+carte, ou il faudra un dessin de bout.
+
+---
+
 ## La MURAILLE en kit (dix pièces)
 
 Des morceaux qui se mettent bout à bout pour ceinturer un quartier : deux pans

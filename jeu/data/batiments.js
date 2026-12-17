@@ -187,6 +187,24 @@ export const BATIMENTS = {
   // bord arrière du bassin (mesuré, cf. outils/calculer_collisions.py).
   "fontaine":           { fichier: "images/batiments/fontaine.png", eau: true, enLAir: 44 },
 
+  // LA PAROI ROCHEUSE — un mur de décor qu'on ne franchit pas, pour fermer un
+  // quartier sans y mettre de la pierre taillée. Découpée dans un enclos entier
+  // (`sources/paroi-cadre.webp`) par `outils/importer_paroi.py`.
+  //
+  // ⚠ CE DESSIN N'EST PAS PÉRIODIQUE, contrairement à la muraille : le rocher
+  // est dessiné au hasard, et c'est tant mieux. Les coupes ne tombent donc pas
+  // sur une période mais sur une CASSURE FRANCHE — un endroit où les deux
+  // bords de la bande sont à leur hauteur médiane. C'est ce qui fait que
+  // n'importe quelle pièce en suit n'importe quelle autre sans marche.
+  //
+  // ⚠ `sansPassage` comme la muraille : on ne marche pas derrière une falaise.
+  "paroi-h":            { fichier: "images/batiments/paroi-h.png", sansPassage: true },
+  "paroi-v":            { fichier: "images/batiments/paroi-v.png", sansPassage: true },
+  "paroi-angle-no":     { fichier: "images/batiments/paroi-angle-no.png", sansPassage: true },
+  "paroi-angle-ne":     { fichier: "images/batiments/paroi-angle-ne.png", sansPassage: true },
+  "paroi-angle-so":     { fichier: "images/batiments/paroi-angle-so.png", sansPassage: true },
+  "paroi-angle-se":     { fichier: "images/batiments/paroi-angle-se.png", sansPassage: true },
+
   "muraille-h":         { fichier: "images/batiments/muraille-h.png", sansPassage: true },
   "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png", sansPassage: true },
   "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png", sansPassage: true },
@@ -270,6 +288,8 @@ export const FAMILLES = {
   "Portes monumentales": ["porte-arene", "porte-royale"],
   "Dalles ornées":       [...Array.from({ length: 16 },
                            (_, i) => `dalle-${String(i + 1).padStart(2, "0")}`)],
+  "Paroi rocheuse":      ["paroi-h", "paroi-v", "paroi-angle-no", "paroi-angle-ne",
+                          "paroi-angle-so", "paroi-angle-se"],
   "Muraille":            ["muraille-h", "muraille-h-tour-g", "muraille-h-tour-d",
                           "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",

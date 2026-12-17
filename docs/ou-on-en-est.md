@@ -129,9 +129,14 @@ Brioche dessinera un nouveau set.
   `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
   Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le
   raccourci de test déménage dessus ou disparaît.
-- **La paroi rocheuse** des deux quartiers du haut est peinte à la tuile `#` :
-  à l'écran c'est une dalle grise plate. Un vrai dessin de falaise ferait le
-  travail. Proposé, pas tranché.
+- **LA PAROI ROCHEUSE est au catalogue (17/12), mais posée nulle part.**
+  Famille « Paroi rocheuse » de l'éditeur, six pièces (2 pans + 4 angles),
+  découpées dans un enclos entier — cf. `images/batiments/LISEZMOI.md`.
+  Les deux quartiers du haut sont toujours bordés par la tuile `#`, qui est une
+  dalle grise plate : c'est elle que ces pièces sont faites pour remplacer.
+  ⚠ Le dessin **n'a pas de bout** : une paroi qui s'arrête au milieu de nulle
+  part montre une coupe nette. Il faut la faire buter sur un bord de carte, ou
+  demander un dessin de bout à Brioche.
 - Vieux restes : Renaud et Baldrik partagent la planche du marchand ; les
   marchands / le maître d'arène / le clochard n'ont pas d'animation d'attente ;
   `nain-onyx.png` et `nain-forge.png` (COMBAT) utilisent le VIEUX dessin du
