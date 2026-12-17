@@ -227,6 +227,9 @@
     <h2 id="t-couche">Couche (le héros est en 0)</h2>
     <div class="choix" id="couches"></div>
 
+    <h2 id="t-selection" hidden>Sélection</h2>
+    <div id="p-selection" hidden></div>
+
     <h2 id="t-collision" hidden>Blocage du bâtiment</h2>
     <div id="p-collision" hidden></div>
 
@@ -397,6 +400,7 @@
   // Même convention malgré tout : viewBox 24×24, trait de 1,6, `currentColor`
   // — elles prennent donc la couleur du bouton, actif ou non.
   const TRACES_OUTILS = {
+    selection: `<path d="M5 3l14 9-6 1.5L10 20z"/>`,
     sol:       `<path d="M3 17h18M3 17l4-4h10l4 4M7 13l2-4h6l2 4"/>`,
     batiment:  `<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>`,
     marchable: `<path d="M7 20l2-7-3-2 1-4 4-1 3 3 3 1"/><circle cx="12" cy="4" r="2"/>`,
@@ -419,7 +423,12 @@
   // `touche` est le raccourci clavier, affiché en petit sous le nom.
   // `coupe: true` marque le début d'un groupe (un trait vertical devant).
   const OUTILS = [
-    { id: "sol",       nom: "Sol",            touche: "1" },
+    // LA SÉLECTION EN PREMIER : c'est l'outil qu'on prend quand on ne veut
+    // rien peindre, juste attraper ce qui est posé et le mettre ailleurs.
+    // Sa touche est `S` et non un chiffre — les dix chiffres sont pris, et les
+    // décaler aurait changé tous les raccourcis sous les doigts de Brioche.
+    { id: "selection", nom: "Sélection",      touche: "s" },
+    { id: "sol",       nom: "Sol",            touche: "1", coupe: true },
     { id: "batiment",  nom: "Bâtiment",       touche: "2" },
     // ⚠ LE NOM DIT CE QUE LE BOUTON FAIT, pas l'état qu'il laisse. Ces deux-là
     // s'appelaient « Marchable » et « Bloqué » : Brioche a redemandé un outil
@@ -482,7 +491,12 @@
     origine: null,    // l'id de la zone du jeu d'où cette carte a été copiée
     outil: "sol", solActif: SOL_DEFAUT, porteActive: "P", batActif: null, pinceau: 1,
     pnjActif: null, sortieActive: "",
-    regleId: null,    // le bâtiment que les flèches du clavier décalent
+    // CE QU'ON TIENT EN MAIN : { type: "batiment" | "pnj", i } ou null.
+    // Remplace l'ancien `regleId`, qui ne savait désigner qu'un bâtiment : les
+    // flèches, le cadre et la touche Suppr parlent tous à cette seule sélection,
+    // qu'il s'agisse d'un décor ou d'un habitant.
+    selection: null,
+    prise: null,      // décalage entre le coin de l'élément et le point cliqué
     collisionId: null, // le bâtiment dont on repeint le blocage
     grosPinceau: 2,   // rayon du pinceau de blocage, en sous-cases de 8 px
     trajetDe: null,   // l'index, dans S.pnjs, du PNJ dont on trace la tournée
@@ -605,9 +619,30 @@
       const p = S.batiments[i], img = imageBat(p.id);
       if (!img.naturalWidth) continue;
       const e = p.echelle ?? 1;
-      const x = p.colonne * TUILE, bas = (p.ligne + 1) * TUILE;
+      // ⚠ PAR `posePx`, PAS par un calcul à part : le dessin est centré sur ses
+      // cases et peut porter un décalage fin. Avec `colonne * TUILE`, on visait
+      // jusqu'à seize pixels à côté de ce qu'on voit — un bâtiment se laissait
+      // attraper par un bord qu'il n'occupe plus.
+      const { x, bas } = posePx(p);
       const haut = bas - img.naturalHeight * e;
       if (px >= x && px < x + img.naturalWidth * e && py >= haut && py < bas) return i;
+    }
+    return -1;
+  }
+
+  // Quel HABITANT est sous la souris ? Sa case d'abord — c'est elle qui compte
+  // pour le plan — mais on accepte aussi son corps, qui déborde largement vers
+  // le haut : viser la tête d'un bonhomme et ne rien attraper serait absurde.
+  function pnjSous(px, py) {
+    const c = Math.floor(px / TUILE), l = Math.floor(py / TUILE);
+    const parCase = S.pnjs.findIndex((x) => x.colonne === c && x.ligne === l);
+    if (parCase >= 0) return parCase;
+    for (let i = S.pnjs.length - 1; i >= 0; i--) {
+      const m = PNJ_PAR_ID[S.pnjs[i].modele]; if (!m) continue;
+      const sp = m.sprite;
+      const x = S.pnjs[i].colonne * TUILE + TUILE / 2 - sp.caseL / 2;
+      const bas = S.pnjs[i].ligne * TUILE + TUILE / 2 + (sp.ajustePieds ?? 0);
+      if (px >= x && px < x + sp.caseL && py >= bas - sp.caseH && py < bas) return i;
     }
     return -1;
   }
@@ -853,12 +888,21 @@
         ctx.setLineDash([]);
       }
     }
+    // L'HABITANT SÉLECTIONNÉ : un cadre sur sa CASE, pas sur son corps. C'est
+    // la case qui est écrite dans le plan et qu'on déplace ; encadrer le sprite
+    // ferait croire qu'on manipule un dessin.
+    if (S.selection?.type === "pnj" && S.pnjs[S.selection.i]) {
+      const pose = S.pnjs[S.selection.i];
+      ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(pose.colonne * TUILE + 1, pose.ligne * TUILE + 1, TUILE - 2, TUILE - 2);
+      ctx.setLineDash([]);
+    }
     // LE BÂTIMENT SÉLECTIONNÉ : un cadre doré sur ses bords RÉELS (ceux du
     // dessin, pas ceux de sa boîte en cases) et son décalage écrit à côté.
     // Sans ce repère, les flèches ajustent à l'aveugle — on ne voit ni de
     // combien on a bougé, ni par rapport à quoi.
-    if (S.regleId != null && S.batiments[S.regleId]) {
-      const pose = S.batiments[S.regleId];
+    if (S.selection?.type === "batiment" && S.batiments[S.selection.i]) {
+      const pose = S.batiments[S.selection.i];
       const img = imageBat(pose.id);
       if (img.naturalWidth) {
         const e = pose.echelle ?? 1, { x, bas } = posePx(pose);
@@ -1120,6 +1164,7 @@
     // du pinceau de sol n'a rien à y faire.
     if (S.outil === "decoupe") { appliquer(c, l, effacer); return; }
     if (S.outil === "collision") return;   // peint dans le pointerdown/move, pas par cases
+    if (S.outil === "selection") return;   // déplace, ne peint pas
     const r = Math.floor((S.pinceau - 1) / 2);
     for (let dl = -r; dl <= r; dl++) for (let dc = -r; dc <= r; dc++) {
       const x = c + dc, y = l + dl;
@@ -1170,6 +1215,25 @@
     // reculer le Ctrl+Z dans le vide.
     if (!S.outil) return;
     memoriser();
+    if (S.outil === "selection") {
+      // ON ATTRAPE L'HABITANT D'ABORD, le décor ensuite : un bonhomme est
+      // petit et se tient toujours DEVANT un bâtiment. En cherchant le décor
+      // en premier, on ne pourrait jamais saisir un marchand posé devant son
+      // échoppe — il serait recouvert par la boîte du dessin.
+      const ip = pnjSous(souris.px, souris.py);
+      const ib = ip < 0 ? batimentSous(souris.px, souris.py) : -1;
+      if (ip >= 0)      S.selection = { type: "pnj", i: ip };
+      else if (ib >= 0) S.selection = { type: "batiment", i: ib };
+      else { S.selection = null; S.prise = null; majSelection(); rafraichir(); return; }
+      // ON MÉMORISE PAR OÙ ON L'A PRIS. Sans ça, l'élément saute pour venir se
+      // centrer sous le curseur dès le premier pixel de glissé : on croit
+      // l'avoir déplacé alors qu'on l'a seulement recentré.
+      const pose = S.selection.type === "pnj" ? S.pnjs[ip] : S.batiments[ib];
+      S.prise = { c: souris.c - pose.colonne, l: souris.l - pose.ligne };
+      majSelection();
+      rafraichir();
+      return;
+    }
     if (S.outil === "pnj") {
       // ⚠ Un PNJ se pose à l'UNITÉ, comme un bâtiment : il est traité ICI et
       // non dans `appliquer`, qui passe par le pinceau n×n — un pinceau 5×5
@@ -1245,7 +1309,7 @@
         if (couche !== 0) pose.couche = couche;
         if (S.echelle !== 1) pose.echelle = S.echelle;
         S.batiments.push(pose);
-        S.regleId = S.batiments.length - 1;   // ajustable aux flèches aussitôt
+        S.selection = { type: "batiment", i: S.batiments.length - 1 };  // ajustable aussitôt
         if (document.getElementById("c-empreinte").checked)
           empreinte(S.batActif, souris.c, souris.l, S.echelle);
       }
@@ -1272,7 +1336,7 @@
       // alors ce bâtiment-là, au pixel. C'est le réglage fin par-dessus le
       // centrage automatique — un dessin dont le mur ne tombe pas pile sur la
       // grille se rattrape de deux ou trois pixels, à l'œil.
-      S.regleId = i >= 0 ? i : null;
+      S.selection = i >= 0 ? { type: "batiment", i } : null;
       if (i >= 0) {
         if (S.coucheActive === 0) delete S.batiments[i].couche;
         else S.batiments[i].couche = S.coucheActive;
@@ -1290,7 +1354,18 @@
     souris = caseSous(e);
     apercu = { c: souris.c, l: souris.l };
     etat.textContent = `colonne ${souris.c} · rangée ${souris.l}   —   ${S.L} × ${S.H} cases`;
-    if (presse && S.outil === "collision") {
+    if (presse && S.outil === "selection" && S.selection && S.prise) {
+      const pose = S.selection.type === "pnj"
+        ? S.pnjs[S.selection.i] : S.batiments[S.selection.i];
+      if (pose) {
+        const c = Math.min(S.L - 1, Math.max(0, souris.c - S.prise.c));
+        const l = Math.min(S.H - 1, Math.max(0, souris.l - S.prise.l));
+        if (c !== pose.colonne || l !== pose.ligne) {
+          pose.colonne = c; pose.ligne = l;
+          majSortie(); majSelection(); sauver(); rafraichir();
+        }
+      }
+    } else if (presse && S.outil === "collision") {
       peindreSousLaSouris(presse === 2); majCollision(); rafraichir();
     } else if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
         && S.outil !== "regler") {
@@ -1360,6 +1435,43 @@
     const url = d.toDataURL();
     vignettes.set(car, url);
     return url;
+  }
+
+  // ───────────────────────────────────────────── LE PANNEAU DE SÉLECTION
+  function majSelection() {
+    for (const id of ["t-selection", "p-selection"])
+      document.getElementById(id).hidden = S.outil !== "selection";
+    if (S.outil !== "selection") return;
+    const d = document.getElementById("p-selection");
+    const sel = S.selection;
+    const pose = !sel ? null
+      : sel.type === "pnj" ? S.pnjs[sel.i] : S.batiments[sel.i];
+    if (!pose) {
+      d.innerHTML = `<div style="padding:6px 8px;opacity:.7">Clique un bâtiment`
+        + ` ou un habitant pour l'attraper, puis glisse-le où tu veux.</div>`;
+      return;
+    }
+    const estPnj = sel.type === "pnj";
+    const nom = estPnj ? (PNJ_PAR_ID[pose.modele]?.nom ?? pose.modele) : pose.id;
+    const dec = pose.decalage;
+    d.innerHTML = `
+      <div class="rangee"><b style="color:var(--or)">${nom}</b>
+        <span style="opacity:.6">${estPnj ? "habitant" : "décor"}</span></div>
+      <div class="rangee"><span style="opacity:.75">case ${pose.colonne} / ${pose.ligne}`
+        + (dec ? ` · décalé de ${dec.x >= 0 ? "+" : ""}${dec.x} / ${dec.y >= 0 ? "+" : ""}${dec.y} px` : "")
+        + `</span></div>
+      <div class="rangee"><button id="sel-oter">Ôter (Suppr)</button>
+        ${dec ? `<button id="sel-recentrer">Recentrer</button>` : ""}</div>
+      <div style="padding:4px 8px;opacity:.7">Les <b>flèches</b> ajustent :
+        ${estPnj ? "d'une case" : "d'un pixel (8 avec Maj)"}.</div>`;
+    d.querySelector("#sel-oter").onclick = () => {
+      memoriser();
+      if (estPnj) S.pnjs.splice(sel.i, 1); else S.batiments.splice(sel.i, 1);
+      S.selection = null; majSelection(); majSortie(); sauver(); rafraichir();
+    };
+    d.querySelector("#sel-recentrer")?.addEventListener("click", () => {
+      delete pose.decalage; majSelection(); majSortie(); sauver(); rafraichir();
+    });
   }
 
   // ───────────────────────────────────── LE PANNEAU DU BLOCAGE D'UN BÂTIMENT
@@ -1534,8 +1646,10 @@
       const b = document.createElement("button");
       b.className = actif ? "actif" : "";
       b.title = touche ? `${nom} (touche ${touche})` : nom;
+      // La touche s'affiche en MAJUSCULE : « s » collé sous « Sélection » se
+      // lit comme un pluriel, pas comme un raccourci.
       b.innerHTML = `${icoOutil(id)}<span>${nom}</span>`
-        + (touche ? `<i>${touche}</i>` : "");
+        + (touche ? `<i>${touche.toUpperCase()}</i>` : "");
       b.onclick = () => { fn(); majPalette(); rafraichir(); };
       o.appendChild(b);
       return b;
@@ -1550,7 +1664,7 @@
     // des autres si on le mettait en tête.
     o.appendChild(Object.assign(document.createElement("div"), { className: "separateur" }));
     outil("aucun", "Aucun", "Échap", !S.outil, () => { S.outil = null; });
-    majTrajet(); majCollision();
+    majTrajet(); majCollision(); majSelection();
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
     if (S.outil === "pnj") {
@@ -1599,16 +1713,20 @@
     // il fallait défiler pour voir ce qu'on allait poser. Chaque outil montre
     // maintenant SA palette, et elle seule.
     const famille = {
+      selection: "rien",
       sol: "sol", marchable: "sol", bloque: "sol", porte: "sol",
       batiment: "bat", "gomme-bat": "bat", regler: "bat",
       decoupe: "bat", collision: "bat",
       pnj: "pnj", trajet: "pnj",
-    }[S.outil] ?? "sol";
+    }[S.outil] ?? "rien";
     const montrer = (id, oui) => {
       const e = document.getElementById(id); if (e) e.hidden = !oui;
     };
-    montrer("t-sol", famille !== "bat");
-    montrer("sols", famille !== "bat");
+    // `#sols` sert DEUX palettes : les matières de sol, et les habitants (son
+    // titre change). La Sélection, elle, n'a rien à proposer — on ne pose rien
+    // avec elle, on déplace ce qui est déjà là.
+    montrer("t-sol", famille === "sol" || famille === "pnj");
+    montrer("sols", famille === "sol" || famille === "pnj");
     // Le pinceau ne sert qu'aux outils qui PEIGNENT des cases.
     montrer("t-pinceau", famille === "sol");
     montrer("tailles", famille === "sol");
@@ -2026,7 +2144,7 @@ ${pn}
     // outils se réordonnent dans la barre (groupes, séparateurs) : indexer par
     // la position ferait silencieusement changer les raccourcis sous les
     // doigts de Brioche à chaque fois qu'on déplace un bouton.
-    const parTouche = OUTILS.find((t) => t.touche && t.touche === e.key);
+    const parTouche = OUTILS.find((t) => t.touche && t.touche === e.key.toLowerCase());
     if (parTouche) { S.outil = parTouche.id; majPalette(); }
     if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
@@ -2036,16 +2154,42 @@ ${pn}
     // il place le dessin au mieux, l'œil fait le reste. On garde le décalage
     // dans la pose, donc il part dans l'export et survit au rechargement.
     const FLECHES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    if (FLECHES[e.key] && S.regleId != null && S.batiments[S.regleId]) {
+    if (FLECHES[e.key] && S.selection) {
       e.preventDefault();   // sinon la vue défile sous les pieds
-      const pas = e.shiftKey ? 8 : 1;
-      const pose = S.batiments[S.regleId];
-      const d = pose.decalage ?? { x: 0, y: 0 };
-      d.x += FLECHES[e.key][0] * pas; d.y += FLECHES[e.key][1] * pas;
-      // Un décalage nul ne s'écrit pas : le plan reste lisible, et on voit
-      // d'un coup d'œil quels bâtiments ont été repris à la main.
-      if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
-      majSortie(); sauver();
+      const [dx, dy] = FLECHES[e.key];
+      if (S.selection.type === "batiment") {
+        const pose = S.batiments[S.selection.i];
+        if (pose) {
+          // Un décor se cale AU PIXEL : son dessin ne tombe jamais pile sur la
+          // grille, c'est tout l'objet de ce réglage fin.
+          const pas = e.shiftKey ? 8 : 1;
+          const d = pose.decalage ?? { x: 0, y: 0 };
+          d.x += dx * pas; d.y += dy * pas;
+          // Un décalage nul ne s'écrit pas : le plan reste lisible, et on voit
+          // d'un coup d'œil quels bâtiments ont été repris à la main.
+          if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
+        }
+      } else {
+        // Un habitant occupe UNE CASE : le décaler d'un pixel n'aurait aucun
+        // sens, le plan ne retient que sa colonne et sa rangée.
+        const pose = S.pnjs[S.selection.i];
+        if (pose) {
+          pose.colonne = Math.min(S.L - 1, Math.max(0, pose.colonne + dx));
+          pose.ligne = Math.min(S.H - 1, Math.max(0, pose.ligne + dy));
+        }
+      }
+      majSortie(); sauver(); rafraichir();
+      return;
+    }
+    // SUPPRIMER CE QU'ON TIENT. Clic droit l'enlève déjà, mais une fois
+    // l'élément sélectionné on a la main dessus : le geste évident est Suppr.
+    if ((e.key === "Delete" || e.key === "Backspace") && S.selection) {
+      e.preventDefault();
+      memoriser();
+      if (S.selection.type === "batiment") S.batiments.splice(S.selection.i, 1);
+      else S.pnjs.splice(S.selection.i, 1);
+      S.selection = null;
+      majSortie(); sauver(); rafraichir();
       return;
     }
     // ÉCHAP — SORTIR DE L'OUTIL EN COURS (demande de Brioche, 16/12).
@@ -2058,7 +2202,7 @@ ${pn}
       if (rect0) rect0 = null;
       else if (S.decoupeId != null) { S.decoupeId = null; majDecoupe(); }
       else if (S.trajetDe != null) S.trajetDe = null;
-      else if (S.regleId != null) S.regleId = null;
+      else if (S.selection) S.selection = null;
       else if (S.collisionId) S.collisionId = null;
       else S.outil = null;
       majPalette(); rafraichir();
