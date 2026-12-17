@@ -128,6 +128,28 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
   moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
   images d'affilée sans attendre.
+- **LE « PLAN D'ENSEMBLE » (ex-« Plan de la cité ») RELIE LES PORTES EN DEUX
+  CLICS** (17/12/2026). On clique une porte, puis l'autre : le passage se fait
+  **dans les deux sens** d'un coup. Avant, le second clic désignait n'importe
+  quelle CASE de l'autre carte — on pouvait relier une porte à un mur, et le
+  lien ne marchait que dans un sens, il fallait refaire le geste à l'envers
+  pour pouvoir revenir.
+  - **Une porte sans lien est ROUGE et cerclée**, et la barre du haut en donne
+    le compte : c'est la liste de ce qui reste à faire, lisible d'un coup d'œil.
+  - **« Délier la porte »** coupe les DEUX bouts — sinon on laisse un passage à
+    sens unique qui mène dans le vide.
+  - **Une carte se choisit d'un clic** (cadre doré) : Ouvrir, Dupliquer,
+    Supprimer. **Suppr** marche aussi. Supprimer une carte **coupe les liens
+    qui y mènent**, sinon on traverse une porte vers rien.
+  - **Double-clic sur une carte = on entre dedans.** De quoi passer d'une carte
+    à l'autre pour les ajuster, puis tout sauvegarder d'un coup.
+  - ⚠ **« Sauvegarder TOUT (.json) » enregistre TOUTE la bibliothèque** — les
+    cartes, leur place sur le plan, les découpes, les blocages fins et les
+    peintures. Ce n'est pas la carte courante : c'est tout.
+  ⚠ **PIÈGE DE TEST** : la barre d'aide du plan grandit quand son texte
+  s'allonge, et **pousse le canvas vers le bas**. Un test Playwright qui garde
+  la position du canvas d'un clic sur l'autre vise 16 px trop haut. Relire la
+  boîte avant chaque clic. (Même piège que la barre d'état de l'éditeur.)
 - **« REDIMENSIONNER » (ex-« Appliquer ») NE VIDE PLUS LA CARTE.** Il remettait
   la carte à zéro et ne recopiait que le sol, le blocage et les portes :
   redimensionner effaçait donc tous les décors et tous les habitants, en

@@ -68,6 +68,11 @@
   #plateau-aide { position: sticky; top: 0; z-index: 2; padding: 8px 12px;
                   background: #1e1a14e8; border-bottom: 1px solid var(--bord); font-size: 12px; }
   #plateau-aide b { color: var(--or); }
+  #plateau-barre { position: sticky; top: 36px; z-index: 2; display: flex; gap: 8px;
+      align-items: center; padding: 6px 12px; background: #1a1611e8;
+      border-bottom: 1px solid var(--bord); font-size: 12px; }
+  #plateau-barre b { color: var(--or); min-width: 170px; }
+  #plateau-barre button[disabled] { opacity: .35; cursor: default; }
 
   #barre { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
            padding: 8px 12px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
@@ -183,13 +188,13 @@
 
 <div id="onglets">
   <button class="onglet actif" data-vue="editeur">Éditeur</button>
-  <button class="onglet" data-vue="plateau">Plan de la cité</button>
+  <button class="onglet" data-vue="plateau">Plan d'ensemble</button>
   <span id="bib">
     <label>Carte <select id="sel-carte"></select></label>
     <button id="b-nouvelle">Nouvelle</button>
     <button id="b-dupliquer">Dupliquer</button>
     <button id="b-supprimer">Supprimer</button>
-    <button class="action" id="b-sauver">Sauvegarder (.json)</button>
+    <button class="action" id="b-sauver" title="Enregistre TOUTES les cartes, leur place sur le plan, les découpes, les blocages et les peintures">Sauvegarder TOUT (.json)</button>
     <button id="b-charger">Charger…</button>
     <input type="file" id="f-charger" accept=".json,application/json" hidden>
   </span>
@@ -226,6 +231,13 @@
 
 <div id="plateau-vue">
   <div id="plateau-aide"></div>
+  <div id="plateau-barre">
+    <b id="plan-nom">—</b>
+    <button id="plan-ouvrir">Ouvrir</button>
+    <button id="plan-dupliquer">Dupliquer</button>
+    <button id="plan-supprimer">Supprimer</button>
+    <button id="plan-delier">Délier la porte</button>
+  </div>
   <canvas id="plan"></canvas>
 </div>
 
@@ -2529,7 +2541,7 @@ ${pn}
           : `② <b>Aucune porte ne mène ici.</b> Le quartier serait dans le jeu`
             + ` mais injoignable. Il faut qu'un portail d'un quartier existant`
             + ` porte <code>vers: "${idZone}"</code> — ça se relie dans`
-            + ` l'onglet « Plan de la cité », ou à la main dans zones.js.`}
+            + ` l'onglet « Plan d'ensemble », ou à la main dans zones.js.`}
       </div>
       <div style="margin-top:8px;opacity:.6">Le navigateur ne peut pas écrire
         dans le dépôt : ce bloc se colle à la main (ou on le donne à Claude).</div>`;
@@ -3067,7 +3079,11 @@ ${pn}
   const planCanvas = document.getElementById("plan");
   const planCtx = planCanvas.getContext("2d");
   const planAide = document.getElementById("plateau-aide");
+  // CE QU'ON TIENT SUR LE PLAN : une PORTE (pour la relier) ou une CARTE
+  // (pour l'ouvrir, la dupliquer, la supprimer). Une seule chose à la fois.
   let point1 = null, attrape = null, vignettesPlan = new Map();
+  let carteChoisie = null;      // l'id de la carte sélectionnée, ou null
+  let dernierClic = { t: 0, id: null };   // pour reconnaître le double-clic
 
   // Les cartes du JEU entrent aussi sur le plan : on dessine la cité entière,
   // pas seulement les nouveautés. Elles ne se modifient pas ici — ce sont
@@ -3136,8 +3152,9 @@ ${pn}
       const x = c.p.x * ECH, y = c.p.y * ECH;
       const img = vignettePlan(c);
       if (img.complete && img.naturalWidth) planCtx.drawImage(img, x, y);
-      planCtx.strokeStyle = c.mienne ? "#c8a86a" : "#6a6055";
-      planCtx.lineWidth = c.id === BIB.courante ? 3 : 1.5;
+      planCtx.strokeStyle = c.id === carteChoisie ? "#ffd98a"
+                          : c.mienne ? "#c8a86a" : "#6a6055";
+      planCtx.lineWidth = c.id === carteChoisie ? 3 : c.id === BIB.courante ? 2 : 1.5;
       planCtx.strokeRect(x - 1, y - 1, c.L * ECH + 2, c.H * ECH + 2);
       planCtx.fillStyle = c.mienne ? "#e8e0cc" : "#8d8475";
       planCtx.font = "12px system-ui"; planCtx.textBaseline = "bottom";
@@ -3147,8 +3164,18 @@ ${pn}
     for (const c of cartes) {
       for (const g of portesDe(c)) {
         const a = pt(c, g.col, g.lig);
-        planCtx.fillStyle = "#58d8ff";
-        planCtx.beginPath(); planCtx.arc(a.x, a.y, 3.5, 0, 7); planCtx.fill();
+        // ⚠ UNE PORTE LIBRE SE VOIT (17/12/2026). Toutes étaient du même cyan,
+        // reliées ou non : on ne pouvait pas savoir ce qui restait à faire sans
+        // suivre chaque trait à l'œil. Une porte sans lien est maintenant
+        // ROUGE et cerclée — c'est la liste des choses qui manquent, lisible
+        // d'un coup d'œil sur le plan entier.
+        const libre = !g.cible?.vers;
+        planCtx.fillStyle = libre ? "#ff7d6a" : "#58d8ff";
+        planCtx.beginPath(); planCtx.arc(a.x, a.y, libre ? 4.5 : 3.5, 0, 7); planCtx.fill();
+        if (libre) {
+          planCtx.strokeStyle = "#ff7d6a"; planCtx.lineWidth = 1;
+          planCtx.beginPath(); planCtx.arc(a.x, a.y, 8, 0, 7); planCtx.stroke();
+        }
         const dest = g.cible?.vers && cartes.find((k) => k.id === g.cible.vers);
         if (!dest) continue;
         const b = pt(dest, g.cible.col, g.cible.lig);
@@ -3166,15 +3193,78 @@ ${pn}
         planCtx.beginPath(); planCtx.arc(a.x, a.y, 7, 0, 7); planCtx.stroke();
       }
     }
-    planAide.innerHTML = point1
-      ? `<b>Point 1 posé</b> : porte de « ${BIB.cartes[point1.carte]?.nom ?? point1.carte} » `
-        + `en ${point1.col}/${point1.lig}. <b>Clique maintenant la case d'arrivée</b> sur une autre `
-        + `carte (point 2). <b>Échap</b> pour annuler.`
-      : `<b>Glisse</b> une carte pour la placer. <b>Clique une porte</b> (point cyan) pour commencer `
-        + `un lien, puis la case d'arrivée sur l'autre carte. Les cartes marquées « (jeu) » sont `
-        + `celles de <code>jeu/data/zones.js</code> : on peut leur envoyer une porte, mais changer `
-        + `LEURS portes se fait dans le fichier.`;
+    const erreur = planAide.dataset.erreur;
+    delete planAide.dataset.erreur;
+    const libres = cartes.reduce((n, c) => n + portesDe(c).filter((g) => !g.cible?.vers).length, 0);
+    planAide.innerHTML = erreur
+      ? `<b style="color:#ff9d8a">⚠ ${erreur}</b>`
+      : point1
+      ? `<b>Porte prise en main</b> : « ${BIB.cartes[point1.carte]?.nom ?? point1.carte} » `
+        + `en ${point1.col}/${point1.lig}. <b>Clique maintenant l'autre porte</b> — le passage se `
+        + `fera dans les DEUX SENS. <b>Échap</b> pour lâcher.`
+      : `<b>Clique une porte</b> (point) pour la prendre, puis l'autre porte pour les relier. `
+        + `<b>Glisse</b> une carte pour la placer, <b>double-clique</b>-la pour l'ouvrir. `
+        + (libres ? `<b style="color:#ff9d8a">${libres} porte(s) encore libre(s)</b>, en rouge. ` : "")
+        + `Les cartes « (jeu) » sont celles de <code>jeu/data/zones.js</code> : on peut leur `
+        + `envoyer une porte, mais leur retour se colle à la main dans le fichier.`;
+    majBarrePlan();
   }
+  // LA BARRE D'ACTIONS DU PLAN : ce qu'on peut faire à la carte choisie.
+  function majBarrePlan() {
+    const n = document.getElementById("plan-nom");
+    const c = carteChoisie ? BIB.cartes[carteChoisie] : null;
+    const zone = !c && carteChoisie ? ZONES[carteChoisie] : null;
+    n.textContent = c ? c.nom : zone ? `${zone.nom} (carte du jeu)` : "— aucune carte choisie —";
+    const mienne = Boolean(c);
+    document.getElementById("plan-ouvrir").disabled = !mienne;
+    document.getElementById("plan-dupliquer").disabled = !mienne;
+    document.getElementById("plan-supprimer").disabled = !mienne;
+    document.getElementById("plan-delier").disabled = !point1
+      || !BIB.cartes[point1.carte]?.cibles?.[`${point1.col},${point1.lig}`];
+  }
+  document.getElementById("plan-ouvrir").onclick = () => {
+    if (!carteChoisie) return;
+    document.querySelector('.onglet[data-vue="editeur"]').click();
+    ouvrir(carteChoisie);
+  };
+  document.getElementById("plan-dupliquer").onclick = () => {
+    const c = BIB.cartes[carteChoisie]; if (!c) return;
+    if (carteChoisie === BIB.courante) sauver();
+    const copie = structuredClone(BIB.cartes[carteChoisie]);
+    copie.nom += " (copie)";
+    const id = idDepuisNom(copie.nom);
+    BIB.cartes[id] = copie;
+    // La copie se pose À CÔTÉ de l'originale, pas dessus : empilées, on ne
+    // verrait qu'une carte et on croirait que rien ne s'est passé.
+    const p0 = BIB.plateau[carteChoisie];
+    BIB.plateau[id] = { x: (p0?.x ?? 2) + c.L + 3, y: p0?.y ?? MARGE_PLAN };
+    carteChoisie = id; majBarrePlan(); sauver(); dessinerPlan();
+  };
+  document.getElementById("plan-supprimer").onclick = () => {
+    const c = BIB.cartes[carteChoisie]; if (!c) return;
+    if (!confirm(`Supprimer « ${c.nom} » ? C'est définitif.`)) return;
+    const mort = carteChoisie;
+    // ⚠ ON COUPE LES LIENS QUI Y MÈNENT. Une porte qui pointe vers une carte
+    // disparue laisse un passage vers rien : en jeu, on traverse et on tombe
+    // dans le vide. Le plan ne les montrerait même pas, puisqu'il ne dessine
+    // un trait que vers une carte qui existe.
+    for (const autre of Object.values(BIB.cartes))
+      for (const [k, v] of Object.entries(autre.cibles ?? {}))
+        if (v.vers === mort) delete autre.cibles[k];
+    delete BIB.cartes[mort]; delete BIB.plateau[mort];
+    carteChoisie = null;
+    if (BIB.courante === mort) {
+      const restant = Object.keys(BIB.cartes)[0];
+      if (restant) ouvrir(restant); else document.getElementById("b-nouvelle").click();
+    }
+    majBarrePlan(); sauver(); dessinerPlan();
+  };
+  document.getElementById("plan-delier").onclick = () => {
+    if (!point1) return;
+    delier(point1.carte, point1.col, point1.lig);
+    point1 = null; majBarrePlan(); dessinerPlan();
+  };
+
   function carteSous(mx, my, cartes) {
     for (let i = cartes.length - 1; i >= 0; i--) {
       const c = cartes[i], x = c.p.x * ECH, y = c.p.y * ECH;
@@ -3189,18 +3279,83 @@ ${pn}
     const c = carteSous(mx, my, cartes);
     if (!c) { point1 = null; dessinerPlan(); return; }
     const col = Math.floor(mx / ECH) - c.p.x, lig = Math.floor(my / ECH) - c.p.y;
-    if (point1) {                       // POINT 2 : la case d'arrivée
+    const porte = portesDe(c).find((g) => g.col === col && g.lig === lig);
+
+    // ── DEUXIÈME CLIC : on relie.
+    if (point1) {
       if (point1.carte === c.id) { point1 = null; dessinerPlan(); return; }
-      const src = BIB.cartes[point1.carte];
-      src.cibles[`${point1.col},${point1.lig}`] = { vers: c.id, col, lig };
-      if (point1.carte === BIB.courante) { S.cibles = src.cibles; rafraichir(); }
+      // ⚠ ON RELIE PORTE À PORTE, ET DANS LES DEUX SENS (17/12/2026, demande
+      // de Brioche). Avant, le second clic désignait n'importe quelle CASE de
+      // l'autre carte : on pouvait relier une porte à un mur, et le lien ne
+      // marchait que dans un sens — il fallait refaire le geste à l'envers
+      // pour pouvoir revenir. Un passage, ça se traverse dans les deux sens ;
+      // c'est maintenant le comportement par défaut, et poser le second point
+      // AILLEURS QUE SUR UNE PORTE est refusé, avec la raison affichée.
+      if (!porte) {
+        // Le message DIT CE QU'IL A VU : sans la case et la carte, on relance
+        // le geste trois fois en se demandant où on a cliqué.
+        planAide.dataset.erreur = `La case ${col}/${lig} de « ${c.nom} » n'est pas `
+          + `une porte (${portesDe(c).length} porte(s) sur cette carte). `
+          + `Le point d'arrivée doit en être une : pose-la avec l'outil Porte.`;
+        dessinerPlan(); return;
+      }
+      relier(point1, { carte: c.id, col, lig });
       point1 = null; sauver(); dessinerPlan(); return;
     }
-    const porte = portesDe(c).find((g) => g.col === col && g.lig === lig);
-    if (porte && c.mienne) { point1 = { carte: c.id, col, lig }; dessinerPlan(); return; }
+
+    // ── PREMIER CLIC sur une porte : on la prend en main.
+    if (porte && c.mienne) {
+      point1 = { carte: c.id, col, lig };
+      carteChoisie = null; majBarrePlan(); dessinerPlan(); return;
+    }
+
+    // ── CLIC SUR LA CARTE : on la choisit, et un DOUBLE-CLIC l'ouvre.
+    const t = performance.now();
+    if (dernierClic.id === c.id && t - dernierClic.t < 400 && c.mienne) {
+      dernierClic = { t: 0, id: null };
+      document.querySelector('.onglet[data-vue="editeur"]').click();
+      ouvrir(c.id);
+      return;
+    }
+    dernierClic = { t, id: c.id };
+    carteChoisie = c.id; point1 = null; majBarrePlan();
     attrape = { id: c.id, dx: mx / ECH - c.p.x, dy: my / ECH - c.p.y };
     planCanvas.setPointerCapture(e.pointerId);
+    dessinerPlan();
   });
+
+  // Pose le lien d'un bout à l'autre, et son retour. Une carte du JEU ne peut
+  // pas recevoir le retour : ses portes vivent dans jeu/data/zones.js, qu'on
+  // n'écrit pas depuis le navigateur. On pose alors l'aller seul, et le
+  // panneau d'intégration dit quoi coller à la main.
+  function relier(a, b) {
+    const mettre = (de, vers) => {
+      const src = BIB.cartes[de.carte];
+      if (!src) return false;
+      src.cibles ??= {};
+      src.cibles[`${de.col},${de.lig}`] = { vers: vers.carte, col: vers.col, lig: vers.lig };
+      if (de.carte === BIB.courante) { S.cibles = src.cibles; rafraichir(); }
+      return true;
+    };
+    mettre(a, b);
+    mettre(b, a);     // le retour ; sans effet si l'autre bout est une carte du jeu
+  }
+
+  // Enlève le lien d'une porte, ET son retour s'il existe — sinon on laisse un
+  // passage à sens unique qui mène dans le vide.
+  function delier(carte, col, lig) {
+    const src = BIB.cartes[carte]; if (!src?.cibles) return;
+    const c = src.cibles[`${col},${lig}`];
+    if (c) {
+      const autre = BIB.cartes[c.vers];
+      const r = autre?.cibles?.[`${c.col},${c.lig}`];
+      if (r && r.vers === carte && r.col === col && r.lig === lig)
+        delete autre.cibles[`${c.col},${c.lig}`];
+    }
+    delete src.cibles[`${col},${lig}`];
+    if (carte === BIB.courante) { S.cibles = src.cibles; rafraichir(); }
+    sauver(); dessinerPlan();
+  }
   planCanvas.addEventListener("pointermove", (e) => {
     if (!attrape) return;
     const r = planCanvas.getBoundingClientRect();
@@ -3211,7 +3366,13 @@ ${pn}
     dessinerPlan();
   });
   planCanvas.addEventListener("pointerup", () => { if (attrape) { attrape = null; sauver(); } });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && point1) { point1 = null; dessinerPlan(); } });
+  addEventListener("keydown", (e) => {
+    if (!document.body.classList.contains("plateau")) return;
+    if (e.key === "Escape") { point1 = null; carteChoisie = null; majBarrePlan(); dessinerPlan(); }
+    // Suppr sur le plan enlève la carte choisie, comme dans l'éditeur.
+    if ((e.key === "Delete" || e.key === "Backspace") && carteChoisie)
+      document.getElementById("plan-supprimer").click();
+  });
 
   // ── les onglets
   for (const b of document.querySelectorAll(".onglet")) {
