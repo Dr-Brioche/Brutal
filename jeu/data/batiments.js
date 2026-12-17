@@ -290,6 +290,29 @@ export const BATIMENTS = {
   "muraille-angle-ne":  { fichier: "images/batiments/muraille-angle-ne.png", sansPassage: true },
   "muraille-angle-so":  { fichier: "images/batiments/muraille-angle-so.png", sansPassage: true },
   "muraille-angle-se":  { fichier: "images/batiments/muraille-angle-se.png", sansPassage: true },
+
+  // --- Caisses (17/12/2026, planche de Brioche) -----------------------------
+  // De quoi meubler un entrepôt, un quai, un fond de boutique, une ruelle de
+  // marchands. Seize morceaux à la MÊME échelle (cf. outils/importer_caisses.py) :
+  // une caisse seule fait 40 px, soit la taille d'un nain à la ceinture.
+  // Rien de spécial à déclarer — ce sont des décors ordinaires, triés à la
+  // profondeur comme le reste, et leur contour sort de calculer_collisions.py.
+  "caisse-croix":       { fichier: "images/batiments/caisse-croix.png" },
+  "caisse-haute":       { fichier: "images/batiments/caisse-haute.png" },
+  "caisse-large":       { fichier: "images/batiments/caisse-large.png" },
+  "caisse-etroite":     { fichier: "images/batiments/caisse-etroite.png" },
+  "caisse-ouverte":     { fichier: "images/batiments/caisse-ouverte.png" },
+  "caisse-couvercle":   { fichier: "images/batiments/caisse-couvercle.png" },
+  "coffre-sangles":     { fichier: "images/batiments/coffre-sangles.png" },
+  "caisse-defoncee":    { fichier: "images/batiments/caisse-defoncee.png" },
+  "caisses-empilees":   { fichier: "images/batiments/caisses-empilees.png" },
+  "caisses-pyramide":   { fichier: "images/batiments/caisses-pyramide.png" },
+  "caisses-travers":    { fichier: "images/batiments/caisses-travers.png" },
+  "caisses-paire":      { fichier: "images/batiments/caisses-paire.png" },
+  "caisses-tas":        { fichier: "images/batiments/caisses-tas.png" },
+  "caisses-renversees": { fichier: "images/batiments/caisses-renversees.png" },
+  "caisses-trio":       { fichier: "images/batiments/caisses-trio.png" },
+  "caisses-eparses":    { fichier: "images/batiments/caisses-eparses.png" },
 };
 
 export function batimentDef(id) {
@@ -372,6 +395,13 @@ export const FAMILLES = {
                           "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",
                           "muraille-angle-so", "muraille-angle-se"],
+  // Les quatre caisses SEULES d'abord, puis les piles et les tas : on cherche
+  // d'abord « une caisse », et seulement ensuite « de quoi remplir un coin ».
+  "Caisses":             ["caisse-croix", "caisse-haute", "caisse-large", "caisse-etroite",
+                          "caisse-ouverte", "caisse-couvercle", "coffre-sangles",
+                          "caisse-defoncee", "caisses-empilees", "caisses-pyramide",
+                          "caisses-travers", "caisses-paire", "caisses-tas",
+                          "caisses-renversees", "caisses-trio", "caisses-eparses"],
 };
 
 /** Les familles à afficher : celles ci-dessus, purgées des bâtiments

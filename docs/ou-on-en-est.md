@@ -193,6 +193,16 @@ Brioche dessinera un nouveau set.
   ⚠ **Les Bas-Fonds ont perdu leurs taudis** et donc une part de leur allure de
   bas-quartier. À voir si Brioche veut un dessin de masure pour y remettre de
   la misère.
+- **SEIZE CAISSES sont au catalogue (17/12), mais posées nulle part.** Famille
+  « Caisses » de l'éditeur : quatre caisses seules, quatre ouvertes ou
+  défoncées, huit piles et tas, toutes à la même échelle (une caisse seule =
+  40 px, la ceinture du nain) — cf. `images/batiments/LISEZMOI.md`.
+- **DEUX ROCHES NUES en sol (17/12)** : « Dark bedrock » (`t`) et « Mauve
+  bedrock » (`r`), textures continues de 12 cases de côté. Et une **BORDURE DE
+  PIERRE** (`o`), un chemin au sens du moteur, qui prend le sol de son
+  voisinage (`dessous: "auto"`) — faite pour ourler une allée ou une jonction
+  de textures. Les trois sortent dans la palette de l'éditeur toutes seules.
+  Posées nulle part non plus.
 - **LES MURETS DE RUE sont au catalogue (17/12), mais posés nulle part.**
   Famille « Murets de rue » de l'éditeur, six pièces (3 vues de face, 3 vues de
   dessus), un bloc = une case — cf. `images/batiments/LISEZMOI.md`.
