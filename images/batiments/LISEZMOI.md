@@ -40,7 +40,7 @@ dans `docs/prompts-images.md`.
 | `entrepot.png` | 10 × 9,6 | ses tonneaux — sa porte de chargement est surdimensionnée |
 | `magasin-general.png` | 9,9 × 5 | sa porte (266 px) |
 | `guilde.png` | 16,4 × 10,9 | sa porte (149 px), recoupé sur les tonneaux |
-| `forge-cour.png` + `forge-cour-devant.png` | 15,9 × 10,1 | sa porte (156 px) |
+| `forge-cour.png` + `-enclume` + `-devant` | 22 × 14,67 | sa porte — **comparée au nain à 18 et à 22 cases** : à 18, la porte de la maison était une porte de nain de jardin |
 | `porte-arene.png` + `porte-arene-devant.png` | 13,35 × 12,25 | ses tonneaux (67 px) — son arche est un portail, pas une porte |
 | `porte-royale.png` | 13 × 12,45 | **ses deux gardes** (172 px du casque aux pieds) — pas de porte d'homme |
 | `banque.png` | 15,8 × 7,7 | son tonneau (128 px) ; **sol dessiné coupé à `y` 833** |
@@ -353,21 +353,49 @@ verrait un bout de corps de garde flotter dans le noir hors de la carte.
 
 ---
 
-## L'EAU QUI BOUGE (17/12/2026)
+## LES FLUIDES QUI BOUGENT — eau et lave (17/12/2026)
 
 Une fontaine immobile se remarque encore plus qu'une cheminée sans fumée : de
-l'eau qui tombe sans bouger, l'œil le voit tout de suite. Même principe que les
-feux — **l'eau est peinte dans le dessin, on ne la repeint pas**. Ce qu'on
-ajoute, c'est la lumière qui court dessus.
+l'eau qui tombe sans bouger, l'œil le voit tout de suite. Une coulée de lave
+peinte, pareil. Même principe que les feux — **le fluide est peint dans le
+dessin, on ne le repeint pas**. Ce qu'on ajoute, c'est la lumière qui court
+dessus.
 
-Ça se déclenche avec **`eau: true`** dans `jeu/data/batiments.js`, et seulement
-là : sans ce drapeau, on irait chercher du turquoise dans tous les dessins du
-jeu et une enseigne bleue se mettrait à onduler.
+Ça se déclenche avec **`eau: true`** ou **`lave: true`** dans
+`jeu/data/batiments.js`, et seulement là : sans ce drapeau, on irait chercher
+du turquoise (ou de l'orange) dans tous les dessins du jeu, et une enseigne
+bleue se mettrait à onduler. Les deux fluides partagent TOUT le mécanisme ; ils
+ne diffèrent que par trois choses, réunies dans la table `FLUIDES` de
+`jeu/world/batiments.js` : la couleur qu'on relève, la couleur de lumière
+ajoutée, et la vitesse.
 
-**On relève l'eau dans le dessin**, sans coordonnées écrites à la main : un
-pixel d'eau est TURQUOISE — son vert dépasse nettement son rouge. Mesuré sur la
-fontaine : l'eau a v−r de +30 à +41, la pierre mauve +4, l'or −49. Aucun
-recouvrement, donc aucun réglage à faire pour un nouveau bassin.
+**On relève le fluide dans le dessin**, sans coordonnées écrites à la main :
+
+- **l'eau est TURQUOISE** — son vert dépasse nettement son rouge. Mesuré sur la
+  fontaine : l'eau a v−r de +30 à +41, la pierre mauve +4, l'or −49. Aucun
+  recouvrement, donc aucun réglage à faire pour un nouveau bassin.
+- **la lave est INCANDESCENTE**, et c'est plus retors : très claire, mais une
+  fenêtre éclairée l'est aussi ; très rouge face au bleu, mais la tuile du toit
+  l'est aussi — **au premier essai, TOUT LE TOIT de la forge s'est mis à
+  couler**. Le relevé qui tranche, c'est **vert bien au-dessus du bleu** :
+  c'est ça, une orange saturée. Mesuré sur la forge — lave v−b de +112, tuile
+  rouge +7, or +26.
+
+⚠ **UNE COULÉE EST UNE GRANDE PLAGE, PAS UN CONFETTI.** Même avec le bon
+relevé, la lave attrapait encore les **six fenêtres éclairées** de la forge
+(une centaine de pixels chacune) et 129 miettes de dorure — un tiers du relevé.
+Une fenêtre de 13 px traversée par un motif de 26 px, ça ne coule pas : ça
+clignote. Aucune couleur ne les sépare de la lave (c'est la même orange), mais
+la **taille**, oui : l'aqueduc fait 1428 px, le four 672, les fenêtres 119 au
+mieux. On jette donc les taches de moins de **200 px** (`EAU.tacheMin`). La
+fontaine n'y perd rien : son eau est une seule tache de 7416 px.
+
+⚠ **LE SENS DE LA COULÉE VIENT DE LA FORME, PAS DU DESSIN.** Un jet tombe
+(vers le bas), une nappe file (vers la droite). C'est juste pour la fontaine et
+pour l'aqueduc de la forge, qui va de la roche vers le four. Une coulée dessinée
+de droite à gauche remonterait son lit : il faudrait alors ajouter un réglage de
+sens. Mesuré en jeu : l'eau descend à +50 px/s (54 réglés), la lave file à
++25 px/s vers le four (20 réglés).
 
 **Deux eaux, qui ne bougent pas pareil.** Un jet qui TOMBE et une nappe qui
 ONDULE sont deux mouvements opposés : vertical et rapide d'un côté, horizontal
@@ -388,10 +416,16 @@ pleine taille, c'est repeindre quatre fois trop de pixels soixante fois par
 seconde. Mesuré sur la même machine : **1,24 ms par image → 0,42 ms** (le
 budget d'une image est de 16,7 ms).
 
+⚠ **L'EAU REMONTAIT.** Pendant une journée, les jets de la fontaine coulaient
+VERS LE HAUT : un signe moins de trop dans le décalage du motif. Personne ne
+l'avait vu dans le code, c'est Brioche qui l'a vu à l'écran. Le réflexe à garder
+est donc de **regarder le sens**, pas seulement de vérifier que ça bouge.
+
 **Pour juger** : `outils/test-fontaine.html` montre le bâtiment à taille réelle
-et en ×3, avec un curseur de vitesse du temps et l'affichage du masque d'eau
-(rouge = jet, vert = nappe). La page suit le catalogue : tout bâtiment qui
-déclare `eau: true` y apparaît tout seul.
+et en ×3, avec un curseur de vitesse du temps et l'affichage du masque de
+fluide (rouge = jet, vert = nappe). La page suit le catalogue : tout bâtiment
+qui déclare `eau: true` ou `lave: true` y apparaît tout seul, et elle **se
+taille au bâtiment** (la forge fait trois fois la fontaine).
 
 ⚠ **`enLAir: <px>`** dit quelle hauteur du HAUT du dessin ne touche pas le sol,
 et ne doit donc rien arrêter. La colonne centrale d'une fontaine se dresse au
@@ -406,8 +440,8 @@ la ligne où la silhouette s'élargit d'un coup, c'est le bord arrière du bassi
 
 ## Les BÂTIMENTS À COUR : découper les couches (17/12/2026)
 
-La scierie, la tannerie et l'hôtel des ventes ont une **cour** devant eux : le
-héros y entre, y parle à quelqu'un, en ressort. Le dessin doit donc être coupé
+La scierie, la tannerie, l'hôtel des ventes et la forge ont une **cour** devant
+eux : le héros y entre, y parle à quelqu'un, en ressort. Le dessin est donc coupé
 en morceaux que le jeu trie séparément à la profondeur — c'est le rôle de
 `outils/decouper_cour.py` :
 
@@ -436,6 +470,19 @@ la couche se charge après le fond.
 
 ⚠ **Les rectangles sont en FRACTIONS du dessin**, pas en pixels : ils restent
 justes si on réimporte le bâtiment à une autre taille.
+
+⚠ **PIÈGE DÉJÀ PAYÉ — L'OUTIL SE MORDAIT LA QUEUE.** Il lisait `nom.png`, en
+retirait le devant, et réécrivait `nom.png` par-dessus. Au deuxième passage il
+recoupait donc un TROU : la couche `-devant` ressortait VIDE. Ajouter la forge
+au tableau a suffi pour vider d'un coup celles de la scierie, de la tannerie et
+de l'hôtel des ventes — trois barrières disparues, trois cours qu'on traverse,
+et rien dans la sortie de l'outil pour le dire.
+→ Il garde maintenant une **copie intacte** dans `sources/nom-entier.png`, et
+c'est toujours d'elle qu'il repart. On peut donc le relancer autant qu'on veut
+(vérifié : deuxième passage, mêmes fichiers au bit près). Si on réimporte le
+bâtiment — le fond redevient plein — la copie est refaite toute seule.
+**Ne pas supprimer les `sources/*-entier.png`** : sans eux, le premier passage
+prendrait le fond déjà troué pour l'original.
 
 ---
 

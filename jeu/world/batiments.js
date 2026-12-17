@@ -245,29 +245,63 @@ function dessinerFumee(ctx, image, x, haut, decalage) {
 // est large. Chaque pixel d'eau regarde donc la longueur de la plage d'eau à
 // laquelle il appartient, en largeur et en hauteur : fin en largeur et long en
 // hauteur = jet, tout le reste = nappe.
+// ⚠ DEUX FLUIDES, LE MÊME MÉCANISME. L'eau d'une fontaine et la lave d'une
+// forge posent exactement le même problème : une coulée peinte qui ne bouge
+// pas se remarque tout de suite. Elles ne diffèrent que par trois choses —
+// la couleur qu'on relève dans le dessin, la couleur de lumière qu'on ajoute,
+// et la vitesse. Tout le reste (la séparation jet / nappe par la forme, le
+// découpage du motif à la forme du fluide, le recadrage des calques) est
+// commun, et il serait absurde de l'écrire deux fois.
+const FLUIDES = {
+  eau: {
+    // TURQUOISE : le vert dépasse nettement le rouge, le bleu suit. Mesuré sur
+    // la fontaine : l'eau a v−r de +30 à +41, la pierre mauve +4, l'or −49.
+    dedans: (r, v, b) => v - r > 18 && b >= v - 8,
+    // La lumière ajoutée est turquoise, pas blanche : du blanc sur de l'eau
+    // verte la décolore, et le reflet se met à ressembler à de la vapeur.
+    couleur: [150, 214, 255],
+    jetPas: 13, jetVitesse: 54, jetForce: 0.34,
+    nappePas: 29, nappeVitesse: 9, nappeForce: 0.17,
+  },
+  lave: {
+    // INCANDESCENTE. Trois mesures, et c'est la DEUXIÈME qui fait tout le
+    // travail — les deux autres seules ne suffisent pas :
+    //   · très claire, mais une fenêtre éclairée l'est aussi ;
+    //   · très rouge face au bleu, mais la tuile du toit l'est aussi — au
+    //     premier essai, TOUT LE TOIT se mettait à couler ;
+    //   · **vert bien au-dessus du bleu** : c'est ça, une orange saturée.
+    //     Mesuré sur la forge — la lave est à r225 v122 b10, soit v−b de
+    //     +112 ; la tuile rouge à r139 v65 b58, soit +7 ; l'or à +26.
+    // Le dernier écart (r−v) écarte le jaune pâle d'une vitre éclairée.
+    dedans: (r, v, b) => Math.max(r, v, b) > 200 && v - b > 80 && r - v > 55,
+    couleur: [255, 186, 96],
+    // Plus lente que l'eau, et plus marquée : la lave est épaisse, elle
+    // avance. Une lave qui file comme un jet d'eau fait du sirop pressé.
+    jetPas: 20, jetVitesse: 22, jetForce: 0.30,
+    nappePas: 26, nappeVitesse: 20, nappeForce: 0.26,
+  },
+};
 const EAU = {
-  turquoise: 18,     // v − r minimum pour qu'un pixel compte comme de l'eau
   trouMax: 3,        // trous refermés dans une rangée (cf. plus bas)
   jetLarge: 0.10,    // au-delà de ce ratio de la largeur du dessin, plus un jet
   jetHaut: 15,       // ... et il doit faire au moins ça de haut
-  jetPas: 13,        // px entre deux bandes claires qui descendent
-  jetVitesse: 54,    // px par seconde : la vitesse de chute apparente
-  jetForce: 0.34,
-  // ⚠ LA HOULE DOIT SE DÉPLACER, PAS RESPIRER. Au premier essai la bande
+  // ⚠ UNE COULÉE EST UNE GRANDE PLAGE, PAS UN CONFETTI. Sur la forge, le
+  // relevé de la lave attrapait aussi les SIX FENÊTRES ÉCLAIRÉES de la maison
+  // (une centaine de pixels chacune) et 129 miettes de dorure — un tiers du
+  // relevé. Une fenêtre de 13 px de large traversée par un motif de 26 px, ça
+  // ne coule pas : ça clignote. Aucune couleur ne les sépare de la lave (c'est
+  // la même orange), mais la TAILLE, oui : l'aqueduc fait 1428 px, le four
+  // 672, les fenêtres 119 au mieux. On jette donc les taches trop petites.
+  // La fontaine n'y perd rien : son eau est une seule tache de 7416 px.
+  tacheMin: 200,
+  // ⚠ LA HOULE DOIT SE DÉPLACER, PAS RESPIRER. Au premier essai la bande d'eau
   // faisait 44 px pour un bassin de 192 : à peine quatre crêtes sur toute la
   // largeur, donc un dégradé si large que c'était TOUT LE BASSIN qui
   // s'éclaircissait et s'assombrissait ensemble. On voyait une lampe qu'on
-  // monte et qu'on baisse, pas de l'eau. Des crêtes plus serrées et un peu
-  // plus rapides se lisent comme des vagues qui traversent.
-  nappePas: 29,      // la houle reste bien plus large que les bandes du jet
-  nappeVitesse: 9,   // et bien plus lente : c'est ce qui les distingue à l'œil
-  nappeForce: 0.17,
+  // monte et qu'on baisse, pas de l'eau. Les pas de `FLUIDES` viennent de là.
 };
-// La lumière ajoutée est TURQUOISE, pas blanche : du blanc sur de l'eau verte
-// la décolore, et le reflet se met à ressembler à de la vapeur.
-const COULEUR_EAU = [150, 214, 255];
 
-const eaux = new Map();   // chemin → { jet, nappe, L, H } | null
+const eaux = new Map();   // "chemin/fluide" → { jet, nappe } | null
 
 // Les longueurs de plage, dans un sens ou dans l'autre : pour chaque pixel
 // marqué, la longueur de la suite ininterrompue à laquelle il appartient.
@@ -289,8 +323,10 @@ function plages(masque, L, H, vertical) {
   return out;
 }
 
-function calqueEau(chemin, img) {
-  if (eaux.has(chemin)) return eaux.get(chemin);
+function calqueEau(chemin, img, nom) {
+  const f = FLUIDES[nom];
+  const cle = `${chemin}/${nom}`;
+  if (eaux.has(cle)) return eaux.get(cle);
   let resultat = null;
   try {
     const L = img.naturalWidth, H = img.naturalHeight;
@@ -306,7 +342,7 @@ function calqueEau(chemin, img) {
     const eau = new Uint8Array(L * H), force = new Float32Array(L * H);
     for (let i = 0, k = 0; i < p.length; i += 4, k++) {
       const r = p[i], v = p[i + 1], b = p[i + 2];
-      if (p[i + 3] > 200 && v - r > EAU.turquoise && b >= v - 8) {
+      if (p[i + 3] > 200 && f.dedans(r, v, b)) {
         eau[k] = 1;
         force[k] = Math.min(1, 0.45 + (Math.max(r, v, b) / 255 - 0.45) * 1.4);
       }
@@ -327,7 +363,28 @@ function calqueEau(chemin, img) {
         }
       }
     }
-    if (!eau.some(Boolean)) { eaux.set(chemin, null); return null; }
+    // 2 bis. ON JETTE LES TACHES TROP PETITES (cf. `EAU.tacheMin`). On parcourt
+    //    chaque tache d'un seul tenant (4 voisins) avec une pile — pas de
+    //    récursion : sur une grande coulée, elle déborderait.
+    const pile = new Int32Array(eau.length);   // les pixels encore à visiter
+    const liste = new Int32Array(eau.length);  // les pixels de la tache en cours
+    const vu = new Uint8Array(eau.length);
+    for (let d = 0; d < eau.length; d++) {
+      if (!eau[d] || vu[d]) continue;
+      let n = 0, sommet = 0;
+      pile[sommet++] = d; vu[d] = 1;
+      while (sommet) {
+        const k = pile[--sommet];
+        liste[n++] = k;
+        const x = k % L;
+        if (x > 0 && eau[k - 1] && !vu[k - 1]) { vu[k - 1] = 1; pile[sommet++] = k - 1; }
+        if (x < L - 1 && eau[k + 1] && !vu[k + 1]) { vu[k + 1] = 1; pile[sommet++] = k + 1; }
+        if (k >= L && eau[k - L] && !vu[k - L]) { vu[k - L] = 1; pile[sommet++] = k - L; }
+        if (k + L < eau.length && eau[k + L] && !vu[k + L]) { vu[k + L] = 1; pile[sommet++] = k + L; }
+      }
+      if (n < EAU.tacheMin) for (let j = 0; j < n; j++) eau[liste[j]] = 0;
+    }
+    if (!eau.some(Boolean)) { eaux.set(cle, null); return null; }
 
     // 3. JET OU NAPPE : par la forme de la plage, cf. l'en-tête.
     const large = plages(eau, L, H, false), haut = plages(eau, L, H, true);
@@ -363,9 +420,9 @@ function calqueEau(chemin, img) {
           const k = (y + y0) * L + x + x0;
           if (!sien[k]) continue;
           const j = (y * l + x) * 4;
-          im.data[j] = COULEUR_EAU[0];
-          im.data[j + 1] = COULEUR_EAU[1];
-          im.data[j + 2] = COULEUR_EAU[2];
+          im.data[j] = f.couleur[0];
+          im.data[j + 1] = f.couleur[1];
+          im.data[j + 2] = f.couleur[2];
           im.data[j + 3] = Math.round(255 * force[k]);
         }
       }
@@ -377,9 +434,9 @@ function calqueEau(chemin, img) {
   } catch (e) {
     // Un canvas « sali » par une image d'une autre origine refuse getImageData.
     // Mieux vaut une fontaine immobile qu'une fontaine qui ne se dessine plus.
-    console.error("⛔ eau impossible à relever :", chemin, e);
+    console.error(`⛔ ${nom} impossible à relever :`, chemin, e);
   }
-  eaux.set(chemin, resultat);
+  eaux.set(cle, resultat);
   return resultat;
 }
 
@@ -411,8 +468,9 @@ function motif(pas, vertical) {
 
 // Fait courir la lumière sur l'eau d'un bâtiment. `decalage` décale la phase :
 // deux fontaines voisines ne doivent pas onduler au même instant.
-function dessinerEau(ctx, chemin, img, x, y, decalage) {
-  const calque = calqueEau(chemin, img);
+function dessinerEau(ctx, chemin, img, x, y, decalage, nom) {
+  const f = FLUIDES[nom];
+  const calque = calqueEau(chemin, img, nom);
   if (!calque) return;
   const t = tempsLueurs() + decalage;
 
@@ -432,11 +490,16 @@ function dessinerEau(ctx, chemin, img, x, y, decalage) {
     // `source-in` : ce qu'on peint maintenant ne tient QUE là où il y a de
     // l'eau. C'est ce qui empêche la lumière de déborder sur la pierre.
     g.globalCompositeOperation = "source-in";
-    const d = -((t * vitesse) % pas);     // négatif : les bandes descendent
+    // ⚠ LE SIGNE DÉCIDE DU SENS, et je l'avais mis à l'envers : l'eau de la
+    // fontaine REMONTAIT ses jets (signalé par Brioche). `translate` décale le
+    // repère, donc un décalage POSITIF fait descendre le motif. Négatif, les
+    // bandes claires grimpaient le long du jet — et de l'eau qui remonte, ça
+    // se voit tout de suite, même du coin de l'œil.
+    const d = (t * vitesse) % pas;
     g.save();
     g.translate(vertical ? 0 : d, vertical ? d : 0);
     g.fillStyle = motif(pas, vertical);
-    g.fillRect(vertical ? 0 : -d, vertical ? -d : 0, L + pas, H + pas);
+    g.fillRect(vertical ? 0 : -d - pas, vertical ? -d - pas : 0, L + 2 * pas, H + 2 * pas);
     g.restore();
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -446,11 +509,11 @@ function dessinerEau(ctx, chemin, img, x, y, decalage) {
   };
 
   // Le jet TOMBE : bandes serrées, vite, à la verticale.
-  passe(calque.jet, EAU.jetPas, EAU.jetVitesse, EAU.jetForce, true);
+  passe(calque.jet, f.jetPas, f.jetVitesse, f.jetForce, true);
   // La nappe ONDULE : houle large, lente, de côté. Son amplitude respire en
   // plus, très doucement — sinon la dérive seule fait tapis roulant.
-  passe(calque.nappe, EAU.nappePas, EAU.nappeVitesse,
-        EAU.nappeForce * (0.88 + 0.12 * Math.sin(t * 0.9 + decalage)), false);
+  passe(calque.nappe, f.nappePas, f.nappeVitesse,
+        f.nappeForce * (0.88 + 0.12 * Math.sin(t * 0.9 + decalage)), false);
 }
 
 // Trois oscillations de périodes incommensurables : jamais deux battements
@@ -686,7 +749,10 @@ export function acteursBatiments(ctx, zone, nuit = false, carte = null) {
         // `eau: true` dans le catalogue, et seulement là : on ne va pas
         // chercher du turquoise dans tous les dessins du jeu. Une enseigne
         // bleue, un vitrail, une bannière se mettraient à onduler.
-        if (def.eau) dessinerEau(ctx, def.fichier, fond.img, x0, y0, dephasage);
+        // Un bâtiment peut déclarer les deux : une forge avec un bassin de
+        // trempe en aurait l'usage.
+        for (const nom of Object.keys(FLUIDES))
+          if (def[nom]) dessinerEau(ctx, def.fichier, fond.img, x0, y0, dephasage, nom);
         dessinerFeux(ctx, def.fichier, fond.img, x0, y0, dephasage, force);
       });
     } });
