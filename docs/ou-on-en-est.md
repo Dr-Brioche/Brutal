@@ -129,6 +129,18 @@ Brioche dessinera un nouveau set.
   `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
   Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le
   raccourci de test déménage dessus ou disparaît.
+- **TROIS MAISONS ORDINAIRES remplacent `maison` et `taudis` (17/12).**
+  `maison-terrasse` (8,75 × 13,5), `maison-longue` (12,7 × 11,5) et
+  `maison-fleurie` (6,85 × 12), famille « Habiter ». Les deux anciennes sont
+  **supprimées** (dessins jugés faux par Brioche) : leurs trois poses ont été
+  reprises — la City en col 2 prend la terrasse, les deux taudis des Bas-Fonds
+  deviennent fleurie et terrasse — et les empreintes `B` de ces trois plots ont
+  été recalées sur la nouvelle largeur.
+  ⚠ **`maison-longue` n'est posée nulle part** : 12,7 cases de large, elle ne
+  rentre dans aucun des trois plots libérés.
+  ⚠ **Les Bas-Fonds ont perdu leurs taudis** et donc une part de leur allure de
+  bas-quartier. À voir si Brioche veut un dessin de masure pour y remettre de
+  la misère.
 - **LES MURETS DE RUE sont au catalogue (17/12), mais posés nulle part.**
   Famille « Murets de rue » de l'éditeur, six pièces (3 vues de face, 3 vues de
   dessus), un bloc = une case — cf. `images/batiments/LISEZMOI.md`.
