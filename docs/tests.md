@@ -117,6 +117,34 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'éditeur se souvient de ce qui est replié. L'ordre et les familles sortent
   de `FAMILLES` dans `jeu/data/batiments.js` : un bâtiment ajouté sans être
   rangé tombe dans **« Divers »**, qui ne doit normalement jamais apparaître.
+- **L'AIDE DE L'ÉDITEUR EST DANS LES BULLES, pas dans la colonne** (17/12/2026).
+  Le pavé de texte qui tenait le bas de la colonne de gauche a disparu : son
+  contenu est redécoupé en explications **par outil**, qui apparaissent sous la
+  souris après **2 secondes** de survol du bouton. Un outil nouveau = une entrée
+  dans `AIDES` (`outils/editeur-carte.html`), sinon il n'explique rien.
+  Les deux secondes sont voulues : la souris traverse la barre d'outils à chaque
+  aller-retour vers le canvas, et une bulle qui saute au premier survol cache
+  précisément ce qu'on vise.
+- **LA COLONNE DE GAUCHE EST DÉCRITE OUTIL PAR OUTIL** (table `PALETTE`), pas
+  par familles. Les familles étaient trop larges d'un cran : « Bloquer »
+  affichait la palette des matières de sol alors qu'il ne pose aucune matière.
+  Un outil qui n'y figure pas ne montre **rien** — c'est voulu pour ceux qui
+  travaillent sur un élément déjà posé, dont le panneau dit tout.
+- **UN HABITANT SE TOURNE** (`regard` dans le plan, 17/12/2026) : aux **flèches
+  du clavier** juste après l'avoir posé (outil Habitants), ou par les quatre
+  boutons du panneau de sélection. Il l'emporte sur la déduction du garde
+  (`sortie`), qui reste le bon réglage pour une porte : « la porte est au nord »
+  se vérifie sur le plan, « il regarde en bas » demande de se rappeler qu'un
+  garde tourne le dos à ce qu'il garde.
+  ⚠ **L'éditeur dessine les habitants AU REPOS** (`mode = "arret"`), parce que
+  la pose de repos n'est lue que par la boucle du jeu, que l'éditeur ne fait pas
+  tourner. Sans ça tout le monde restait figé sur une image de marche et le sens
+  du regard ne se voyait pas du tout.
+- **UNE TOURNÉE SE REFERME EN CLIQUANT L'ÉTAPE `D`** (un autre clic la rouvre).
+  Le PNJ dont on tient la tournée porte un **anneau doré au sol** dès la prise
+  en main, avant même la première étape. ⚠ Le clic sur `D` passe **avant** la
+  prise en main d'un PNJ : un bonhomme qui n'a pas bougé est assis sur sa case
+  de départ, les deux gestes visent donc le même pixel.
 - **La MURAILLE est un kit** : deux pans courants à répéter, quatre bouts à
   tour, quatre angles. Les pièces se **chevauchent d'une dizaine de pixels** au
   raccord (bord à bord, elles laissent un fil de jour), et les pans courants

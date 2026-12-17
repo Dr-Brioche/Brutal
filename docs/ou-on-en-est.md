@@ -92,8 +92,11 @@ Brioche dessinera un nouveau set.
 - **L'éditeur pose les PNJ et trace leurs TOURNÉES, mais pas leur FLÂNERIE.**
   Depuis le 16/12, les habitants vivent dans le plan de leur quartier (`pnjs`
   dans `data/zones.js`), se posent à la souris (outil 9) et on leur trace un
-  **trajet** (outil 0 : étapes, pauses, animation, aller-retour ou boucle —
+  **trajet** (outil 0 : étapes, pauses, animation, aller-retour ou boucle ;
+  un clic sur l'étape **D** referme la boucle, un autre la rouvre —
   `outils/test-trajet.html` pour le régler sans lancer le jeu).
+  On règle aussi **vers où ils regardent** (`regard` dans le plan) : aux flèches
+  du clavier juste après la pose, ou dans le panneau de sélection.
   Ce qui manque encore : le **rectangle d'errance** (`errance`), qui se règle à
   la main dans le fichier. Il survit à un aller-retour par l'éditeur — c'est
   vérifié — mais le dessiner demanderait un outil de rectangle, comme les
