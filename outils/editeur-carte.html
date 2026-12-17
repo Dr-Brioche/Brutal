@@ -81,23 +81,52 @@
   button.action:hover { background: #866a31; }
   #etat { margin-left: auto; opacity: .75; font-family: ui-monospace, monospace; font-size: 12px; }
 
-  #corps { display: grid; grid-template-columns: 232px 1fr 330px; overflow: hidden; }
+  #corps { display: grid; grid-template-columns: 250px 1fr 330px; overflow: hidden; }
   .colonne { overflow-y: auto; background: var(--panneau); }
   #gauche { border-right: 1px solid var(--bord); }
   #droite { border-left: 1px solid var(--bord); }
   #scene { overflow: auto; background: #0d0b08; position: relative; }
 
+  /* LA BARRE D'OUTILS : une rangée d'icônes avec leur nom dessous. */
+  #outils { display: flex; gap: 3px; align-items: stretch; flex-wrap: wrap;
+            padding: 5px 10px; background: #1a1610;
+            border-bottom: 1px solid var(--bord); }
+  #outils button { display: flex; flex-direction: column; align-items: center;
+            gap: 3px; width: 74px; padding: 6px 2px 5px; line-height: 1.15;
+            font-size: 10.5px; text-align: center; background: transparent;
+            border: 1px solid transparent; border-radius: 7px; color: #cfc4ab; }
+  #outils button:hover { background: #241f18; border-color: #52463355; color: #f0e7d2; }
+  #outils button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
+  #outils button svg { width: 22px; height: 22px; flex: none; }
+  /* Le numéro du raccourci, discret : il sert à l'apprendre, pas à le lire. */
+  #outils button i { font-style: normal; opacity: .5; font-size: 9px; }
+  #outils .separateur { width: 1px; background: var(--bord); margin: 4px 5px; }
+
   h2 { font-size: 11px; margin: 14px 10px 6px; letter-spacing: .09em;
        text-transform: uppercase; color: var(--or); font-weight: 600; }
   .choix { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px; }
+  /* ⚠ `display: flex` l'emporte sur l'attribut `hidden` du navigateur : sans
+     ce rappel, masquer une palette ne faisait RIEN et les sols restaient à
+     l'écran en mode Bâtiment. */
+  [hidden] { display: none !important; }
   .choix button { flex: 1 1 auto; text-align: left; }
   .choix button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
   .pastille { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
               margin-right: 5px; vertical-align: -1px; border: 1px solid #0006; }
-  .choix button img.vignette { image-rendering: pixelated; width: 20px; height: 28px;
-              object-fit: cover; object-position: bottom; vertical-align: -9px;
-              margin-right: 6px; border-radius: 3px; border: 1px solid #0007; }
-  #sols button { flex: 1 1 100%; }
+  .choix button img.vignette { image-rendering: pixelated; width: 46px; height: 56px;
+              object-fit: cover; object-position: bottom; vertical-align: -18px;
+              margin-right: 8px; border-radius: 4px; border: 1px solid #0007; }
+  /* Les sols : DEUX PAR LIGNE, vignette au-dessus du nom. Une par ligne
+     rendait la liste si haute que le pinceau et les couches passaient sous le
+     bas de l'écran — on élargit la vignette pour mieux voir ce qu'on pose, pas
+     pour perdre le reste des réglages. */
+  #sols button, #liste-bat button { flex: 1 1 calc(50% - 3px); min-width: 0;
+              display: flex; flex-direction: column; align-items: center; gap: 4px;
+              padding: 5px 4px; text-align: center; font-size: 10.5px;
+              line-height: 1.2; overflow-wrap: anywhere; }
+  #sols button img.vignette, #sols button canvas.vignette,
+  #liste-bat button img.vignette, #liste-bat button canvas.vignette {
+              vertical-align: middle; margin: 0; }
 
   #liste-bat { padding: 0 10px 14px; }
   .groupe-bat { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 9px; }
@@ -174,6 +203,14 @@
   <span id="etat"></span>
 </div>
 
+<!-- LA BARRE D'OUTILS, EN HAUT ET EN GRAND (17/12/2026, demande de Brioche).
+     Elle était une liste de boutons texte dans la colonne de gauche, empilée
+     au-dessus de la palette : les onze outils y mangeaient la moitié de la
+     colonne, et on lisait « 7 · Régler (couche + taille) » au lieu de voir un
+     outil. En haut, en icône + nom, on les embrasse d'un coup d'œil — et la
+     colonne de gauche est rendue à ce qu'on POSE, qui est ce qu'on regarde. -->
+<div id="outils"></div>
+
 <div id="plateau-vue">
   <div id="plateau-aide"></div>
   <canvas id="plan"></canvas>
@@ -181,16 +218,13 @@
 
 <div id="corps">
   <div class="colonne" id="gauche">
-    <h2>Outil</h2>
-    <div class="choix" id="outils"></div>
-
     <h2 id="t-sol">Sol</h2>
     <div class="choix" id="sols"></div>
 
-    <h2>Pinceau</h2>
+    <h2 id="t-pinceau">Pinceau</h2>
     <div class="choix" id="tailles"></div>
 
-    <h2>Couche (le héros est en 0)</h2>
+    <h2 id="t-couche">Couche (le héros est en 0)</h2>
     <div class="choix" id="couches"></div>
 
     <h2 id="t-collision" hidden>Blocage du bâtiment</h2>
@@ -215,14 +249,18 @@
       <div id="aide-decoupe"></div>
     </div>
 
-    <h2>Bâtiment</h2>
-    <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
-    <div class="rangee"><label style="flex:1">Taille
-      <input type="range" id="in-echelle" min="10" max="100" step="5" value="100" style="flex:1">
-      <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
-    <div id="liste-bat"></div>
+    <h2 id="t-batiment">Bâtiment</h2>
+    <div id="p-batiment">
+      <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
+      <div class="rangee"><label style="flex:1">Taille
+        <input type="range" id="in-echelle" min="10" max="100" step="5" value="100" style="flex:1">
+        <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
+      <div id="liste-bat"></div>
+    </div>
 
     <div id="aide">
+      Les outils sont dans la <b>barre du haut</b> ; la colonne de gauche montre
+      la palette de l'outil choisi.<br>
       <b>1-9</b> et <b>0</b> outils · <b>Échap</b> lâcher l'outil · <b>G</b> grille · <b>B</b> blocage<br>
       <b>Ctrl+Z</b> annuler · <b>molette</b> zoom<br>
       <b>Clic droit</b> = effacer (sol par défaut, case libre)<br>
@@ -347,24 +385,57 @@
     { car: "p", nom: "Porte (arche visible)" },
   ];
 
+  // ───────────────────────────────── LES ICÔNES DE LA BARRE D'OUTILS
+  //
+  // ⚠ DES DESSINS AU TRAIT, JAMAIS D'EMOJI — la règle du jeu vaut ici aussi.
+  // Un 🪣 ou un 🏠 sont rendus par le système : ils changent de forme entre
+  // Windows, Mac et Linux, et certains manquent.
+  //
+  // Elles vivent DANS l'éditeur et non dans `jeu/ui/icones.js` : ce sont des
+  // icônes d'OUTIL (un pinceau, une gomme, une pipette), elles n'ont rien à
+  // faire dans le catalogue de l'interface du jeu, que l'export Steam embarque.
+  // Même convention malgré tout : viewBox 24×24, trait de 1,6, `currentColor`
+  // — elles prennent donc la couleur du bouton, actif ou non.
+  const TRACES_OUTILS = {
+    sol:       `<path d="M3 17h18M3 17l4-4h10l4 4M7 13l2-4h6l2 4"/>`,
+    batiment:  `<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>`,
+    marchable: `<path d="M7 20l2-7-3-2 1-4 4-1 3 3 3 1"/><circle cx="12" cy="4" r="2"/>`,
+    bloque:    `<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>`,
+    porte:     `<path d="M5 20V4h10v16"/><circle cx="12" cy="12" r="1"/><path d="M15 20h4"/>`,
+    "gomme-bat": `<path d="M4 18l8-8 6 6-4 4H6z"/><path d="M14 4l6 6-4 4-6-6z"/>`,
+    regler:    `<path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/>`,
+    decoupe:   `<path d="M5 5l9 9M19 5l-9 9"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>`,
+    pnj:       `<circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2"/>`,
+    trajet:    `<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h6a4 4 0 000-8H9a4 4 0 010-8h8" stroke-dasharray="3 2"/>`,
+    collision: `<path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/><path d="M9 12l2 2 4-4"/>`,
+    aucun:     `<path d="M5 12h14"/>`,
+  };
+  const icoOutil = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"`
+    + ` stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`
+    + `${TRACES_OUTILS[id] ?? TRACES_OUTILS.aucun}</svg>`;
+
+  // Les outils, dans l'ordre de la barre. `nom` est court exprès : il tient
+  // sous l'icône, et c'est l'icône qu'on vise une fois qu'on la connaît.
+  // `touche` est le raccourci clavier, affiché en petit sous le nom.
+  // `coupe: true` marque le début d'un groupe (un trait vertical devant).
   const OUTILS = [
-    { id: "sol",       nom: "1 · Sol" },
-    { id: "batiment",  nom: "2 · Bâtiment" },
+    { id: "sol",       nom: "Sol",            touche: "1" },
+    { id: "batiment",  nom: "Bâtiment",       touche: "2" },
     // ⚠ LE NOM DIT CE QUE LE BOUTON FAIT, pas l'état qu'il laisse. Ces deux-là
     // s'appelaient « Marchable » et « Bloqué » : Brioche a redemandé un outil
     // pour retirer le blocage alors qu'il l'avait sous les yeux (16/12). Un
     // adjectif décrit la case APRÈS le clic ; un verbe dit l'action qu'on
     // s'apprête à faire, et c'est ce qu'on cherche dans une barre d'outils.
     // (L'identifiant interne, lui, ne bouge pas : il est écrit partout.)
-    { id: "marchable", nom: "3 · Ôter le blocage" },
-    { id: "bloque",    nom: "4 · Bloquer" },
-    { id: "porte",     nom: "5 · Porte" },
-    { id: "gomme-bat", nom: "6 · Ôter bâtiment" },
-    { id: "regler",    nom: "7 · Régler (couche + taille)" },
-    { id: "decoupe",   nom: "8 · Découpe (objet devant)" },
-    { id: "pnj",       nom: "9 · PNJ (habitants)" },
-    { id: "trajet",    nom: "0 · Trajet d'un PNJ" },
-    { id: "collision", nom: "Blocage d'un bâtiment" },
+    { id: "marchable", nom: "Ôter blocage",   touche: "3", coupe: true },
+    { id: "bloque",    nom: "Bloquer",        touche: "4" },
+    { id: "porte",     nom: "Porte",          touche: "5" },
+    { id: "gomme-bat", nom: "Ôter bâtiment",  touche: "6", coupe: true },
+    { id: "regler",    nom: "Régler",         touche: "7" },
+    { id: "decoupe",   nom: "Découpe",        touche: "8" },
+    { id: "collision", nom: "Blocage bât.",   touche: "" },
+    { id: "pnj",       nom: "Habitants",      touche: "9", coupe: true },
+    { id: "trajet",    nom: "Tournée",        touche: "0" },
   ];
 
   // ───────────────────────────────────────────────────── LES HABITANTS
@@ -1008,7 +1079,9 @@
   // montrait qu'un point au milieu de beaucoup de vide. On prend donc un carré
   // de la moitié de la case, centré horizontalement et pris depuis le haut —
   // la tête et le buste, qui sont ce qui distingue un PNJ d'un autre.
-  const VIGNETTE_PNJ = 34;
+  // Même échelle que les vignettes de sol et de bâtiment : une palette où
+  // chaque famille a sa taille se lit mal (17/12).
+  const VIGNETTE_PNJ = 48;
   function vignettePnj(modele) {
     const c = document.createElement("canvas");
     c.className = "vignette"; c.width = c.height = VIGNETTE_PNJ;
@@ -1252,19 +1325,38 @@
   // aura en jeu — raccords et murs hauts compris (d'où la vignette plus haute
   // que large : une façade monte au-dessus de sa case).
   const vignettes = new Map();
+  // ⚠ ON MONTRE DEUX CASES SUR DEUX, PAS UNE SEULE (17/12/2026, demande de
+  // Brioche : « qu'on voie mieux ce qu'on pose »). Une case isolée ne dit rien
+  // de ce qu'on va vraiment peindre : les dallages sont des TEXTURES de 4×4
+  // cases, et leur motif ne se lit qu'en voyant plusieurs cases côte à côte.
+  // Un bloc de 2×2 montre le raccord ET la variation — et sur un mur haut, la
+  // façade de la rangée du dessous reste visible.
+  const VIG_CASES = 2;
   function vignette(car) {
     if (vignettes.has(car)) return vignettes.get(car);
     const autour = TUILES[car]?.solide ? "." : "#";
-    const mini = { nom: "v", depart: { colonne: 1, ligne: 1 },
-                   plan: [autour.repeat(3), autour + car + autour, autour.repeat(3)] };
+    // Une mini-carte de la matière, entourée de son contraire : on y découpe
+    // le carré central, donc les bordures d'autotuilage sont justes.
+    const N = VIG_CASES + 2;
+    const plan = [];
+    for (let l = 0; l < N; l++) {
+      let r = "";
+      for (let c = 0; c < N; c++) {
+        const dedans = c >= 1 && c <= VIG_CASES && l >= 1 && l <= VIG_CASES;
+        r += dedans ? car : autour;
+      }
+      plan.push(r);
+    }
+    const mini = { nom: "v", depart: { colonne: 1, ligne: 1 }, plan };
     const c = document.createElement("canvas");
-    c.width = 3 * TUILE; c.height = 3 * TUILE;
+    c.width = N * TUILE; c.height = N * TUILE;
     const g = c.getContext("2d");
     dessinerCarte(g, creerCarte(mini), { x: 0, y: 0 }, c.width, c.height);
+    const haut = Math.round(TUILE * 0.45);   // marge pour le débord d'un mur haut
     const d = document.createElement("canvas");
-    d.width = TUILE; d.height = Math.round(TUILE * 1.4);
-    d.getContext("2d").drawImage(c, TUILE, TUILE - (d.height - TUILE), TUILE, d.height,
-                                    0, 0, TUILE, d.height);
+    d.width = VIG_CASES * TUILE; d.height = VIG_CASES * TUILE + haut;
+    d.getContext("2d").drawImage(c, TUILE, TUILE - haut, d.width, d.height,
+                                    0, 0, d.width, d.height);
     const url = d.toDataURL();
     vignettes.set(car, url);
     return url;
@@ -1438,11 +1530,26 @@
 
   function majPalette() {
     const o = document.getElementById("outils"); o.innerHTML = "";
-    for (const t of OUTILS) bouton(o, t.nom, S.outil === t.id, () => { S.outil = t.id; });
+    const outil = (id, nom, touche, actif, fn) => {
+      const b = document.createElement("button");
+      b.className = actif ? "actif" : "";
+      b.title = touche ? `${nom} (touche ${touche})` : nom;
+      b.innerHTML = `${icoOutil(id)}<span>${nom}</span>`
+        + (touche ? `<i>${touche}</i>` : "");
+      b.onclick = () => { fn(); majPalette(); rafraichir(); };
+      o.appendChild(b);
+      return b;
+    };
+    for (const t of OUTILS) {
+      if (t.coupe) o.appendChild(Object.assign(document.createElement("div"),
+                                               { className: "separateur" }));
+      outil(t.id, t.nom, t.touche, S.outil === t.id, () => { S.outil = t.id; });
+    }
     // Il est HORS de la liste OUTILS exprès : y entrer lui donnerait le
     // raccourci 10, que personne ne tape, et surtout décalerait les chiffres
     // des autres si on le mettait en tête.
-    bouton(o, "Aucun · Échap", !S.outil, () => { S.outil = null; });
+    o.appendChild(Object.assign(document.createElement("div"), { className: "separateur" }));
+    outil("aucun", "Aucun", "Échap", !S.outil, () => { S.outil = null; });
     majTrajet(); majCollision();
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
@@ -1485,6 +1592,32 @@
           { src: vignette(sol.car), className: "vignette", alt: "" }));
       }
     }
+    // ── LA COLONNE DE GAUCHE SUIT L'OUTIL (17/12/2026, demande de Brioche).
+    // Elle empilait TOUT en permanence : les sols, le pinceau, les couches, la
+    // liste des bâtiments. Choisir « Bâtiment » laissait donc la palette de
+    // sols en haut de l'écran et les bâtiments sous la ligne de flottaison —
+    // il fallait défiler pour voir ce qu'on allait poser. Chaque outil montre
+    // maintenant SA palette, et elle seule.
+    const famille = {
+      sol: "sol", marchable: "sol", bloque: "sol", porte: "sol",
+      batiment: "bat", "gomme-bat": "bat", regler: "bat",
+      decoupe: "bat", collision: "bat",
+      pnj: "pnj", trajet: "pnj",
+    }[S.outil] ?? "sol";
+    const montrer = (id, oui) => {
+      const e = document.getElementById(id); if (e) e.hidden = !oui;
+    };
+    montrer("t-sol", famille !== "bat");
+    montrer("sols", famille !== "bat");
+    // Le pinceau ne sert qu'aux outils qui PEIGNENT des cases.
+    montrer("t-pinceau", famille === "sol");
+    montrer("tailles", famille === "sol");
+    // La couche et la taille ne valent que pour un élément posé.
+    montrer("t-couche", famille === "bat");
+    montrer("couches", famille === "bat");
+    montrer("t-batiment", famille === "bat");
+    montrer("p-batiment", famille === "bat");
+
     const t = document.getElementById("tailles"); t.innerHTML = "";
     for (const n of [1, 3, 5, 7]) bouton(t, `${n}×${n}`, S.pinceau === n, () => { S.pinceau = n; });
     const k = document.getElementById("couches"); k.innerHTML = "";
@@ -1889,8 +2022,12 @@ ${pn}
     // il n'y a plus de chiffre libre : `0` prend la place qui suit `9`, comme
     // sur un clavier de téléphone. Sans cette ligne, l'outil de trajet aurait
     // été le seul inatteignable au clavier — et il porte « 0 · » dans son nom.
-    const n = e.key === "0" ? 10 : Number(e.key);
-    if (n >= 1 && n <= OUTILS.length) { S.outil = OUTILS[n - 1].id; majPalette(); }
+    // ⚠ ON CHERCHE LA TOUCHE DÉCLARÉE, pas la position dans le tableau. Les
+    // outils se réordonnent dans la barre (groupes, séparateurs) : indexer par
+    // la position ferait silencieusement changer les raccourcis sous les
+    // doigts de Brioche à chaque fois qu'on déplace un bouton.
+    const parTouche = OUTILS.find((t) => t.touche && t.touche === e.key);
+    if (parTouche) { S.outil = parTouche.id; majPalette(); }
     if (e.key.toLowerCase() === "g") document.getElementById("c-grille").click();
     if (e.key.toLowerCase() === "b") document.getElementById("c-blocage").click();
     // LES FLÈCHES DÉCALENT LE BÂTIMENT SÉLECTIONNÉ, au pixel (8 px avec Maj).

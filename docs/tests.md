@@ -199,6 +199,21 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   `jeu/data/zones.js`. Il n'est **pas perdu** par un aller-retour (vérifié), mais
   il ne se dessine pas à la souris.
 - Le **viseur doré** montre la case de départ ; le **cyan** les portes.
+- **LES OUTILS SONT DANS LA BARRE DU HAUT** (icône + nom, 17/12/2026), et la
+  colonne de gauche montre **la palette de l'outil choisi** — les sols pour les
+  outils qui peignent des cases, les bâtiments pour ceux qui posent un décor,
+  les habitants pour les PNJ. Avant, tout s'empilait en permanence dans la
+  colonne : choisir « Bâtiment » laissait la palette de sols en haut et les
+  bâtiments sous la ligne de flottaison.
+  Les vignettes montrent **2×2 cases** et non une seule : les dallages sont des
+  textures de 4×4, dont le motif ne se lit qu'avec plusieurs cases côte à côte.
+  ⚠ Les icônes de la barre sont des **dessins au trait définis dans l'éditeur**
+  (`TRACES_OUTILS`), pas des emoji et pas `jeu/ui/icones.js` : ce sont des
+  icônes d'outil, elles n'ont rien à faire dans le catalogue que l'export Steam
+  embarque. Même convention : viewBox 24×24, trait 1,6, `currentColor`.
+  ⚠ Piège payé : masquer une palette avec l'attribut `hidden` ne faisait RIEN,
+  parce que `.choix { display: flex }` l'emporte sur la feuille du navigateur.
+  D'où le `[hidden] { display: none !important }` en tête de la page.
 - Raccourcis : `1`-`9` outils · **`Échap` lâcher l'outil** · `G` grille ·
   `B` blocage · `Ctrl+Z` annuler · `Maj`+glisser = rectangle ·
   clic droit = effacer.
