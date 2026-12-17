@@ -129,6 +129,17 @@ Brioche dessinera un nouveau set.
   `jeu/principal.js` (celle à qui on parle pour gagner un niveau d'un coup).
   Les deux coexistent ; le jour où on pose la vraie, il faudra décider si le
   raccourci de test déménage dessus ou disparaît.
+- **LA SCIERIE, LA TANNERIE ET L'HÔTEL DES VENTES ont leurs vrais dessins
+  (17/12).** Avant, la scierie empruntait l'ENTREPÔT des Forges et la tannerie
+  la MAISON DE COMMERCE des Bas-Fonds ; les deux ont maintenant un bâtiment à
+  elles, posé à la place de l'emprunté, avec son panneau « FOR SALE » replanté
+  devant sa façade. L'hôtel des ventes est redessiné à l'identique côté
+  fonctionnement (fond + pupitre + barrière), sa `base` de tri passe de 335 à
+  364 px. Les deux bâtiments empruntés restent au catalogue comme décors, mais
+  ne sont plus posés nulle part.
+  ⚠ Les trois sont des **bâtiments à cour** : leur découpe en couches est
+  expliquée dans `images/batiments/LISEZMOI.md` et faite par
+  `outils/decouper_cour.py`.
 - **TROIS MAISONS ORDINAIRES remplacent `maison` et `taudis` (17/12).**
   `maison-terrasse` (8,75 × 13,5), `maison-longue` (12,7 × 11,5) et
   `maison-fleurie` (6,85 × 12), famille « Habiter ». Les deux anciennes sont

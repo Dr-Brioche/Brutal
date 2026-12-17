@@ -48,6 +48,9 @@ dans `docs/prompts-images.md`.
 | `temple.png` | 19,65 × 13,7 | sa double porte (240 px = 2 portes d'homme) |
 | `poste-garde*.png` (4 angles) | ~8,8 × 13,34 | **leur hauteur commune** — voir ci-dessous |
 | `taverne.png` (+ `-comptoir`, `-devant`, `-fumee`) | 18,6 × 14,4 | sa porte (120 px) |
+| `scierie.png` (+ `-devant`) | 14 × 9,5 | sa porte, recoupée pour tenir dans sa parcelle |
+| `tannerie.png` (+ `-devant`) | 14,5 × 9,5 | sa porte |
+| `hotel-ventes.png` (+ `-pupitre`, `-devant`) | 12,9 × 13,7 | sa porte |
 | `maison-terrasse.png` | 8,75 × 13,5 | sa porte |
 | `maison-longue.png` | 12,7 × 11,5 | sa porte (+ `--fumee`) |
 | `maison-fleurie.png` | 6,85 × 12 | sa porte (+ `--fumee`) |
@@ -398,6 +401,41 @@ La bande praticable ne règle pas ce cas — elle n'est creusée qu'à partir de
 9 rangées, et une fontaine en fait six. La valeur se **mesure** sur le dessin :
 la ligne où la silhouette s'élargit d'un coup, c'est le bord arrière du bassin
 (44 px pour la fontaine).
+
+---
+
+## Les BÂTIMENTS À COUR : découper les couches (17/12/2026)
+
+La scierie, la tannerie et l'hôtel des ventes ont une **cour** devant eux : le
+héros y entre, y parle à quelqu'un, en ressort. Le dessin doit donc être coupé
+en morceaux que le jeu trie séparément à la profondeur — c'est le rôle de
+`outils/decouper_cour.py` :
+
+| couche | ce que c'est | ligne de tri |
+|---|---|---|
+| le **fond** | la maison, la cour, tout ce qui est derrière | son haut |
+| les **meubles** | ce derrière quoi on se tient (le pupitre) | sa `base` |
+| le **devant** | la barrière de cour | le bas du dessin |
+
+Sans le **devant**, le héros marche PAR-DESSUS la barrière : il entre dans la
+cour en passant à travers, et la cour cesse d'être une cour. Sans les
+**meubles**, le commissaire se tient DEVANT son pupitre au lieu d'être derrière.
+
+⚠ **La découpe est RECTANGULAIRE, et c'est assumé.** On a essayé de détourer
+les meubles par la couleur : impossible ici. Le sol de la cour et les coffres
+dorés ont exactement la même teinte (mesuré : sol r162 v80 b35, coffre r173
+v91 b34). Un rectangle serré autour de l'objet emporte donc un peu de plancher
+— invisible, puisque ce plancher est redessiné à l'identique par-dessus le
+même plancher.
+
+⚠ **Le devant est RETIRÉ du fond, les meubles NON.** La barrière doit laisser
+voir la rue derrière elle, donc on la découpe vraiment. Un meuble reste dans
+le fond : la couche du dessus le redessine au même endroit, ce qui ne change
+rien à l'œil mais donne au jeu une ligne de tri de plus — et évite un trou si
+la couche se charge après le fond.
+
+⚠ **Les rectangles sont en FRACTIONS du dessin**, pas en pixels : ils restent
+justes si on réimporte le bâtiment à une autre taille.
 
 ---
 
