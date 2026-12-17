@@ -321,23 +321,25 @@ export async function demarrerJeu(donneesInitiales = null) {
   // LES DEUX COMMERCES À VENDRE, chacun devant SON bâtiment (15/12/2026).
   // Avant, ils étaient deux cabanes de 2×2 cases dessinées à la main au milieu
   // de la place de la Grand-Rue, en attendant « le vrai visuel ». Le vrai
-  // visuel existe : la SCIERIE est l'entrepôt du quartier des Forges (le bois
-  // se stocke là où on le travaille) et la TANNERIE est l'atelier des
-  // Bas-Fonds (un métier qui pue ne s'installe pas chez les notables).
+  // visuel existe : depuis le 17/12 ce sont DEUX VRAIS BÂTIMENTS, dessinés
+  // pour elles — la scierie aux Forges (le bois se travaille là où on le
+  // forge) et la tannerie aux Bas-Fonds (un métier qui pue ne s'installe pas
+  // chez les notables). Avant, elles empruntaient l'entrepôt et la maison de
+  // commerce ; le panneau est donc replanté devant leur nouvelle façade.
   //
   // Ce qu'on lit ([Space]) pour acheter puis pour récolter le revenu, c'est le
   // PANNEAU planté devant. Chacun dit maintenant dans quel QUARTIER il vit —
   // comme les PNJ — parce qu'ils ne sont plus tous les deux dans le même.
   const panneauScierie = {
     zone: "forges", bat: "scierie", label: "SAWMILL",
-    cx: 29 * TUILE + 16,        // centré sous la façade de l'entrepôt
+    cx: 24 * TUILE + 16,        // centré sous la façade de la scierie
     solY: 32 * TUILE + 14,      // pieds du poteau (profondeur + dessin)
     proche: false,
     t: 0,                       // anime la pastille « or à récolter »
   };
   const panneauTannerie = {
     zone: "bas-fonds", bat: "tannerie", label: "TANNERY",
-    cx: 36 * TUILE + 16, solY: 14 * TUILE + 14, proche: false, t: 0,
+    cx: 30 * TUILE + 16, solY: 14 * TUILE + 14, proche: false, t: 0,
   };
   const panneaux = [panneauScierie, panneauTannerie];
   const panneauxIci = () => panneaux.filter((p) => p.zone === zoneActuelle);

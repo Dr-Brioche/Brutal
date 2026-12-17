@@ -49,9 +49,28 @@ export const BATIMENTS = {
   "hotel-ventes": {
     fichier: "images/batiments/hotel-ventes.png",
     couches: [
-      { fichier: "images/batiments/hotel-ventes-pupitre.png", base: 335 },
+      { fichier: "images/batiments/hotel-ventes-pupitre.png", base: 364 },
       { fichier: "images/batiments/hotel-ventes-devant.png" },
     ],
+  },
+
+  // --- Les deux commerces à revenus ----------------------------------------
+  // LA SCIERIE (Forges) et LA TANNERIE (Bas-Fonds), 17/12/2026. Avant, elles
+  // n'avaient pas de dessin à elles : la scierie empruntait l'ENTREPÔT du
+  // quartier et la tannerie la MAISON DE COMMERCE. Brioche en a fourni deux
+  // vrais, et les deux anciens bâtiments restent au catalogue comme décors.
+  //
+  // ⚠ DEUX COUCHES : le fond, puis la BARRIÈRE de cour (`-devant`), qui passe
+  // devant le héros. Sans elle, on entre dans la cour en marchant par-dessus
+  // la clôture, et la cour cesse d'être une cour. Découpées par
+  // `outils/decouper_cour.py`.
+  "scierie": {
+    fichier: "images/batiments/scierie.png",
+    couches: [{ fichier: "images/batiments/scierie-devant.png" }],
+  },
+  "tannerie": {
+    fichier: "images/batiments/tannerie.png",
+    couches: [{ fichier: "images/batiments/tannerie-devant.png" }],
   },
 
   // --- Habiter -------------------------------------------------------------
@@ -307,6 +326,7 @@ Object.assign(BATIMENTS, DALLES_ORNEES);
 export const FAMILLES = {
   "Commerces":           ["maison-commerce", "echoppe-auvent", "comptoir-tour", "marche-couvert",
                           "drapier", "entrepot", "magasin-general", "guilde", "banque", "hotel-ventes"],
+  "À revenus":           ["scierie", "tannerie"],
   "Habiter":             ["maison-terrasse", "maison-longue", "maison-fleurie"],
   "Boire":               ["taverne"],
   "Culte":               ["temple"],
