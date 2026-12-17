@@ -212,6 +212,7 @@
   <label><input type="checkbox" id="c-anim" checked> Animer</label>
   <label><input type="checkbox" id="c-nain"> Nain à la souris</label>
   <button id="b-annuler">Annuler (Ctrl+Z)</button>
+  <button id="b-refaire">Refaire (Ctrl+Y)</button>
   <span id="etat"></span>
 </div>
 
@@ -242,6 +243,13 @@
     <h2 id="t-selection" hidden>Sélection</h2>
     <div id="p-selection" hidden></div>
 
+    <h2 id="t-blocage" hidden>Le clic gauche…</h2>
+    <div id="p-blocage" hidden>
+      <div class="choix" id="sens-blocage"></div>
+      <div style="padding:4px 8px;opacity:.72">Le <b>clic droit</b> fait toujours
+        l'inverse. Le blocage ne change <b>pas</b> la texture du sol.</div>
+    </div>
+
     <h2 id="t-pinceau-mode" hidden>Pinceau — que peint-on ?</h2>
     <div id="p-pinceau-mode" hidden>
       <div class="choix" id="modes-pinceau"></div>
@@ -251,7 +259,10 @@
     <h2 id="t-peinture" hidden>Peinture</h2>
     <div id="p-peinture" hidden>
       <div class="rangee"><label style="flex:1">Couleur
-        <input type="color" id="in-couleur" value="#c08457" style="flex:1;height:26px"></label></div>
+        <input type="color" id="in-couleur" value="#c08457" style="flex:1;height:26px"></label>
+        <button id="b-pipette">Pipette</button></div>
+      <div class="rangee"><button id="b-gomme">Gomme</button>
+        <span style="opacity:.7">ou clic droit</span></div>
       <div class="choix" id="forme-peinture"></div>
       <div class="rangee"><label style="flex:1">Taille
         <input type="range" id="in-brosse-p" min="1" max="40" step="1" value="6" style="flex:1">
@@ -387,10 +398,8 @@
     selection: `<path d="M5 3l14 9-6 1.5L10 20z"/>`,
     sol:       `<path d="M3 17h18M3 17l4-4h10l4 4M7 13l2-4h6l2 4"/>`,
     batiment:  `<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>`,
-    marchable: `<path d="M7 20l2-7-3-2 1-4 4-1 3 3 3 1"/><circle cx="12" cy="4" r="2"/>`,
     bloque:    `<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>`,
     porte:     `<path d="M5 20V4h10v16"/><circle cx="12" cy="12" r="1"/><path d="M15 20h4"/>`,
-    "gomme-bat": `<path d="M4 18l8-8 6 6-4 4H6z"/><path d="M14 4l6 6-4 4-6-6z"/>`,
     regler:    `<path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/>`,
     decoupe:   `<path d="M5 5l9 9M19 5l-9 9"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>`,
     pnj:       `<circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0112 0v2"/>`,
@@ -473,10 +482,8 @@
       "selection": "Attrape ce qui est <b>déjà posé</b> — bâtiment ou habitant — et le déplace où l'on veut. Clic sur l'élément, puis glisser, ou les <b>flèches</b> (1 px pour un décor, 1 case pour un habitant ; ×8 avec Maj). <b>Suppr</b> l'enlève. Le panneau de gauche montre alors ses réglages : sa <b>couche</b>, sa <b>taille</b>, son <b>sens</b>.",
       "sol": "Peint la texture choisie à gauche. <b>Glisser</b> trace un trait continu, <b>Maj + glisser</b> remplit un rectangle, <b>clic droit</b> revient au sol par défaut. Les raccords (bords, coins) se calculent tout seuls.",
       "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. Le blocage au sol est calculé d'office : socle bloqué, <b>deux rangées praticables</b> au-dessus pour pouvoir passer derrière.",
-      "marchable": "Rend des cases <b>praticables</b> : efface le blocage peint à la main. C'est l'inverse de « Bloquer ». <b>Maj + glisser</b> pour un rectangle.",
-      "bloque": "Rend des cases <b>infranchissables</b> — un mur, un rebord, un trou. Ça ne dessine rien : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>. <b>Maj + glisser</b> pour un rectangle.",
+      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.",
       "porte": "Marque la case par où l'on <b>change de quartier</b>. Son arrivée (quelle carte, quelle case) se relie dans la vue <b>Plateau</b> : un point sur la porte, un point sur la case d'arrivée de l'autre carte.",
-      "gomme-bat": "Enlève un décor posé. Un clic suffit : on vise n'importe quel pixel du dessin, pas forcément son pied.",
       "regler": "Décale un décor <b>au pixel près</b>. Clic dessus, puis les <b>flèches</b> (1 px, ou 8 px avec Maj) pour le caler contre son voisin. Un bâtiment qu'on vient de poser est déjà pris en main.",
       "pinceau": "Trois pinceaux en un, qu'on choisit à gauche. <b>Découpe</b> : la pièce qui doit passer devant le héros. <b>Blocage</b> : la forme fine qui l'arrête, au pixel. <b>Peinture</b> : des couleurs, directement sur le dessin. Dans les trois cas on clique un bâtiment pour le prendre en main, puis on peint ; <b>clic droit</b> efface, et le <b>glissé trace un trait</b>.",
       "collision": "Le <b>pinceau de blocage</b> : il rogne au pixel la zone infranchissable d'un bâtiment, quand l'empreinte automatique est trop large (un toit qui déborde) ou trop étroite. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. ⚠ La retouche est enregistrée <b>pour ce modèle</b> : elle s'appliquera partout où on le reposera.",
@@ -503,20 +510,26 @@
     // adjectif décrit la case APRÈS le clic ; un verbe dit l'action qu'on
     // s'apprête à faire, et c'est ce qu'on cherche dans une barre d'outils.
     // (L'identifiant interne, lui, ne bouge pas : il est écrit partout.)
-    { id: "marchable", nom: "Ôter blocage",   touche: "3", coupe: true },
-    { id: "bloque",    nom: "Bloquer",        touche: "4" },
-    { id: "porte",     nom: "Porte",          touche: "5" },
-    { id: "gomme-bat", nom: "Ôter bâtiment",  touche: "6", coupe: true },
-    { id: "regler",    nom: "Régler",         touche: "7" },
+    // ⚠ UN SEUL OUTIL DE BLOCAGE (17/12/2026, demande de Brioche). Il y en
+    // avait deux — « Bloquer » et « Ôter blocage » — pour une action et son
+    // contraire, alors que le clic droit sert déjà à défaire partout ailleurs
+    // dans l'éditeur. Le sens par défaut se choisit à gauche, et le clic droit
+    // fait l'inverse, quel qu'il soit.
+    { id: "bloque",    nom: "Blocage",        touche: "3", coupe: true },
+    { id: "porte",     nom: "Porte",          touche: "4" },
+    // ⚠ PLUS D'OUTIL « Ôter bâtiment » : on sélectionne et on fait Suppr,
+    // c'est le geste de partout ailleurs. Un outil entier pour une touche,
+    // c'était une place prise dans la barre pour rien.
+    { id: "regler",    nom: "Régler",         touche: "5" },
     // ⚠ UN SEUL BOUTON POUR TROIS PINCEAUX (17/12/2026, demande de Brioche).
     // Il y en avait deux dans la barre — « Découpe » et « Blocage bât. » — qui
     // font pourtant le MÊME geste : on prend un bâtiment en main, et on peint
     // dessus. Brioche n'avait même pas trouvé le second, noyé entre les
     // outils de plan. Ils sont maintenant trois MODES d'un même outil, choisis
     // dans la colonne de gauche ; un troisième mode peint les couleurs.
-    { id: "pinceau",   nom: "Pinceau",        touche: "8" },
-    { id: "pnj",       nom: "Habitants",      touche: "9", coupe: true },
-    { id: "trajet",    nom: "Tournée",        touche: "0" },
+    { id: "pinceau",   nom: "Pinceau",        touche: "6" },
+    { id: "pnj",       nom: "Habitants",      touche: "7", coupe: true },
+    { id: "trajet",    nom: "Tournée",        touche: "8" },
   ];
 
   // ───────────────────────────────────────────────────── LES HABITANTS
@@ -579,18 +592,22 @@
     // directement l'un des trois ; `modePinceau` retient le dernier choisi
     // pour que le bouton de la barre y revienne.
     modePinceau: "decoupe", couleur: "#c08457", brossePeinture: 6,
+    modeBlocage: "bloquer",   // ce que fait le clic gauche ; le droit fait l'inverse
+    gommePeinture: false, pipette: false,
   };
-  let annulations = [];
+  let annulations = [], refaits = [];
 
   const vide = (v) => Array.from({ length: S.H }, () => Array(S.L).fill(v));
   function neuf(L, H) {
     S.L = L; S.H = H;
     S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
     S.batiments = []; S.pnjs = []; S.cibles = {}; S.origine = null;
-    // Un mur de ville tout autour : une carte sans bord laisse sortir le héros.
-    for (let c = 0; c < L; c++) { S.sol[0][c] = S.sol[H - 1][c] = MUR_DEFAUT; }
-    for (let l = 0; l < H; l++) { S.sol[l][0] = S.sol[l][L - 1] = MUR_DEFAUT; }
-    majBlocageMurs();
+    // ⚠ PLUS DE MUR AUTOMATIQUE AUTOUR (17/12/2026, demande de Brioche). Une
+    // carte neuve naissait ceinte d'un mur de pierre noir qu'il fallait
+    // effacer avant de dessiner quoi que ce soit — et qui empêchait de poser
+    // un décor à cheval sur le bord, ce qu'on fait pourtant tout le temps
+    // (une porte latérale, un pan de falaise). Le bord se peint maintenant à
+    // la main, quand on en veut un.
   }
   // Les sols qui sont des murs bloquent toujours.
   function majBlocageMurs() {
@@ -601,14 +618,67 @@
 
   const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, porte: S.porte,
                                             batiments: S.batiments, cibles: S.cibles });
+  // ── ANNULER / REFAIRE (Ctrl+Z, Ctrl+Y) ─────────────────────────────────
+  //
+  // ⚠ LE PINCEAU AUSSI (17/12/2026, demande de Brioche). Ctrl+Z ne rattrapait
+  // que le PLAN — un trait de découpe, de blocage fin ou de peinture était
+  // définitif. C'est justement là qu'on se trompe le plus : on peint au pixel.
+  //
+  // Les deux sortes d'annulation ne se gardent pas pareil, et c'est voulu :
+  //   · le PLAN tient dans un petit JSON, on en garde soixante états ;
+  //   · un calque de pinceau est une IMAGE. Garder soixante PNG d'un dessin de
+  //     450 × 440 ferait des dizaines de mégaoctets en mémoire. On ne retient
+  //     donc que l'état D'AVANT LE TRAIT, une fois par trait — ce qui suffit,
+  //     puisqu'un trait est l'unité qu'on veut défaire.
+  const etatPinceau = (mode, id) =>
+    mode === "collision" ? JSON.stringify(BIB.collisions?.[id] ?? null)
+    : mode === "peinture" ? (BIB.peintures?.[id] ?? null)
+    : (BIB.decoupes?.[id]?.masque ?? null);
+
   function memoriser() {
-    annulations.push(instantane());
+    annulations.push({ type: "plan", t: instantane() });
+    refaits.length = 0;          // une action neuve coupe la branche des refaits
     if (annulations.length > 60) annulations.shift();
   }
+  function memoriserPinceau(id) {
+    annulations.push({ type: "pinceau", mode: S.outil, id, t: etatPinceau(S.outil, id) });
+    refaits.length = 0;
+    if (annulations.length > 60) annulations.shift();
+  }
+  // L'état ACTUEL, dans la même forme qu'une entrée : c'est lui qu'on empile
+  // de l'autre côté pour que Ctrl+Y puisse revenir.
+  const etatActuel = (e) => e.type === "plan"
+    ? { type: "plan", t: instantane() }
+    : { type: "pinceau", mode: e.mode, id: e.id, t: etatPinceau(e.mode, e.id) };
+
+  function restaurer(e) {
+    if (e.type === "plan") { Object.assign(S, JSON.parse(e.t)); rafraichir(); return; }
+    const { mode, id, t } = e;
+    if (mode === "collision") {
+      BIB.collisions ??= {};
+      if (t == null) delete BIB.collisions[id]; else BIB.collisions[id] = JSON.parse(t);
+      masquesColl.delete?.(id);
+    } else if (mode === "peinture") {
+      BIB.peintures ??= {};
+      peintures.delete(id);
+      if (t == null) delete BIB.peintures[id]; else BIB.peintures[id] = t;
+    } else {
+      BIB.decoupes ??= {};
+      masques.delete?.(id); decoupes.delete(id); boitesMasque.delete(id);
+      if (t == null) delete BIB.decoupes[id]?.masque;
+      else BIB.decoupes[id] = { ...(BIB.decoupes[id] ?? { base: null }), masque: t };
+    }
+    sauver(); majPalette(); rafraichir();
+  }
   function annuler() {
-    const t = annulations.pop(); if (!t) return;
-    Object.assign(S, JSON.parse(t));
-    rafraichir();
+    const e = annulations.pop(); if (!e) return;
+    refaits.push(etatActuel(e));
+    restaurer(e);
+  }
+  function refaire() {
+    const e = refaits.pop(); if (!e) return;
+    annulations.push(etatActuel(e));
+    restaurer(e);
   }
 
   // ─────────────────────────────────────────── LE PLAN, RECOMPOSÉ À LA DEMANDE
@@ -1133,6 +1203,31 @@
         }
       }
     }
+    // L'APERÇU DE LA BROSSE (17/12/2026, demande de Brioche). On peignait à
+    // l'aveugle : la taille se lisait sur un curseur, dans une autre unité que
+    // ce qu'on voyait à l'écran, et il fallait un trait d'essai pour savoir ce
+    // qu'on allait couvrir. Le cercle (ou le carré) montre exactement ce que
+    // le prochain clic va toucher, à l'échelle de la pose.
+    if (MODES_PINCEAU.includes(S.outil) && souris) {
+      const pose = poseDuPinceau();
+      if (pose) {
+        const e = pose.echelle ?? 1;
+        const d = (S.outil === "collision" ? (S.grosPinceau * 2 - 1) * PAS_COLL
+                 : S.outil === "peinture" ? S.brossePeinture : S.brosse) * e;
+        ctx.save();
+        ctx.strokeStyle = "#ffffffcc"; ctx.lineWidth = 1.5;
+        if (S.forme === "carre" && S.outil !== "collision")
+          ctx.strokeRect(souris.px - d / 2, souris.py - d / 2, d, d);
+        else { ctx.beginPath(); ctx.arc(souris.px, souris.py, d / 2, 0, 7); ctx.stroke(); }
+        // Un liseré sombre dessous : sur un toit clair, un cercle blanc seul
+        // disparaît, et on redessine à l'aveugle.
+        ctx.strokeStyle = "#00000080"; ctx.lineWidth = 3; ctx.globalCompositeOperation = "destination-over";
+        if (S.forme === "carre" && S.outil !== "collision")
+          ctx.strokeRect(souris.px - d / 2, souris.py - d / 2, d, d);
+        else { ctx.beginPath(); ctx.arc(souris.px, souris.py, d / 2, 0, 7); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
     // L'APERÇU du PNJ qu'on s'apprête à poser, en semi-transparent — et le
     // cadre de la case qu'il occupera. Sans lui on pose à l'aveugle : un
     // bonhomme est centré sur sa case et la dépasse largement vers le haut.
@@ -1277,8 +1372,31 @@
     return { pose, ix: (souris.px - x) / e, iy: (souris.py - haut) / e };
   }
 
+  // Prélève la couleur sous la souris — dessin ET peinture confondus, puisque
+  // c'est ce qu'on voit qu'on veut reprendre.
+  function prelever(p) {
+    const img = imageBat(p.pose.id);
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    if (peintures.has(p.pose.id) || BIB.peintures?.[p.pose.id])
+      g.drawImage(peintureDe(p.pose.id), 0, 0);
+    const x = Math.round(p.ix), y = Math.round(p.iy);
+    if (x < 0 || y < 0 || x >= c.width || y >= c.height) return;
+    const d = g.getImageData(x, y, 1, 1).data;
+    if (d[3] < 20) return;     // du vide : il n'y a pas de couleur à prendre
+    const hex = (n) => n.toString(16).padStart(2, "0");
+    S.couleur = `#${hex(d[0])}${hex(d[1])}${hex(d[2])}`;
+    document.getElementById("in-couleur").value = S.couleur;
+    S.pipette = false;
+    majPeinture();
+  }
+
   function coupPinceau(effacer) {
     const p = pointPinceau(); if (!p) return;
+    if (S.outil === "peinture" && S.pipette) { prelever(p); return; }
+    if (S.outil === "peinture" && S.gommePeinture) effacer = true;
     const poser1 = (ix, iy) => {
       if (S.outil === "collision") peindreColl(p.pose.id, ix, iy, effacer);
       else if (S.outil === "peinture") peindrePeinture(p.pose.id, ix, iy, effacer);
@@ -1451,13 +1569,14 @@
       S.sol[l][c] = sol.id; S.porte[l][c] = null;
       if (sol.mur) S.bloque[l][c] = true;
       else if (effacer) S.bloque[l][c] = false;
-    } else if (S.outil === "marchable" || (S.outil === "bloque" && effacer)) {
-      // Rendre praticable une case de MUR n'a pas de sens : elle redevient du
-      // dallage. Sinon on exporterait de la roche qu'on traverse.
-      if (SOL_PAR_ID[S.sol[l][c]]?.mur) S.sol[l][c] = SOL_DEFAUT;
-      S.bloque[l][c] = false;
-    } else if (S.outil === "bloque" || (S.outil === "marchable" && effacer)) {
-      S.bloque[l][c] = true;
+    } else if (S.outil === "bloque") {
+      // ⚠ LE BLOCAGE NE TOUCHE PLUS À LA TEXTURE (17/12/2026). Avant, libérer
+      // une case de MUR la repeignait en dallage : Brioche voyait son sol
+      // changer sans comprendre pourquoi, en croyant ne régler que le passage.
+      // Les deux couches sont séparées, elles doivent le rester — et rien
+      // n'interdit un sol de roche qu'on traverse, c'est même comment on fait
+      // une entrée de grotte.
+      S.bloque[l][c] = (S.modeBlocage === "bloquer") !== Boolean(effacer);
     } else if (S.outil === "porte") {
       if (effacer) { S.porte[l][c] = null; delete S.cibles[`${c},${l}`]; }
       else { S.porte[l][c] = S.porteActive; S.bloque[l][c] = false; }
@@ -1549,6 +1668,10 @@
         else S.decoupeId = i;
       } else {
         dernierPinceau = null;    // un nouveau trait ne part jamais de l'ancien
+        const tenue = poseDuPinceau();
+        // On retient l'état d'AVANT le trait, une seule fois : c'est le trait
+        // entier que Ctrl+Z doit défaire, pas chacun de ses points.
+        if (tenue && !(S.outil === "peinture" && S.pipette)) memoriserPinceau(tenue.id);
         coupPinceau(effacer);
       }
       majDecoupe(); majCollision(); majPeinture();
@@ -1618,9 +1741,6 @@
         if (document.getElementById("c-empreinte").checked)
           empreinte(S.batActif, souris.c, souris.l, S.echelle);
       }
-    } else if (S.outil === "gomme-bat") {
-      const i = batimentSous(souris.px, souris.py);
-      if (i >= 0) { const avant = boiteDe(S.batiments[i]); S.batiments.splice(i, 1); refaireEmpreintes(avant); }
     } else if (S.outil === "regler") {
       // On clique un élément déjà posé pour lui appliquer la couche ET la
       // taille choisies : c'est le seul moyen de corriger sans tout reposer.
@@ -1654,8 +1774,19 @@
       const pose = S.selection.type === "pnj"
         ? S.pnjs[S.selection.i] : S.batiments[S.selection.i];
       if (pose) {
-        const c = Math.min(S.L - 1, Math.max(0, souris.c - S.prise.c));
-        const l = Math.min(S.H - 1, Math.max(0, souris.l - S.prise.l));
+        // ⚠ UN DÉCOR PEUT SORTIR DE LA CARTE (17/12/2026, demande de Brioche).
+        // On pose souvent un bâtiment À CHEVAL sur le bord — une porte
+        // latérale, un pan de falaise — pour qu'il ait l'air accroché au
+        // monde plutôt que posé à côté ; le jeu le rogne proprement
+        // (`bornerALaCarte`). Les flèches le permettaient déjà, la souris non :
+        // elle butait sur le bord et on ne comprenait pas pourquoi.
+        // Un HABITANT, lui, reste borné : il vit sur une case du plan, et une
+        // case hors du plan n'existe pas.
+        const borne = S.selection.type === "pnj";
+        const c = borne ? Math.min(S.L - 1, Math.max(0, souris.c - S.prise.c))
+                        : souris.c - S.prise.c;
+        const l = borne ? Math.min(S.H - 1, Math.max(0, souris.l - S.prise.l))
+                        : souris.l - S.prise.l;
         if (c !== pose.colonne || l !== pose.ligne) {
           const avant = S.selection.type === "pnj" ? null : boiteDe(pose);
           pose.colonne = c; pose.ligne = l;
@@ -1666,7 +1797,7 @@
     } else if (presse && MODES_PINCEAU.includes(S.outil)) {
       coupPinceau(presse === 2);
       majDecoupe(); majCollision(); majPeinture(); rafraichir();
-    } else if (presse && !rect0 && S.outil !== "batiment" && S.outil !== "gomme-bat"
+    } else if (presse && !rect0 && S.outil !== "batiment"
         && S.outil !== "regler") {
       // ⚠ ON RELIE LA DERNIÈRE CASE À CELLE-CI, on ne peint pas seulement sous
       // la souris. `pointermove` n'est appelé qu'une fois par image : à la
@@ -2017,6 +2148,17 @@
 
   // Le panneau de la découpe : ce qu'on y règle, et la ligne de catalogue à
   // coller dans jeu/data/batiments.js une fois le .png déposé.
+  // LE SENS DU CLIC GAUCHE pour l'outil Blocage.
+  function majBlocage() {
+    const actif = S.outil === "bloque";
+    for (const id of ["t-blocage", "p-blocage"])
+      document.getElementById(id).hidden = !actif;
+    if (!actif) return;
+    const d = document.getElementById("sens-blocage"); d.innerHTML = "";
+    for (const [m, nom] of [["bloquer", "bloque"], ["liberer", "libère"]])
+      bouton(d, nom, S.modeBlocage === m, () => { S.modeBlocage = m; });
+  }
+
   // LE CHOIX DU MODE, commun aux trois pinceaux.
   function majPinceau() {
     const actif = MODES_PINCEAU.includes(S.outil);
@@ -2045,6 +2187,8 @@
     const f = document.getElementById("forme-peinture"); f.innerHTML = "";
     for (const [id, nom] of [["rond", "Rond"], ["carre", "Carré"]])
       bouton(f, nom, S.forme === id, () => { S.forme = id; });
+    document.getElementById("b-pipette").classList.toggle("actif", S.pipette);
+    document.getElementById("b-gomme").classList.toggle("actif", S.gommePeinture);
     const pose = S.batiments[S.decoupeId];
     const a = document.getElementById("aide-peinture");
     if (!pose) {
@@ -2125,7 +2269,7 @@
     // des autres si on le mettait en tête.
     o.appendChild(Object.assign(document.createElement("div"), { className: "separateur" }));
     outil("aucun", "Aucun", "Échap", !S.outil, () => { S.outil = null; });
-    majTrajet(); majCollision(); majSelection(); majPinceau(); majPeinture();
+    majTrajet(); majCollision(); majSelection(); majPinceau(); majPeinture(); majBlocage();
     const titreSol = document.getElementById("t-sol");
     const s = document.getElementById("sols"); s.innerHTML = "";
     if (S.outil === "pnj") {
@@ -2188,15 +2332,14 @@
     // `S.outil`. La table ne gère que les palettes partagées.
     const BLOCS = ["t-sol", "sols", "t-pinceau", "tailles",
                    "t-couche", "couches", "t-batiment", "p-batiment",
-                   "t-pinceau-mode", "p-pinceau-mode"];
+                   "t-pinceau-mode", "p-pinceau-mode", "t-blocage", "p-blocage"];
     const PALETTE = {
       // `#sols` sert DEUX palettes : les matières de sol et les habitants (son
       // titre change selon l'outil, cf. plus bas).
       sol:       ["t-sol", "sols", "t-pinceau", "tailles"],
       // Ces trois-là peignent des cases — donc la taille du pinceau — mais
       // n'ont pas de matière à choisir : ils touchent la carte des obstacles.
-      marchable: ["t-pinceau", "tailles"],
-      bloque:    ["t-pinceau", "tailles"],
+      bloque:    ["t-pinceau", "tailles", "t-blocage", "p-blocage"],
       porte:     ["t-pinceau", "tailles"],
       // Le seul outil qui POSE un décor : la liste des décors, et la couche
       // sur laquelle il va atterrir.
@@ -2207,7 +2350,7 @@
       decoupe:   ["t-pinceau-mode", "p-pinceau-mode"],
       collision: ["t-pinceau-mode", "p-pinceau-mode"],
       peinture:  ["t-pinceau-mode", "p-pinceau-mode"],
-      // selection, gomme-bat, regler, trajet : rien de partagé. Ils
+      // selection, regler, trajet : rien de partagé. Ils
       // travaillent sur un élément DÉJÀ posé, et leur propre panneau dit tout
       // ce qu'il y a à dire.
     }[S.outil] ?? [];
@@ -2407,6 +2550,7 @@ ${pn}
     memoriser(); neuf(S.L, S.H); rafraichir();
   };
   document.getElementById("b-annuler").onclick = annuler;
+  document.getElementById("b-refaire").onclick = refaire;
 
   // ───────────────────────────────────────── PARTIR D'UNE ZONE EXISTANTE
   const selZone = document.getElementById("sel-zone");
@@ -2617,7 +2761,14 @@ ${pn}
   // ─────────────────────────────────────────────────────────── RACCOURCIS
   addEventListener("keydown", (e) => {
     if (e.target.matches("input, select, textarea")) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      e.preventDefault(); annuler(); return;
+    }
+    // REFAIRE : Ctrl+Y, et Ctrl+Maj+Z pour ceux qui ont ce réflexe-là.
+    if ((e.ctrlKey || e.metaKey)
+        && (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) {
+      e.preventDefault(); refaire(); return;
+    }
     // ⚠ LA TOUCHE « 0 » EST LE DIXIÈME OUTIL, pas le zéroième. Avec dix outils
     // il n'y a plus de chiffre libre : `0` prend la place qui suit `9`, comme
     // sur un clavier de téléphone. Sans cette ligne, l'outil de trajet aurait
@@ -2707,7 +2858,10 @@ ${pn}
       else if (S.trajetDe != null) S.trajetDe = null;
       else if (S.selection) S.selection = null;
       else if (S.collisionId) S.collisionId = null;
-      else S.outil = null;
+      // ⚠ ÉCHAP REVIENT À LA SÉLECTION, pas à « rien » (17/12/2026). Sans
+      // outil, la souris ne servait plus qu'à regarder : on reprenait toujours
+      // la Sélection juste après. Autant y retomber.
+      else S.outil = "selection";
       majPalette(); rafraichir();
     }
   });
@@ -2729,7 +2883,19 @@ ${pn}
     BIB.decoupes[pose.id].base = b.y1;
     majDecoupe(); sauver();
   };
-  document.getElementById("in-couleur").oninput = (e) => { S.couleur = e.target.value; };
+  document.getElementById("in-couleur").oninput = (e) => {
+    S.couleur = e.target.value; S.pipette = false; majPeinture();
+  };
+  // LA PIPETTE : reprendre une couleur DU DESSIN au lieu de la chercher dans
+  // le sélecteur. Indispensable pour retoucher — retrouver à la main le rouge
+  // exact d'une tuile de toit est impossible, et un rouge à côté se voit plus
+  // que le défaut qu'on voulait corriger. Elle se désarme au premier prélèvement.
+  document.getElementById("b-pipette").onclick = () => {
+    S.pipette = !S.pipette; if (S.pipette) S.gommePeinture = false; majPeinture();
+  };
+  document.getElementById("b-gomme").onclick = () => {
+    S.gommePeinture = !S.gommePeinture; if (S.gommePeinture) S.pipette = false; majPeinture();
+  };
   const brosseP = document.getElementById("in-brosse-p");
   brosseP.oninput = () => {
     S.brossePeinture = Number(brosseP.value);

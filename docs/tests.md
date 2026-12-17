@@ -128,6 +128,25 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   l'appelle pas montre une eau parfaitement immobile, et on croit à un bug du
   moteur. La page expose `__avancer(secondes)` exprès, pour capturer plusieurs
   images d'affilée sans attendre.
+- **LES RACCOURCIS D'OUTILS ONT BOUGÉ** (17/12/2026) : deux outils ont été
+  retirés, donc les chiffres se sont décalés. 1 Sol · 2 Bâtiment · **3 Blocage**
+  (un seul outil : le clic droit fait l'inverse du sens choisi à gauche) ·
+  4 Porte · 5 Régler · **6 Pinceau** · 7 Habitants · 8 Tournée · S Sélection.
+  « Ôter blocage » et « Ôter bâtiment » n'existent plus — clic droit pour le
+  premier, Sélection + **Suppr** pour le second.
+- **ÉCHAP REVIENT À LA SÉLECTION**, pas à « aucun outil ».
+- **UNE CARTE NEUVE N'A PLUS DE MUR AUTOMATIQUE** autour. Il fallait l'effacer
+  avant de dessiner, et il empêchait de poser un décor à cheval sur le bord.
+- **LE BLOCAGE NE TOUCHE PLUS À LA TEXTURE DU SOL.** Libérer une case de mur la
+  repeignait en dallage : on croyait ne régler que le passage et on voyait son
+  sol changer. Les deux couches sont séparées, elles le restent.
+- **UN DÉCOR PEUT SORTIR DE LA CARTE à la souris**, comme il le pouvait déjà
+  aux flèches (le jeu le rogne au bord, cf. `bornerALaCarte`). Un HABITANT,
+  lui, reste borné : il vit sur une case du plan.
+- **CTRL+Z RATTRAPE AUSSI LE PINCEAU**, et **CTRL+Y refait**. ⚠ Les deux sortes
+  d'annulation ne se gardent pas pareil : le plan tient dans un petit JSON (on
+  en garde soixante états), un calque de pinceau est une IMAGE — on ne retient
+  que l'état d'avant le trait, une fois par trait.
 - **UN SEUL OUTIL PINCEAU, TROIS MODES** (17/12/2026). Il y avait deux outils
   distincts dans la barre — « Découpe » et « Blocage bât. » — qui font pourtant
   le même geste : prendre un bâtiment en main et peindre dessus. Brioche
