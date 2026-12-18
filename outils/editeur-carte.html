@@ -580,6 +580,13 @@
     L: 40, H: 30,
     sol: [],          // [ligne][colonne] → id de sol
     bloque: [],       // [ligne][colonne] → booléen
+    // ⚠ CE QU'ON A RÉGLÉ À LA MAIN, et qui doit SURVIVRE au recalcul.
+    // `bloque` est recalculé de zéro dès qu'un décor bouge (cf.
+    // `refaireEmpreintes`) : sans mémoire de ce que l'utilisateur a décidé,
+    // tout son réglage de passage repartait à la poubelle au premier
+    // déplacement. 0 = laisse faire le calcul · 1 = bloqué quoi qu'il arrive
+    // · 2 = libre quoi qu'il arrive.
+    manuel: [],       // [ligne][colonne] → 0 | 1 | 2
     porte: [],        // [ligne][colonne] → "P" | "p" | null
     batiments: [],    // { id, colonne, ligne }
     pnjs: [],         // { modele, colonne, ligne, regard?, sortie?, errance?, trajet? }
@@ -612,7 +619,8 @@
   const vide = (v) => Array.from({ length: S.H }, () => Array(S.L).fill(v));
   function neuf(L, H) {
     S.L = L; S.H = H;
-    S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
+    S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
+    S.porte = vide(null);
     S.batiments = []; S.pnjs = []; S.cibles = {}; S.origine = null;
     // ⚠ PLUS DE MUR AUTOMATIQUE AUTOUR (17/12/2026, demande de Brioche). Une
     // carte neuve naissait ceinte d'un mur de pierre noir qu'il fallait
@@ -628,7 +636,8 @@
     }
   }
 
-  const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, porte: S.porte,
+  const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, manuel: S.manuel,
+                                            porte: S.porte,
                                             batiments: S.batiments, cibles: S.cibles });
   // ── ANNULER / REFAIRE (Ctrl+Z, Ctrl+Y) ─────────────────────────────────
   //
@@ -785,10 +794,13 @@
   // On refait donc, dans l'ordre : les murs du sol, puis l'empreinte de CHAQUE
   // bâtiment encore posé.
   //
-  // ⚠ CE QUI SE PERD : un blocage peint À LA MAIN sous l'ancienne boîte. On ne
-  // sait pas le distinguer de celui qu'avait posé le bâtiment. C'est le prix
-  // d'une seule carte de blocage — et il est bien plus faible que celui d'un
-  // mur fantôme qu'on ne voit pas.
+  // ⚠ ET CE QU'ON A RÉGLÉ À LA MAIN SURVIT (18/12/2026, signalé par Brioche).
+  // La première version perdait tout : on creusait un passage sous un auvent,
+  // on déplaçait le décor d'une case, et l'empreinte automatique rebouchait
+  // tout le travail. C'était noté ici comme « le prix d'une seule carte de
+  // blocage » — mauvaise excuse, le vrai manque était une MÉMOIRE de ce que
+  // l'utilisateur avait décidé. `S.manuel` la tient, et on la réapplique en
+  // DERNIER : le calcul propose, la main dispose.
   function refaireEmpreintes(ancienne) {
     if (ancienne) {
       for (let l = Math.max(0, ancienne.l0); l <= Math.min(S.H - 1, ancienne.l1); l++)
@@ -797,6 +809,15 @@
     }
     majBlocageMurs();
     for (const p of S.batiments) empreinte(p.id, p.colonne, p.ligne, p.echelle ?? 1);
+    appliquerManuel();
+  }
+  // Les retouches de passage, repassées par-dessus le calcul.
+  function appliquerManuel() {
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+      const m = S.manuel?.[l]?.[c];
+      if (m === 1) S.bloque[l][c] = true;
+      else if (m === 2) S.bloque[l][c] = false;
+    }
   }
   // La boîte d'une pose, ou null — pour la retenir AVANT de la déplacer.
   const boiteDe = (pose) => pose && boite(pose.id, pose.colonne, pose.ligne, pose.echelle ?? 1);
@@ -1589,9 +1610,15 @@
       // n'interdit un sol de roche qu'on traverse, c'est même comment on fait
       // une entrée de grotte.
       S.bloque[l][c] = (S.modeBlocage === "bloquer") !== Boolean(effacer);
+      // ON RETIENT LA DÉCISION, pas seulement son effet : `bloque` sera
+      // recalculé au prochain déplacement de décor, `manuel` non.
+      S.manuel[l][c] = S.bloque[l][c] ? 1 : 2;
     } else if (S.outil === "porte") {
       if (effacer) { S.porte[l][c] = null; delete S.cibles[`${c},${l}`]; }
-      else { S.porte[l][c] = S.porteActive; S.bloque[l][c] = false; }
+      else {
+        S.porte[l][c] = S.porteActive; S.bloque[l][c] = false;
+        S.manuel[l][c] = 0;   // une porte laisse passer, sans discussion
+      }
     }
   }
   function rectangle(c0, l0, c1, l1, effacer) {
@@ -1750,8 +1777,10 @@
         if (S.echelle !== 1) pose.echelle = S.echelle;
         S.batiments.push(pose);
         S.selection = { type: "batiment", i: S.batiments.length - 1 };  // ajustable aussitôt
-        if (document.getElementById("c-empreinte").checked)
+        if (document.getElementById("c-empreinte").checked) {
           empreinte(S.batActif, souris.c, souris.l, S.echelle);
+          appliquerManuel();   // une case réglée à la main le reste
+        }
       }
     } else if (S.outil === "regler") {
       // On clique un élément déjà posé pour lui appliquer la couche ET la
@@ -2601,7 +2630,8 @@ ${pn}
     else {
       S.L = z.plan[0].length; S.H = z.plan.length;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
-      S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.porte = vide(null);
+      S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
+      S.porte = vide(null);
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         const car = z.plan[l][c];
         if (car === "P" || car === "p") { S.porte[l][c] = car; continue; }
@@ -2633,13 +2663,14 @@ ${pn}
     // les décors et tous les PNJ, en laissant le sol — ce qui donnait
     // l'impression que le bouton « supprime tout sauf le sol ». Il
     // redimensionne, point.
-    const sol = S.sol, bloque = S.bloque, porte = S.porte;
+    const sol = S.sol, bloque = S.bloque, manuel = S.manuel, porte = S.porte;
     const anciens = { L: S.L, H: S.H };
     const bats = S.batiments, pnjs = S.pnjs, cibles = S.cibles, origine = S.origine;
     neuf(L, H);
     for (let l = 0; l < Math.min(H, anciens.H); l++)
       for (let c = 0; c < Math.min(L, anciens.L); c++) {
-        S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c]; S.porte[l][c] = porte[l][c];
+        S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c];
+        S.manuel[l][c] = manuel?.[l]?.[c] ?? 0; S.porte[l][c] = porte[l][c];
       }
     // Les décors gardent leur case telle quelle, même si elle tombe hors de la
     // nouvelle taille : on peut poser à cheval sur le bord, et rétrécir puis
@@ -2728,7 +2759,7 @@ ${pn}
   function versDoc() {
     return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
              sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
-             bloque: S.bloque, porte: S.porte,
+             bloque: S.bloque, manuel: S.manuel, porte: S.porte,
              batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles,
              origine: S.origine ?? null };
   }
@@ -2737,6 +2768,9 @@ ${pn}
     S.dc = d.dc ?? 1; S.dl = d.dl ?? 1;
     S.sol = (d.sol ?? []).map((r) => r.map((car) => SOL_PAR_CAR[car]?.id ?? SOL_DEFAUT));
     S.bloque = d.bloque ?? vide(false);
+    // Absent des cartes enregistrées avant le 18/12 : elles repartent sans
+    // retouche, ce qui est exactement leur état d'alors.
+    S.manuel = d.manuel ?? vide(0);
     S.porte = d.porte ?? vide(null);
     S.batiments = d.batiments ?? [];
     S.pnjs = d.pnjs ?? [];
@@ -3403,6 +3437,18 @@ ${pn}
     BIB.cartes.quartier = versDoc();
   }
   majPalette(); majBibliotheque(); rafraichir();
+
+  // ── CROCHETS DE TEST ────────────────────────────────────────────────────
+  // L'éditeur est un outil de chantier, pas le jeu : il peut ouvrir ses
+  // tiroirs. Sans ça, vérifier un comportement de l'état (un blocage qui doit
+  // survivre à un déplacement) obligeait à le piloter au clic, donc à
+  // retrouver des coordonnées de canvas à chaque fois — et c'est exactement
+  // le genre de mesure qui fait croire à un bug qui n'existe pas
+  // (cf. docs/tests.md). On expose l'état et les deux fonctions qui le
+  // recalculent ; rien n'est ÉCRIT ici, les pages de test s'en chargent.
+  window.__S = S;
+  window.__refaireEmpreintes = refaireEmpreintes;
+  window.__rafraichir = rafraichir;
 
   let avant = performance.now();
   function boucle(t) {
