@@ -13,7 +13,37 @@
 
 ---
 
-## LE CHANTIER EN COURS : la FORGE À COUR et les FLUIDES
+## LE CHANTIER EN COURS (18/12) : L'ÉDITEUR DE CARTE
+
+Brioche refait la ville lui-même ; la journée est donc passée à lui donner de
+quoi travailler. Tout est détaillé dans `docs/tests.md` (section éditeur) :
+
+- **Deux bugs de blocage corrigés** : déplacer un décor ne jetait plus ses
+  retouches de blocage (couche `S.manuel`, 0 = automatique / 1 = forcé
+  bloquant / 2 = forcé libre), et bloquer une case de sol ne change plus sa
+  texture (chaque tuile a un **jumeau bloquant**, cf. `jeu/data/tuiles.js`).
+- **Un bouton « Reprendre les cartes du jeu »** : les cinq quartiers entrent
+  dans la bibliothèque sous leur vrai nom, avec leur `origine`, donc une
+  retouche ressort sous la bonne constante au lieu de créer un double.
+- **Les entrées de mine se posent avec l'outil Porte** (3ᵉ type, `M`) : on
+  donne le nom de la mine, l'éditeur peint son **numéro** sur la case et son
+  nom complet au survol.
+- **Peindre crée une VARIANTE** (demande de Brioche : « ça devrait être
+  unique »). Le premier coup de pinceau demande un nom et fabrique une copie
+  rangée sous « Mes variantes » dans la palette, reposable à volonté. Le
+  moteur et l'export reçoivent le **modèle** (ils ne lisent que les `.png` du
+  dépôt) ; les lignes concernées sortent marquées `// ⚠ variante « … »` et le
+  panneau d'intégration explique comment la rendre réelle
+  (`images/batiments/LISEZMOI.md`, section « LES VARIANTES PEINTES »).
+
+> ⚠ **Ce qui reste du chantier d'avant** : les cours infranchissables (voir
+> « CE QUI ATTEND DERRIÈRE »). Brioche a dit qu'il les corrigerait lui-même au
+> pinceau de blocage ; il faudra reporter son `.json` dans
+> `COLLISIONS_RETOUCHEES` (`jeu/data/collisions.js`).
+
+---
+
+## FINI (17/12/2026) : la FORGE À COUR et les FLUIDES
 
 **Nouvelle forge à cour (17/12).** Brioche a fourni un dessin plus grand, avec
 de la place pour circuler, qui remplace l'ancien sous le même id `forge-cour`.

@@ -236,13 +236,34 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   même outil (touche **8**), choisis dans la colonne de gauche :
   **Découpe** (la pièce qui passe devant le héros), **Blocage** (la forme fine
   qui l'arrête) et **Peinture** (des couleurs, directement sur le dessin).
-  ⚠ **La peinture ne vit QUE dans l'éditeur.** Le jeu ne lit que le fichier
-  PNG : pour qu'une retouche compte, il faut « Télécharger le .png » et
-  remplacer `images/batiments/<id>.png` dans le dépôt. Même couture que la
-  Découpe — le navigateur ne peut pas écrire dans le dépôt.
+  ⚠ **La peinture ne vit QUE dans l'éditeur.** Le jeu ne lit que les fichiers
+  PNG du dépôt : pour qu'une retouche compte, il faut « Télécharger le .png »
+  et le ranger dans `images/batiments/` (voir le point suivant — depuis le
+  18/12, peindre crée une **variante**, donc un fichier EN PLUS, pas un
+  remplacement). Même couture que la Découpe — le navigateur ne peut pas
+  écrire dans le dépôt.
   ⚠ **Le PNG n'est encodé qu'au RELÂCHÉ du bouton**, pas à chaque coup de
   pinceau. `toDataURL` réencode toute l'image : à soixante traits par seconde
   sur un dessin de 450 × 440, l'éditeur se traînait.
+- **PEINDRE CRÉE UNE VARIANTE, pas une retouche du modèle** (18/12/2026,
+  demande de Brioche : « quand on peint sur quelque chose ça devrait être
+  unique »). Avant, la peinture était rangée sous le nom du MODÈLE : salir une
+  taverne salissait **les douze tavernes** de la ville. Maintenant, le premier
+  coup de pinceau **demande un nom** et fabrique une copie unique
+  (`BIB.variantes`, id dérivé du nom), qui apparaît en tête de la palette sous
+  **« Mes variantes »** — elle se repose, se déplace et se copie comme
+  n'importe quel décor. Clic droit dessus pour la supprimer : les poses
+  retombent alors sur le modèle.
+  ⚠ **Le moteur ne connaît pas les variantes.** C'est le vrai moteur du jeu qui
+  dessine dans l'éditeur, et il ne lit que `jeu/data/batiments.js` : on lui
+  passe donc le MODÈLE (`baseDe`) et l'éditeur pose la peinture par-dessus.
+  Sans ça, « ⛔ bâtiment inconnu » à chaque image.
+  ⚠ **L'export sort le modèle, pas la variante** — sinon la carte collée dans
+  `zones.js` crierait pareil. Chaque ligne concernée est marquée
+  `// ⚠ variante « … »`, et le panneau d'intégration explique comment la rendre
+  réelle (télécharger le .png, le ranger dans `images/batiments/`, l'ajouter au
+  catalogue, remettre le vrai id). Tant que ce n'est pas fait, la carte se joue
+  **avec le modèle propre**.
 - **L'EMPREINTE DE BLOCAGE SUIT LE BÂTIMENT** (17/12/2026). Elle n'était peinte
   qu'à la POSE : déplacé ou supprimé, un décor laissait derrière lui un bloc de
   cases infranchissables au milieu de la rue — invisible tant qu'on n'appuie
@@ -425,6 +446,10 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   3. **Qu'une porte d'un quartier existant pointe vers elle.** Sans ça la zone
      est dans le jeu mais **injoignable**, et rien ne le signale : l'éditeur le
      dit désormais en clair tant qu'aucun portail ne mène à elle.
+  4. **S'il y a des variantes peintes posées dessus**, le panneau ajoute une
+     étape ③ qui les liste : tant que leur `.png` n'est pas dans le dépôt et
+     déclaré dans `jeu/data/batiments.js`, la carte se joue avec le modèle
+     propre (cf. « PEINDRE CRÉE UNE VARIANTE » plus haut).
   ⚠ Le navigateur ne peut pas écrire dans le dépôt : le collage est manuel.
   C'est une règle de sécurité du web, pas un manque de l'outil.
 
