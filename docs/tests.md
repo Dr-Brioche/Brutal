@@ -106,6 +106,17 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
   coupe aussi l'empreinte auto et le calcul de contour). Cf.
   `images/dalles/LISEZMOI.md`.
+- **L'ENTRÉE DE MINE SE POSE AVEC L'OUTIL « PORTE »**, pas avec la palette de
+  sols (18/12/2026). C'est un PASSAGE : il a une destination, et c'est elle
+  qu'il faut nommer. Poser une entrée demande quelle mine elle ouvre (champ
+  LIBRE, pas une liste — on pose les entrées avant d'écrire les donjons) ; le
+  tableau des portes signale en rouge un nom absent de `jeu/data/mines.js`,
+  sans le refuser. Une entrée qui ne nomme rien ouvre la mine par défaut, donc
+  les cartes d'avant se comportent comme avant. Le `>` (descente d'un étage)
+  n'est pas proposé : il n'existe que dans une mine fabriquée.
+  ⚠ Ordre des réglages à la descente, dans `entrerEnMine()` : la ZONE propose
+  ses monstres, la MINE décide (son profil l'emporte), et l'endroit d'où l'on
+  descend IMPOSE le retour, les fonds et la musique.
 - **« REPRENDRE LES CARTES DU JEU »** (18/12/2026) range les cinq quartiers
   dans la bibliothèque **sous leur vrai nom**, avec leur `origine` — donc
   prêts à ressortir sous leur propre identifiant, pas en doublon. À ne pas

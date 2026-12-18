@@ -16,6 +16,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 export const TEXTES_DONNEES = {
+  // ---- Mines (data/mines.js) ----
+  "mine.mine-commune":             { fr: "Mine commune" },
+
   // ---- Monstres ----
   "mob.gobelin":                   { fr: "Gobelin des cavernes" },
   "mob.gobelin-vif":               { fr: "Gobelin escarmoucheur" },

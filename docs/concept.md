@@ -113,6 +113,16 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   **`/`** signifie « ce butin n'existe pas à cette rareté-là » (le tirage relance).
 
   Le talent **Deep Prospector** monte à 3-4 choix.
+  ⚠ **LES MINES ONT UN NOM depuis le 18/12/2026** (`jeu/data/mines.js`). Jusque-là
+  toutes les entrées `M` ouvraient la même mine, réglée par la zone d'où l'on
+  descendait : deux entrées dans deux quartiers donnaient exactement la même
+  chose. Une entrée nomme maintenant la mine qu'elle ouvre, et chaque mine
+  porte son propre **profil** — profondeur de départ, table de minerais,
+  nombre de filons, monstres, forme des salles. Pour l'instant une seule mine
+  est au catalogue, avec un profil VIDE : elle est à l'identique de ce qui
+  existait. C'est la place où brancher les **raretés différentes** d'une mine
+  à l'autre, décidées mais pas encore chiffrées.
+
   **→ Design complet + journal d'avancement : [`docs/mines.md`](mines.md).**
   *(en cours d'implémentation)*
 - **Monstres invisibles sur la carte** : pas de sprite d'ennemi en exploration.

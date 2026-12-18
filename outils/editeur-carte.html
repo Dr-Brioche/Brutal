@@ -341,6 +341,7 @@
   import { ZONES } from "./jeu/data/zones.js";
   import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
+  import { MINES, MINE_DEFAUT } from "./jeu/data/mines.js";
   import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
   import { COLLISIONS } from "./jeu/data/collisions.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
@@ -377,7 +378,10 @@
     // plus, c'est « la roche mauve, bloquée ». On la peint avec l'outil
     // Blocage, pas avec la palette — sinon on aurait deux entrées pour chaque
     // sol et personne ne saurait laquelle prendre.
-    .filter(([car, d]) => !d.porte && car !== "B" && !d.empreinteDe)
+    // `style: "mine"` : l'entrée `M` et la descente `>` ne sont pas des
+    // matières — la première est un passage (outil Porte), la seconde
+    // n'apparaît que dans une mine fabriquée.
+    .filter(([car, d]) => !d.porte && car !== "B" && !d.empreinteDe && d.style !== "mine")
     .map(([car, d]) => ({
       id: d.id, car, nom: d.id, mur: d.solide === true,
       // Le caractère à écrire quand cette case doit bloquer. Une tuile déjà
@@ -395,9 +399,16 @@
   const SOL_DEFAUT = "sol-ville";    // ce que pose la gomme
   const MUR_DEFAUT = "mur-taille";   // le bord de carte
   // Les caractères du plan qui ne sont pas des sols : portes et empreintes.
+  // ⚠ L'ENTRÉE DE MINE EST ICI, PAS DANS LA PALETTE DE SOLS (18/12/2026,
+  // demande de Brioche). On la peignait comme une texture, alors que c'est un
+  // PASSAGE : elle a une destination, exactement comme une porte, et c'est
+  // cette destination qu'il fallait pouvoir nommer. Le `>` (descente d'un
+  // étage de mine) n'y est pas : il n'existe que dans une mine FABRIQUÉE, on
+  // ne le pose jamais à la main.
   const PORTES = [
     { car: "P", nom: "Porte (avec repère)" },
     { car: "p", nom: "Porte (arche visible)" },
+    { car: "M", nom: "Entrée de mine" },
   ];
 
   // ───────────────────────────────── LES ICÔNES DE LA BARRE D'OUTILS
@@ -712,6 +723,24 @@
   // C'est ICI que les deux couches redeviennent le format du jeu. Une case
   // porte l'emporte sur tout (c'est un passage) ; sinon on prend le caractère
   // du sol, ou son équivalent bloquant.
+  // QUELLE MINE OUVRE CETTE ENTRÉE ? On DEMANDE, au lieu de choisir à la
+  // place de l'auteur. Un champ libre et non une liste : Brioche pose des
+  // entrées pour des mines qui n'existent pas encore — c'est même l'ordre
+  // naturel, on dessine la ville avant d'écrire les donjons. Les mines déjà
+  // au catalogue sont rappelées dans l'invite, et une mine inconnue est
+  // signalée dans le tableau des portes au lieu d'être refusée.
+  function demanderMine() {
+    const connues = Object.keys(MINES);
+    const reponse = prompt(
+      "Quelle mine cette entrée ouvre-t-elle ?\n\n"
+      + `Déjà au catalogue : ${connues.join(", ")}\n`
+      + "(un nom inconnu est accepté — il faudra l'ajouter à jeu/data/mines.js)",
+      MINE_DEFAUT);
+    // Annuler ne doit pas laisser une entrée muette : on retombe sur la mine
+    // par défaut, qui est exactement ce que le jeu ouvrait jusqu'ici.
+    return (reponse ?? "").trim() || MINE_DEFAUT;
+  }
+
   function caractere(c, l) {
     if (S.porte[l][c]) return S.porte[l][c];
     const sol = SOL_PAR_ID[S.sol[l][c]] ?? SOL_PAR_ID[SOL_DEFAUT];
@@ -1623,6 +1652,14 @@
       else {
         S.porte[l][c] = S.porteActive; S.bloque[l][c] = false;
         S.manuel[l][c] = 0;   // une porte laisse passer, sans discussion
+        // ⚠ ON DEMANDE LA MINE À LA POSE, pas après. Une entrée qui ne dit
+        // pas ce qu'elle ouvre est un piège : elle ressemble à toutes les
+        // autres et ouvre la mine par défaut sans que rien ne le signale.
+        // On ne redemande pas si la case en avait déjà une (on repasse
+        // souvent le pinceau sur la même case sans le vouloir).
+        if (S.porteActive === "M" && !S.cibles[`${c},${l}`]?.mine) {
+          S.cibles[`${c},${l}`] = { mine: demanderMine() };
+        }
       }
     }
   }
@@ -2462,6 +2499,27 @@
     corps.innerHTML = `<tr><th>case</th><th>mène à</th><th>arrivée</th></tr>`;
     for (const [c, l] of cases) {
       const cle = `${c},${l}`;
+      // UNE ENTRÉE DE MINE : un champ libre, pas de case d'arrivée. Le nom
+      // est signalé en rouge s'il ne correspond à aucune mine du catalogue —
+      // signalé, pas refusé : on pose souvent l'entrée avant d'écrire la mine.
+      if (S.porte[l][c] === "M") {
+        const cible = S.cibles[cle] ?? (S.cibles[cle] = { mine: MINE_DEFAUT });
+        const tr = document.createElement("tr");
+        const connue = Boolean(MINES[cible.mine]);
+        tr.innerHTML = `<td>${c} / ${l}</td>`
+          + `<td colspan="2">⛏ <input value="${cible.mine ?? ""}" style="width:180px"`
+          + `${connue ? "" : ' style="width:180px;color:#e08a7a"'}>`
+          + `<span style="opacity:.7;margin-left:6px">`
+          + `${connue ? MINES[cible.mine].nom : "⚠ pas encore dans mines.js"}</span></td>`;
+        const champ = tr.querySelector("input");
+        if (!connue) champ.style.color = "#e08a7a";
+        champ.onchange = () => {
+          cible.mine = champ.value.trim() || MINE_DEFAUT;
+          majPortes(); majSortie(); sauver();
+        };
+        corps.appendChild(tr);
+        continue;
+      }
       const cible = S.cibles[cle] ?? (S.cibles[cle] = { vers: "", col: 1, lig: 1 });
       const tr = document.createElement("tr");
       const opts = ['<option value="">— ? —</option>']
@@ -2509,6 +2567,14 @@
     for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
       if (!S.porte[l][c]) continue;
       const t = S.cibles[`${c},${l}`] ?? {};
+      // ⚠ UNE ENTRÉE DE MINE N'A PAS D'ARRIVÉE. On ne choisit pas où l'on
+      // tombe dans une mine : elle est FABRIQUÉE à la descente, et c'est son
+      // générateur qui place le héros. Elle ne sort donc qu'avec le nom de la
+      // mine qu'elle ouvre.
+      if (S.porte[l][c] === "M") {
+        po.push(`    { colonne: ${c}, ligne: ${l}, mine: "${t.mine || MINE_DEFAUT}" },`);
+        continue;
+      }
       po.push(`    { colonne: ${c}, ligne: ${l}, vers: "${t.vers || "???"}", `
             + `entree: { colonne: ${t.col ?? 1}, ligne: ${t.lig ?? 1} } },`);
     }
@@ -2647,7 +2713,7 @@ ${pn}
       S.porte = vide(null);
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         const car = z.plan[l][c];
-        if (car === "P" || car === "p") { S.porte[l][c] = car; continue; }
+        if (car === "P" || car === "p" || car === "M") { S.porte[l][c] = car; continue; }
         // UNE EMPREINTE est la paire (sol, bloqué) de l'éditeur : `B` pour le
         // dallage de ville, mais aussi `R` pour la roche mauve, `D` pour le
         // dallage lisse… Chaque jumeau dit de quel sol il est l'état bloqué.
@@ -2661,7 +2727,9 @@ ${pn}
       S.pnjs = (z.pnjs ?? []).map((p) => ({ ...p }));
       S.cibles = {};
       for (const p of z.portails ?? [])
-        S.cibles[`${p.colonne},${p.ligne}`] = { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
+        S.cibles[`${p.colonne},${p.ligne}`] = p.mine
+          ? { mine: p.mine }
+          : { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
       majChamps();
     }
   }
