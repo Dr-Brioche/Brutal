@@ -266,6 +266,44 @@ export const TUILES = {
   },
 };
 
+// ── LES EMPREINTES : la même matière, mais on ne passe pas ─────────────────
+//
+// ⚠ PIÈGE PAYÉ (18/12/2026, signalé par Brioche) : BLOQUER UNE CASE CHANGEAIT
+// SA TEXTURE. Un plan n'a qu'UN caractère par case, et ce caractère doit dire
+// deux choses à la fois — de quoi est faite la case, et si on la traverse.
+// Faute d'un caractère « roche bloquée », on retombait sur `B`, qui n'est pas
+// un blocage générique mais du DALLAGE DE VILLE bloqué : la roche qu'on venait
+// de poser redevenait du pavé sous les yeux, sans que rien ne l'explique.
+//
+// On fabrique donc, pour chaque sol, son JUMEAU BLOQUANT : même dessin, même
+// groupe d'autotuilage, `solide` en plus. Deux champs portent le lien :
+//   · `bloquant` sur le sol      → quel caractère écrire quand il doit bloquer ;
+//   · `empreinteDe` sur le jumeau → de quel sol il est l'état bloqué.
+// Le second sert à l'éditeur : il relit `R` comme « roche mauve, bloquée », et
+// garde ces jumeaux HORS de sa palette — ce ne sont pas des matières de plus,
+// c'est un état.
+//
+// ⚠ On ne le fait QUE pour ce qu'on peut vouloir barrer. Un chemin de rue
+// (`=`, `o`, `c`) est un ruban posé SUR un sol : le bloquer ne veut pas dire
+// grand-chose, et il retombe sur `B` — si ce cas se présente vraiment, une
+// ligne de plus ici suffira. La PASSERELLE (`w`), elle, en a un : on ferme
+// volontiers le bout d'un ponton. `.` a déjà `B`, et `,` a déjà `#` (sous
+// terre, un sol qui bloque est de la roche, pas un mur de ville).
+const JUMEAUX = { d: "D", l: "L", u: "U", t: "T", r: "R", w: "W" };
+for (const [car, bloc] of Object.entries(JUMEAUX)) {
+  const src = TUILES[car];
+  TUILES[bloc] = {
+    ...src,
+    id: `${src.id}-bloc`,
+    nom: `${src.nom} (blocked)`,
+    solide: true,
+    empreinteDe: src.id,
+    groupe: src.groupe ?? src.id,
+  };
+  src.bloquant = bloc;
+}
+TUILES["B"].empreinteDe = "sol-ville";
+
 // Hors carte (ou caractère inconnu) = mur plein : on ne sort jamais du monde.
 const DEFAUT = TUILES["#"];
 

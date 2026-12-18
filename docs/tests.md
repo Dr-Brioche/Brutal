@@ -115,6 +115,18 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   n'existe pas. ⚠ Le canvas s'appelle **`#vue`** (`#plan` est le plan
   d'ensemble), et il est rendu à une échelle : prendre son `boundingBox()` et
   diviser par `canvas.width / rect.width` avant de viser une case.
+- **BLOQUER UNE CASE NE CHANGE PLUS SA TEXTURE** (18/12/2026). Un plan n'a
+  qu'UN caractère par case, et il doit dire deux choses : la matière ET le
+  passage. Faute d'un caractère « roche bloquée », tout sol bloqué retombait
+  sur `B` — qui n'est pas un blocage générique mais du **dallage de ville**
+  bloqué. Chaque sol a maintenant son JUMEAU : `d`→`D`, `l`→`L`, `u`→`U`,
+  `t`→`T`, `r`→`R`, `w`→`W`, en plus de `.`→`B` et `,`→`#`. Ils sont
+  fabriqués par une boucle en bas de `jeu/data/tuiles.js` et portent
+  `empreinteDe` (l'id du sol d'origine) : c'est ce champ qui les tient hors
+  de la palette de l'éditeur et qui lui permet de les relire.
+  ⚠ Les CHEMINS (`=`, `o`, `c`) retombent encore sur `B` : ce sont des rubans
+  posés sur un sol, les bloquer veut dire peu de chose. Une ligne dans
+  `JUMEAUX` suffira le jour où le cas se présente.
 - **LE BLOCAGE A DEUX COUCHES, et c'est ce qui le rend sûr.** `S.bloque` est
   recalculé de zéro dès qu'un décor bouge (les murs du sol, puis l'empreinte
   de chaque bâtiment) ; `S.manuel` retient ce que l'utilisateur a réglé —
