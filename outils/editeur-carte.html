@@ -372,7 +372,11 @@
   //   · l'EMPREINTE (`B`) n'est pas un décor mais un ÉTAT — c'est du dallage
   //     qui bloque. On l'obtient au pinceau, pas en la peignant.
   const SOLS = Object.entries(TUILES)
-    .filter(([car, d]) => !d.porte && car !== "B")
+    // ⚠ Pas les EMPREINTES (`empreinteDe`) : `R` n'est pas une matière de
+    // plus, c'est « la roche mauve, bloquée ». On la peint avec l'outil
+    // Blocage, pas avec la palette — sinon on aurait deux entrées pour chaque
+    // sol et personne ne saurait laquelle prendre.
+    .filter(([car, d]) => !d.porte && car !== "B" && !d.empreinteDe)
     .map(([car, d]) => ({
       id: d.id, car, nom: d.id, mur: d.solide === true,
       // Le caractère à écrire quand cette case doit bloquer. Une tuile déjà
@@ -2635,9 +2639,11 @@ ${pn}
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         const car = z.plan[l][c];
         if (car === "P" || car === "p") { S.porte[l][c] = car; continue; }
-        // `B` est une empreinte : du dallage qui bloque. C'est exactement la
-        // paire (sol = dallage, bloqué = vrai) de l'éditeur.
-        if (car === "B") { S.sol[l][c] = SOL_DEFAUT; S.bloque[l][c] = true; continue; }
+        // UNE EMPREINTE est la paire (sol, bloqué) de l'éditeur : `B` pour le
+        // dallage de ville, mais aussi `R` pour la roche mauve, `D` pour le
+        // dallage lisse… Chaque jumeau dit de quel sol il est l'état bloqué.
+        const emp = TUILES[car]?.empreinteDe;
+        if (emp) { S.sol[l][c] = emp; S.bloque[l][c] = true; continue; }
         const sol = SOL_PAR_CAR[car];
         S.sol[l][c] = sol ? sol.id : SOL_DEFAUT;
         S.bloque[l][c] = sol ? Boolean(sol.mur) : false;
