@@ -152,6 +152,28 @@ PLANCHES = {
     # contre 0,222) — les trois planches viennent du même trait, et leurs
     # objets gardent donc entre eux les proportions qu'ils ont sur le papier.
     # Un banc arrive à mi-cuisse du nain, un puits à sa ceinture.
+    # LA CASERNE : râteliers d'armes, mannequins, cibles, billot. Même trait et
+    # même échelle que la déco de ville (le mannequin de paille mesure 300 px
+    # ici, 291 sur la planche de biais : les deux planches sont jumelles).
+    # ⚠ DIX-SEPT pièces, pas seize : les deux carquois à flèches, côte à côte
+    # sur le dessin, sont bien deux objets séparés — et c'est tant mieux, on
+    # les pose l'un sans l'autre.
+    "caserne": dict(source="caserne.webp", cible=56, bande=300, rangees=4,
+                    mini=2000, pieces=[(n, True) for n in [
+        "ratelier-epees", "ratelier-marteaux", "ratelier-haches", "ratelier-hallebardes",
+        "presentoir-boucliers", "table-armure", "ratelier-arcs", "carquois-bas", "carquois-haut",
+        "mannequin-paille", "mannequin-bois", "cible-ronde", "cible-longue",
+        "ratelier-entrainement", "enclume-marteau", "panneau-armes", "billot",
+    ]]),
+    # Les mêmes de biais : huit objets en deux angles, `-g` et `-d` comme pour
+    # la dévotion (la pièce de gauche et celle de droite sur la planche).
+    "caserne-3q": dict(source="caserne-troisquarts.webp", cible=63, bande=300,
+                       rangees=4, mini=2000, pieces=[(n, True) for n in [
+        "ratelier-epees-g", "ratelier-epees-d", "ratelier-haches-g", "ratelier-haches-d",
+        "presentoir-boucliers-g", "presentoir-boucliers-d", "ratelier-arcs-g", "ratelier-arcs-d",
+        "mannequin-paille-g", "mannequin-paille-d", "mannequin-bois-g", "mannequin-bois-d",
+        "cible-ronde-g", "cible-ronde-d", "cible-longue-g", "cible-longue-d",
+    ]]),
     "ville-deco": dict(source="ville-deco.webp", cible=56, bande=290, mini=2000,
                        pieces=[(n, True) for n in [
         "borne-lanterne", "brasero", "banc", "puits",

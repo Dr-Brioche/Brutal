@@ -330,6 +330,54 @@ export const BATIMENTS = {
   "caisses-trio":       { fichier: "images/batiments/caisses-trio.png" },
   "caisses-eparses":    { fichier: "images/batiments/caisses-eparses.png" },
 
+  // LE MONUMENT AU MARTEAU (18/12/2026) — un marteau de guerre planté dans
+  // un socle de pierre éclatée. 4,7 × 6 cases : un vrai monument de place,
+  // mais volontairement sous `statue-roi` (9 × 12,6), qui doit rester le
+  // plus grand de la cité. Essayé à 4, 5, 6 et 7 cases contre lui.
+  "statue-marteau-geant": { fichier: "images/batiments/statue-marteau-geant.png" },
+
+  // --- Caserne (18/12/2026) ---
+  // La cour d'armes : râteliers, présentoir de boucliers, table d'armure,
+  // carquois, mannequins d'entraînement, cibles, billot. Même trait et même
+  // échelle que la déco de ville.
+  "ratelier-epees":        { fichier: "images/batiments/ratelier-epees.png" },
+  "ratelier-marteaux":     { fichier: "images/batiments/ratelier-marteaux.png" },
+  "ratelier-haches":       { fichier: "images/batiments/ratelier-haches.png" },
+  "ratelier-hallebardes":  { fichier: "images/batiments/ratelier-hallebardes.png" },
+  "presentoir-boucliers":  { fichier: "images/batiments/presentoir-boucliers.png" },
+  "table-armure":          { fichier: "images/batiments/table-armure.png" },
+  "ratelier-arcs":         { fichier: "images/batiments/ratelier-arcs.png" },
+  "carquois-bas":          { fichier: "images/batiments/carquois-bas.png" },
+  "carquois-haut":         { fichier: "images/batiments/carquois-haut.png" },
+  "mannequin-paille":      { fichier: "images/batiments/mannequin-paille.png" },
+  "mannequin-bois":        { fichier: "images/batiments/mannequin-bois.png" },
+  "cible-ronde":           { fichier: "images/batiments/cible-ronde.png" },
+  "cible-longue":          { fichier: "images/batiments/cible-longue.png" },
+  "ratelier-entrainement": { fichier: "images/batiments/ratelier-entrainement.png" },
+  "enclume-marteau":       { fichier: "images/batiments/enclume-marteau.png" },
+  "panneau-armes":         { fichier: "images/batiments/panneau-armes.png" },
+  "billot":                { fichier: "images/batiments/billot.png" },
+
+  // --- Caserne, de trois quarts ---
+  // Huit de ces objets ont deux vues de biais. `-g` et `-d` : la pièce de
+  // GAUCHE et celle de DROITE sur la planche.
+  "ratelier-epees-g":       { fichier: "images/batiments/ratelier-epees-g.png" },
+  "ratelier-epees-d":       { fichier: "images/batiments/ratelier-epees-d.png" },
+  "ratelier-haches-g":      { fichier: "images/batiments/ratelier-haches-g.png" },
+  "ratelier-haches-d":      { fichier: "images/batiments/ratelier-haches-d.png" },
+  "presentoir-boucliers-g": { fichier: "images/batiments/presentoir-boucliers-g.png" },
+  "presentoir-boucliers-d": { fichier: "images/batiments/presentoir-boucliers-d.png" },
+  "ratelier-arcs-g":        { fichier: "images/batiments/ratelier-arcs-g.png" },
+  "ratelier-arcs-d":        { fichier: "images/batiments/ratelier-arcs-d.png" },
+  "mannequin-paille-g":     { fichier: "images/batiments/mannequin-paille-g.png" },
+  "mannequin-paille-d":     { fichier: "images/batiments/mannequin-paille-d.png" },
+  "mannequin-bois-g":       { fichier: "images/batiments/mannequin-bois-g.png" },
+  "mannequin-bois-d":       { fichier: "images/batiments/mannequin-bois-d.png" },
+  "cible-ronde-g":          { fichier: "images/batiments/cible-ronde-g.png" },
+  "cible-ronde-d":          { fichier: "images/batiments/cible-ronde-d.png" },
+  "cible-longue-g":         { fichier: "images/batiments/cible-longue-g.png" },
+  "cible-longue-d":         { fichier: "images/batiments/cible-longue-d.png" },
+
   // --- Dévotion (18/12/2026) ---
   // De quoi meubler un temple, une chapelle, un coin de place : croix,
   // bannières, statues de nains en prière, autels, fonts, reliquaire.
@@ -498,7 +546,7 @@ export const FAMILLES = {
                           "porte-haute-ville-dos", "porte-bas-fonds", "porte-bas-fonds-flanc-g",
                           "porte-bas-fonds-flanc-d", "porte-bas-fonds-dos"],
   "Garde":               ["poste-garde", "poste-garde-dos", "poste-garde-gauche", "poste-garde-droite"],
-  "Monuments":           ["statue-roi", "fontaine"],
+  "Monuments":           ["statue-roi", "fontaine", "statue-marteau-geant"],
   "Métiers":             ["forge", "forge-cour"],
   "Portes monumentales": ["porte-arene", "porte-royale"],
   "Dalles ornées":       [...Array.from({ length: 16 },
@@ -528,6 +576,8 @@ export const FAMILLES = {
                           "tonneaux-paire", "tonneaux-pyramide", "tonneaux-rack",
                           "tonneaux-tas", "tonneaux-trio", "tonneaux-rangee",
                           "tonneaux-couche"],
+  "Caserne":             ["ratelier-epees", "ratelier-marteaux", "ratelier-haches", "ratelier-hallebardes", "presentoir-boucliers", "table-armure", "ratelier-arcs", "carquois-bas", "carquois-haut", "mannequin-paille", "mannequin-bois", "cible-ronde", "cible-longue", "ratelier-entrainement", "enclume-marteau", "panneau-armes", "billot"],
+  "Caserne de biais":    ["ratelier-epees-g", "ratelier-epees-d", "ratelier-haches-g", "ratelier-haches-d", "presentoir-boucliers-g", "presentoir-boucliers-d", "ratelier-arcs-g", "ratelier-arcs-d", "mannequin-paille-g", "mannequin-paille-d", "mannequin-bois-g", "mannequin-bois-d", "cible-ronde-g", "cible-ronde-d", "cible-longue-g", "cible-longue-d"],
   "Dévotion":            ["croix-pierre", "croix-bois", "banniere-hampe", "bannieres-double", "statue-marteau", "statue-bouclier", "statue-moine-assis", "statue-moine", "autel-bougies", "autel-livre", "niche-coupe", "reliquaire", "banniere-murale", "niche-bougies", "fonts", "encensoir"],
   // Les vues de biais à part : on choisit d'abord un objet, ensuite son angle.
   "Dévotion de biais":   ["croix-pierre-g", "croix-pierre-d", "banniere-hampe-g", "banniere-hampe-d", "statue-marteau-g", "statue-marteau-d", "statue-moine-g", "statue-moine-d", "statue-moine-assis-g", "statue-moine-assis-d", "autel-bougies-g", "autel-bougies-d", "niche-coupe-g", "niche-coupe-d", "autel-livre-g", "autel-livre-d"],
