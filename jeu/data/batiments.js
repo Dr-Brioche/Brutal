@@ -330,6 +330,69 @@ export const BATIMENTS = {
   "caisses-trio":       { fichier: "images/batiments/caisses-trio.png" },
   "caisses-eparses":    { fichier: "images/batiments/caisses-eparses.png" },
 
+  // --- Dévotion (18/12/2026) ---
+  // De quoi meubler un temple, une chapelle, un coin de place : croix,
+  // bannières, statues de nains en prière, autels, fonts, reliquaire.
+  // Ce sont de PETITES statues (64 px, l'épaule du nain) — rien à voir
+  // avec `statue-roi`, qui fait 12,6 cases à lui seul.
+  "croix-pierre":       { fichier: "images/batiments/croix-pierre.png" },
+  "croix-bois":         { fichier: "images/batiments/croix-bois.png" },
+  "banniere-hampe":     { fichier: "images/batiments/banniere-hampe.png" },
+  "bannieres-double":   { fichier: "images/batiments/bannieres-double.png" },
+  "statue-marteau":     { fichier: "images/batiments/statue-marteau.png" },
+  "statue-bouclier":    { fichier: "images/batiments/statue-bouclier.png" },
+  "statue-moine-assis": { fichier: "images/batiments/statue-moine-assis.png" },
+  "statue-moine":       { fichier: "images/batiments/statue-moine.png" },
+  "autel-bougies":      { fichier: "images/batiments/autel-bougies.png" },
+  "autel-livre":        { fichier: "images/batiments/autel-livre.png" },
+  "niche-coupe":        { fichier: "images/batiments/niche-coupe.png" },
+  "reliquaire":         { fichier: "images/batiments/reliquaire.png" },
+  "banniere-murale":    { fichier: "images/batiments/banniere-murale.png" },
+  "niche-bougies":      { fichier: "images/batiments/niche-bougies.png" },
+  "fonts":              { fichier: "images/batiments/fonts.png" },
+  "encensoir":          { fichier: "images/batiments/encensoir.png" },
+
+  // --- Dévotion, de trois quarts ---
+  // Huit de ces objets ont aussi deux vues de biais. `-g` et `-d` sont la
+  // pièce de GAUCHE et celle de DROITE sur la planche : à l'usage on prend
+  // celle qui tombe bien.
+  "croix-pierre-g":       { fichier: "images/batiments/croix-pierre-g.png" },
+  "croix-pierre-d":       { fichier: "images/batiments/croix-pierre-d.png" },
+  "banniere-hampe-g":     { fichier: "images/batiments/banniere-hampe-g.png" },
+  "banniere-hampe-d":     { fichier: "images/batiments/banniere-hampe-d.png" },
+  "statue-marteau-g":     { fichier: "images/batiments/statue-marteau-g.png" },
+  "statue-marteau-d":     { fichier: "images/batiments/statue-marteau-d.png" },
+  "statue-moine-g":       { fichier: "images/batiments/statue-moine-g.png" },
+  "statue-moine-d":       { fichier: "images/batiments/statue-moine-d.png" },
+  "statue-moine-assis-g": { fichier: "images/batiments/statue-moine-assis-g.png" },
+  "statue-moine-assis-d": { fichier: "images/batiments/statue-moine-assis-d.png" },
+  "autel-bougies-g":      { fichier: "images/batiments/autel-bougies-g.png" },
+  "autel-bougies-d":      { fichier: "images/batiments/autel-bougies-d.png" },
+  "niche-coupe-g":        { fichier: "images/batiments/niche-coupe-g.png" },
+  "niche-coupe-d":        { fichier: "images/batiments/niche-coupe-d.png" },
+  "autel-livre-g":        { fichier: "images/batiments/autel-livre-g.png" },
+  "autel-livre-d":        { fichier: "images/batiments/autel-livre-d.png" },
+
+  // --- Déco de ville (18/12/2026) ---
+  // Le mobilier d'une rue naine : borne à lanterne, brasero, banc, puits,
+  // panneau d'affichage, râteliers d'outils, étal, baquet, champignons.
+  "borne-lanterne":    { fichier: "images/batiments/borne-lanterne.png" },
+  "brasero":           { fichier: "images/batiments/brasero.png" },
+  "banc":              { fichier: "images/batiments/banc.png" },
+  "puits":             { fichier: "images/batiments/puits.png" },
+  "panneau-affichage": { fichier: "images/batiments/panneau-affichage.png" },
+  "ratelier-pioches":  { fichier: "images/batiments/ratelier-pioches.png" },
+  "ratelier-cordes":   { fichier: "images/batiments/ratelier-cordes.png" },
+  "sacs-grain":        { fichier: "images/batiments/sacs-grain.png" },
+  "wagonnet-minerai":  { fichier: "images/batiments/wagonnet-minerai.png" },
+  "tas-buches":        { fichier: "images/batiments/tas-buches.png" },
+  "pierre-outils":     { fichier: "images/batiments/pierre-outils.png" },
+  "etal-marche":       { fichier: "images/batiments/etal-marche.png" },
+  "autel-marteaux":    { fichier: "images/batiments/autel-marteaux.png" },
+  "baquet":            { fichier: "images/batiments/baquet.png" },
+  "champignons":       { fichier: "images/batiments/champignons.png" },
+  "coffre-sac":        { fichier: "images/batiments/coffre-sac.png" },
+
   // --- Tonneaux (18/12/2026) ------------------------------------------------
   // Une taverne, une cave, un quai de chargement. Un tonneau debout fait 44 px
   // — un peu plus haut qu'une caisse, comme dans la vraie vie.
@@ -465,6 +528,10 @@ export const FAMILLES = {
                           "tonneaux-paire", "tonneaux-pyramide", "tonneaux-rack",
                           "tonneaux-tas", "tonneaux-trio", "tonneaux-rangee",
                           "tonneaux-couche"],
+  "Dévotion":            ["croix-pierre", "croix-bois", "banniere-hampe", "bannieres-double", "statue-marteau", "statue-bouclier", "statue-moine-assis", "statue-moine", "autel-bougies", "autel-livre", "niche-coupe", "reliquaire", "banniere-murale", "niche-bougies", "fonts", "encensoir"],
+  // Les vues de biais à part : on choisit d'abord un objet, ensuite son angle.
+  "Dévotion de biais":   ["croix-pierre-g", "croix-pierre-d", "banniere-hampe-g", "banniere-hampe-d", "statue-marteau-g", "statue-marteau-d", "statue-moine-g", "statue-moine-d", "statue-moine-assis-g", "statue-moine-assis-d", "autel-bougies-g", "autel-bougies-d", "niche-coupe-g", "niche-coupe-d", "autel-livre-g", "autel-livre-d"],
+  "Déco de ville":       ["borne-lanterne", "brasero", "banc", "puits", "panneau-affichage", "ratelier-pioches", "ratelier-cordes", "sacs-grain", "wagonnet-minerai", "tas-buches", "pierre-outils", "etal-marche", "autel-marteaux", "baquet", "champignons", "coffre-sac"],
   "Pierre et roulage":   ["pierres-tas", "pierres-rochers", "bloc-taille",
                           "blocs-tailles", "blocs-pile", "dalles-palette",
                           "chariot-vivres", "chariot-minerai", "chariot-pierre",

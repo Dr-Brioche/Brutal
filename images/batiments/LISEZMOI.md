@@ -496,6 +496,9 @@ taille. Trois planches de Brioche, 44 morceaux, trois familles de l'éditeur :
 | `caisses.webp` (17/12) | Caisses | 16 | une caisse seule = **40 px** |
 | `tonneaux.webp` (18/12) | Tonneaux | 16 | un tonneau debout = **44 px** |
 | `pierres-chariots.webp` (18/12) | Pierre et roulage | 12 | un chariot = **60 px** |
+| `devotion.webp` (18/12) | Dévotion | 16 | une statue = **64 px** |
+| `devotion-troisquarts.webp` (18/12) | Dévotion de biais | 16 | idem, 8 objets × 2 angles |
+| `ville-deco.webp` (18/12) | Déco de ville | 16 | un meuble de rue = **56 px** |
 
 ```bash
 python3.13 outils/importer_decors.py              # les trois planches
@@ -529,6 +532,18 @@ méthode à reprendre pour toute planche suivante :
   vraie vie ; à 50 px le gros fût dépasse déjà une pile de caisses ;
 - un **chariot** : 50 px le fait paraître jouet, 72 px dépasse le nain,
   **60 px** l'amène à son épaule.
+
+⚠ **CERTAINES PLANCHES SE TOUCHENT D'UNE RANGÉE À L'AUTRE** — la hampe d'une
+bannière effleure la croix du dessous — et un détourage par connexité en fait
+un seul morceau de 617 px de haut, même sans dilatation. Quand on sait combien
+de rangées la planche compte, on le dit (`rangees: 4`) : elle est alors coupée
+aux lignes les plus creuses AVANT le détourage. Sans ce réglage, l'importeur
+refuse d'écrire — il compte les morceaux et voit qu'il en manque.
+
+⚠ **LES VUES DE BIAIS sont `-g` et `-d`**, c'est-à-dire la pièce de GAUCHE et
+celle de DROITE sur la planche — pas une affirmation sur le côté qu'on voit.
+Un nom qui prétendrait décrire la rotation serait faux une fois sur deux ; à
+l'usage, on prend celle qui tombe bien.
 
 ⚠ **UNE PLANCHE N'EST PAS À L'ÉCHELLE D'UNE AUTRE, et il ne faut pas l'y
 forcer.** Dans le dessin du chariot de fret, les tonneaux chargés dessus sont
