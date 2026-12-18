@@ -164,10 +164,18 @@ export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
     sousLesPieds = Math.max(sousLesPieds, d.haut);
     surLesCotes = Math.max(surLesCotes, d.cotes);
   }
+  // Une tuile « sur jonction » (la bordure de pierre) est peinte d'une
+  // DEMI-CASE plus haut et plus à gauche que sa case. Celle qui se trouve
+  // juste à droite ou juste en dessous de l'écran empiète donc dessus : sans
+  // cette case de plus, la bordure serait tronquée au bord de la vue et on la
+  // verrait apparaître d'un coup en avançant.
+  const jonction = Object.values(TUILES).some((d) => d.surJonction) ? 1 : 0;
   const c0 = Math.max(0, Math.floor(camera.x / TUILE) - surLesCotes);
   const l0 = Math.max(0, Math.floor(camera.y / TUILE));
-  const c1 = Math.min(carte.largeur - 1, Math.ceil((camera.x + largeurVue) / TUILE) + surLesCotes);
-  const l1 = Math.min(carte.hauteur - 1, Math.ceil((camera.y + hauteurVue) / TUILE) + sousLesPieds);
+  const c1 = Math.min(carte.largeur - 1,
+    Math.ceil((camera.x + largeurVue) / TUILE) + surLesCotes + jonction);
+  const l1 = Math.min(carte.hauteur - 1,
+    Math.ceil((camera.y + hauteurVue) / TUILE) + sousLesPieds + jonction);
 
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
@@ -606,7 +614,15 @@ function dessinerTuile(ctx, carte, c, l) {
     if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, carSous);
     const img = plancheDe(chemin);
     if (img) {
-      dessinerRoute(ctx, img, x, y, TUILE,
+      // ⚠ SUR LA JONCTION, PAS AU MILIEU DE LA CASE. Une rue pavée occupe sa
+      // case : son ruban est centré dessus. Une BORDURE, non — elle marque la
+      // LIMITE entre deux cases. Peinte au centre, elle coupait une case en
+      // deux au lieu de border quoi que ce soit, et la couture qu'elle devait
+      // souligner passait à côté. On la décale donc d'une demi-case vers le
+      // haut et vers la gauche : le ruban tombe alors pile sur le coin de la
+      // case, c'est-à-dire sur la jonction. Le sol, lui, n'est pas décalé.
+      const demi = def.surJonction ? TUILE / 2 : 0;
+      dessinerRoute(ctx, img, x - demi, y - demi, TUILE,
         masqueRoute(carte, c, l, chemin), routeEntouree(carte, c, l, chemin));
       return;
     }

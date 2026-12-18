@@ -48,11 +48,25 @@ la case suivante. Le bout est plus large que le ruban (66 px contre 49) : on
 relève donc les tranches qui dépassent l'épaisseur du ruban, et on se centre
 sur elles.
 
-⚠ **L'ÉCHELLE A ÉTÉ CHOISIE CONTRE LE NAIN, à trois valeurs.** À 77 px de
-source par case — ce qui n'est pas un chiffre rond mais une mesure, le pan
-droit faisant 307 px pour quatre pierres — une pierre de bordure occupe
-exactement une case et le ruban fait 20 px de large : un trottoir. À 98 px il
-s'amincit, à 128 px c'est un trait.
+⚠ **L'ÉPAISSEUR SE RÈGLE PAR `--case`** : plus on prend large dans la source,
+plus le ruban est fin une fois ramené à 32 px (77 px → 20 px de ruban, 100 →
+16, **120 → 14, le défaut**). La première version était à 77, calée sur une
+mesure — le pan droit fait 307 px pour quatre pierres, donc une pierre tombait
+pile sur une case. **Brioche l'a trouvée trop grosse** (18/12), et à raison : à
+20 px sur 32, ce n'était plus un ourlet mais un muret écrasé qui mangeait les
+deux tiers de la case.
+
+⚠ **LE RUBAN TOMBE SUR LA JONCTION, PAS AU MILIEU DE LA CASE.** Une rue pavée
+occupe sa case ; une bordure marque la LIMITE entre deux cases. Peinte au
+centre, elle coupait une case en deux au lieu de border quoi que ce soit, et la
+couture qu'elle devait souligner passait à côté. Le drapeau `surJonction` la
+décale d'une demi-case vers le haut et vers la gauche : le ruban tombe alors
+pile sur le coin de la case. Le sol, lui, n'est pas décalé.
+> Deux conséquences dans le moteur (`jeu/world/carte.js`) : le décalage est
+> appliqué au dessin seul — la bande reste découpée centrée, comme tous les
+> chemins — et la zone redessinée gagne **une case à droite et en bas**, sinon
+> la bordure de la case juste hors écran manquerait sur ses seize premiers
+> pixels et on la verrait apparaître d'un coup en avançant.
 
 ⚠ **`dessous: "auto"` — elle prend le sol de son VOISINAGE.** Une rue pavée
 impose son dallage (`dessous: "."`), et c'est bien. Une bordure, non : avec un

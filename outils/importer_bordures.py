@@ -31,17 +31,34 @@ matière sur chacun des quatre bords de la boîte du morceau :
 Les seize morceaux donnent ainsi les seize masques, 0 à 15, sans trou ni
 doublon — c'est vérifié à chaque passage, et le script refuse d'écrire sinon.
 
-LA TAILLE D'UNE CASE (`--case`, en pixels de la source). Elle a été choisie en
-posant le ruban à côté du nain, à trois échelles : à 77 px, une pierre de
-bordure fait exactement une case et le ruban 20 px de large — un trottoir. À
-98 px il s'amincit, à 128 px c'est un trait. 77 px vient d'une mesure : le pan
-droit fait 307 px pour quatre pierres, soit 76,75.
+LA TAILLE D'UNE CASE (`--case`, en pixels de la source). C'est elle qui règle
+l'ÉPAISSEUR du ruban : plus on prend large dans la source, plus la bordure est
+fine une fois ramenée à 32 px.
+
+  77 px  → ruban de 20 px sur 32   une pierre = une case : un trottoir
+  100 px → ruban de 16 px
+  120 px → ruban de 14 px          ← le défaut
+
+La première version était à 77, calée sur une mesure : le pan droit fait
+307 px pour quatre pierres, soit 76,75 — une pierre tombait donc pile sur une
+case. **Brioche l'a trouvée trop grosse** (18/12), et il a raison : à 20 px sur
+32, ce n'était plus un ourlet mais un muret écrasé, qui mangeait les deux tiers
+de la case. À 14 px le relief des blocs se lit encore et la bordure redevient
+ce qu'elle doit être — une limite, pas un obstacle.
 
 ⚠ LA CASE EST CENTRÉE SUR LE NŒUD, pas sur la boîte du morceau. Le nœud, c'est
 l'endroit où les branches se rejoignent : le coin d'un coude, le centre d'un
 « T », le bout arrondi d'un cul-de-sac. On le calcule en relevant l'axe de
 chaque branche — la plage de matière sur le bord par lequel elle sort — et non
 en coupant la boîte en deux : la boîte d'un coude n'a pas son coin au milieu.
+
+⚠ LE RUBAN SE POSE SUR LA JONCTION, ET ÇA NE SE JOUE PAS ICI. Une bordure
+marque la LIMITE entre deux cases, pas une case. Ce décalage d'une demi-case
+est fait **à l'affichage** (`surJonction` dans `jeu/data/tuiles.js`, appliqué
+par `dessinerTuile()` dans `jeu/world/carte.js`) : la bande reste dessinée
+centrée, comme tous les chemins, pour que le moteur n'ait pas deux conventions
+à tenir.
+
 """
 
 import pathlib
@@ -54,7 +71,7 @@ from PIL import Image
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = RACINE / "images" / "tuiles" / "sources" / "bordures.webp"
 SORTIE = RACINE / "images" / "tuiles" / "bordure-pierre.png"
-CASE_SOURCE = 77        # px de la source pour une case de jeu (cf. l'en-tête)
+CASE_SOURCE = 120     # px de la source pour une case de jeu (cf. l'en-tête)
 CASE_JEU = 32
 OUVERT = 53             # au-delà, le bord n'est pas une sortie de ruban
 MINI = 500              # px : en dessous, c'est une poussière, pas un morceau
