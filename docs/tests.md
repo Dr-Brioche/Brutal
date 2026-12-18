@@ -106,6 +106,22 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
   coupe aussi l'empreinte auto et le calcul de contour). Cf.
   `images/dalles/LISEZMOI.md`.
+- **L'ÉDITEUR OUVRE SES TIROIRS POUR LES TESTS** (18/12/2026) : `window.__S`
+  (tout l'état — `sol`, `bloque`, `manuel`, `porte`, `batiments`, `pnjs`),
+  `window.__refaireEmpreintes(ancienneBoite)` et `window.__rafraichir()`.
+  C'est un outil de chantier, pas le jeu : vérifier qu'un blocage survit à un
+  déplacement en pilotant tout au clic obligeait à retrouver des coordonnées
+  de canvas à chaque essai — le genre de mesure qui fait croire à un bug qui
+  n'existe pas. ⚠ Le canvas s'appelle **`#vue`** (`#plan` est le plan
+  d'ensemble), et il est rendu à une échelle : prendre son `boundingBox()` et
+  diviser par `canvas.width / rect.width` avant de viser une case.
+- **LE BLOCAGE A DEUX COUCHES, et c'est ce qui le rend sûr.** `S.bloque` est
+  recalculé de zéro dès qu'un décor bouge (les murs du sol, puis l'empreinte
+  de chaque bâtiment) ; `S.manuel` retient ce que l'utilisateur a réglé —
+  `0` laisse faire le calcul, `1` force le blocage, `2` force le passage — et
+  il est réappliqué **en dernier**. Un test de non-régression tient en quatre
+  lignes : creuser un trou dans une empreinte, déplacer le décor, vérifier que
+  le trou est encore là.
 - **La palette de sols n'est pas écrite dans l'éditeur** : elle sort des
   **tuiles du jeu** (`jeu/data/tuiles.js`), avec leur vraie vignette — rendue
   par le moteur sur une mini-carte 3×3, donc exactement ce qu'on aura en jeu.
