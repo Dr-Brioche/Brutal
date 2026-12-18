@@ -54,6 +54,7 @@ dans `docs/prompts-images.md`.
 | `maison-terrasse.png` | 8,75 × 13,5 | sa porte |
 | `maison-longue.png` | 12,7 × 11,5 | sa porte (+ `--fumee`) |
 | `maison-fleurie.png` | 6,85 × 12 | sa porte (+ `--fumee`) |
+| `statue-marteau-geant.png` | 4,66 × 6 | **comparée à `statue-roi` à 4, 5, 6 et 7 cases** — un monument de place, volontairement plus petit que le roi, qui doit rester le plus grand de la cité |
 | `statue-roi.png` | 9 × 12,6 | **le pas de ses marches** (36 px) comparé à celui de la porte royale (38 px) — un monument n'a ni porte ni tonneau |
 | `fontaine.png` | 6 × 6,07 | **mise à trois échelles à côté du nain** — ni porte ni tonneau |
 
@@ -499,6 +500,14 @@ taille. Trois planches de Brioche, 44 morceaux, trois familles de l'éditeur :
 | `devotion.webp` (18/12) | Dévotion | 16 | une statue = **64 px** |
 | `devotion-troisquarts.webp` (18/12) | Dévotion de biais | 16 | idem, 8 objets × 2 angles |
 | `ville-deco.webp` (18/12) | Déco de ville | 16 | un meuble de rue = **56 px** |
+| `caserne.webp` (18/12) | Caserne | **17** | idem, **56 px** |
+| `caserne-troisquarts.webp` (18/12) | Caserne de biais | 16 | idem, 8 objets × 2 angles |
+
+⚠ **DIX-SEPT, pas seize, pour la caserne** : les deux carquois à flèches, posés
+côte à côte sur le dessin, sont bien deux objets distincts — et c'est tant
+mieux, on les pose l'un sans l'autre. C'est l'importeur qui l'a dit, en
+comptant ses morceaux ; il aurait refusé d'écrire si on lui avait promis seize
+noms.
 
 ```bash
 python3.13 outils/importer_decors.py              # les trois planches

@@ -196,14 +196,19 @@ Brioche dessinera un nouveau set.
   ⚠ **Les Bas-Fonds ont perdu leurs taudis** et donc une part de leur allure de
   bas-quartier. À voir si Brioche veut un dessin de masure pour y remettre de
   la misère.
-- **92 DÉCORS DE PLANCHE au catalogue (17-18/12), posés nulle part.** Six
+- **125 DÉCORS DE PLANCHE au catalogue (17-18/12), posés nulle part.** Huit
   familles de l'éditeur, montées par `outils/importer_decors.py` :
   « Caisses » (16), « Tonneaux » (16), « Pierre et roulage » (12),
   « Dévotion » (16), « Dévotion de biais » (16, huit objets en deux angles) et
   « Déco de ville » (16 — borne à lanterne, brasero, banc, puits, panneau
   d'affichage, râteliers, étal, baquet, champignons). Une échelle par planche,
   choisie contre le nain : caisse 40 px, tonneau 44, meuble de rue 56, statue
-  et chariot 60-64. Détail dans `images/batiments/LISEZMOI.md`.
+  et chariot 60-64. S'y ajoutent « Caserne » (17 — râteliers d'armes,
+  mannequins, cibles, billot) et « Caserne de biais » (16). Détail dans
+  `images/batiments/LISEZMOI.md`.
+- **LE MONUMENT AU MARTEAU (18/12)** rejoint la famille « Monuments » :
+  4,66 × 6 cases, volontairement plus petit que `statue-roi` (9 × 12,6), qui
+  doit rester le plus grand monument de la cité. Posé nulle part.
 - **DEUX ROCHES NUES en sol (17/12)** : « Dark bedrock » (`t`) et « Mauve
   bedrock » (`r`), textures continues de 12 cases de côté. Et une **BORDURE DE
   PIERRE** (`o`), un chemin au sens du moteur, qui prend le sol de son
