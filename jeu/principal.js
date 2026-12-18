@@ -11,6 +11,7 @@ import { creerHeros, mettreAJourHeros, dessinerHeros,
 import { creerCarte, dessinerCarte, dessinerSeuils, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
 import { prechargerBatiments, acteursBatiments, obstaclesDesBatiments } from "./world/batiments.js";
 import { genererMine } from "./world/mine.js";
+import { mineDef } from "./data/mines.js";
 import { dessinerVeine } from "./world/veines.js";
 import { CITY, ZONES } from "./data/zones.js";
 import { tuileDef, estPorte } from "./data/tuiles.js";
@@ -1786,9 +1787,20 @@ export async function demarrerJeu(donneesInitiales = null) {
     surEntreeMine = tuile.caractere === "M";
   }
   async function entrerEnMine(tuile) {
+    // QUELLE mine ? Celle que l'entrée nomme (`portails` de la zone, champ
+    // `mine`). Une entrée qui ne nomme rien — toutes celles posées avant le
+    // catalogue — ouvre la mine par défaut, donc rien ne change pour elles.
+    const decl = (zoneCourante.portails ?? []).find(
+      (p) => p.mine && p.colonne === tuile.colonne && p.ligne === tuile.ligne);
+    const def = mineDef(decl?.mine);
+    // ⚠ TROIS ÉTAGES, DANS CET ORDRE : la zone PROPOSE (ses monstres), la mine
+    // DÉCIDE (son profil l'emporte, c'est tout l'intérêt de la nommer), et
+    // l'endroit d'où l'on descend IMPOSE le reste — où l'on revient, quels
+    // fonds, quelle musique. Une mine n'a pas à décider de la sortie.
     const mine = genererMine({
       monstres: zoneCourante.monstres ?? ["gobelin", "gobelin-vif", "gobelin-chaman"],
       monstresProfonds: zoneCourante.monstresProfonds ?? [], // orcs/blobs : dès l'étage 2
+      ...def.profil,
       musique: zoneCourante.musique,   // ambiance d'explo réutilisée (Phase 1)
       assetZone: zoneActuelle,         // fonds + musique de combat de la zone d'origine
       // Sortie : on revient SUR l'entrée `M` (le garde `surEntreeMine` posé à

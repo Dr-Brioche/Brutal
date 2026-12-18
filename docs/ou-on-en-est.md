@@ -141,6 +141,20 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
+- **LES MINES ONT UN CATALOGUE (18/12) : `jeu/data/mines.js`.** Une entrée `M`
+  nomme la mine qu'elle ouvre, et chaque mine porte un `profil` fusionné
+  par-dessus `PROFIL_DEFAUT` (`jeu/world/mine.js`). **Une seule mine pour
+  l'instant, au profil VIDE** — donc rien n'a changé en jeu, et c'est voulu.
+  ⚠ **Ce qui reste à décider, c'est le CONTENU** : Brioche veut des mines de
+  raretés différentes. Les leviers existent déjà dans le profil (`niveau`,
+  `materiaux`, `nbVeines`, `monstres`, `tauxRencontre`) ; il manque les
+  chiffres et les noms. Ajouter une mine = trois lignes, détaillées en tête de
+  `mines.js`.
+- **BRIOCHE REPREND LES CARTES.** Il refait la ville dans l'éditeur ; le bouton
+  « Reprendre les cartes du jeu » y range les cinq quartiers sous leur vrai
+  nom. Il redonnera un `.json` à intégrer. **Ne pas retoucher `zones.js`** en
+  attendant.
+
 - **UN NOUVEAU BÂTIMENT = UN COUP DE `calculer_collisions.py`.** Dès que
   Brioche fournit un dessin, relancer
   `python3.13 outils/calculer_collisions.py` : le contour qui arrête le héros
