@@ -73,6 +73,20 @@ COUPES = {
         # Le mur de clôture, devant, avec ses deux lanternes.
         ("devant", (0.0, 0.812, 1.0, 1.0), True),
     ],
+    "place-arbre": [
+        # L'ARBRE SACRÉ et son enclos octogonal, au milieu de la place. Sa
+        # ligne de tri est le BAS de l'enclos : on passe derrière l'arbre en
+        # longeant le nord, devant en passant au sud. Gardé aussi dans le fond
+        # (cf. l'en-tête) — c'est un meuble, pas une barrière.
+        # ⚠ Le feuillage monte haut et cache le héros qui marche au nord de
+        # l'enclos. C'est voulu : dans cette projection, le haut du dessin est
+        # de la HAUTEUR, pas du sol plus au nord — un grand arbre masque ce
+        # qu'il y a derrière lui, et c'est ce qui donne sa profondeur à la
+        # place.
+        ("arbre", (0.21, 0.13, 0.80, 0.72), False),
+        # Le muret SUD, qu'on longe par l'intérieur : il passe devant le héros.
+        ("devant", (0.0, 0.875, 1.0, 1.0), True),
+    ],
     "hotel-ventes": [
         # LE PUPITRE du commissaire, celui derrière lequel il se tient. Les
         # autres meubles (coffres, armure, hache, calice) restent dans le fond :

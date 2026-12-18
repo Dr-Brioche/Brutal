@@ -335,6 +335,22 @@ export const BATIMENTS = {
   // mais volontairement sous `statue-roi` (9 × 12,6), qui doit rester le
   // plus grand de la cité. Essayé à 4, 5, 6 et 7 cases contre lui.
   "statue-marteau-geant": { fichier: "images/batiments/statue-marteau-geant.png" },
+  // LA PLACE DE L'ARBRE (18/12/2026) — une cour dallée de 18 cases, ceinte
+  // d'un muret, avec l'arbre sacré au centre dans son enclos à bougies. Un
+  // bâtiment À COUR comme la forge : on entre dedans, on en fait le tour.
+  //   le fond    le dallage, les murets nord et latéraux, les liserés d'or ;
+  //   l'ARBRE    trié au bas de son enclos — on passe derrière par le nord ;
+  //   le DEVANT  le muret sud, qu'on longe par l'intérieur.
+  // Échelle : 18 cases, choisie pour que ses dalles fassent 36 px, soit la
+  // taille de celles du reste du jeu (32 px). À 14 cases l'allée ne laissait
+  // pas passer le nain, à 22 les dalles juraient avec le sol de ville.
+  "place-arbre": {
+    fichier: "images/batiments/place-arbre.png",
+    couches: [
+      { fichier: "images/batiments/place-arbre-arbre.png", base: 413 },
+      { fichier: "images/batiments/place-arbre-devant.png" },
+    ],
+  },
 
   // --- Coffres (18/12/2026) ---
   // Six matières, de la caisse ferrée au coffre d'or : de quoi marquer une
@@ -580,7 +596,7 @@ export const FAMILLES = {
                           "porte-haute-ville-dos", "porte-bas-fonds", "porte-bas-fonds-flanc-g",
                           "porte-bas-fonds-flanc-d", "porte-bas-fonds-dos"],
   "Garde":               ["poste-garde", "poste-garde-dos", "poste-garde-gauche", "poste-garde-droite"],
-  "Monuments":           ["statue-roi", "fontaine", "statue-marteau-geant"],
+  "Monuments":           ["statue-roi", "fontaine", "statue-marteau-geant", "place-arbre"],
   "Métiers":             ["forge", "forge-cour"],
   "Portes monumentales": ["porte-arene", "porte-royale"],
   "Dalles ornées":       [...Array.from({ length: 16 },
