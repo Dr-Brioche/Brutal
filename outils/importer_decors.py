@@ -174,6 +174,22 @@ PLANCHES = {
         "mannequin-paille-g", "mannequin-paille-d", "mannequin-bois-g", "mannequin-bois-d",
         "cible-ronde-g", "cible-ronde-d", "cible-longue-g", "cible-longue-d",
     ]]),
+    # LES COFFRES : six matières, trois vues chacune. ⚠ La planche en a QUATRE,
+    # mais Brioche l'a signalé — les colonnes 2 et 4 sont le MÊME profil, au
+    # pixel près (133 et 135 px de large, 136 et 136, 143 et 143…). On détoure
+    # donc les quatre pour ne pas perdre le compte, et on n'écrit que trois.
+    # ÉCHELLE : 42 px, la hauteur d'une caisse — un coffre se pose à côté
+    # d'elle sans la dominer, et reste sous le gros tonneau (49 px). Essayé à
+    # 36 (trop menu) et 48 (il dépasse le tonneau).
+    "coffres": dict(source="coffres.webp", cible=42, bande=260, rangees=6,
+                    mini=2000, pieces=[(n, n is not None) for n in [
+        "coffre-bois", "coffre-bois-profil", "coffre-bois-dos", None,
+        "coffre-acajou", "coffre-acajou-profil", "coffre-acajou-dos", None,
+        "coffre-pierre", "coffre-pierre-profil", "coffre-pierre-dos", None,
+        "coffre-fer", "coffre-fer-profil", "coffre-fer-dos", None,
+        "coffre-royal", "coffre-royal-profil", "coffre-royal-dos", None,
+        "coffre-or", "coffre-or-profil", "coffre-or-dos", None,
+    ]]),
     "ville-deco": dict(source="ville-deco.webp", cible=56, bande=290, mini=2000,
                        pieces=[(n, True) for n in [
         "borne-lanterne", "brasero", "banc", "puits",
@@ -272,6 +288,15 @@ def importer(nom_planche, spec):
 
     for b, (nom, _) in zip(boites, pieces):
         p = img.crop(b)
+        # ⚠ UN NOM À `None` = on DÉTOURE MAIS ON N'ÉCRIT PAS. Il faut quand
+        # même compter le morceau : le découpage repère les pièces par leur
+        # ORDRE sur la planche, et sauter celle du milieu décalerait toutes
+        # les suivantes — on écrirait un profil sous le nom d'une face sans
+        # que rien ne le signale. Sert aux planches qui répètent un dessin
+        # (les coffres ont le même profil en colonne 2 et en colonne 4).
+        if nom is None:
+            print(f"  {'—':20s} {p.width:3d}×{p.height:3d}   (doublon, non écrit)")
+            continue
         L, H = max(1, round(p.width * echelle)), max(1, round(p.height * echelle))
         p.resize((L, H), Image.LANCZOS).save(BAT / f"{nom}.png")
         print(f"  {nom:20s} {p.width:3d}×{p.height:3d} → {L:3d}×{H:3d} px "
@@ -284,6 +309,8 @@ def verifier(choisies):
         print(f"--- {nom_planche}")
         tailles = []
         for nom, ref in spec["pieces"]:
+            if nom is None:
+                continue
             f = BAT / f"{nom}.png"
             if not f.exists():
                 print(f"  ⛔ {nom} : absent")

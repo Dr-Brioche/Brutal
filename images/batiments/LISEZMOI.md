@@ -502,6 +502,15 @@ taille. Trois planches de Brioche, 44 morceaux, trois familles de l'éditeur :
 | `ville-deco.webp` (18/12) | Déco de ville | 16 | un meuble de rue = **56 px** |
 | `caserne.webp` (18/12) | Caserne | **17** | idem, **56 px** |
 | `caserne-troisquarts.webp` (18/12) | Caserne de biais | 16 | idem, 8 objets × 2 angles |
+| `coffres.webp` (18/12) | Coffres | **18** | un coffre = **42 px** (6 matières × 3 vues) |
+
+⚠ **UN NOM À `None` DANS LA TABLE = on détoure mais on n'écrit pas.** La
+planche des coffres donne QUATRE vues par matière, mais ses colonnes 2 et 4
+sont le même profil au pixel près (133 et 135 px de large, 136 et 136, 143 et
+143… — c'est Brioche qui l'a vu). On détoure quand même les quatre : le
+découpage repère les pièces par leur ORDRE sur la planche, et sauter celle du
+milieu décalerait toutes les suivantes — on écrirait un profil sous le nom
+d'une face sans que rien ne le signale.
 
 ⚠ **DIX-SEPT, pas seize, pour la caserne** : les deux carquois à flèches, posés
 côte à côte sur le dessin, sont bien deux objets distincts — et c'est tant

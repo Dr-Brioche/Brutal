@@ -336,6 +336,40 @@ export const BATIMENTS = {
   // plus grand de la cité. Essayé à 4, 5, 6 et 7 cases contre lui.
   "statue-marteau-geant": { fichier: "images/batiments/statue-marteau-geant.png" },
 
+  // --- Coffres (18/12/2026) ---
+  // Six matières, de la caisse ferrée au coffre d'or : de quoi marquer une
+  // réserve, un trésor de guilde, un fond de boutique. Chacune en TROIS
+  // vues — face, profil, dos.
+  // ⚠ La planche en donne quatre, mais ses colonnes 2 et 4 sont le MÊME
+  // profil au pixel près : l'importeur détoure les quatre pour ne pas
+  // perdre le compte et n'en écrit que trois.
+  // Échelle : 42 px, la hauteur d'une caisse.
+  //
+  // le bois sombre, ferrures de fer
+  "coffre-bois":          { fichier: "images/batiments/coffre-bois.png" },
+  "coffre-bois-profil":   { fichier: "images/batiments/coffre-bois-profil.png" },
+  "coffre-bois-dos":      { fichier: "images/batiments/coffre-bois-dos.png" },
+  // l'acajou à ferrures dorées
+  "coffre-acajou":        { fichier: "images/batiments/coffre-acajou.png" },
+  "coffre-acajou-profil": { fichier: "images/batiments/coffre-acajou-profil.png" },
+  "coffre-acajou-dos":    { fichier: "images/batiments/coffre-acajou-dos.png" },
+  // la pierre gravée d'entrelacs
+  "coffre-pierre":        { fichier: "images/batiments/coffre-pierre.png" },
+  "coffre-pierre-profil": { fichier: "images/batiments/coffre-pierre-profil.png" },
+  "coffre-pierre-dos":    { fichier: "images/batiments/coffre-pierre-dos.png" },
+  // le fer clouté
+  "coffre-fer":           { fichier: "images/batiments/coffre-fer.png" },
+  "coffre-fer-profil":    { fichier: "images/batiments/coffre-fer-profil.png" },
+  "coffre-fer-dos":       { fichier: "images/batiments/coffre-fer-dos.png" },
+  // le rouge et l'or, à nœuds
+  "coffre-royal":         { fichier: "images/batiments/coffre-royal.png" },
+  "coffre-royal-profil":  { fichier: "images/batiments/coffre-royal-profil.png" },
+  "coffre-royal-dos":     { fichier: "images/batiments/coffre-royal-dos.png" },
+  // l'or massif, marteaux croisés et rubis
+  "coffre-or":            { fichier: "images/batiments/coffre-or.png" },
+  "coffre-or-profil":     { fichier: "images/batiments/coffre-or-profil.png" },
+  "coffre-or-dos":        { fichier: "images/batiments/coffre-or-dos.png" },
+
   // --- Caserne (18/12/2026) ---
   // La cour d'armes : râteliers, présentoir de boucliers, table d'armure,
   // carquois, mannequins d'entraînement, cibles, billot. Même trait et même
@@ -576,6 +610,7 @@ export const FAMILLES = {
                           "tonneaux-paire", "tonneaux-pyramide", "tonneaux-rack",
                           "tonneaux-tas", "tonneaux-trio", "tonneaux-rangee",
                           "tonneaux-couche"],
+  "Coffres":             ["coffre-bois", "coffre-bois-profil", "coffre-bois-dos", "coffre-acajou", "coffre-acajou-profil", "coffre-acajou-dos", "coffre-pierre", "coffre-pierre-profil", "coffre-pierre-dos", "coffre-fer", "coffre-fer-profil", "coffre-fer-dos", "coffre-royal", "coffre-royal-profil", "coffre-royal-dos", "coffre-or", "coffre-or-profil", "coffre-or-dos"],
   "Caserne":             ["ratelier-epees", "ratelier-marteaux", "ratelier-haches", "ratelier-hallebardes", "presentoir-boucliers", "table-armure", "ratelier-arcs", "carquois-bas", "carquois-haut", "mannequin-paille", "mannequin-bois", "cible-ronde", "cible-longue", "ratelier-entrainement", "enclume-marteau", "panneau-armes", "billot"],
   "Caserne de biais":    ["ratelier-epees-g", "ratelier-epees-d", "ratelier-haches-g", "ratelier-haches-d", "presentoir-boucliers-g", "presentoir-boucliers-d", "ratelier-arcs-g", "ratelier-arcs-d", "mannequin-paille-g", "mannequin-paille-d", "mannequin-bois-g", "mannequin-bois-d", "cible-ronde-g", "cible-ronde-d", "cible-longue-g", "cible-longue-d"],
   "Dévotion":            ["croix-pierre", "croix-bois", "banniere-hampe", "bannieres-double", "statue-marteau", "statue-bouclier", "statue-moine-assis", "statue-moine", "autel-bougies", "autel-livre", "niche-coupe", "reliquaire", "banniere-murale", "niche-bougies", "fonts", "encensoir"],
