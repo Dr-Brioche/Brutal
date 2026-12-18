@@ -141,6 +141,18 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
+- ⚠⚠ **LES COURS SONT INFRANCHISSABLES — bug trouvé le 18/12, PAS CORRIGÉ.**
+  Le contour d'un bâtiment se déduit de l'alpha de son dessin : le dallage
+  d'une cour est opaque, donc il bloque. **59 % de la forge, 73 % de la place
+  de l'Arbre**, et un héros posé au milieu de la cour de la forge ne bouge pas
+  d'un pixel. Les cinq bâtiments à cour sont concernés (forge, scierie,
+  tannerie, hôtel des ventes, place de l'Arbre). Les PNJ n'étant pas soumis à
+  ce contour, rien ne se voyait — Ferran est à sa place.
+  → **Correction connue** : déclarer le rectangle de cour, l'effacer du
+  contour, puis y remettre le blocage des COUCHES de meubles (enclume,
+  pupitre, arbre), dont on connaît exactement les rectangles. Une heure de
+  travail, et sans elle ces bâtiments ne sont que du décor qu'on longe.
+
 - **LES MINES ONT UN CATALOGUE (18/12) : `jeu/data/mines.js`.** Une entrée `M`
   nomme la mine qu'elle ouvre, et chaque mine porte un `profil` fusionné
   par-dessus `PROFIL_DEFAUT` (`jeu/world/mine.js`). **Une seule mine pour

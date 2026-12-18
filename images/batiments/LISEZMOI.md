@@ -54,6 +54,7 @@ dans `docs/prompts-images.md`.
 | `maison-terrasse.png` | 8,75 × 13,5 | sa porte |
 | `maison-longue.png` | 12,7 × 11,5 | sa porte (+ `--fumee`) |
 | `maison-fleurie.png` | 6,85 × 12 | sa porte (+ `--fumee`) |
+| `place-arbre.png` + `-arbre` + `-devant` | 18 × 17,91 | **ses DALLES** — à 18 cases elles font 36 px, soit la taille de celles du reste du jeu (32 px). À 14 l'allée ne laissait pas passer le nain, à 22 les dalles juraient avec le sol de ville |
 | `statue-marteau-geant.png` | 4,66 × 6 | **comparée à `statue-roi` à 4, 5, 6 et 7 cases** — un monument de place, volontairement plus petit que le roi, qui doit rester le plus grand de la cité |
 | `statue-roi.png` | 9 × 12,6 | **le pas de ses marches** (36 px) comparé à celui de la porte royale (38 px) — un monument n'a ni porte ni tonneau |
 | `fontaine.png` | 6 × 6,07 | **mise à trois échelles à côté du nain** — ni porte ni tonneau |
@@ -471,6 +472,19 @@ la couche se charge après le fond.
 
 ⚠ **Les rectangles sont en FRACTIONS du dessin**, pas en pixels : ils restent
 justes si on réimporte le bâtiment à une autre taille.
+
+⚠ **LES COURS SONT ENCORE INFRANCHISSABLES (constaté le 18/12/2026).** Le
+contour automatique se déduit de l'ALPHA du dessin : pour un bâtiment à cour,
+le dallage de la cour est opaque, donc il bloque. Mesuré : **59 % de la forge
+et 73 % de la place de l'Arbre** sont infranchissables, et un héros téléporté
+au milieu de la cour de la forge ne bouge pas d'un pixel (alors qu'en rue il
+parcourt 229 px dans le même temps). Les PNJ, eux, ne s'en occupent pas —
+c'est pour ça que Ferran est à sa place et que rien ne se voyait.
+→ La correction est connue et pas encore faite : déclarer le rectangle de la
+cour, l'effacer du contour, puis y remettre le blocage des COUCHES de meubles
+(l'enclume, le pupitre, l'arbre) — on connaît exactement leurs rectangles,
+donc aucune devinette. Tant que ce n'est pas fait, ces bâtiments sont du
+décor qu'on longe, pas des cours où l'on entre.
 
 ⚠ **PIÈGE DÉJÀ PAYÉ — L'OUTIL SE MORDAIT LA QUEUE.** Il lisait `nom.png`, en
 retirait le devant, et réécrivait `nom.png` par-dessus. Au deuxième passage il
