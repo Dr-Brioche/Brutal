@@ -121,12 +121,49 @@ PLANCHES = {
         ("chariot-fret",       True),   # tonneaux et caisses
         ("charrette-vide",     True),   # vide, brancards en avant
     ]),
+    # ÉCHELLE : une statue de dévotion arrive à l'ÉPAULE du nain. Essayée à 54,
+    # 64 et 77 px. Ce sont de PETITES statues, à poser dans un temple ou au
+    # coin d'une place — pas le monument du roi, qui fait 12,6 cases à lui
+    # seul. Toutes les pièces servent d'étalon : ce sont des objets uniques de
+    # taille comparable, aucun n'est un empilement.
+    "devotion": dict(source="devotion.webp", cible=64, bande=290, rangees=4,
+                     mini=2000, pieces=[(n, True) for n in [
+        "croix-pierre", "croix-bois", "banniere-hampe", "bannieres-double",
+        "statue-marteau", "statue-bouclier", "statue-moine-assis", "statue-moine",
+        "autel-bougies", "autel-livre", "niche-coupe", "reliquaire",
+        "banniere-murale", "niche-bougies", "fonts", "encensoir",
+    ]]),
+    # LES MÊMES, DE TROIS QUARTS — huit objets, chacun en deux orientations.
+    # ⚠ `-g` et `-d` sont simplement la pièce de GAUCHE et celle de DROITE sur
+    # la planche, pas une affirmation sur le côté qu'on voit : à l'usage on
+    # prend celle qui tombe bien, et un nom qui prétendrait décrire la rotation
+    # serait faux une fois sur deux.
+    # ⚠ Même échelle que la planche de face, à 4 % près : la statue du roi y
+    # mesure 305 px, ici 307. On ne voit jamais une face et un trois-quarts du
+    # même objet côte à côte, et 4 % sur 64 px font deux pixels et demi.
+    "devotion-3q": dict(source="devotion-troisquarts.webp", cible=64, bande=290,
+                        rangees=4, mini=2000, pieces=[(n, True) for n in [
+        "croix-pierre-g", "croix-pierre-d", "banniere-hampe-g", "banniere-hampe-d",
+        "statue-marteau-g", "statue-marteau-d", "statue-moine-g", "statue-moine-d",
+        "statue-moine-assis-g", "statue-moine-assis-d", "autel-bougies-g", "autel-bougies-d",
+        "niche-coupe-g", "niche-coupe-d", "autel-livre-g", "autel-livre-d",
+    ]]),
+    # ÉCHELLE : 56 px, soit la même échelle de dessin que la dévotion (0,224
+    # contre 0,222) — les trois planches viennent du même trait, et leurs
+    # objets gardent donc entre eux les proportions qu'ils ont sur le papier.
+    # Un banc arrive à mi-cuisse du nain, un puits à sa ceinture.
+    "ville-deco": dict(source="ville-deco.webp", cible=56, bande=290, mini=2000,
+                       pieces=[(n, True) for n in [
+        "borne-lanterne", "brasero", "banc", "puits",
+        "panneau-affichage", "ratelier-pioches", "ratelier-cordes", "sacs-grain",
+        "wagonnet-minerai", "tas-buches", "pierre-outils", "etal-marche",
+        "autel-marteaux", "baquet", "champignons", "coffre-sac",
+    ]]),
 }
 
 
-def morceaux(alpha, bande):
-    """Les groupes de la planche, triés comme on les lit : de haut en bas par
-    rangées, puis de gauche à droite."""
+def groupes(alpha, decalage_y, mini):
+    """Les composantes connexes d'une bande, après dilatation."""
     d = alpha.copy()
     for dy in range(-COLLE, COLLE + 1):
         for dx in range(-COLLE, COLLE + 1):
@@ -149,12 +186,43 @@ def morceaux(alpha, bande):
                         vu[ny, nx] = 1
                         q.append((ny, nx))
             vrais = [p for p in px if alpha[p]]
-            if len(vrais) < MINI:
+            if len(vrais) < mini:
                 continue
             ys = [p[0] for p in vrais]
             xs = [p[1] for p in vrais]
-            out.append((min(xs), min(ys), max(xs) + 1, max(ys) + 1))
-    out.sort(key=lambda b: (b[1] // bande, b[0]))
+            out.append((min(xs), min(ys) + decalage_y, max(xs) + 1, max(ys) + 1 + decalage_y))
+    return out
+
+
+def morceaux(alpha, bande, rangees, mini):
+    """Les morceaux de la planche, triés comme on les lit : de haut en bas,
+    puis de gauche à droite.
+
+    ⚠ `rangees` COUPE LA PLANCHE AVANT DE DÉTOURER. Sur certaines planches,
+    une pièce touche celle du dessous par quelques pixels — la hampe d'une
+    bannière effleure la croix de la rangée suivante — et un détourage par
+    connexité en fait un seul morceau de 617 px de haut, même sans dilatation.
+    Quand on sait combien de rangées la planche compte, on la coupe d'abord aux
+    lignes les plus creuses, cherchées autour de chaque fraction. Sur les
+    planches dont les rangées ne se touchent pas, on laisse `rangees` à None et
+    on trie simplement par bande.
+    """
+    H = alpha.shape[0]
+    if not rangees or rangees < 2:
+        out = groupes(alpha, 0, mini)
+        out.sort(key=lambda b: (b[1] // bande, b[0]))
+        return out
+    lignes = alpha.sum(1)
+    marge = H // (rangees * 4)
+    coupes = []
+    for k in range(1, rangees):
+        centre = k * H // rangees
+        f = slice(max(0, centre - marge), min(H, centre + marge))
+        coupes.append(int(np.argmin(lignes[f])) + f.start)
+    out = []
+    for a, b in zip([0] + coupes, coupes + [H]):
+        bande_tri = sorted(groupes(alpha[a:b], a, mini), key=lambda x: x[0])
+        out += bande_tri
     return out
 
 
@@ -164,7 +232,7 @@ def importer(nom_planche, spec):
         raise SystemExit(f"⛔ planche absente : {src.relative_to(RACINE)}")
     img = Image.open(src).convert("RGBA")
     alpha = np.asarray(img)[:, :, 3] > 40
-    boites = morceaux(alpha, spec["bande"])
+    boites = morceaux(alpha, spec["bande"], spec.get("rangees"), spec.get("mini", MINI))
     pieces = spec["pieces"]
     print(f"--- {nom_planche} · {spec['source']} · {img.width}×{img.height} "
           f"· {len(boites)} morceaux")

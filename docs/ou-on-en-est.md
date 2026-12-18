@@ -196,12 +196,14 @@ Brioche dessinera un nouveau set.
   ⚠ **Les Bas-Fonds ont perdu leurs taudis** et donc une part de leur allure de
   bas-quartier. À voir si Brioche veut un dessin de masure pour y remettre de
   la misère.
-- **44 DÉCORS DE PLANCHE au catalogue (17-18/12), posés nulle part.** Trois
+- **92 DÉCORS DE PLANCHE au catalogue (17-18/12), posés nulle part.** Six
   familles de l'éditeur, montées par `outils/importer_decors.py` :
-  « Caisses » (16), « Tonneaux » (16), « Pierre et roulage » (12 — tas de
-  pierre, blocs taillés, chariots et charrettes). Une échelle par planche,
-  choisie contre le nain : caisse 40 px, tonneau 44, chariot 60. Détail dans
-  `images/batiments/LISEZMOI.md`.
+  « Caisses » (16), « Tonneaux » (16), « Pierre et roulage » (12),
+  « Dévotion » (16), « Dévotion de biais » (16, huit objets en deux angles) et
+  « Déco de ville » (16 — borne à lanterne, brasero, banc, puits, panneau
+  d'affichage, râteliers, étal, baquet, champignons). Une échelle par planche,
+  choisie contre le nain : caisse 40 px, tonneau 44, meuble de rue 56, statue
+  et chariot 60-64. Détail dans `images/batiments/LISEZMOI.md`.
 - **DEUX ROCHES NUES en sol (17/12)** : « Dark bedrock » (`t`) et « Mauve
   bedrock » (`r`), textures continues de 12 cases de côté. Et une **BORDURE DE
   PIERRE** (`o`), un chemin au sens du moteur, qui prend le sol de son
