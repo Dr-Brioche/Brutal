@@ -840,3 +840,31 @@ pan de muraille se voit comme une pièce rapportée. Soit on l'assume (une porte
 d'un autre âge, en pierre plus noble), soit il faudra redemander l'une des deux
 dans la teinte de l'autre. **Toujours pas tranché** — le nouveau dessin est
 mauve lui aussi.
+
+## Les VARIANTES PEINTES de l'éditeur (18/12/2026)
+
+L'éditeur de carte sait **peindre sur un bâtiment** (outil pinceau, mode
+Peinture). Depuis le 18/12, un coup de pinceau ne modifie plus le modèle : il
+demande un nom et crée une **variante**, une copie unique rangée dans la palette
+sous « Mes variantes ».
+
+⚠ **Une variante n'est PAS un bâtiment du jeu.** Elle vit dans le navigateur
+(`localStorage`), et le jeu ne lit que les `.png` de ce dossier plus les entrées
+de `jeu/data/batiments.js`. Une carte exportée sort donc sous le nom du
+**modèle** — elle se joue, simplement sans la peinture.
+
+Pour qu'une variante devienne un vrai décor, quatre gestes (le panneau
+d'intégration de l'éditeur les rappelle, avec la liste des variantes posées) :
+
+1. la sélectionner, onglet **Peinture** → **Télécharger .png**. Le fichier
+   contient le dessin ENTIER, peinture fondue dedans, à la taille d'origine —
+   pas la peinture seule ;
+2. le ranger ici, dans `images/batiments/` ;
+3. ajouter son entrée dans `jeu/data/batiments.js` : copier celle du modèle,
+   changer `id` et `image`. Le reste (couches, `sansCollision`, échelle…) se
+   garde tel quel — c'est le même dessin ;
+4. remettre le vrai `id` sur les lignes marquées `// ⚠ variante « … »` dans le
+   bloc collé dans `jeu/data/zones.js`.
+
+Et, comme pour tout bâtiment ajouté, relancer
+`python3.13 outils/calculer_collisions.py` pour lui donner son contour.

@@ -780,18 +780,57 @@
   }
   // La zone telle que le moteur l'attend, pour la dessiner avec le vrai rendu.
   function zoneCourante() {
+    // ⚠ LE MOTEUR NE CONNAÎT PAS LES VARIANTES. C'est le VRAI moteur du jeu
+    // qui dessine ici, et il ne lit que `jeu/data/batiments.js` : une pose
+    // nommée « taverne-brulee » le faisait crier « bâtiment inconnu » à
+    // chaque image. On lui donne donc le MODÈLE, et c'est l'éditeur qui pose
+    // la peinture par-dessus (cf. la boucle des peintures dans `dessiner`).
+    const batiments = S.batiments.map(
+      (b) => (estVariante(b.id) ? { ...b, id: baseDe(b.id) } : b));
     return { nom: S.nom, ville: true, depart: { colonne: S.dc, ligne: S.dl },
-             plan: plan(), batiments: S.batiments };
+             plan: plan(), batiments };
   }
 
   // ─────────────────────────────────────────────────── POSER UN BÂTIMENT
   const imagesBat = new Map();
+  // ══════════════════════════════════════════════════════════════════════
+  // LES VARIANTES PEINTES (18/12/2026, demande de Brioche)
+  //
+  // « Quand on peint sur quelque chose ça devrait être UNIQUE. »
+  // Avant, la peinture était rangée sous le nom du MODÈLE : salir une taverne
+  // salissait le moule, donc toutes les tavernes de toutes les cartes, et on
+  // ne pouvait plus en avoir une propre.
+  //
+  // Une VARIANTE est un bâtiment de plus, connu de l'ÉDITEUR SEUL : un nom,
+  // le modèle dont il dérive (`base`), et une peinture rangée comme avant
+  // dans `BIB.peintures`, mais sous l'id de la variante. Elle se pose, se
+  // déplace et se copie comme n'importe quel décor, et elle apparaît dans la
+  // palette sous « Mes variantes » pour être reposée ailleurs.
+  //
+  // ⚠ LE JEU NE LES CONNAÎT PAS, et c'est normal : il ne lit que des fichiers
+  // PNG. Une variante devient un vrai bâtiment le jour où on télécharge son
+  // dessin fondu et où on l'ajoute au catalogue. L'export le rappelle, et le
+  // « Sauvegarder TOUT » emporte les variantes pour qu'on puisse les
+  // intégrer.
+  //
+  // Tout le reste de l'éditeur passe par ces deux fonctions, et c'est ce qui
+  // rend l'ajout petit : `defBat` donne la définition (celle du modèle dont
+  // la variante dérive), `baseDe` donne l'id du modèle.
+  const variantes = () => (BIB.variantes ??= {});
+  const estVariante = (id) => Boolean(BIB.variantes?.[id]);
+  const baseDe = (id) => BIB.variantes?.[id]?.base ?? id;
+  const defBat = (id) => BATIMENTS[baseDe(id)];
+  const nomBat = (id) => BIB.variantes?.[id]?.nom ?? id;
+
   function imageBat(id) {
-    if (!imagesBat.has(id)) {
-      const img = new Image(); img.src = BATIMENTS[id].fichier;
-      imagesBat.set(id, img);
+    // ⚠ LE CACHE EST SUR LA BASE, pas sur l'id : dix variantes d'une taverne
+    // partagent UN seul dessin, ce qui change la peinture et non le bois.
+    const base = baseDe(id);
+    if (!imagesBat.has(base)) {
+      const img = new Image(); img.src = BATIMENTS[base].fichier;
+      imagesBat.set(base, img);
     }
-    return imagesBat.get(id);
+    return imagesBat.get(base);
   }
   // OÙ SE POSE UN BÂTIMENT, exactement comme dans le jeu. On passe par la
   // fonction du jeu (`centrageX`) plutôt que de recopier la formule : une
@@ -827,7 +866,7 @@
     // ⚠ UN DÉCOR PLAT NE BLOQUE RIEN. Une dalle de sol ornée est posée POUR
     // qu'on marche dessus : lui donner une empreinte murerait la case qu'elle
     // décore, et on se serait demandé longtemps pourquoi la place est fermée.
-    if (BATIMENTS[id]?.sansCollision) return;
+    if (defBat(id)?.sansCollision) return;
     const b = boite(id, colonne, ligne, echelle); if (!b) return;
     for (let l = Math.max(0, b.l0); l <= Math.min(S.H - 1, b.l1); l++) {
       for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = true;
@@ -1187,7 +1226,7 @@
         const haut = bas - img.naturalHeight * e;
         ctx.fillStyle = "rgba(226, 64, 214, 0.45)";
         for (const [rx, ry, rw, rh] of BIB.collisions?.[S.collisionId]
-             ?? COLLISIONS[S.collisionId] ?? [])
+             ?? COLLISIONS[baseDe(S.collisionId)] ?? [])
           ctx.fillRect(x + rx * e, haut + ry * e, rw * e, rh * e);
         ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
         ctx.strokeRect(x, haut, img.naturalWidth * e, img.naturalHeight * e);
@@ -1396,7 +1435,7 @@
     const l = Math.ceil(img.naturalWidth / PAS_COLL);
     const h = Math.ceil(img.naturalHeight / PAS_COLL);
     const m = Array.from({ length: h }, () => Array(l).fill(false));
-    for (const [x, y, w, hh] of (BIB.collisions?.[id] ?? COLLISIONS[id] ?? [])) {
+    for (const [x, y, w, hh] of (BIB.collisions?.[id] ?? COLLISIONS[baseDe(id)] ?? [])) {
       for (let sy = Math.floor(y / PAS_COLL); sy < Math.ceil((y + hh) / PAS_COLL); sy++)
         for (let sx = Math.floor(x / PAS_COLL); sx < Math.ceil((x + w) / PAS_COLL); sx++)
           if (m[sy]?.[sx] !== undefined) m[sy][sx] = true;
@@ -1507,10 +1546,40 @@
     majPeinture();
   }
 
+  // PEINDRE CRÉE UNE VARIANTE (cf. l'en-tête des variantes). On la fabrique
+  // au PREMIER coup de pinceau, pas à la sélection : choisir un bâtiment pour
+  // le regarder ne doit rien créer. Si la pose en est déjà une, on repeint
+  // dessus — on ne va pas empiler une variante par trait.
+  // ⚠ Seule la PEINTURE est unique. La découpe et le blocage restent des
+  // propriétés du DESSIN (par où l'on passe, qui passe devant) : les rendre
+  // uniques obligerait à les refaire sur chaque exemplaire.
+  function variantePour(pose) {
+    if (estVariante(pose.id)) return pose.id;
+    const propose = `${pose.id} peint`;
+    const nom = (prompt(
+      "Peindre crée une COPIE UNIQUE de ce bâtiment.\n\n"
+      + "Elle se pose, se déplace et se copie comme un décor, et elle "
+      + "apparaîtra dans la palette sous « Mes variantes ».\n\n"
+      + "Quel nom lui donner ?", propose) ?? "").trim();
+    if (!nom) return null;                      // annulé : on ne peint pas
+    // Un id stable, lisible, et qui ne percute ni un bâtiment du jeu ni une
+    // variante déjà là.
+    const base = (nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) || "variante";
+    let idv = base, n = 2;
+    while (BATIMENTS[idv] || BIB.variantes?.[idv]) idv = `${base}-${n++}`;
+    variantes()[idv] = { nom, base: pose.id };
+    pose.id = idv;
+    S.decoupeId = S.batiments.indexOf(pose);
+    construireListeBat(); majPalette(); majSortie(); sauver();
+    return idv;
+  }
+
   function coupPinceau(effacer) {
     const p = pointPinceau(); if (!p) return;
     if (S.outil === "peinture" && S.pipette) { prelever(p); return; }
     if (S.outil === "peinture" && S.gommePeinture) effacer = true;
+    if (S.outil === "peinture" && !variantePour(p.pose)) return;
     const poser1 = (ix, iy) => {
       if (S.outil === "collision") peindreColl(p.pose.id, ix, iy, effacer);
       else if (S.outil === "peinture") peindrePeinture(p.pose.id, ix, iy, effacer);
@@ -1861,7 +1930,7 @@
         // dessin recouvrirait les pieds du nain. Le réglage de la palette
         // l'emporte quand on l'a touché.
         const couche = S.coucheActive !== 0 ? S.coucheActive
-                     : (BATIMENTS[S.batActif]?.coucheDefaut ?? 0);
+                     : (defBat(S.batActif)?.coucheDefaut ?? 0);
         if (couche !== 0) pose.couche = couche;
         if (S.echelle !== 1) pose.echelle = S.echelle;
         S.batiments.push(pose);
@@ -2514,30 +2583,70 @@
   const REPLIES = "brutal-editeur-familles-repliees";
   let repliees = new Set();
   try { repliees = new Set(JSON.parse(localStorage.getItem(REPLIES) || "[]")); } catch { /* vide */ }
-  for (const [famille, ids] of famillesRangees()) {
-    const titre = document.createElement("button");
-    titre.className = "titre-famille";
-    titre.textContent = `${famille} (${ids.length})`;
-    const groupe = document.createElement("div");
-    groupe.className = "groupe-bat";
-    const plier = () => {
-      groupe.hidden = repliees.has(famille);
-      titre.classList.toggle("plie", groupe.hidden);
-      try { localStorage.setItem(REPLIES, JSON.stringify([...repliees])); } catch { /* tant pis */ }
-    };
-    titre.onclick = () => { repliees.has(famille) ? repliees.delete(famille) : repliees.add(famille); plier(); };
-    for (const id of ids) {
-      const b = document.createElement("button");
-      b.dataset.id = id;
-      const img = document.createElement("img");
-      img.src = BATIMENTS[id].fichier; img.alt = id; img.loading = "lazy";
-      b.append(img, document.createTextNode(id));
-      b.onclick = () => { S.batActif = id; S.outil = "batiment"; majPalette(); };
-      groupe.appendChild(b);
+  // ⚠ ELLE SE RECONSTRUIT (18/12/2026). Elle était montée une fois pour
+  // toutes au chargement : avec les variantes peintes, qui naissent sous le
+  // pinceau, la nouvelle n'apparaissait qu'au prochain rechargement de la
+  // page — on croyait l'avoir perdue.
+  function construireListeBat() {
+    liste.innerHTML = "";
+    // « Mes variantes » EN TÊTE : ce sont les siennes, on les cherche en
+    // premier. La famille n'apparaît pas tant qu'on n'a rien peint.
+    const mes = Object.keys(BIB.variantes ?? {});
+    const familles = mes.length
+      ? [["Mes variantes", mes], ...famillesRangees()]
+      : famillesRangees();
+    for (const [famille, ids] of familles) {
+      const titre = document.createElement("button");
+      titre.className = "titre-famille";
+      titre.textContent = `${famille} (${ids.length})`;
+      const groupe = document.createElement("div");
+      groupe.className = "groupe-bat";
+      const plier = () => {
+        groupe.hidden = repliees.has(famille);
+        titre.classList.toggle("plie", groupe.hidden);
+        try { localStorage.setItem(REPLIES, JSON.stringify([...repliees])); } catch { /* tant pis */ }
+      };
+      titre.onclick = () => { repliees.has(famille) ? repliees.delete(famille) : repliees.add(famille); plier(); };
+      for (const id of ids) {
+        const b = document.createElement("button");
+        b.dataset.id = id;
+        const img = document.createElement("img");
+        img.src = defBat(id).fichier; img.alt = id; img.loading = "lazy";
+        b.append(img, document.createTextNode(nomBat(id)));
+        b.onclick = () => { S.batActif = id; S.outil = "batiment"; majPalette(); };
+        // SUPPRIMER UNE VARIANTE au clic droit — il faut bien un geste pour
+        // défaire un essai, et un bouton par vignette surchargerait la liste.
+        // Les poses qui l'utilisent retombent sur leur modèle : mieux vaut
+        // retrouver une taverne nue qu'un trou dans la carte.
+        if (estVariante(id)) {
+          b.title = `Variante de « ${baseDe(id)} » — clic droit pour la supprimer`;
+          b.oncontextmenu = (e) => {
+            e.preventDefault();
+            const poses = S.batiments.filter((x) => x.id === id).length;
+            if (!confirm(`Supprimer la variante « ${nomBat(id)} » ?\n\n`
+                + (poses ? `${poses} exemplaire(s) posé(s) sur cette carte `
+                           + `redeviennent « ${baseDe(id)} ».\n\n` : "")
+                + "Sa peinture est perdue.")) return;
+            for (const x of S.batiments) if (x.id === id) x.id = baseDe(id);
+            delete BIB.variantes[id];
+            delete BIB.peintures?.[id];
+            peintures.delete(id);
+            if (S.batActif === id) S.batActif = null;
+            construireListeBat(); majPalette(); majSortie(); sauver(); rafraichir();
+          };
+        }
+        groupe.appendChild(b);
+      }
+      liste.append(titre, groupe);
+      plier();
     }
-    liste.append(titre, groupe);
-    plier();
+    for (const b of liste.querySelectorAll(".groupe-bat button"))
+      b.classList.toggle("actif", b.dataset.id === S.batActif);
   }
+  // ⚠ PAS D'APPEL ICI : la liste lit `BIB.variantes`, et `BIB` est déclaré
+  // plus bas. L'appeler à cet endroit le lisait avant sa déclaration, et tout
+  // le script s'arrêtait là — l'éditeur s'ouvrait vide, sans un mot.
+  // Le premier montage se fait au démarrage, une fois la bibliothèque relue.
 
   // Le tableau des portes : une ligne par case de passage, à remplir.
   function majPortes() {
@@ -2610,11 +2719,19 @@
 
   function majSortie() {
     const p = plan().map((l) => `    "${l}",`).join("\n");
-    const b = S.batiments.map((x) => `    { id: "${x.id}", colonne: ${x.colonne}, ligne: ${x.ligne}`
+    // ⚠ UNE VARIANTE PEINTE SORT SOUS LE NOM DE SON MODÈLE. Le jeu ne lit que
+    // `jeu/data/batiments.js` : écrire « taverne-brulee » donnerait une carte
+    // qui crie « bâtiment inconnu » à chaque image. On écrit donc le modèle —
+    // la carte se joue tout de suite, simplement sans la saleté — et on nomme
+    // la variante en commentaire au bout de la ligne, pour savoir quelle ligne
+    // changer le jour où le .png est dans le dépôt. Le bloc d'intégration, en
+    // dessous, rappelle la marche à suivre.
+    const b = S.batiments.map((x) => `    { id: "${baseDe(x.id)}", colonne: ${x.colonne}, ligne: ${x.ligne}`
       + (x.couche ? `, couche: ${x.couche}` : "")
       + ((x.echelle ?? 1) !== 1 ? `, echelle: ${x.echelle}` : "")
       + (x.decalage ? `, decalage: { x: ${x.decalage.x}, y: ${x.decalage.y} }` : "")
-      + ` },`).join("\n");
+      + ` },`
+      + (estVariante(x.id) ? ` // ⚠ variante « ${nomBat(x.id)} » (${x.id})` : "")).join("\n");
     const po = [];
     for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
       if (!S.porte[l][c]) continue;
@@ -2680,6 +2797,35 @@ ${pn}
     const menent = Object.entries(ZONES).filter(([id, z]) =>
       id !== idZone && (z.portails ?? []).some((p) => p.vers === idZone))
       .map(([id]) => id);
+    // LES VARIANTES PEINTES POSÉES SUR CETTE CARTE. Elles n'existent que dans
+    // le navigateur : le jeu ne connaît que les .png du dépôt. Tant que le
+    // dessin fondu n'est pas rangé dans `images/batiments/` et déclaré dans
+    // `jeu/data/batiments.js`, la carte s'affiche avec le modèle PROPRE — la
+    // peinture reste dans l'éditeur. Ça ne casse rien, mais il faut le savoir,
+    // sinon on cherche longtemps pourquoi la taverne du jeu est impeccable.
+    const posees = [...new Set(S.batiments.map((x) => x.id).filter(estVariante))];
+    const pl = posees.length > 1;
+    const vari = !posees.length ? "" : `
+      <div class="manque" style="margin-top:8px">
+        ③ <b>${posees.length} variante${pl ? "s" : ""} peinte${pl ? "s" : ""}
+        sur cette carte</b> — le jeu ne ${pl ? "les" : "la"} connaît pas
+        encore : ${pl ? "elles sortent" : "elle sort"} sous le nom du modèle
+        (lignes marquées <code>⚠ variante</code> ci-dessus), donc la carte se
+        joue <b>sans la peinture</b>. Pour ${pl
+          ? "les rendre réelles, chacune demande trois gestes"
+          : "la rendre réelle"} :
+        <ol style="margin:4px 0 0 18px;padding:0">
+          <li>la sélectionner, onglet <b>Peinture</b> → <b>Télécharger .png</b>
+            (le dessin entier, peinture fondue dedans) ;</li>
+          <li>ranger le fichier dans <code>images/batiments/</code> ;</li>
+          <li>ajouter son entrée dans <code>jeu/data/batiments.js</code>
+            (copier celle du modèle, changer <code>id</code> et
+            <code>image</code>) ;</li>
+          <li>remettre le vrai <code>id</code> sur les lignes marquées.</li>
+        </ol>
+        <div style="margin-top:4px">${posees.map(
+          (id) => `<code>${id}</code> → <code>${id}.png</code>`).join("<br>")}</div>
+      </div>`;
     d.innerHTML = `
       <h3>Ensuite, dans le même fichier</h3>
       <div class="${existe ? "fait" : ""}">
@@ -2695,6 +2841,7 @@ ${pn}
             + ` porte <code>vers: "${idZone}"</code> — ça se relie dans`
             + ` l'onglet « Plan d'ensemble », ou à la main dans zones.js.`}
       </div>
+      ${vari}
       <div style="margin-top:8px;opacity:.6">Le navigateur ne peut pas écrire
         dans le dépôt : ce bloc se colle à la main (ou on le donne à Claude).</div>`;
   }
@@ -3611,7 +3758,7 @@ ${pn}
     BIB = { format: FORMAT, cartes: {}, plateau: {}, courante: "quartier" };
     BIB.cartes.quartier = versDoc();
   }
-  majPalette(); majBibliotheque(); rafraichir();
+  construireListeBat(); majPalette(); majBibliotheque(); rafraichir();
 
   // ── CROCHETS DE TEST ────────────────────────────────────────────────────
   // L'éditeur est un outil de chantier, pas le jeu : il peut ouvrir ses
