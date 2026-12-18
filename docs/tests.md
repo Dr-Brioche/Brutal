@@ -106,6 +106,13 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
   coupe aussi l'empreinte auto et le calcul de contour). Cf.
   `images/dalles/LISEZMOI.md`.
+- **« REPRENDRE LES CARTES DU JEU »** (18/12/2026) range les cinq quartiers
+  dans la bibliothèque **sous leur vrai nom**, avec leur `origine` — donc
+  prêts à ressortir sous leur propre identifiant, pas en doublon. À ne pas
+  confondre avec « Copier depuis », qui range UNE copie nommée « X (copie) »
+  pour regarder un quartier sans risquer celui qu'on dessine. Le bouton
+  demande confirmation quartier par quartier si la carte est déjà là : un
+  second clic effacerait ce qu'on y a retouché.
 - **L'ÉDITEUR OUVRE SES TIROIRS POUR LES TESTS** (18/12/2026) : `window.__S`
   (tout l'état — `sol`, `bloque`, `manuel`, `porte`, `batiments`, `pnjs`),
   `window.__refaireEmpreintes(ancienneBoite)` et `window.__rafraichir()`.
