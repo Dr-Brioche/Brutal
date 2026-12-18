@@ -156,7 +156,9 @@ Brioche dessinera un nouveau set.
 - **LES MINES ONT UN CATALOGUE (18/12) : `jeu/data/mines.js`.** Une entrée `M`
   nomme la mine qu'elle ouvre, et chaque mine porte un `profil` fusionné
   par-dessus `PROFIL_DEFAUT` (`jeu/world/mine.js`). **Une seule mine pour
-  l'instant, au profil VIDE** — donc rien n'a changé en jeu, et c'est voulu.
+  l'instant — **« Mine de test », numéro 01**, au profil VIDE : rien n'a changé
+  en jeu, et c'est voulu. L'éditeur peint son numéro sur la case et donne son
+  nom complet au survol.
   ⚠ **Ce qui reste à décider, c'est le CONTENU** : Brioche veut des mines de
   raretés différentes. Les leviers existent déjà dans le profil (`niveau`,
   `materiaux`, `nbVeines`, `monstres`, `tauxRencontre`) ; il manque les

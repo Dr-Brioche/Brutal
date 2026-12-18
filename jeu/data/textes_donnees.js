@@ -17,7 +17,7 @@
 
 export const TEXTES_DONNEES = {
   // ---- Mines (data/mines.js) ----
-  "mine.mine-commune":             { fr: "Mine commune" },
+  "mine.mine-test":                { fr: "Mine de test" },
 
   // ---- Monstres ----
   "mob.gobelin":                   { fr: "Gobelin des cavernes" },

@@ -341,7 +341,7 @@
   import { ZONES } from "./jeu/data/zones.js";
   import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
-  import { MINES, MINE_DEFAUT } from "./jeu/data/mines.js";
+  import { MINES, MINE_DEFAUT, numeroMine } from "./jeu/data/mines.js";
   import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
   import { COLLISIONS } from "./jeu/data/collisions.js";
   import { creerCarte, dessinerCarte, dessinerSeuils, TUILE } from "./jeu/world/carte.js";
@@ -498,6 +498,30 @@
     el.addEventListener("pointerdown", cacherBulle);
   }
   addEventListener("wheel", cacherBulle, { passive: true });
+
+  // La bulle du CANVAS : elle ne parle que des entrées de mine, et elle se
+  // referme dès qu'on change de case — sinon le nom d'une mine resterait
+  // affiché au-dessus de la suivante.
+  let caseBulle = null;
+  function surveillerMine(souris, e) {
+    const cle = `${souris.c},${souris.l}`;
+    const estMine = S.porte?.[souris.l]?.[souris.c] === "M";
+    if (!estMine) {
+      if (caseBulle) { caseBulle = null; cacherBulle(); }
+      return;
+    }
+    if (cle === caseBulle) return;          // même case : on laisse le compte à rebours
+    caseBulle = cle;
+    cacherBulle();
+    const id = S.cibles[cle]?.mine ?? MINE_DEFAUT;
+    const def = MINES[id];
+    const html = def
+      ? `<b>${def.numero} — ${def.nom}</b><br>Entrée de mine (<code>${id}</code>)`
+      : `<b>?? — mine inconnue</b><br><code>${id}</code> n'est pas encore dans `
+        + `<code>jeu/data/mines.js</code>`;
+    const { clientX: x, clientY: y } = e;
+    minuterieBulle = setTimeout(() => montrerBulle(html, x, y), DELAI_BULLE);
+  }
   addEventListener("keydown", cacherBulle);
 
   // ─────────────────────────────── CE QUE FAIT CHAQUE OUTIL (la bulle)
@@ -1053,6 +1077,29 @@
     acteurs.sort((a, b) => (a.couche ?? 0) - (b.couche ?? 0) || a.pieds - b.pieds);
     for (const a of acteurs) a.dessiner();
     dessinerSeuils(ctx, carte, cam, canvas.width, canvas.height, null);
+
+    // LE NUMÉRO DES ENTRÉES DE MINE, par-dessus le décor.
+    // ⚠ UN NUMÉRO, PAS UN NOM. Une case fait 32 px : « Mine des Profondeurs
+    // Oubliées » n'y tient pas, et sans rien du tout deux entrées voisines
+    // sont indiscernables — on ne sait plus laquelle ouvre quoi. Deux
+    // chiffres se lisent d'un coup d'œil ; le nom complet vient quand on
+    // s'arrête dessus (la bulle, plus bas). « ?? » = un nom qui n'est pas
+    // encore au catalogue, ce qui est normal tant que le donjon n'existe pas.
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+      if (S.porte[l][c] !== "M") continue;
+      const num = numeroMine(S.cibles[`${c},${l}`]?.mine);
+      const x = c * TUILE + TUILE / 2, y = l * TUILE + TUILE / 2;
+      ctx.save();
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      // Un cerne sombre d'abord : le dallage clair et la roche sombre sont
+      // tous les deux possibles sous une entrée, un seul ton ne tient pas.
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.85)";
+      ctx.strokeText(num, x, y);
+      ctx.fillStyle = num === "??" ? "#ffb08a" : "#ffe9a8";
+      ctx.fillText(num, x, y);
+      ctx.restore();
+    }
 
     // LE BLOCAGE, par-dessus TOUT : c'est la couche qu'on peint, elle doit se
     // voir même sous un grand dessin.
@@ -1853,6 +1900,11 @@
     souris = caseSous(e);
     apercu = { c: souris.c, l: souris.l };
     etat.textContent = `colonne ${souris.c} · rangée ${souris.l}   —   ${S.L} × ${S.H} cases`;
+    // LE NOM COMPLET D'UNE ENTRÉE DE MINE, quand on s'arrête dessus. La case
+    // ne porte que son numéro (elle fait 32 px) ; c'est ici qu'on apprend ce
+    // qu'il désigne. Même bulle et même délai que les outils : on explique à
+    // qui CHERCHE, pas à qui passe.
+    surveillerMine(souris, e);
     if (presse && S.outil === "selection" && S.selection && S.prise) {
       const pose = S.selection.type === "pnj"
         ? S.pnjs[S.selection.i] : S.batiments[S.selection.i];
