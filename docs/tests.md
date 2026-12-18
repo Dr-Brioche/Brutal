@@ -114,6 +114,15 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   sans le refuser. Une entrée qui ne nomme rien ouvre la mine par défaut, donc
   les cartes d'avant se comportent comme avant. Le `>` (descente d'un étage)
   n'est pas proposé : il n'existe que dans une mine fabriquée.
+  ⚠ **Chaque mine a un NUMÉRO à deux chiffres** (`numero` dans
+  `jeu/data/mines.js`), et il sert à l'œil : l'éditeur le peint sur la case —
+  une case fait 32 px, « Mine des Profondeurs Oubliées » n'y tient pas, et
+  sans rien deux entrées voisines sont indiscernables. Le nom complet vient
+  dans la **bulle**, après deux secondes d'arrêt sur la case (même délai que
+  les outils : on explique à qui cherche, pas à qui passe). Un `??` orange
+  signale un nom absent du catalogue. Le numéro est écrit à la main, pas
+  déduit de l'ordre du tableau : réordonner le catalogue ne doit pas
+  renuméroter les mines déjà posées.
   ⚠ Ordre des réglages à la descente, dans `entrerEnMine()` : la ZONE propose
   ses monstres, la MINE décide (son profil l'emporte), et l'endroit d'où l'on
   descend IMPOSE le retour, les fonds et la musique.
