@@ -486,15 +486,21 @@ prendrait le fond déjà troué pour l'original.
 
 ---
 
-## Les CAISSES (seize décors, 17/12/2026)
+## Les DÉCORS DE PLANCHE : caisses, tonneaux, pierre et roulage
 
-De quoi meubler un entrepôt, un quai, un fond de boutique, une ruelle de
-marchands : quatre caisses seules, quatre caisses ouvertes ou défoncées, et
-huit piles et tas. Famille « Caisses » de l'éditeur.
+De quoi meubler un entrepôt, un quai, une taverne, une cave, un chantier de
+taille. Trois planches de Brioche, 44 morceaux, trois familles de l'éditeur :
+
+| planche | famille | pièces | étalon |
+|---|---|---|---|
+| `caisses.webp` (17/12) | Caisses | 16 | une caisse seule = **40 px** |
+| `tonneaux.webp` (18/12) | Tonneaux | 16 | un tonneau debout = **44 px** |
+| `pierres-chariots.webp` (18/12) | Pierre et roulage | 12 | un chariot = **60 px** |
 
 ```bash
-python3.13 outils/importer_caisses.py             # la planche → 16 décors
-python3.13 outils/importer_caisses.py --verifier  # relit ce qui a été écrit
+python3.13 outils/importer_decors.py              # les trois planches
+python3.13 outils/importer_decors.py tonneaux     # une seule
+python3.13 outils/importer_decors.py --verifier   # relit ce qui a été écrit
 ```
 
 ⚠ **UNE SEULE ÉCHELLE POUR LES SEIZE**, comme pour les murets, et pour la même
@@ -515,10 +521,19 @@ appuyé contre sa caisse sans la toucher tout à fait : sans les 5 px de
 dilatation, le détourage en ferait deux décors séparés. La boîte est ensuite
 remesurée sur les pixels vrais, pas sur la version dilatée.
 
-**L'échelle a été choisie contre le nain**, à trois valeurs : à 32 px une
-caisse lui arrive à mi-cuisse — un cageot ; à 48 px à la poitrine — un coffre
-de cargaison qu'on ne porte pas ; à **40 px** à la ceinture, ce qui est une
-caisse qu'un docker soulève. Les piles font alors 1,5 case de haut.
+**Chaque échelle a été choisie contre le nain**, à trois valeurs, et c'est la
+méthode à reprendre pour toute planche suivante :
+- une **caisse** : 32 px lui arrive à mi-cuisse (un cageot), 48 px à la
+  poitrine (un coffre qu'on ne porte pas), **40 px** à la ceinture ;
+- un **tonneau** : **44 px**, un peu plus haut qu'une caisse — comme dans la
+  vraie vie ; à 50 px le gros fût dépasse déjà une pile de caisses ;
+- un **chariot** : 50 px le fait paraître jouet, 72 px dépasse le nain,
+  **60 px** l'amène à son épaule.
+
+⚠ **UNE PLANCHE N'EST PAS À L'ÉCHELLE D'UNE AUTRE, et il ne faut pas l'y
+forcer.** Dans le dessin du chariot de fret, les tonneaux chargés dessus sont
+minuscules : les caler sur la taille d'un vrai tonneau du jeu donnerait un
+chariot de six cases de large. Chaque planche se juge pour elle-même.
 
 ⚠ **Un décor nouveau = un coup de `calculer_collisions.py`**, sinon le héros
 traverse les caisses sans que rien ne le signale. L'importeur le rappelle à la

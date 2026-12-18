@@ -196,10 +196,12 @@ Brioche dessinera un nouveau set.
   ⚠ **Les Bas-Fonds ont perdu leurs taudis** et donc une part de leur allure de
   bas-quartier. À voir si Brioche veut un dessin de masure pour y remettre de
   la misère.
-- **SEIZE CAISSES sont au catalogue (17/12), mais posées nulle part.** Famille
-  « Caisses » de l'éditeur : quatre caisses seules, quatre ouvertes ou
-  défoncées, huit piles et tas, toutes à la même échelle (une caisse seule =
-  40 px, la ceinture du nain) — cf. `images/batiments/LISEZMOI.md`.
+- **44 DÉCORS DE PLANCHE au catalogue (17-18/12), posés nulle part.** Trois
+  familles de l'éditeur, montées par `outils/importer_decors.py` :
+  « Caisses » (16), « Tonneaux » (16), « Pierre et roulage » (12 — tas de
+  pierre, blocs taillés, chariots et charrettes). Une échelle par planche,
+  choisie contre le nain : caisse 40 px, tonneau 44, chariot 60. Détail dans
+  `images/batiments/LISEZMOI.md`.
 - **DEUX ROCHES NUES en sol (17/12)** : « Dark bedrock » (`t`) et « Mauve
   bedrock » (`r`), textures continues de 12 cases de côté. Et une **BORDURE DE
   PIERRE** (`o`), un chemin au sens du moteur, qui prend le sol de son

@@ -329,6 +329,43 @@ export const BATIMENTS = {
   "caisses-renversees": { fichier: "images/batiments/caisses-renversees.png" },
   "caisses-trio":       { fichier: "images/batiments/caisses-trio.png" },
   "caisses-eparses":    { fichier: "images/batiments/caisses-eparses.png" },
+
+  // --- Tonneaux (18/12/2026) ------------------------------------------------
+  // Une taverne, une cave, un quai de chargement. Un tonneau debout fait 44 px
+  // — un peu plus haut qu'une caisse, comme dans la vraie vie.
+  "tonneau-petit":      { fichier: "images/batiments/tonneau-petit.png" },
+  "tonneau-gros":       { fichier: "images/batiments/tonneau-gros.png" },
+  "tonneau-ouvert":     { fichier: "images/batiments/tonneau-ouvert.png" },
+  "tonneau-chope":      { fichier: "images/batiments/tonneau-chope.png" },
+  "tonneau-ble":        { fichier: "images/batiments/tonneau-ble.png" },
+  "tonneau-chevalet":   { fichier: "images/batiments/tonneau-chevalet.png" },
+  "tonneau-couche":     { fichier: "images/batiments/tonneau-couche.png" },
+  "tonneau-robinet":    { fichier: "images/batiments/tonneau-robinet.png" },
+  "tonneau-blason":     { fichier: "images/batiments/tonneau-blason.png" },
+  "tonneaux-paire":     { fichier: "images/batiments/tonneaux-paire.png" },
+  "tonneaux-pyramide":  { fichier: "images/batiments/tonneaux-pyramide.png" },
+  "tonneaux-rack":      { fichier: "images/batiments/tonneaux-rack.png" },
+  "tonneaux-tas":       { fichier: "images/batiments/tonneaux-tas.png" },
+  "tonneaux-trio":      { fichier: "images/batiments/tonneaux-trio.png" },
+  "tonneaux-rangee":    { fichier: "images/batiments/tonneaux-rangee.png" },
+  "tonneaux-couche":    { fichier: "images/batiments/tonneaux-couche.png" },
+
+  // --- Pierre et roulage (18/12/2026) ---------------------------------------
+  // Un chantier de taille, une carrière, un convoi. Un chariot arrive à
+  // l'épaule du nain (60 px) ; les tas de pierre sont à la même échelle —
+  // même planche, même chantier.
+  "pierres-tas":        { fichier: "images/batiments/pierres-tas.png" },
+  "pierres-rochers":    { fichier: "images/batiments/pierres-rochers.png" },
+  "bloc-taille":        { fichier: "images/batiments/bloc-taille.png" },
+  "blocs-tailles":      { fichier: "images/batiments/blocs-tailles.png" },
+  "blocs-pile":         { fichier: "images/batiments/blocs-pile.png" },
+  "dalles-palette":     { fichier: "images/batiments/dalles-palette.png" },
+  "chariot-vivres":     { fichier: "images/batiments/chariot-vivres.png" },
+  "chariot-minerai":    { fichier: "images/batiments/chariot-minerai.png" },
+  "chariot-pierre":     { fichier: "images/batiments/chariot-pierre.png" },
+  "chariot-fret":       { fichier: "images/batiments/chariot-fret.png" },
+  "charrette-bois":     { fichier: "images/batiments/charrette-bois.png" },
+  "charrette-vide":     { fichier: "images/batiments/charrette-vide.png" },
 };
 
 export function batimentDef(id) {
@@ -420,6 +457,18 @@ export const FAMILLES = {
                           "caisse-defoncee", "caisses-empilees", "caisses-pyramide",
                           "caisses-travers", "caisses-paire", "caisses-tas",
                           "caisses-renversees", "caisses-trio", "caisses-eparses"],
+  // Même rangement que les caisses : les tonneaux SEULS d'abord, puis les
+  // groupes — on cherche d'abord « un tonneau », ensuite « de quoi remplir ».
+  "Tonneaux":            ["tonneau-petit", "tonneau-gros", "tonneau-ouvert",
+                          "tonneau-chope", "tonneau-ble", "tonneau-chevalet",
+                          "tonneau-couche", "tonneau-robinet", "tonneau-blason",
+                          "tonneaux-paire", "tonneaux-pyramide", "tonneaux-rack",
+                          "tonneaux-tas", "tonneaux-trio", "tonneaux-rangee",
+                          "tonneaux-couche"],
+  "Pierre et roulage":   ["pierres-tas", "pierres-rochers", "bloc-taille",
+                          "blocs-tailles", "blocs-pile", "dalles-palette",
+                          "chariot-vivres", "chariot-minerai", "chariot-pierre",
+                          "chariot-fret", "charrette-bois", "charrette-vide"],
 };
 
 /** Les familles à afficher : celles ci-dessus, purgées des bâtiments
