@@ -163,6 +163,10 @@ export const TUILES = {
     // étrangère là où on voulait justement une couture propre. Le détail est
     // dans `solSousChemin()` (jeu/world/carte.js).
     dessous: "auto",
+    // ⚠ Elle marque la LIMITE entre deux cases, pas la case elle-même : le
+    // ruban est peint une demi-case plus haut et plus à gauche, donc pile sur
+    // le coin. Cf. `dessinerTuile()` (jeu/world/carte.js).
+    surJonction: true,
     groupe: "sol-ville",
     style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
   },
