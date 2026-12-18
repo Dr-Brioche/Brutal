@@ -204,6 +204,7 @@
   <label>Copier depuis
     <select id="sel-zone"><option value="">— rien —</option></select>
   </label>
+  <button id="b-reprendre" title="Range les quartiers du jeu dans la bibliothèque, sous leur vrai nom, pour les retoucher ou les supprimer d'ici">Reprendre les cartes du jeu</button>
   <label>Taille <input type="number" id="in-l" min="8" max="200" value="40">×<input type="number" id="in-h" min="8" max="200" value="30"></label>
   <button id="b-taille">Redimensionner</button>
   <label>Nom <input id="in-nom" style="width:150px" value="New Quarter"></label>
@@ -2631,7 +2632,15 @@ ${pn}
     }
     memoriser();
     if (!z) { neuf(Number(document.getElementById("in-l").value), Number(document.getElementById("in-h").value)); }
-    else {
+    else { verserZone(z); }
+    rafraichir(); majBibliotheque();
+  };
+
+  // UNE ZONE DU JEU → L'ÉTAT COURANT. Sortie de `selZone` pour que le bouton
+  // « Reprendre les cartes du jeu » s'en serve aussi : deux copies du même
+  // code auraient divergé au premier caractère de plan ajouté.
+  function verserZone(z) {
+    {
       S.L = z.plan[0].length; S.H = z.plan.length;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
       S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
@@ -2655,8 +2664,48 @@ ${pn}
         S.cibles[`${p.colonne},${p.ligne}`] = { vers: p.vers, col: p.entree.colonne, lig: p.entree.ligne };
       majChamps();
     }
+  }
+
+  // ── REPRENDRE LES CARTES DU JEU (18/12/2026, demande de Brioche) ─────────
+  //
+  // « Copier depuis » range une COPIE, sous le nom « X (copie) » : c'est fait
+  // pour regarder un quartier sans risquer celui qu'on dessine. Mais quand on
+  // veut REPRENDRE la ville — la retoucher, en supprimer des bouts, la
+  // renvoyer au jeu —, les copier une par une et les renommer à la main est
+  // un travail bête, et Brioche s'apprêtait à TOUT REDESSINER faute de ce
+  // bouton. Il range les quartiers sous leur VRAI nom, avec leur `origine`,
+  // donc prêts à ressortir sous leur propre identifiant.
+  //
+  // ⚠ IL NE REMPLACE JAMAIS UNE CARTE DE LA BIBLIOTHÈQUE SANS LE DIRE. Une
+  // carte déjà reprise et retouchée serait effacée par un second clic — on
+  // demande donc, quartier par quartier, et on passe ceux qu'on refuse.
+  document.getElementById("b-reprendre").onclick = () => {
+    sauver();
+    const ouverte = BIB.courante;
+    let repris = 0, passes = 0;
+    for (const [id, z] of Object.entries(ZONES)) {
+      const cle = idDepuisNom(z.nom);
+      if (BIB.cartes[cle] && !confirm(
+            `« ${z.nom} » est déjà dans la bibliothèque.\n\n`
+            + `La remplacer par la version du jeu ? Tout ce que tu y as changé sera perdu.`)) {
+        passes++;
+        continue;
+      }
+      BIB.courante = cle;
+      verserZone(z);
+      S.nom = z.nom;
+      S.origine = id;
+      BIB.cartes[cle] = versDoc();
+      repris++;
+    }
+    BIB.courante = ouverte && BIB.cartes[ouverte] ? ouverte : Object.keys(BIB.cartes)[0];
+    if (BIB.cartes[BIB.courante]) depuisDoc(BIB.cartes[BIB.courante]);
+    annulations = []; refaits = [];
     rafraichir(); majBibliotheque();
+    alert(`${repris} carte(s) reprise(s)${passes ? `, ${passes} laissée(s) telle(s) quelle(s)` : ""}.`
+      + `\n\nElles sont dans la liste « Carte », modifiables et supprimables comme les tiennes.`);
   };
+
   document.getElementById("b-taille").onclick = () => {
     const L = Number(document.getElementById("in-l").value);
     const H = Number(document.getElementById("in-h").value);
