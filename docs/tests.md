@@ -145,14 +145,30 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   ⚠ Pour le vérifier dans l'éditeur, **décocher « Blocage »** d'abord : les
   portes y sont voilées de cyan, et une mesure de couleur prise avec le voile
   conclut à un bug qui n'existe pas (écart 85 avec, 22 sans).
-- **LES CINQ QUARTIERS DU JEU DANS LE PLAN D'ENSEMBLE**, et pourquoi ils ne se
-  modifient pas : ils vivent dans le CODE (`jeu/data/zones.js`), pas dans le
-  navigateur — c'est le jeu tel qu'il est en ligne. Pour en retoucher un, il
-  faut d'abord le copier dans la bibliothèque (bouton **« Reprendre les cartes
-  du jeu »**) ; la copie remplace alors l'original sur le plan, sinon on
-  voyait les deux reliés aux mêmes portes sans savoir lequel on déplaçait.
-  Une case **« Cartes du jeu »** (19/12, demande de Brioche) les enlève
-  complètement du plan quand on refait la ville de zéro. Le choix est retenu.
+- **LES CINQ QUARTIERS DU JEU SE REPRENNENT TOUT SEULS DÈS QU'ON Y TOUCHE**
+  (19/12/2026). Ils vivent dans le CODE (`jeu/data/zones.js`), pas dans le
+  navigateur, donc l'éditeur ne peut pas les modifier là où ils sont. Mais
+  toute action qui le demande — **Ouvrir**, **Dupliquer**, **relier une
+  porte** — en fait d'abord une copie dans la bibliothèque, sans rien
+  demander ; la copie garde son `origine` et **masque l'original** sur le plan.
+  ⚠ **C'était bloquant, pas cosmétique** (signalé par Brioche) : un quartier
+  neuf n'est joignable que si une porte d'un quartier EXISTANT pointe vers
+  lui. Tant que les cartes du jeu étaient intouchables, on pouvait dessiner
+  une ville entière sans jamais pouvoir y entrer.
+  ⚠ **UNE CARTE REPRISE PORTE DEUX NOMS**, et c'est un piège à l'export : son
+  id de bibliothèque (« brutal-the-city », déduit du titre) et son id de zone
+  (« city », celui qu'attend le jeu). Une porte doit sortir le SECOND, sinon
+  le bloc collé pointe vers une zone inexistante et le passage ne mène nulle
+  part, sans message. C'est le rôle de `idDeZone()`.
+  **Supprimer** une carte du jeu la retire du plan seulement — le fichier,
+  lui, ne change pas, et la confirmation le dit. Une case **« Cartes du jeu »**
+  les enlève toutes quand on refait la ville de zéro ; le choix est retenu.
+  ⚠ **PILOTER LE PLAN D'ENSEMBLE DEPUIS UN SCRIPT** : viser une case sur une
+  vignette de quelques pixels se trompe d'une rangée pour un rien, et un test
+  qui clique à côté conclut à un bug qui n'existe pas (payé le 19/12). Deux
+  crochets pour ça : `window.__plan()` donne la position et les portes de
+  chaque carte, `window.__relier(a, b)` relie deux portes sans passer par la
+  souris.
 - **DES CASES DE PORTE COLLÉES = UNE SEULE PORTE** (19/12/2026, demande de
   Brioche). Une arche, un pont-levis, une brèche font trois ou quatre cases :
   l'éditeur les regroupe (voisines haut/bas/gauche/droite, même type) et n'en

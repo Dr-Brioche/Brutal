@@ -3074,6 +3074,18 @@ modifient pas ici : « Reprendre les cartes du jeu » pour en faire des copies."
   // constante qui va avec. La convention du fichier est stricte et vérifiée
   // sur les cinq zones existantes : « haute-ville » ↔ HAUTE_VILLE.
   function idZoneCourante() { return S.origine ?? idDepuisNom(S.nom); }
+  // ⚠ UNE PORTE SORT L'ID DE LA ZONE, PAS CELUI DE LA BIBLIOTHÈQUE
+  // (19/12/2026). Une carte reprise du jeu porte DEUX noms : son id de
+  // bibliothèque (« brutal-the-city », déduit de son titre) et son id de zone
+  // (« city », celui qu'attend `jeu/data/zones.js`). Relier une porte vers
+  // elle enregistrait le premier : le bloc collé dans le jeu pointait alors
+  // vers une zone inexistante, et le passage ne menait nulle part — sans le
+  // moindre message, puisque rien ne vérifie une destination à l'écriture.
+  // On traduit donc ici, par l'`origine` de la carte visée.
+  function idDeZone(cible) {
+    if (!cible) return "???";
+    return BIB.cartes[cible]?.origine ?? cible;
+  }
   const constanteDe = (id) => id.toUpperCase().replace(/-/g, "_");
 
   function majSortie() {
@@ -3103,7 +3115,7 @@ modifient pas ici : « Reprendre les cartes du jeu » pour en faire des copies."
         po.push(`    { colonne: ${c}, ligne: ${l}, mine: "${t.mine || MINE_DEFAUT}" },`);
         continue;
       }
-      po.push(`    { colonne: ${c}, ligne: ${l}, vers: "${t.vers || "???"}", `
+      po.push(`    { colonne: ${c}, ligne: ${l}, vers: "${idDeZone(t.vers)}", `
             + `entree: { colonne: ${t.col ?? 1}, ligne: ${t.lig ?? 1} } },`);
     }
     // LES HABITANTS. On réécrit `errance` telle qu'elle est arrivée : elle se
@@ -3872,7 +3884,7 @@ ${pn}
     const reprises = new Set(Object.values(BIB.cartes).map((c) => c.origine).filter(Boolean));
     if (BIB.zonesJeu !== false) {
       for (const [id, z] of Object.entries(ZONES)) {
-        if (reprises.has(id)) continue;
+        if (reprises.has(id) || BIB.masquees?.includes(id)) continue;
         out.push({ id, nom: z.nom, L: z.plan[0].length, H: z.plan.length, zone: z, mienne: false });
       }
     }
@@ -3991,25 +4003,73 @@ ${pn}
         + `envoyer une porte, mais leur retour se colle à la main dans le fichier.`;
     majBarrePlan();
   }
+  // ══════════════════════════════════════════════════════════════════════
+  // UNE CARTE DU JEU SE REPREND TOUTE SEULE DÈS QU'ON Y TOUCHE (19/12/2026)
+  //
+  // Brioche : « je dois pouvoir les modifier ou les supprimer aussi… là si je
+  // crée une zone je ne sais même pas y accéder, vu que je ne sais pas
+  // modifier les cartes de base. »
+  //
+  // Le piège était réel et bloquant. Un quartier neuf n'est joignable que si
+  // une PORTE d'un quartier existant pointe vers lui ; or les quartiers
+  // existants sont ceux du jeu, et ils n'étaient pas modifiables ici. On
+  // pouvait donc dessiner une ville entière sans jamais pouvoir y entrer.
+  //
+  // Le bouton « Reprendre les cartes du jeu » existait pour ça, mais il
+  // fallait savoir qu'il fallait le presser AVANT. Désormais toute action qui
+  // demande de modifier une carte du jeu — l'ouvrir, la relier, la supprimer —
+  // en fait d'abord une copie dans la bibliothèque, sans rien demander. La
+  // copie garde son `origine`, donc elle ressortira sous le bon nom de
+  // constante à l'export, et elle masque son original sur le plan.
+  //
+  // ⚠ ON NE TOUCHE JAMAIS À `jeu/data/zones.js` depuis ici : le navigateur ne
+  // peut pas écrire dans le dépôt. « Supprimer » une carte du jeu la retire du
+  // PLAN, pas du jeu — c'est dit dans la confirmation.
+  function reprendre(id) {
+    if (BIB.cartes[id]) return id;              // déjà une carte à nous
+    const z = ZONES[id]; if (!z) return null;
+    const dejaRepris = Object.entries(BIB.cartes).find(([, c]) => c.origine === id);
+    if (dejaRepris) return dejaRepris[0];
+    if (BIB.courante) sauver();
+    const cle = idDepuisNom(z.nom);
+    const ouverte = BIB.courante;
+    BIB.courante = cle;
+    verserZone(z);
+    S.nom = z.nom; S.origine = id;
+    BIB.cartes[cle] = versDoc();
+    // On garde la place qu'elle occupait sur le plan : la reprise ne doit pas
+    // faire sauter la carte à l'autre bout du plateau.
+    if (BIB.plateau[id]) BIB.plateau[cle] = { ...BIB.plateau[id] };
+    BIB.courante = ouverte && BIB.cartes[ouverte] ? ouverte : cle;
+    if (BIB.cartes[BIB.courante]) depuisDoc(BIB.cartes[BIB.courante]);
+    majBibliotheque(); sauver();
+    return cle;
+  }
+
   // LA BARRE D'ACTIONS DU PLAN : ce qu'on peut faire à la carte choisie.
   function majBarrePlan() {
     const n = document.getElementById("plan-nom");
     const c = carteChoisie ? BIB.cartes[carteChoisie] : null;
     const zone = !c && carteChoisie ? ZONES[carteChoisie] : null;
     n.textContent = c ? c.nom : zone ? `${zone.nom} (carte du jeu)` : "— aucune carte choisie —";
-    const mienne = Boolean(c);
-    document.getElementById("plan-ouvrir").disabled = !mienne;
-    document.getElementById("plan-dupliquer").disabled = !mienne;
-    document.getElementById("plan-supprimer").disabled = !mienne;
+    // ⚠ LES TROIS BOUTONS MARCHENT AUSSI SUR UNE CARTE DU JEU : elle sera
+    // reprise dans la bibliothèque au moment du clic (cf. `reprendre`).
+    const utilisable = Boolean(c || zone);
+    document.getElementById("plan-ouvrir").disabled = !utilisable;
+    document.getElementById("plan-dupliquer").disabled = !utilisable;
+    document.getElementById("plan-supprimer").disabled = !utilisable;
     document.getElementById("plan-delier").disabled = !point1
       || !BIB.cartes[point1.carte]?.cibles?.[`${point1.col},${point1.lig}`];
   }
   document.getElementById("plan-ouvrir").onclick = () => {
     if (!carteChoisie) return;
+    const id = reprendre(carteChoisie); if (!id) return;
+    carteChoisie = id;
     document.querySelector('.onglet[data-vue="editeur"]').click();
-    ouvrir(carteChoisie);
+    ouvrir(id);
   };
   document.getElementById("plan-dupliquer").onclick = () => {
+    carteChoisie = reprendre(carteChoisie) ?? carteChoisie;
     const c = BIB.cartes[carteChoisie]; if (!c) return;
     if (carteChoisie === BIB.courante) sauver();
     const copie = structuredClone(BIB.cartes[carteChoisie]);
@@ -4029,6 +4089,19 @@ ${pn}
     majBarrePlan(); sauver(); dessinerPlan();
   };
   document.getElementById("plan-supprimer").onclick = () => {
+    // ⚠ SUPPRIMER UNE CARTE DU JEU NE LA SUPPRIME PAS DU JEU. Elle vit dans
+    // `jeu/data/zones.js`, et le navigateur ne peut pas écrire dans le dépôt :
+    // on la retire du PLAN, et c'est tout. Le dire, sinon on croit avoir
+    // effacé un quartier qui réapparaîtra au prochain chargement.
+    if (!BIB.cartes[carteChoisie] && ZONES[carteChoisie]) {
+      if (!confirm(`« ${ZONES[carteChoisie].nom} » est un quartier du JEU.\n\n`
+            + `L'enlever du plan ne le supprime pas du jeu : il vit dans le `
+            + `fichier jeu/data/zones.js, et seul Claude peut l'y retirer.\n\n`
+            + `L'enlever du plan ?`)) return;
+      (BIB.masquees ??= []).push(carteChoisie);
+      carteChoisie = null; majBarrePlan(); sauver(); dessinerPlan();
+      return;
+    }
     const c = BIB.cartes[carteChoisie]; if (!c) return;
     if (!confirm(`Supprimer « ${c.nom} » ? C'est définitif.`)) return;
     const mort = carteChoisie;
@@ -4091,15 +4164,16 @@ ${pn}
       point1 = null; sauver(); dessinerPlan(); return;
     }
 
-    // ── PREMIER CLIC sur une porte : on la prend en main.
-    if (porte && c.mienne) {
+    // ── PREMIER CLIC sur une porte : on la prend en main. Même sur une carte
+    // du jeu — elle sera reprise dans la bibliothèque au moment de relier.
+    if (porte) {
       point1 = { carte: c.id, col, lig };
       carteChoisie = null; majBarrePlan(); dessinerPlan(); return;
     }
 
     // ── CLIC SUR LA CARTE : on la choisit, et un DOUBLE-CLIC l'ouvre.
     const t = performance.now();
-    if (dernierClic.id === c.id && t - dernierClic.t < 400 && c.mienne) {
+    if (dernierClic.id === c.id && t - dernierClic.t < 400) {
       dernierClic = { t: 0, id: null };
       document.querySelector('.onglet[data-vue="editeur"]').click();
       ouvrir(c.id);
@@ -4117,6 +4191,12 @@ ${pn}
   // n'écrit pas depuis le navigateur. On pose alors l'aller seul, et le
   // panneau d'intégration dit quoi coller à la main.
   function relier(a, b) {
+    // ⚠ ON REPREND LES DEUX BOUTS S'IL LE FAUT (19/12/2026). Relier demande
+    // d'écrire dans les DEUX cartes : si l'une d'elles est encore une carte du
+    // jeu, le retour tombait dans le vide et le passage ne marchait que dans
+    // un sens, sans un mot. On en fait d'abord des copies.
+    a = { ...a, carte: reprendre(a.carte) ?? a.carte };
+    b = { ...b, carte: reprendre(b.carte) ?? b.carte };
     const mettre = (de, vers) => {
       const src = BIB.cartes[de.carte];
       if (!src) return false;
@@ -4204,6 +4284,22 @@ ${pn}
   window.__S = S;
   window.__refaireBlocage = refaireBlocage;
   window.__rafraichir = rafraichir;
+  // LE PLAN D'ENSEMBLE, pour les tests : où chaque carte est posée, et la
+  // taille d'une case à l'écran. Sans ça, vérifier une liaison de portes
+  // demande de deviner des coordonnées de canvas — exactement le genre de
+  // mesure qui fait croire à un bug qui n'existe pas (cf. docs/tests.md).
+  // Relier deux portes sans passer par le canvas du plan : viser une case à
+  // la souris sur une vignette de 4 px se trompe d'une rangée pour un rien, et
+  // un test qui se trompe de case conclut à un bug qui n'existe pas.
+  window.__relier = (a, b) => { relier(a, b); sauver(); dessinerPlan(); };
+  window.__plan = () => {
+    const cartes = toutesLesCartes();
+    cartes.forEach((c, i) => { c.p = pos(c.id, i); });
+    return cartes.map((c) => ({
+      id: c.id, nom: c.nom, mienne: c.mienne, x: c.p.x, y: c.p.y, ECH,
+      portes: portesDe(c),
+    }));
+  };
 
   let avant = performance.now();
   function boucle(t) {
