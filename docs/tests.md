@@ -106,6 +106,17 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
   coupe le calcul de contour et le détourage au pinceau). Cf.
   `images/dalles/LISEZMOI.md`.
+- **LA BORDURE DE PIERRE EST UN CALQUE, pas un sol** (19/12/2026, signalé par
+  Brioche). Elle se peint depuis la palette de sols, mais elle écrit dans sa
+  propre couche (`S.calque` dans l'éditeur, `bordures: [[c, l], …]` dans la
+  zone) et le moteur la pose **après tous les sols**. C'est ce qui lui permet
+  de border la jonction de deux pavages sans en effacer un — tant qu'elle
+  était une tuile du plan, elle prenait la case et la remplissait d'une des
+  deux matières, ce qui supprimait exactement la couture qu'elle devait
+  souligner. Pour vérifier : deux pavages différents côte à côte, une bordure
+  sur la colonne de jonction, et contrôler que `S.sol` de la case n'a pas
+  changé. Une carte d'avant (bordure écrite comme sol) est migrée au
+  chargement.
 - **L'ENTRÉE DE MINE SE POSE AVEC L'OUTIL « PORTE »**, pas avec la palette de
   sols (18/12/2026). C'est un PASSAGE : il a une destination, et c'est elle
   qu'il faut nommer. Poser une entrée demande quelle mine elle ouvre (champ

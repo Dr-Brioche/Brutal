@@ -41,7 +41,25 @@ export function creerCarte(zone) {
     departY: zone.depart.ligne * TUILE - 38,
     brouillard,
     vu: brouillard ? Array.from({ length: hauteur }, () => Array(largeur).fill(false)) : null,
+    // LES CALQUES POSÉS SUR LE SOL (19/12/2026) : pour l'instant la bordure de
+    // pierre, et elle seule. Ils ne sont PAS dans le plan — une case ne peut
+    // porter qu'un caractère, et le prendre pour la bordure effaçait le sol
+    // qu'elle devait border. Ils vivent donc à part, dans `zone.bordures`, et
+    // se peignent après tous les sols (cf. `dessinerCalques`).
+    bordures: grilleDe(zone.bordures, largeur, hauteur),
   };
+}
+
+// Une liste de cases [[colonne, ligne], …] → une grille de booléens, pour
+// qu'on puisse demander « y a-t-il une bordure ici ? » sans parcourir la liste
+// à chaque case dessinée (et il y en a des milliers par image).
+function grilleDe(cases, largeur, hauteur) {
+  if (!cases?.length) return null;
+  const g = Array.from({ length: hauteur }, () => Array(largeur).fill(false));
+  for (const [c, l] of cases) {
+    if (c >= 0 && l >= 0 && c < largeur && l < hauteur) g[l][c] = true;
+  }
+  return g;
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -153,6 +171,32 @@ export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
       dessinerTuile(ctx, carte, c, l);
+    }
+  }
+  // ⚠ APRÈS TOUS LES SOLS, pas pendant. C'est toute la raison d'être des
+  // calques : une bordure posée entre deux pavages doit passer PAR-DESSUS les
+  // deux, qui restent intacts chacun de son côté. Peinte dans la boucle, elle
+  // serait recouverte par le sol de la case suivante.
+  dessinerCalques(ctx, carte, c0, l0, c1, l1);
+}
+
+// LA BORDURE DE PIERRE, et tout calque de ce genre : un ruban posé sur la
+// couture entre deux cases, découpé selon ses voisins comme une route.
+const CALQUE = Object.values(TUILES).find((d) => d.calque) ?? null;
+
+function dessinerCalques(ctx, carte, c0, l0, c1, l1) {
+  if (!carte.bordures || !CALQUE) return;
+  const img = plancheDe(CALQUE.route);
+  if (!img) return;
+  const demi = CALQUE.surJonction ? TUILE / 2 : 0;
+  const ici = (c, l) => Boolean(carte.bordures?.[l]?.[c]);
+  for (let l = l0; l <= l1; l++) {
+    for (let c = c0; c <= c1; c++) {
+      if (!ici(c, l)) continue;
+      // Le même masque que pour une route : 1 = N, 2 = E, 4 = S, 8 = O.
+      const masque = (ici(c, l - 1) ? 1 : 0) | (ici(c + 1, l) ? 2 : 0)
+                   | (ici(c, l + 1) ? 4 : 0) | (ici(c - 1, l) ? 8 : 0);
+      dessinerRoute(ctx, img, c * TUILE - demi, l * TUILE - demi, TUILE, masque, false);
     }
   }
 }
@@ -516,6 +560,7 @@ function masqueVoisins(carte, c, l, carMoi = null) {
     | (pareil(-1, 1) ? V_SO : 0) | (pareil(-1, -1) ? V_NO : 0);
 }
 
+
 // Un CHEMIN (route pavée, passerelle…) se raccorde à ses 4 voisins orthogonaux.
 // Deux cases ne se raccordent que si elles usent de la MÊME planche : une rue
 // pavée qui rencontre un passage de planches s'arrête proprement en cul-de-sac
@@ -529,36 +574,6 @@ function masqueRoute(carte, c, l, chemin) {
     | (routeIci(carte, c + 1, l, chemin) ? 2 : 0)
     | (routeIci(carte, c, l + 1, chemin) ? 4 : 0)
     | (routeIci(carte, c - 1, l, chemin) ? 8 : 0);
-}
-// LE SOL SOUS UN CHEMIN. Normalement il est écrit dans la tuile (`dessous`) :
-// la rue pavée se pose sur le dallage de la ville, point. Mais une BORDURE,
-// elle, doit pouvoir s'ourler n'importe où — le long d'une allée de dallage
-// comme à la jonction de deux roches ; c'est même tout son intérêt. Si elle
-// imposait son propre sol, chaque jonction gagnerait une bande de dallage
-// étrangère là où on voulait justement une couture propre.
-//
-// `dessous: "auto"` lui fait donc prendre le sol de son VOISINAGE : la matière
-// la plus fréquente parmi les huit voisins qui ne sont pas ce même chemin. On
-// compte les huit (pas les quatre) pour qu'un coude, qui n'a que deux voisins
-// libres de côté, tranche quand même comme le reste de la ligne. À égalité,
-// l'ordre de lecture décide — c'est arbitraire mais stable, donc deux cases
-// voisines ne clignoteront jamais l'une contre l'autre.
-function solSousChemin(carte, c, l, def) {
-  if (def.dessous !== "auto") return [TUILES[def.dessous], def.dessous];
-  const comptes = new Map();
-  for (let dl = -1; dl <= 1; dl++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (!dc && !dl) continue;
-      const car = tuile(carte, c + dc, l + dl);
-      const d = tuileDef(car);
-      if (!d || d.route === def.route || d.solide) continue;
-      comptes.set(car, (comptes.get(car) ?? 0) + 1);
-    }
-  }
-  let meilleur = null, n = 0;
-  for (const [car, k] of comptes) if (k > n) { meilleur = car; n = k; }
-  const car = meilleur ?? ".";
-  return [TUILES[car], car];
 }
 
 // Au MILIEU d'une place (les 8 voisins sont du chemin), la croisée garderait ses
@@ -583,8 +598,8 @@ function dessinerTuile(ctx, carte, c, l) {
   // chemin appartient à son groupe, il passe dessous sans la moindre couture.
   if (def.route) {
     const chemin = def.route;
-    const [sous, carSous] = solSousChemin(carte, c, l, def);
-    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, carSous);
+    const sous = TUILES[def.dessous];
+    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, def.dessous);
     const img = plancheDe(chemin);
     if (img) {
       // ⚠ SUR LA JONCTION, PAS AU MILIEU DE LA CASE. Une rue pavée occupe sa

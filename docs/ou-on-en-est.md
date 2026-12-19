@@ -43,6 +43,21 @@ Vérifié : poser un décor → 0 case bloquée ; un coup de pinceau → sa silh
 décor → toujours 0 ; le blocage peint survit au rechargement. Le jeu tourne
 sans erreur, on circule dans les cinq quartiers, la roche bloque toujours.
 
+**Aussi le 19/12, deux manques signalés par Brioche :**
+
+- **Les murs de pierre n'avaient qu'un pan vertical.** L'importeur de muraille
+  croyait les deux bords d'en face identiques — c'est faux, le pan de droite
+  est plus large de deux pixels et son parement diffère, donc il décalait le
+  mur sous les angles de droite. Trois pièces de plus : `muraille-v-droite`,
+  et pour la paroi rocheuse `paroi-h-bas` et `paroi-v-droite` (même défaut,
+  pire conséquence : ce dessin n'est pas périodique, donc répéter le même pan
+  tout autour d'un enclos se voit).
+- **La bordure de pierre est devenue un CALQUE.** Elle était une tuile du
+  plan, donc elle prenait la case et la remplissait d'une des deux matières
+  qu'elle était censée séparer. Elle vit maintenant à part
+  (`bordures: [[c, l], …]` dans la zone, `S.calque` dans l'éditeur) et se pose
+  après tous les sols. Le geste ne change pas : même entrée dans la palette.
+
 ---
 
 ## FINI (18/12) : L'ÉDITEUR DE CARTE

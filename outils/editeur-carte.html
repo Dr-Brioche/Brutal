@@ -383,6 +383,11 @@
     .filter(([car, d]) => !d.porte && car !== "B" && !d.empreinteDe && d.style !== "mine")
     .map(([car, d]) => ({
       id: d.id, car, nom: d.id, mur: d.solide === true,
+      // ⚠ UN CALQUE N'EST PAS UNE MATIÈRE (19/12/2026). La bordure se peint
+      // depuis la même palette — c'est le geste que Brioche connaît — mais
+      // elle ne REMPLACE pas le sol : elle se pose par-dessus, dans sa propre
+      // couche (`S.calque`), et le pavage reste celui qu'il y avait.
+      calque: d.calque === true,
       // Le caractère à écrire quand cette case doit bloquer. Une tuile déjà
       // solide est sa propre forme bloquante ; sinon on prend `bloquant` de la
       // tuile, et à défaut l'empreinte `B`.
@@ -626,6 +631,11 @@
     // déplacement. 0 = laisse faire le calcul · 1 = bloqué quoi qu'il arrive
     // · 2 = libre quoi qu'il arrive.
     manuel: [],       // [ligne][colonne] → 0 | 1 | 2
+    // LES CALQUES POSÉS SUR LE SOL — la bordure de pierre, pour l'instant la
+    // seule. Une couche à part, PAS une matière : c'est ce qui lui permet de
+    // border la jonction de deux pavages sans en effacer un (cf. le pavé en
+    // tête de la tuile « o » dans jeu/data/tuiles.js).
+    calque: [],       // [ligne][colonne] → booléen
     porte: [],        // [ligne][colonne] → "P" | "p" | null
     batiments: [],    // { id, colonne, ligne }
     pnjs: [],         // { modele, colonne, ligne, regard?, sortie?, errance?, trajet? }
@@ -659,7 +669,7 @@
   function neuf(L, H) {
     S.L = L; S.H = H;
     S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
-    S.porte = vide(null);
+    S.porte = vide(null); S.calque = vide(false);
     S.batiments = []; S.pnjs = []; S.cibles = {}; S.origine = null;
     // ⚠ PLUS DE MUR AUTOMATIQUE AUTOUR (17/12/2026, demande de Brioche). Une
     // carte neuve naissait ceinte d'un mur de pierre noir qu'il fallait
@@ -676,7 +686,7 @@
   }
 
   const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, manuel: S.manuel,
-                                            porte: S.porte,
+                                            porte: S.porte, calque: S.calque,
                                             batiments: S.batiments, cibles: S.cibles });
   // ── ANNULER / REFAIRE (Ctrl+Z, Ctrl+Y) ─────────────────────────────────
   //
@@ -769,6 +779,15 @@
     const sol = SOL_PAR_ID[S.sol[l][c]] ?? SOL_PAR_ID[SOL_DEFAUT];
     return S.bloque[l][c] ? sol.bloque : sol.car;
   }
+  // Les calques, tels que la zone les attend : une liste de cases. Ils ne
+  // peuvent pas tenir dans le plan — une case n'y porte qu'un caractère, et le
+  // donner à la bordure effacerait le sol qu'elle doit border.
+  function bordures() {
+    const out = [];
+    for (let l = 0; l < S.H; l++)
+      for (let c = 0; c < S.L; c++) if (S.calque[l][c]) out.push([c, l]);
+    return out;
+  }
   function plan() {
     const lignes = [];
     for (let l = 0; l < S.H; l++) {
@@ -787,7 +806,7 @@
     const batiments = S.batiments.map(
       (b) => (estVariante(b.id) ? { ...b, id: baseDe(b.id) } : b));
     return { nom: S.nom, ville: true, depart: { colonne: S.dc, ligne: S.dl },
-             plan: plan(), batiments };
+             plan: plan(), batiments, bordures: bordures() };
   }
 
   // ─────────────────────────────────────────────────── POSER UN BÂTIMENT
@@ -1785,6 +1804,9 @@
   function appliquer(c, l, effacer) {
     if (S.outil === "sol") {
       const sol = effacer ? SOL_PAR_ID[SOL_DEFAUT] : SOL_PAR_ID[S.solActif];
+      // UN CALQUE SE POSE PAR-DESSUS : il ne touche ni au sol, ni au blocage,
+      // ni aux portes. Le clic droit (`effacer`) l'enlève.
+      if (SOL_PAR_ID[S.solActif]?.calque) { S.calque[l][c] = !effacer; return; }
       S.sol[l][c] = sol.id; S.porte[l][c] = null;
       if (sol.mur) S.bloque[l][c] = true;
       else if (effacer) S.bloque[l][c] = false;
@@ -2797,6 +2819,15 @@
       + (x.errance ? `, errance: ${JSON.stringify(x.errance)}` : "")
       + (x.trajet?.etapes?.length > 1 ? `,\n      trajet: ${JSON.stringify(x.trajet)}` : "")
       + ` },`).join("\n");
+    // LES CALQUES, en une ligne par rangée pour rester lisibles. Omis quand
+    // il n'y en a pas : une carte sans bordure n'a pas à porter un champ vide.
+    const bl = bordures();
+    const parLigne = new Map();
+    for (const [c, l] of bl) (parLigne.get(l) ?? parLigne.set(l, []).get(l)).push(c);
+    const bo = !bl.length ? "" : `  bordures: [\n`
+      + [...parLigne.entries()].map(([l, cs]) =>
+          `    ${cs.map((c) => `[${c}, ${l}]`).join(", ")},`).join("\n")
+      + `\n  ],\n`;
     const idZone = idZoneCourante(), CONST = constanteDe(idZone);
     majIntegration(idZone, CONST);
     document.getElementById("sortie").value =
@@ -2808,7 +2839,7 @@
   plan: [
 ${p}
   ],
-  portails: [
+${bo}  portails: [
 ${po.join("\n")}
   ],
   batiments: [
@@ -2948,7 +2979,11 @@ ${pn}
       S.L = z.plan[0].length; S.H = z.plan.length;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
       S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
-      S.porte = vide(null);
+      S.porte = vide(null); S.calque = vide(false);
+      // Les calques ne sont pas dans le plan : la zone les porte à part.
+      for (const [c, l] of z.bordures ?? []) {
+        if (c >= 0 && l >= 0 && c < S.L && l < S.H) S.calque[l][c] = true;
+      }
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         const car = z.plan[l][c];
         if (car === "P" || car === "p" || car === "M") { S.porte[l][c] = car; continue; }
@@ -3025,6 +3060,7 @@ ${pn}
     // l'impression que le bouton « supprime tout sauf le sol ». Il
     // redimensionne, point.
     const sol = S.sol, bloque = S.bloque, manuel = S.manuel, porte = S.porte;
+    const calque = S.calque;
     const anciens = { L: S.L, H: S.H };
     const bats = S.batiments, pnjs = S.pnjs, cibles = S.cibles, origine = S.origine;
     neuf(L, H);
@@ -3032,6 +3068,7 @@ ${pn}
       for (let c = 0; c < Math.min(L, anciens.L); c++) {
         S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c];
         S.manuel[l][c] = manuel?.[l]?.[c] ?? 0; S.porte[l][c] = porte[l][c];
+        S.calque[l][c] = Boolean(calque?.[l]?.[c]);
       }
     // Les décors gardent leur case telle quelle, même si elle tombe hors de la
     // nouvelle taille : on peut poser à cheval sur le bord, et rétrécir puis
@@ -3121,6 +3158,7 @@ ${pn}
     return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
              sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
              bloque: S.bloque, manuel: S.manuel, porte: S.porte,
+             calque: S.calque,
              batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles,
              origine: S.origine ?? null };
   }
@@ -3133,6 +3171,19 @@ ${pn}
     // retouche, ce qui est exactement leur état d'alors.
     S.manuel = d.manuel ?? vide(0);
     S.porte = d.porte ?? vide(null);
+    // Absent des cartes enregistrées avant le 19/12.
+    S.calque = d.calque ?? vide(false);
+    // ⚠ MIGRATION DES CARTES D'AVANT (19/12/2026). La bordure était un SOL :
+    // une carte enregistrée alors porte des cases « bordure » dans `sol`, qui
+    // n'ont plus de sens maintenant qu'elle est un calque. On les transforme —
+    // la bordure reste où elle était, et la case retrouve un pavage.
+    const cal = SOLS.find((x) => x.calque);
+    if (cal) {
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        if (S.sol[l]?.[c] !== cal.id) continue;
+        S.sol[l][c] = SOL_DEFAUT; S.calque[l][c] = true;
+      }
+    }
     S.batiments = d.batiments ?? [];
     S.pnjs = d.pnjs ?? [];
     S.cibles = d.cibles ?? {};

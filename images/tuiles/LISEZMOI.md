@@ -68,14 +68,35 @@ pile sur le coin de la case. Le sol, lui, n'est pas décalé.
 > la bordure de la case juste hors écran manquerait sur ses seize premiers
 > pixels et on la verrait apparaître d'un coup en avançant.
 
-⚠ **`dessous: "auto"` — elle prend le sol de son VOISINAGE.** Une rue pavée
-impose son dallage (`dessous: "."`), et c'est bien. Une bordure, non : avec un
-sol fixe, chaque jonction de textures gagnerait une bande de dallage étrangère
-là où on voulait justement une couture propre. Elle compte donc les **huit**
-voisins qui ne sont pas elle-même et prend la matière la plus fréquente (huit
-et pas quatre, pour qu'un coude, qui n'a que deux voisins libres de côté,
-tranche comme le reste de la ligne). Le code est dans `solSousChemin()`
-(`jeu/world/carte.js`).
+⚠ **CE N'EST PAS UN SOL : C'EST UN CALQUE** (19/12/2026, signalé par Brioche :
+« ça applique le même pavé des deux côtés ? Ça sert à rien pour faire des
+délimitations entre deux textures »). Il avait raison, et le défaut venait de
+sa nature même : tant que la bordure était une tuile du plan, elle PRENAIT la
+case — or une case doit montrer quelque chose, donc on lui peignait dessous la
+matière la plus fréquente de son voisinage (`dessous: "auto"`). Posée entre
+deux pavages, elle recouvrait donc sa case avec L'UN DES DEUX et effaçait la
+couture qu'elle devait souligner.
+
+Elle ne vit plus dans le plan. Une zone porte la liste de ses bordures :
+
+```js
+bordures: [
+  [14, 4], [14, 5], [14, 6],
+],
+```
+
+et le moteur les pose **après tous les sols** (`dessinerCalques()`,
+`jeu/world/carte.js`). Les deux pavages restent intacts, chacun chez lui, et le
+ruban passe par-dessus la limite — ce qui est exactement son métier. Le dessin
+n'a pas changé : même planche de 16 cases, même découpe selon les quatre
+voisins, même décalage d'une demi-case.
+
+Côté éditeur, le geste ne change pas non plus : la bordure reste dans la
+palette de sols, mais elle écrit dans sa propre couche (`S.calque`) au lieu de
+remplacer le sol. Le drapeau qui dit tout ça est `calque: true`, dans la tuile
+`o` (`jeu/data/tuiles.js`). Une carte enregistrée avant le 19/12, où la
+bordure était un sol, est **migrée au chargement** : la case retrouve son
+pavage et gagne la bordure en calque.
 
 ⚠ **Sa bande fait 16 cases, pas 17** : une bordure ne forme jamais une nappe,
 donc la dix-septième case (« entièrement pavée », posée quand les huit voisins
