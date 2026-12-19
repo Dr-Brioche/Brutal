@@ -1994,8 +1994,15 @@
     } else if (S.outil === "porte") {
       if (effacer) { S.porte[l][c] = null; delete S.cibles[`${c},${l}`]; }
       else {
+        const neuve = S.porte[l][c] !== S.porteActive;
         S.porte[l][c] = S.porteActive; S.bloque[l][c] = false;
         S.manuel[l][c] = 0;   // une porte laisse passer, sans discussion
+        // ⚠ UNE CASE COLLÉE À UNE PORTE LA REJOINT (19/12/2026). Elle prend
+        // sa destination au lieu d'en ouvrir une nouvelle : c'est comme ça
+        // qu'on élargit un passage sans tout re-régler, et ça évite de
+        // redemander le nom d'une mine à chaque case qu'on ajoute.
+        const voisin = neuve ? heriterVoisin(c, l, S.porteActive) : null;
+        if (voisin) { S.cibles[`${c},${l}`] = voisin; return; }
         // ⚠ ON DEMANDE LA MINE À LA POSE, pas après. Une entrée qui ne dit
         // pas ce qu'elle ouvre est un piège : elle ressemble à toutes les
         // autres et ouvre la mine par défaut sans que rien ne le signale.
@@ -2897,49 +2904,140 @@
   // le script s'arrêtait là — l'éditeur s'ouvrait vide, sans un mot.
   // Le premier montage se fait au démarrage, une fois la bibliothèque relue.
 
-  // Le tableau des portes : une ligne par case de passage, à remplir.
+  // ══════════════════════════════════════════════════════════════════════
+  // DES CASES COLLÉES = UNE SEULE PORTE, PLUS LARGE (19/12/2026, demande de
+  // Brioche : « si on met des portes une à côté de l'autre, l'éditeur doit
+  // comprendre que c'est la même porte, mais qui agit sur une zone plus
+  // grande »).
+  //
+  // Une porte de ville fait rarement une case : une arche, un pont-levis, une
+  // brèche dans la muraille en font trois ou quatre. Jusqu'ici chacune était
+  // une porte à elle seule : trois lignes dans le tableau, trois destinations
+  // à saisir, et trois occasions de se tromper d'une case d'arrivée — le
+  // joueur ressortait alors à un endroit différent selon le pas par lequel il
+  // était entré.
+  //
+  // On les REGROUPE : des cases voisines (haut/bas/gauche/droite) qui portent
+  // le MÊME type de passage sont une seule porte. Le tableau n'en montre
+  // qu'une ligne, et ce qu'on y règle s'écrit sur toutes ses cases.
+  //
+  // ⚠ L'EXPORT, LUI, RESTE PAR CASE. Le moteur du jeu teste la case sous les
+  // pieds du héros : il lui faut donc chaque case du passage. Comme elles
+  // portent toutes la même destination, c'est bien une porte unique pour le
+  // joueur — simplement plus large. Rien à changer dans le jeu.
+  const cleCase = (c, l) => `${c},${l}`;
+
+  // Les groupes de cases de porte, chacun { car, cases: [[c, l], …] }.
+  function groupesPortes() {
+    const vus = new Set(), groupes = [];
+    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+      const car = S.porte[l][c];
+      if (!car || vus.has(cleCase(c, l))) continue;
+      const cases = [], pile = [[c, l]];
+      vus.add(cleCase(c, l));
+      while (pile.length) {
+        const [x, y] = pile.pop();
+        cases.push([x, y]);
+        for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= S.L || ny >= S.H) continue;
+          if (S.porte[ny][nx] !== car || vus.has(cleCase(nx, ny))) continue;
+          vus.add(cleCase(nx, ny)); pile.push([nx, ny]);
+        }
+      }
+      cases.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      groupes.push({ car, cases });
+    }
+    return groupes;
+  }
+
+  // La cible d'un groupe : celle de sa première case qui en a une.
+  function cibleDuGroupe(g) {
+    for (const [c, l] of g.cases) {
+      const t = S.cibles[cleCase(c, l)];
+      if (t && (t.vers || t.mine)) return t;
+    }
+    return S.cibles[cleCase(...g.cases[0])];
+  }
+
+  // Écrit la même destination sur TOUTES les cases du groupe. C'est ce qui
+  // fait qu'une porte large reste une seule porte.
+  function poserCible(g, cible) {
+    for (const [c, l] of g.cases) S.cibles[cleCase(c, l)] = { ...cible };
+  }
+
+  // Un voisin de même type a-t-il déjà une destination ? Alors la case qu'on
+  // vient de poser rejoint SA porte, et n'en crée pas une nouvelle — c'est ce
+  // qui évite de redemander le nom d'une mine à chaque case qu'on élargit.
+  function heriterVoisin(c, l, car) {
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const x = c + dx, y = l + dy;
+      if (x < 0 || y < 0 || x >= S.L || y >= S.H) continue;
+      if (S.porte[y][x] !== car) continue;
+      const t = S.cibles[cleCase(x, y)];
+      if (t && (t.vers || t.mine)) return { ...t };
+    }
+    return null;
+  }
+
+  // Le tableau des portes : une ligne par PORTE (un groupe de cases), à remplir.
   function majPortes() {
     const corps = document.querySelector("#t-portes tbody");
-    const cases = [];
-    for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) if (S.porte[l][c]) cases.push([c, l]);
-    if (!cases.length) {
+    const groupes = groupesPortes();
+    if (!groupes.length) {
       corps.innerHTML = `<tr><td style="opacity:.6">Aucune porte. Outil « Porte » pour en marquer une.</td></tr>`;
       return;
     }
-    corps.innerHTML = `<tr><th>case</th><th>mène à</th><th>arrivée</th></tr>`;
-    for (const [c, l] of cases) {
-      const cle = `${c},${l}`;
+    corps.innerHTML = `<tr><th>porte</th><th>mène à</th><th>arrivée</th></tr>`;
+    for (const g of groupes) {
+      // COMMENT ON NOMME UNE PORTE DE PLUSIEURS CASES. « 12 / 7 » pour une
+      // case seule ; sinon le coin de départ et le nombre de cases, ce qui
+      // suffit à la retrouver sur la carte sans alourdir la colonne.
+      const [c0, l0] = g.cases[0];
+      const ou = g.cases.length === 1
+        ? `${c0} / ${l0}`
+        : `${c0} / ${l0} <span style="opacity:.6">+${g.cases.length - 1}</span>`;
       // UNE ENTRÉE DE MINE : un champ libre, pas de case d'arrivée. Le nom
       // est signalé en rouge s'il ne correspond à aucune mine du catalogue —
       // signalé, pas refusé : on pose souvent l'entrée avant d'écrire la mine.
-      if (S.porte[l][c] === "M") {
-        const cible = S.cibles[cle] ?? (S.cibles[cle] = { mine: MINE_DEFAUT });
+      if (g.car === "M") {
+        const cible = cibleDuGroupe(g) ?? { mine: MINE_DEFAUT };
+        poserCible(g, cible);
         const tr = document.createElement("tr");
         const connue = Boolean(MINES[cible.mine]);
-        tr.innerHTML = `<td>${c} / ${l}</td>`
-          + `<td colspan="2">⛏ <input value="${cible.mine ?? ""}" style="width:180px"`
-          + `${connue ? "" : ' style="width:180px;color:#e08a7a"'}>`
+        tr.innerHTML = `<td>${ou}</td>`
+          + `<td colspan="2">⛏ <input value="${cible.mine ?? ""}" style="width:180px">`
           + `<span style="opacity:.7;margin-left:6px">`
           + `${connue ? MINES[cible.mine].nom : "⚠ pas encore dans mines.js"}</span></td>`;
         const champ = tr.querySelector("input");
         if (!connue) champ.style.color = "#e08a7a";
         champ.onchange = () => {
-          cible.mine = champ.value.trim() || MINE_DEFAUT;
+          poserCible(g, { mine: champ.value.trim() || MINE_DEFAUT });
           majPortes(); majSortie(); sauver();
         };
         corps.appendChild(tr);
         continue;
       }
-      const cible = S.cibles[cle] ?? (S.cibles[cle] = { vers: "", col: 1, lig: 1 });
+      const cible = cibleDuGroupe(g) ?? { vers: "", col: 1, lig: 1 };
+      poserCible(g, cible);
       const tr = document.createElement("tr");
       const opts = ['<option value="">— ? —</option>']
         .concat(Object.keys(ZONES).map((z) => `<option value="${z}"${z === cible.vers ? " selected" : ""}>${z}</option>`));
-      tr.innerHTML = `<td>${c} / ${l}</td><td><select>${opts.join("")}</select></td>`
-        + `<td><input type="number" value="${cible.col}"> <input type="number" value="${cible.lig}"></td>`;
-      tr.querySelector("select").onchange = (e) => { cible.vers = e.target.value; majSortie(); sauver(); };
+      tr.innerHTML = `<td>${ou}</td><td><select>${opts.join("")}</select></td>`
+        + `<td><input type="number" value="${cible.col ?? 1}"> `
+        + `<input type="number" value="${cible.lig ?? 1}"></td>`;
       const [ic, il] = tr.querySelectorAll("input");
-      ic.onchange = () => { cible.col = Number(ic.value); majSortie(); sauver(); };
-      il.onchange = () => { cible.lig = Number(il.value); majSortie(); sauver(); };
+      // ⚠ ON RÉÉCRIT TOUT LE GROUPE À CHAQUE CHANGEMENT. Partager un même
+      // objet entre les cases serait plus court, mais il ne survivrait pas à
+      // l'enregistrement : le JSON le recopierait en autant d'objets séparés,
+      // et la porte se retrouverait coupée en morceaux au rechargement.
+      const ecrire = () => {
+        poserCible(g, { vers: tr.querySelector("select").value,
+                        col: Number(ic.value), lig: Number(il.value) });
+        majSortie(); sauver();
+      };
+      tr.querySelector("select").onchange = ecrire;
+      ic.onchange = ecrire; il.onchange = ecrire;
       corps.appendChild(tr);
     }
   }
