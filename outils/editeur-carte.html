@@ -220,9 +220,19 @@
   <button id="b-taille">Redimensionner</button>
   <label>Nom <input id="in-nom" style="width:150px" value="New Quarter"></label>
   <label>Départ <input type="number" id="in-dc" value="1">/<input type="number" id="in-dl" value="1"></label>
+  <!-- ⚠ JUSQU'À 500 % (19/12/2026, demande de Brioche). On s'arrêtait à
+       150 %, ce qui suffisait pour poser des décors mais pas pour peindre le
+       BLOCAGE FIN : il se dessine au pixel du dessin, et à 100 % un pixel du
+       jeu fait un pixel d'écran — on vise à l'aveugle. Le canvas est en
+       `image-rendering: pixelated`, donc agrandir montre les vrais pixels au
+       lieu de les flouter. Ça ne coûte rien au rendu : c'est le navigateur
+       qui agrandit l'image finie, on ne redessine pas plus. -->
   <label>Zoom <select id="sel-zoom">
-    <option value="0.5">50 %</option><option value="0.75">75 %</option>
+    <option value="0.25">25 %</option><option value="0.5">50 %</option>
+    <option value="0.75">75 %</option>
     <option value="1" selected>100 %</option><option value="1.5">150 %</option>
+    <option value="2">200 %</option><option value="3">300 %</option>
+    <option value="4">400 %</option><option value="5">500 %</option>
   </select></label>
   <label><input type="checkbox" id="c-grille" checked> Grille</label>
   <label><input type="checkbox" id="c-blocage" checked> Blocage</label>
@@ -2265,7 +2275,7 @@
   document.getElementById("scene").addEventListener("wheel", (e) => {
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    const niveaux = [0.5, 0.75, 1, 1.5];
+    const niveaux = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5];
     let i = niveaux.indexOf(zoom); i = Math.min(niveaux.length - 1, Math.max(0, i + (e.deltaY < 0 ? 1 : -1)));
     zoom = niveaux[i]; document.getElementById("sel-zoom").value = String(zoom);
   }, { passive: false });

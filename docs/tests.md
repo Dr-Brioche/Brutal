@@ -415,6 +415,15 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   libellés « −2 · derrière » remplissaient la colonne à eux seuls, et le sens
   est rappelé une fois sous la rangée. Le moteur n'a rien demandé : il trie par
   la valeur de la couche, n'importe quel entier marchait déjà.
+- **Le ZOOM de la vue monte à 500 %** (19/12 : il s'arrêtait à 150). Neuf
+  crans, de 25 à 500 %, au menu du haut ou à **Ctrl + molette**. C'est ce qui
+  rend le **blocage fin** réglable : il se peint au pixel du dessin, et à
+  100 % un pixel du jeu fait un pixel d'écran — on vise à l'aveugle. Le canvas
+  est en `image-rendering: pixelated`, donc agrandir montre les vrais pixels
+  au lieu de les flouter, et ça ne coûte rien au rendu (c'est le navigateur
+  qui agrandit l'image finie). ⚠ Vérifié que le clic vise toujours juste : les
+  coordonnées sont divisées par le zoom (`caseSous`), à la case comme au
+  pinceau fin.
 - ⚠ **TAILLE ET COUCHE SONT ÉPINGLÉES EN HAUT DE LA COLONNE** (19/12, demande
   de Brioche). La liste des décors fait plus de deux cents vignettes :
   descendre jusqu'à « Caserne de biais » faisait sortir les deux réglages de
