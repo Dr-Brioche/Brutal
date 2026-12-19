@@ -245,8 +245,15 @@ export const TUILES = {
     // Sans lui, le joueur n'aurait aucune raison d'aller buter dans ce mur-là.
     // Il est peint par-dessus TOUT le décor, en transparence (dessinerSeuils,
     // dans jeu/world/carte.js).
-    // `dessous` : le sol de la ville continue sous le tapis.
-    dessous: ".",
+    //
+    // ⚠ `dessous: "auto"` — LE SOL D'À CÔTÉ CONTINUE SOUS LA PORTE (19/12/2026,
+    // signalé par Brioche : « les portes changent la texture du sol ? »). Oui,
+    // elles la changeaient : la case portait `dessous: "."`, donc poser une
+    // porte dans une paroi de roche y collait une tache de dallage de ville.
+    // Une porte occupe une case du plan — c'est son caractère qui déclenche le
+    // passage, on ne peut pas en faire un simple calque — mais rien ne
+    // l'oblige à imposer SA matière : elle prend celle de son voisinage.
+    dessous: "auto",
     style: "porte", couleurs: { fond: "#b9ae97", cadre: "#6f6554", lueur: "#8f8673" },
   },
   "p": {
@@ -257,7 +264,8 @@ export const TUILES = {
     // On le supprime (décision Brioche, 14/12) : un indice qui dit ce que le
     // dessin dit déjà est du bruit.
     repere: false,
-    dessous: ".",
+    // Et comme sa voisine : le sol d'à côté continue sous elle (19/12).
+    dessous: "auto",
     style: "porte", couleurs: { fond: "#b9ae97", cadre: "#6f6554", lueur: "#8f8673" },
   },
   "M": {

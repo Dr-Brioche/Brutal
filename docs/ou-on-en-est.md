@@ -34,6 +34,12 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
 - **On peut AGRANDIR un décor** : le curseur Taille va de 10 à 300 %, il
   s'arrêtait à 100. Et le **zoom de la vue monte à 500 %**, ce qu'il fallait
   pour peindre le blocage fin au pixel.
+- **Une porte ne change plus la texture du sol** : elle imposait le dallage de
+  ville, elle prend maintenant la matière de son voisinage.
+- **Le plan d'ensemble peut masquer les cinq quartiers du jeu** (case « Cartes
+  du jeu »). Ils ne s'y modifient pas parce qu'ils vivent dans le code ; pour
+  en retoucher un, « Reprendre les cartes du jeu » en fait une copie, et la
+  copie remplace alors l'original sur le plan.
 - **Des cases de porte collées sont UNE seule porte** : une ligne dans le
   tableau, une destination pour tout le groupe, et une case ajoutée contre une
   porte hérite de sa destination. L'export reste par case (le moteur teste la

@@ -254,6 +254,18 @@
 <div id="plateau-vue">
   <div id="plateau-aide"></div>
   <div id="plateau-barre">
+    <!-- ⚠ LES CARTES DU JEU PEUVENT SE MASQUER (19/12/2026, demande de
+         Brioche : « pourquoi dans le plan d'ensemble il y a toujours les
+         cartes de ville que tu avais créées, et qu'elles ne sont pas
+         supprimables ou modifiables ? »). Elles ne le sont pas parce
+         qu'elles vivent dans le CODE (jeu/data/zones.js), pas dans le
+         navigateur : c'est le jeu tel qu'il est en ligne. Pour les retoucher
+         il faut d'abord les copier dans la bibliothèque (bouton « Reprendre
+         les cartes du jeu »). Tant qu'on refait la ville de zéro, elles
+         n'encombrent plus : cette case les enlève du plan. -->
+    <label title="Les cinq quartiers déjà dans jeu/data/zones.js. Ils ne se
+modifient pas ici : « Reprendre les cartes du jeu » pour en faire des copies."
+      ><input type="checkbox" id="c-zones-jeu" checked> Cartes du jeu</label>
     <b id="plan-nom">—</b>
     <button id="plan-ouvrir">Ouvrir</button>
     <button id="plan-dupliquer">Dupliquer</button>
@@ -3853,8 +3865,17 @@ ${pn}
     const out = [];
     for (const [id, c] of Object.entries(BIB.cartes))
       out.push({ id, nom: c.nom, L: c.L, H: c.H, doc: c, mienne: true });
-    for (const [id, z] of Object.entries(ZONES))
-      out.push({ id, nom: z.nom, L: z.plan[0].length, H: z.plan.length, zone: z, mienne: false });
+    // ⚠ UNE CARTE DE LA BIBLIOTHÈQUE REPRISE DU JEU MASQUE SON ORIGINALE.
+    // Sans ça, reprendre « Les Forges » pour la retoucher en affichait DEUX
+    // sur le plan, celle du code et la copie, reliées aux mêmes portes : on ne
+    // savait plus laquelle on déplaçait.
+    const reprises = new Set(Object.values(BIB.cartes).map((c) => c.origine).filter(Boolean));
+    if (BIB.zonesJeu !== false) {
+      for (const [id, z] of Object.entries(ZONES)) {
+        if (reprises.has(id)) continue;
+        out.push({ id, nom: z.nom, L: z.plan[0].length, H: z.plan.length, zone: z, mienne: false });
+      }
+    }
     return out;
   }
   function pos(id, i) {
@@ -4000,6 +4021,12 @@ ${pn}
     const p0 = BIB.plateau[carteChoisie];
     BIB.plateau[id] = { x: (p0?.x ?? 2) + c.L + 3, y: p0?.y ?? MARGE_PLAN };
     carteChoisie = id; majBarrePlan(); sauver(); dessinerPlan();
+  };
+  document.getElementById("c-zones-jeu").onchange = (e) => {
+    BIB.zonesJeu = e.target.checked;
+    // La carte choisie peut être une de celles qu'on vient de masquer.
+    if (!BIB.zonesJeu && carteChoisie && !BIB.cartes[carteChoisie]) carteChoisie = null;
+    majBarrePlan(); sauver(); dessinerPlan();
   };
   document.getElementById("plan-supprimer").onclick = () => {
     const c = BIB.cartes[carteChoisie]; if (!c) return;
@@ -4163,6 +4190,7 @@ ${pn}
     BIB = { format: FORMAT, cartes: {}, plateau: {}, courante: "quartier" };
     BIB.cartes.quartier = versDoc();
   }
+  document.getElementById("c-zones-jeu").checked = BIB.zonesJeu !== false;
   construireListeBat(); majPalette(); majBibliotheque(); rafraichir();
 
   // ── CROCHETS DE TEST ────────────────────────────────────────────────────
