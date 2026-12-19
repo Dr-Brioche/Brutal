@@ -22,11 +22,12 @@ se raccordent parce qu'elles viennent du même trait, pas parce qu'on les a
 rattrapées. On ne fait plus qu'une chose, globale : mettre le cadre entier à
 la taille du jeu.
 
-CE QU'ON EN TIRE (six pièces)
+CE QU'ON EN TIRE (huit pièces)
 -----------------------------
   muraille-h          le pan courant HORIZONTAL du bord NORD, à répéter
   muraille-h-bas      le même pour le bord SUD (le dessin n'est pas le même)
-  muraille-v          le pan courant VERTICAL, à répéter
+  muraille-v          le pan courant VERTICAL du bord OUEST, à répéter
+  muraille-v-droite   le même pour le bord EST (le dessin n'est pas le même)
   muraille-angle-no   les quatre angles à tour (brasero, bannière, lucarne)
   muraille-angle-ne
   muraille-angle-so
@@ -104,10 +105,17 @@ BORD_G, BORD_H, BORD_D, BORD_B = 33, 32, 1219, 1220
 # pièces montrent une arête dure là où le dessin s'estompe.
 BANDE_H_HAUT = (120, 372)     # y du pan horizontal du haut   (dessin : 134→363)
 BANDE_V_GAUCHE = (128, 316)   # x du pan vertical de gauche  (dessin : 135→309)
-# Les deux bandes d'en face. Elles ne servent pas à découper — un seul pan
-# horizontal et un seul pan vertical suffisent, le dessin les fait pareils —
-# mais à savoir OÙ le mur passe dans les angles du bas et de droite, pour que
-# le cadre de contrôle les repose au bon endroit.
+# LES DEUX BANDES D'EN FACE, qui servent elles aussi à découper. Elles ne le
+# faisaient pas : « un seul pan horizontal et un seul pan vertical suffisent,
+# le dessin les fait pareils ». C'était faux deux fois. D'abord pour
+# l'horizontale (corrigé le 17/12), puis pour la VERTICALE, signalée par
+# Brioche le 19/12 : « tu m'as mis que la verticale de gauche, pas celle de
+# droite, et elles ne sont pas identiques ».
+# Mesuré sur la planche : entre le pan de gauche et celui de droite, l'écart
+# moyen est de 16,9 — contre 10,5 entre un pan et lui-même décalé d'une
+# période, qui est le bruit du dessin. Leur largeur diffère aussi (177 px
+# contre 179), et c'est ce qui compte le plus : un pan de gauche collé sous un
+# angle de droite décale le parement de deux pixels sur toute la hauteur.
 BANDE_H_BAS = (903, 1155)     # y de la bande du bas          (dessin : 917→1147)
 BANDE_V_DROITE = (937, 1125)  # x de la bande de droite       (dessin : 944→1121)
 
@@ -136,8 +144,9 @@ def coupes():
         # horizontaux : `muraille-h` pour le bord NORD, `muraille-h-bas` pour
         # le bord SUD — comme les angles, qui vont déjà par quatre.
         ("muraille-h-bas", (X0B, BANDE_H_BAS[0], x1b, BANDE_H_BAS[1]), ("x", 11)),
-        # Le pan courant vertical, pris dans la bande de GAUCHE.
+        # Les deux pans courants verticaux : bord OUEST et bord EST.
         ("muraille-v", (BANDE_V_GAUCHE[0], Y0, BANDE_V_GAUCHE[1], y1), ("y", 9)),
+        ("muraille-v-droite", (BANDE_V_DROITE[0], Y0D, BANDE_V_DROITE[1], y1d), ("y", 9)),
         # LES ANGLES : tout ce qui n'est pas répétable. Chacun garde un bout de
         # mur droit avant sa tour — c'est ce bout qui porte le raccord, et il
         # commence forcément sur une coupure de période.
@@ -278,6 +287,9 @@ def planche_controle(k):
     pieces = {n: Image.open(BAT / f"{n}.png").convert("RGBA") for n, _, _ in coupes()}
     boites = {n: b for n, b, _ in coupes()}
     h, v = pieces["muraille-h"], pieces["muraille-v"]
+    # Les pans d'EN FACE, qui ne sont pas les mêmes dessins : c'est tout
+    # l'objet du contrôle depuis qu'il y en a quatre.
+    hb, vd = pieces["muraille-h-bas"], pieces["muraille-v-droite"]
     nh, nv = 3, 2                       # combien de pans on met entre les angles
 
     # ⚠ ON PLACE AUX COORDONNÉES DE LA SOURCE, pas « bord à bord ». Chaque
@@ -312,10 +324,10 @@ def planche_controle(k):
     out.alpha_composite(pieces["muraille-angle-se"], (x_ne, y_so))
     for i in range(nh):
         out.alpha_composite(h, (xh + i * h.width, yh))                  # bande du haut
-        out.alpha_composite(h, (xh + i * h.width, y_so + yh_bas))       # bande du bas
+        out.alpha_composite(hb, (xh + i * hb.width, y_so + yh_bas))     # bande du bas
     for j in range(nv):
         out.alpha_composite(v, (xv, yv + j * v.height))                 # bande de gauche
-        out.alpha_composite(v, (x_ne + xv_dr, yv + j * v.height))       # bande de droite
+        out.alpha_composite(vd, (x_ne + xv_dr, yv + j * vd.height))     # bande de droite
     # En WEBP : la même image en PNG pèse huit fois plus, et celle-ci n'est pas
     # un élément du jeu — c'est une planche de référence qu'on regarde.
     f = RACINE / "outils" / "muraille-controle.webp"

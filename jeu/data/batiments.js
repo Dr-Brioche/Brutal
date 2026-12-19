@@ -267,8 +267,14 @@ export const BATIMENTS = {
   // n'importe quelle pièce en suit n'importe quelle autre sans marche.
   //
   // ⚠ `sansPassage` comme la muraille : on ne marche pas derrière une falaise.
+  // ⚠ QUATRE PANS, UN PAR CÔTÉ (19/12/2026). Il n'y en avait qu'un par sens,
+  // en croyant les deux bords d'en face identiques. Ils ne le sont pas — et
+  // ici ça compte double : le rocher n'est pas périodique, donc répéter le
+  // même pan tout autour d'un enclos se voit du premier coup d'œil.
   "paroi-h":            { fichier: "images/batiments/paroi-h.png", sansPassage: true },
+  "paroi-h-bas":        { fichier: "images/batiments/paroi-h-bas.png", sansPassage: true },
   "paroi-v":            { fichier: "images/batiments/paroi-v.png", sansPassage: true },
+  "paroi-v-droite":     { fichier: "images/batiments/paroi-v-droite.png", sansPassage: true },
   "paroi-angle-no":     { fichier: "images/batiments/paroi-angle-no.png", sansPassage: true },
   "paroi-angle-ne":     { fichier: "images/batiments/paroi-angle-ne.png", sansPassage: true },
   "paroi-angle-so":     { fichier: "images/batiments/paroi-angle-so.png", sansPassage: true },
@@ -283,7 +289,12 @@ export const BATIMENTS = {
   "muraille-h-bas":     { fichier: "images/batiments/muraille-h-bas.png", sansPassage: true },
   "muraille-h-tour-g":  { fichier: "images/batiments/muraille-h-tour-g.png", sansPassage: true },
   "muraille-h-tour-d":  { fichier: "images/batiments/muraille-h-tour-d.png", sansPassage: true },
+  // Le pan vertical a lui aussi ses deux versions (19/12/2026, signalé par
+  // Brioche) : `muraille-v` pour le bord OUEST, `-v-droite` pour le bord EST.
+  // Leur parement n'est pas le même, et leur largeur diffère de 2 px — assez
+  // pour décaler le mur sous les angles de droite.
   "muraille-v":         { fichier: "images/batiments/muraille-v.png", sansPassage: true },
+  "muraille-v-droite":  { fichier: "images/batiments/muraille-v-droite.png", sansPassage: true },
   "muraille-v-tour-h":  { fichier: "images/batiments/muraille-v-tour-h.png", sansPassage: true },
   "muraille-v-tour-b":  { fichier: "images/batiments/muraille-v-tour-b.png", sansPassage: true },
   "muraille-angle-no":  { fichier: "images/batiments/muraille-angle-no.png", sansPassage: true },
@@ -603,10 +614,12 @@ export const FAMILLES = {
                            (_, i) => `dalle-${String(i + 1).padStart(2, "0")}`)],
   "Murets de rue":       ["muret-h-court", "muret-h-long", "muret-h-haut",
                           "muret-v-court", "muret-v-long", "muret-v-moyen"],
-  "Paroi rocheuse":      ["paroi-h", "paroi-v", "paroi-angle-no", "paroi-angle-ne",
+  "Paroi rocheuse":      ["paroi-h", "paroi-h-bas", "paroi-v", "paroi-v-droite",
+                          "paroi-angle-no", "paroi-angle-ne",
                           "paroi-angle-so", "paroi-angle-se"],
   "Muraille":            ["muraille-h", "muraille-h-bas", "muraille-h-tour-g", "muraille-h-tour-d",
-                          "muraille-v", "muraille-v-tour-h", "muraille-v-tour-b",
+                          "muraille-v", "muraille-v-droite",
+                          "muraille-v-tour-h", "muraille-v-tour-b",
                           "muraille-angle-no", "muraille-angle-ne",
                           "muraille-angle-so", "muraille-angle-se",
                           "muraille-porte", "muraille-porte-dos",

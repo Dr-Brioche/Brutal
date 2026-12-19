@@ -646,7 +646,17 @@ large : ça, ça ne ment pas.
 
 ---
 
-## La PAROI ROCHEUSE en kit (six pièces)
+## La PAROI ROCHEUSE en kit (huit pièces)
+
+⚠ **QUATRE PANS, un par côté** (`paroi-h`, `paroi-h-bas`, `paroi-v`,
+`paroi-v-droite`), comme la muraille et pour la même raison — corrigée le même
+jour. Ici l'enjeu est même plus grand : ce dessin **n'est pas périodique**,
+donc répéter le même pan tout autour d'un enclos se voit du premier coup
+d'œil. Les quatre bandes diffèrent de 42 à 44 en écart moyen (le bruit du
+dessin est à 32,5) et leur épaisseur va de 179 à 196 px.
+⚠ **Les quatre pans n'ont pas la même longueur** (9, 10, 9 et 8 cases) : c'est
+voulu. Les forcer au même compte coûterait jusqu'à 11 % de déformation, alors
+qu'on pose simplement le nombre de pans qu'il faut.
 
 Un mur de décor **infranchissable** pour fermer un quartier sans y mettre de la
 pierre taillée. Découpée dans un enclos entier, `sources/paroi-cadre.webp` :
@@ -700,26 +710,40 @@ carte, ou il faudra un dessin de bout.
 
 ---
 
-## La MURAILLE en kit (dix pièces)
+## La MURAILLE en kit (onze pièces)
 
-Des morceaux qui se mettent bout à bout pour ceinturer un quartier : deux pans
-courants à répéter, quatre angles, quatre bouts à tour.
+Des morceaux qui se mettent bout à bout pour ceinturer un quartier : quatre
+pans courants à répéter, quatre angles, quatre bouts à tour.
 
-⚠ **DEUX pans horizontaux, pas un.** `muraille-h` vient de la bande du HAUT du
-cadre, `muraille-h-bas` de celle du BAS — ce ne sont pas les mêmes dessins. La
-bande du bas est plus épaisse (186 px contre 176 dans la source) et ses blocs
-ne tombent pas aux mêmes endroits. Avec un seul pan, ceinturer un quartier
-donnait deux fois le même mur, et le haut ne raccordait pas avec les angles du
-bas. (Oubli corrigé le 17/12, signalé par Brioche.)
+⚠ **UN PAN PAR CÔTÉ — quatre, pas deux.** Les quatre bandes du cadre sont des
+dessins DIFFÉRENTS, et il a fallu deux rappels de Brioche pour le prendre au
+sérieux :
 
-**Sept pièces viennent d'un SEUL dessin** (17/12/2026) :
+| pièce | bande du cadre | pour le bord |
+|---|---|---|
+| `muraille-h` | haut | nord |
+| `muraille-h-bas` | bas | sud |
+| `muraille-v` | gauche | ouest |
+| `muraille-v-droite` | droite | est |
+
+La bande du bas est plus épaisse que celle du haut (186 px contre 176 dans la
+source) ; le pan de droite est plus large que celui de gauche (179 contre 177)
+et son parement n'est pas le même — l'écart moyen entre les deux est de 16,9,
+contre 10,5 entre un pan et lui-même décalé d'une période, qui est le bruit du
+dessin. Avec un seul pan par sens, ceinturer un quartier donnait deux fois le
+même mur, et le mur ne raccordait pas avec les angles d'en face : il se
+décalait de deux pixels sur toute la longueur.
+(Horizontale corrigée le 17/12, verticale le 19/12 — « tu m'as mis que la
+verticale de gauche, pas celle de droite, et elles ne sont pas identiques ».)
+
+**Huit pièces viennent d'un SEUL dessin** (17/12/2026) :
 `sources/muraille-cadre.webp` est une muraille complète — les quatre angles, et
 entre eux des pans **volontairement répétitifs**. C'est tout l'intérêt de ce
 dessin-là, et il règle d'un coup ce qui avait coûté le plus cher à la première
 version du kit.
 
 ```bash
-python3.13 outils/importer_muraille.py            # le cadre → 6 pièces
+python3.13 outils/importer_muraille.py            # le cadre → 8 pièces
 python3.13 outils/importer_muraille.py --verifier # remesure, n'écrit rien
 python3.13 outils/importer_muraille.py --planche  # remonte un cadre de contrôle
 python3.13 outils/importer_muraille_bouts.py      # les 4 bouts à tour
