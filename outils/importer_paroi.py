@@ -22,10 +22,21 @@ n'importe quelle pièce suit n'importe quelle autre.
 Les coupes ci-dessous sont celles que Brioche a montrées, recalées sur la
 cassure franche la plus proche (relevé des profils, cf. `--verifier`).
 
-CE QU'ON EN TIRE (six pièces) :
-  paroi-h           le pan courant HORIZONTAL, à répéter
-  paroi-v           le pan courant VERTICAL
+CE QU'ON EN TIRE (huit pièces) :
+  paroi-h           le pan courant HORIZONTAL du haut, à répéter
+  paroi-h-bas       celui du bas
+  paroi-v           le pan courant VERTICAL de gauche
+  paroi-v-droite    celui de droite
   paroi-angle-no/ne/so/se   les quatre angles
+
+⚠ LES QUATRE PANS SORTENT, PAS UN SEUL DE CHAQUE SENS (19/12/2026, signalé par
+Brioche sur la muraille : « tu m'as mis que la verticale de gauche, pas celle
+de droite, et elles ne sont pas identiques »). Le même défaut était ici. Et il
+coûte plus cher sur la paroi que sur la muraille, justement parce que ce
+dessin n'est pas périodique : avec un seul pan par sens, on répétait le MÊME
+rocher tout autour de l'enclos, ce qui se voit tout de suite. Mesuré sur la
+planche : les quatre bandes diffèrent de 42 à 44 en écart moyen, contre 32,5
+entre un pan et lui-même décalé — et leur épaisseur va de 179 à 196 px.
 
 L'ÉCHELLE. Une bande horizontale est ramenée à 128 px (4 cases) d'épaisseur.
 Jugée en mettant la paroi à trois tailles à côté du nain : à 3,5 cases c'est un
@@ -74,8 +85,12 @@ def coupes():
     return [
         ("paroi-h", (XH0, BANDE_H_HAUT[0], XH1, BANDE_H_HAUT[1]),
          (XH0, XH1, BANDE_H_HAUT), None, ("x", 9)),
+        ("paroi-h-bas", (XB0, BANDE_H_BAS[0], XB1, BANDE_H_BAS[1]),
+         (XB0, XB1, BANDE_H_BAS), None, ("x", 10)),
         ("paroi-v", (BANDE_V_GAUCHE[0], YV0, BANDE_V_GAUCHE[1], YV1),
          None, (YV0, YV1, BANDE_V_GAUCHE), ("y", 9)),
+        ("paroi-v-droite", (BANDE_V_DROITE[0], YD0, BANDE_V_DROITE[1], YD1),
+         None, (YD0, YD1, BANDE_V_DROITE), ("y", 8)),
         ("paroi-angle-no", (BORD_G, BORD_H, XH0, YV0),
          (XH0 - 110, XH0, BANDE_H_HAUT), (YV0 - 110, YV0, BANDE_V_GAUCHE), None),
         ("paroi-angle-ne", (XH1, BORD_H, BORD_D, YD0),
@@ -191,6 +206,9 @@ def planche_controle(pieces):
     p = {n: Image.open(BAT / f"{n}.png").convert("RGBA") for n, _, _, _, _ in coupes()}
     A = {n: (ah, av) for n, _, _, ah, av in pieces}
     h, v = p["paroi-h"], p["paroi-v"]
+    # Les pans d'EN FACE : ce sont des dessins différents, et c'est justement
+    # ce que ce contrôle doit montrer depuis qu'il y en a quatre.
+    hb, vd = p["paroi-h-bas"], p["paroi-v-droite"]
     no, ne, so, se = (p["paroi-angle-no"], p["paroi-angle-ne"],
                       p["paroi-angle-so"], p["paroi-angle-se"])
     nh, nv = 3, 2
@@ -201,21 +219,46 @@ def planche_controle(pieces):
     # paroi, et deux parois qui se suivent doivent être à la même hauteur.
     xNE = no.width + nh * h.width
     ySO = no.height + nv * v.height
-    out.alpha_composite(no, (0, 0))
-    out.alpha_composite(ne, (xNE, A["paroi-angle-no"][0] - A["paroi-angle-ne"][0]))
-    out.alpha_composite(so, (A["paroi-angle-no"][1] - A["paroi-angle-so"][1], ySO))
-    out.alpha_composite(se, (xNE + A["paroi-angle-ne"][1] - A["paroi-angle-se"][1],
-                             ySO + A["paroi-angle-ne"][0] - A["paroi-angle-se"][0]))
-    for i in range(nh):
-        out.alpha_composite(h, (no.width + i * h.width,
-                                A["paroi-angle-no"][0] - A["paroi-h"][0]))
-        out.alpha_composite(h, (no.width + i * h.width,
-                                ySO + A["paroi-angle-so"][0] - A["paroi-h"][0]))
-    for j in range(nv):
-        out.alpha_composite(v, (A["paroi-angle-no"][1] - A["paroi-v"][1],
-                                no.height + j * v.height))
-        out.alpha_composite(v, (xNE + A["paroi-angle-ne"][1] - A["paroi-v"][1],
-                                no.height + j * v.height))
+    # LA POSITION DE CHAQUE ANGLE, d'abord : les quatre n'ont ni la même
+    # taille ni la même ancre, et c'est de là que partent les pans.
+    xy = {
+        "paroi-angle-no": (0, 0),
+        "paroi-angle-ne": (xNE, A["paroi-angle-no"][0] - A["paroi-angle-ne"][0]),
+        "paroi-angle-so": (A["paroi-angle-no"][1] - A["paroi-angle-so"][1], ySO),
+        "paroi-angle-se": (xNE + A["paroi-angle-ne"][1] - A["paroi-angle-se"][1],
+                           ySO + A["paroi-angle-ne"][0] - A["paroi-angle-se"][0]),
+    }
+    for nom, (x, y) in xy.items():
+        out.alpha_composite(p[nom], (x, y))
+
+    # ⚠ CHAQUE PAN PART DE SON ANGLE ET VA JUSQU'AU SUIVANT. Le contrôle les
+    # posait tous depuis le coin de l'angle NO, en supposant les quatre angles
+    # de même taille : il restait une fente noire au départ du mur du bas, et
+    # une encoche avant l'angle SE. La fente était dans le CONTRÔLE, pas dans
+    # les pièces — mais un contrôle qui montre un défaut inexistant ne sert à
+    # rien. Les pans n'ont pas non plus la même longueur d'un côté à l'autre,
+    # et il ne faut pas les y forcer : les étirer pour tomber sur le même
+    # compte coûterait jusqu'à 11 % de déformation, alors que dans l'éditeur
+    # on pose simplement le nombre de pans qu'il faut. Le dernier passe donc
+    # sous l'angle d'arrivée, comme on le ferait à la main.
+    def longer(nom, depart, arrivee, y_ou_x, vertical=False):
+        piece = p[nom]
+        pas = piece.height if vertical else piece.width
+        for i in range(max(1, -(-(arrivee - depart) // pas))):
+            out.alpha_composite(piece, (y_ou_x, depart + i * pas) if vertical
+                                       else (depart + i * pas, y_ou_x))
+
+    x_so, y_so2 = xy["paroi-angle-so"]
+    x_ne, y_ne = xy["paroi-angle-ne"]
+    x_se, y_se = xy["paroi-angle-se"]
+    longer("paroi-h", no.width, xNE,
+           A["paroi-angle-no"][0] - A["paroi-h"][0])
+    longer("paroi-h-bas", x_so + so.width, x_se,
+           y_so2 + A["paroi-angle-so"][0] - A["paroi-h-bas"][0])
+    longer("paroi-v", no.height, ySO,
+           A["paroi-angle-no"][1] - A["paroi-v"][1], True)
+    longer("paroi-v-droite", y_ne + ne.height, y_se,
+           x_ne + A["paroi-angle-ne"][1] - A["paroi-v-droite"][1], True)
     f = RACINE / "outils" / "paroi-controle.webp"
     out.convert("RGB").save(f, quality=88, method=6)
     print(f"enclos de contrôle : {f.relative_to(RACINE)}  ({L}×{H} px)")
