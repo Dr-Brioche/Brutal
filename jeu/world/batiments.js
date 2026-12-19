@@ -42,6 +42,7 @@
 // un auvent ou derrière un pilier sans retoucher l'image.
 
 import { batimentDef } from "../data/batiments.js";
+import { COLLISIONS } from "../data/collisions.js";
 import { tempsLueurs } from "../core/lueur.js";
 
 const TUILE = 32;
@@ -616,16 +617,72 @@ function bornerALaCarte(ctx, carte) {
 // ville à un pixel près de ce qu'on verrait en y jouant.
 // LES OBSTACLES D'UNE ZONE, en pixels du monde (16/12/2026).
 //
-// ⚠ LE BLOCAGE DES BÂTIMENTS EST PARTI D'ICI (19/12/2026, décision de Brioche).
+// ══════════════════════════════════════════════════════════════════════
+// LE BLOCAGE FIN D'UN BÂTIMENT — sa forme, au pixel
 //
-// Deux fonctions vivaient là — `boiteBatiment` et `obstaclesDesBatiments` —
-// qui posaient le contour fin de `data/collisions.js` devant le héros. Elles
-// sont supprimées : un bâtiment ne bloque plus rien par son dessin, seules les
-// cases bloquées du plan arrêtent le héros. Le pourquoi est en tête de
-// `world/carte.js`, avec ce qu'on y perd et ce qu'on y gagne.
+// Il y a DEUX blocages dans ce jeu, et ils ne font pas le même métier
+// (décision de Brioche, 19/12/2026) :
 //
-// `data/collisions.js` reste : c'est l'éditeur qui le lit maintenant, pour
-// proposer la silhouette d'un décor au premier coup de pinceau de blocage.
+//   · le blocage de la CARTE — des cases entières, peintes à la main dans
+//     l'éditeur, qui appartiennent à la carte. Du gros œuvre : fermer une
+//     ruelle, murer un fond de place. Rien ne le calcule, rien ne le
+//     recalcule (cf. le pavé en tête de `world/carte.js`) ;
+//
+//   · le blocage FIN, ici — la forme du bâtiment en rectangles de pixels,
+//     peinte au pinceau dans l'éditeur. Il est attaché au BÂTIMENT, pas à la
+//     carte : réglé une fois, il vaut pour toutes ses poses, dans tous les
+//     quartiers. C'est lui qui permet de bloquer précisément une partie d'un
+//     dessin — un comptoir, un pilier — et de laisser passer le reste.
+//
+// Les deux s'ADDITIONNENT : une case rouge arrête le héros, un rectangle fin
+// aussi. Le `B` du plan n'est plus neutralisé sous un bâtiment comme il
+// l'était entre le 16 et le 19/12 : puisque les cases sont maintenant peintes
+// à la main, elles disent ce que Brioche veut, et il n'y a rien à corriger.
+//
+// ⚠ La forme vient de `data/collisions.js`. Les contours calculés depuis le
+// dessin y sont une PROPOSITION de départ ; ce qui compte, ce sont les
+// retouches au pinceau, rangées dans `COLLISIONS_RETOUCHEES`, que le recalcul
+// ne touche jamais. L'éditeur donne la ligne toute prête à coller.
+//
+// ⚠ La forme est en pixels de l'IMAGE : elle suit donc l'échelle de la pose et
+// son décalage, comme le dessin. Une maison posée à 50 % bloque à 50 %.
+
+// La boîte d'un bâtiment EN CASES, ou null si son dessin n'est pas encore
+// chargé (on ne connaît alors pas sa taille) ou s'il n'a pas de forme fine.
+export function boiteBatiment(pose) {
+  const def = batimentDef(pose?.id);
+  if (!def || !COLLISIONS[pose.id]?.length) return null;
+  const img = imageDe(def.fichier);
+  if (!img.pret) return null;
+  const e = pose.echelle ?? 1;
+  const L = img.img.naturalWidth * e, H = img.img.naturalHeight * e;
+  const x0 = pose.colonne * TUILE + centrageX(L) + (pose.decalage?.x ?? 0);
+  const bas = (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0);
+  return {
+    c0: Math.floor(x0 / TUILE), c1: Math.ceil((x0 + L) / TUILE) - 1,
+    l0: Math.floor((bas - H) / TUILE), l1: Math.ceil(bas / TUILE) - 1,
+  };
+}
+
+export function obstaclesDesBatiments(zone) {
+  const out = [];
+  for (const pose of zone?.batiments ?? []) {
+    const def = batimentDef(pose.id);
+    if (!def) continue;
+    const rects = COLLISIONS[pose.id];
+    if (!rects?.length) continue;
+    const img = imageDe(def.fichier);
+    if (!img.pret) continue;          // pas encore chargée : rien à bloquer
+    const e = pose.echelle ?? 1;
+    const x0 = pose.colonne * TUILE + centrageX(img.img.naturalWidth * e)
+             + (pose.decalage?.x ?? 0);
+    const haut = (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0)
+               - img.img.naturalHeight * e;
+    for (const [rx, ry, rw, rh] of rects)
+      out.push({ x: x0 + rx * e, y: haut + ry * e, w: rw * e, h: rh * e });
+  }
+  return out;
+}
 
 export function centrageX(largeur) {
   const reste = ((largeur % TUILE) + TUILE) % TUILE;

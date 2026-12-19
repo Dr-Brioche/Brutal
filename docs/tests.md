@@ -308,9 +308,17 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   La silhouette se **demande** : bouton **« Détourer un décor »** dans la
   colonne de gauche (il s'allume), puis on clique le décor ; le mode se
   désarme aussitôt. Un Ctrl+Z la défait comme un trait.
-  ⚠ **Le pinceau fin s'appelle maintenant « Silhouette », plus « Blocage ».**
-  Il y avait deux outils du même nom pour deux choses différentes, et celui-ci
-  n'arrête plus personne : il dessine la forme que le bouton pose en cases.
+  ⚠ **IL Y A DEUX BLOCAGES, ET LES DEUX BLOQUENT.** Ils ne font pas le même
+  métier, d'où deux outils, deux couleurs et deux noms :
+  · l'outil **Blocage** (touche 3, **rouge hachuré**) peint des **cases**, qui
+    appartiennent à la CARTE — du gros œuvre au grain de 32 px ;
+  · le pinceau **Blocage fin** (dans l'outil Pinceau, **magenta**) dessine au
+    **pixel** la forme d'un bâtiment. Elle est attachée au BÂTIMENT : réglée
+    une fois, elle vaut pour toutes ses poses dans tous les quartiers, et
+    c'est elle qui permet de bloquer précisément une partie d'un dessin.
+  Les deux s'additionnent. ⚠ **Le blocage fin ne rejoint le jeu que collé à la
+  main** : le panneau donne la ligne pour `COLLISIONS_RETOUCHEES`
+  (`jeu/data/collisions.js`), le navigateur ne peut pas écrire dans le dépôt.
   Pour vérifier, quatre mesures (script type : poser, compter `S.bloque`) :
   1. poser un bâtiment → **0** case bloquée ;
   2. un trait de pinceau qui traverse plusieurs décors → **autant de cases que
@@ -323,11 +331,11 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   ⚠ **La touche de l'outil Blocage est 3, pas 7** (7 = Habitants). Une version
   de ce test a mesuré « 0 case bloquée » et conclu à un bug alors qu'elle
   n'avait simplement pas pris le bon outil.
-  ⚠ Côté jeu, les deux fonctions qui posaient les contours fins
-  (`obstaclesDesBatiments`, `boiteBatiment`) ont été **supprimées** de
-  `jeu/world/batiments.js`, et le masque `neutralise` de `jeu/world/carte.js`
-  avec. Les cartes déjà écrites gardent leurs `B` : elles ne deviennent pas des
-  passoires, elles reviennent juste au blocage à la case.
+  ⚠ Côté jeu, seul le masque `neutralise` de `jeu/world/carte.js` a disparu :
+  une case `B` n'est plus ignorée là où un bâtiment porte sa forme. C'était
+  juste tant que les cases étaient peintes automatiquement, donc
+  approximatives ; maintenant qu'elles sont peintes à la main, les ignorer
+  reviendrait à défaire le travail de Brioche.
 - **L'AIDE DE L'ÉDITEUR EST DANS LES BULLES, pas dans la colonne** (17/12/2026).
   Le pavé de texte qui tenait le bas de la colonne de gauche a disparu : son
   contenu est redécoupé en explications **par outil**, qui apparaissent sous la

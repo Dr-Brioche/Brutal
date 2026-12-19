@@ -270,24 +270,26 @@ Objectif : devenir le meilleur **d'une** faction → entrer dans **The Triad of 
   séparément dans le plan (caractère `B`), ce qui permet de laisser marcher le
   joueur dans une cour ou sous un auvent. Cf. `images/batiments/LISEZMOI.md` et
   `docs/prompts-images.md` (comment on fabrique et on cale ces dessins).
-- **CE QUI ARRÊTE LE HÉROS, C'EST LE PLAN — ET RIEN D'AUTRE (19/12/2026).**
-  Décision de Brioche après trois bugs de blocage en trois jours : « les carrés
-  de base, on les enlève tous. Que par défaut il soit marchand partout. »
-  Un bâtiment ne bloque donc **rien par lui-même**. L'éditeur ne peint plus
-  d'empreinte à la pose, et le jeu ne pose plus les contours fins de
-  `jeu/data/collisions.js` : seules les cases bloquées **du plan** (le `B`,
-  peint à la main, visible à la touche B) arrêtent le héros.
-  Pour ne pas tout peindre case par case, le **premier coup de pinceau de
-  blocage sur un décor pose sa silhouette** d'un seul geste — elle vient de
-  `collisions.js`, qui sert désormais de proposition et non de vérité. On la
-  creuse ensuite : passage derrière la maison, cour ouverte, seuil de porte.
-  Ce blocage appartient à **la carte**, pas au bâtiment : il ne suit pas un
-  décor qu'on déplace, et surtout **rien ne le recalcule jamais** — c'était la
-  cause des trois bugs, et des cours de bâtiment infranchissables.
-  Ce qu'on y perd : la finesse. Entre le 16 et le 19/12, un bâtiment bloquait
-  au pixel ; on revient à la case de 32 px, donc longer une façade peut
-  arrêter jusqu'à une demi-case trop tôt. Ce qu'on y gagne : un seul endroit de
-  vérité, qu'on voit à l'écran et que personne ne réécrit dans le dos.
+- **CE QUI ARRÊTE LE HÉROS : DEUX BLOCAGES, DEUX MÉTIERS (19/12/2026).**
+  Décision de Brioche après trois bugs de blocage en trois jours : « les
+  carrés de base, on les enlève tous. Que par défaut il soit marchand
+  partout. » Ce qui a disparu, c'est l'**automatisme** — l'empreinte de cases
+  que l'éditeur peignait tout seul à la pose d'un décor, puis recalculait au
+  moindre déplacement en écrasant le travail fait à la main. Plus rien ne
+  calcule ni ne recalcule un blocage.
+  Restent deux blocages, voulus tous les deux, et qui **s'additionnent** :
+  - **les cases du plan** (le `B`, peint à la main dans l'éditeur, en rouge
+    hachuré). Elles appartiennent à la **carte** : du gros œuvre, au grain de
+    32 px — fermer une ruelle, murer un fond de place ;
+  - **la forme fine d'un bâtiment** (`jeu/data/collisions.js`, peinte au
+    pinceau, en magenta). Elle appartient au **bâtiment** : réglée une fois,
+    elle vaut pour toutes ses poses dans tous les quartiers, au grain du
+    pixel. C'est elle qui permet de bloquer précisément une partie d'un
+    dessin — un comptoir, un pilier — en laissant passer le reste.
+  Les contours que `outils/calculer_collisions.py` déduit de l'alpha d'un
+  dessin sont un **point de départ** ; ce qui fait foi, ce sont les retouches
+  au pinceau, rangées dans `COLLISIONS_RETOUCHEES`, que le recalcul ne touche
+  jamais.
 - **LES FUMÉES MONTENT (14/12/2026).** La fumée des cheminées est peinte dans
   les illustrations, comme les flammes — mais une fumée immobile se remarque
   tout de suite. L'importeur la sort à part, et le jeu en dessine deux copies

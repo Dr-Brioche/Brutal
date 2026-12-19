@@ -27,9 +27,7 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
   qu'on met un blocage dessus »). Un trait qui traverse une rue touche
   plusieurs décors, et leurs silhouettes tombaient toutes à la fois.
   La silhouette se **demande** : bouton **« Détourer un décor »**, puis on
-  clique le décor. Elle vient de `jeu/data/collisions.js`, qui n'est plus
-  qu'une **proposition** — le jeu ne le lit plus, mais
-  `calculer_collisions.py` reste utile pour la fabriquer.
+  clique le décor. Elle vient de `jeu/data/collisions.js`.
 - **Les deux blocages ont deux couleurs** : le blocage de la CARTE est en
   **rouge hachuré**, la silhouette d'un bâtiment reste en magenta. Le rouge
   est hachuré parce qu'un aplat rouge disparaît sur un toit de tuiles rouges.
@@ -38,9 +36,16 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
 - **Taille et couche sont épinglées** en haut de la colonne de gauche : plus
   besoin de remonter deux cents vignettes pour changer un réglage. Et les
   **couches vont de -5 a +5**, en boutons courts.
-- **Le pinceau fin s'appelle « Silhouette »**, plus « Blocage » : deux outils
-  du même nom pour deux choses différentes, c'était la moitié de la confusion.
-  Lui ne bloque plus rien ; il dessine la forme que le bouton pose en cases.
+- **DEUX BLOCAGES, ET LES DEUX BLOQUENT** (précisé par Brioche le 19/12 : « la
+  silhouette en mauve bloque aussi, c'est juste qu'une fois enregistré ça
+  reste lié au bâtiment, et c'est plus précis »). L'outil **Blocage**
+  (touche 3, rouge hachuré) peint des CASES qui appartiennent à la carte ;
+  le pinceau **Blocage fin** (magenta) dessine au PIXEL la forme d'un
+  bâtiment, qui lui reste attachée et vaut partout où on le repose. Les deux
+  s'additionnent.
+  ⚠ **Le blocage fin ne rejoint le jeu que collé à la main** dans
+  `COLLISIONS_RETOUCHEES` (`jeu/data/collisions.js`) — le panneau de l'éditeur
+  donne la ligne toute prête.
 - **Rien ne recalcule plus ce blocage** — c'était la cause des trois bugs. Il
   appartient à la carte, pas au bâtiment : déplacer un décor ne déplace pas son
   blocage (ça réarme seulement son détourage).

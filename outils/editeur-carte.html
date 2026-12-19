@@ -578,11 +578,11 @@
       "selection": "Attrape ce qui est <b>déjà posé</b> — bâtiment ou habitant — et le déplace où l'on veut. Clic sur l'élément, puis glisser, ou les <b>flèches</b> (1 px pour un décor, 1 case pour un habitant ; ×8 avec Maj). <b>Suppr</b> l'enlève. Le panneau de gauche montre alors ses réglages : sa <b>couche</b>, sa <b>taille</b>, son <b>sens</b>.",
       "sol": "Peint la texture choisie à gauche. <b>Glisser</b> trace un trait continu, <b>Maj + glisser</b> remplit un rectangle, <b>clic droit</b> revient au sol par défaut. Les raccords (bords, coins) se calculent tout seuls.",
       "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. ⚠ Un décor posé <b>ne bloque rien</b> : on marche partout tant qu'on n'a pas peint le blocage (outil <b>Blocage</b>, touche 3).",
-      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.<br>⚠ <b>Rien ne se bloque tout seul.</b> Le pinceau ne peint que la case visée, et ce blocage appartient à la <b>carte</b> : il ne bouge pas avec le décor, et <b>rien ne le recalcule jamais</b>. Pour partir de la forme d'un décor au lieu de la peindre case par case : bouton <b>« Détourer un décor »</b>, puis on clique le décor.",
+      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.<br>⚠ <b>Rien ne se bloque tout seul.</b> Le pinceau ne peint que la case visée, et ce blocage appartient à la <b>carte</b> : il ne bouge pas avec le décor, et <b>rien ne le recalcule jamais</b>. Pour partir de la forme d'un décor au lieu de la peindre case par case : bouton <b>« Détourer un décor »</b>, puis on clique le décor.<br>Pour bloquer finement une partie d'un dessin, c'est l'autre outil : <b>Pinceau → Blocage fin</b>, attaché au bâtiment.",
       "porte": "Marque la case par où l'on <b>change de quartier</b>. Son arrivée (quelle carte, quelle case) se relie dans la vue <b>Plateau</b> : un point sur la porte, un point sur la case d'arrivée de l'autre carte.",
       "regler": "Décale un décor <b>au pixel près</b>. Clic dessus, puis les <b>flèches</b> (1 px, ou 8 px avec Maj) pour le caler contre son voisin. Un bâtiment qu'on vient de poser est déjà pris en main.",
       "pinceau": "Trois pinceaux en un, qu'on choisit à gauche. <b>Découpe</b> : la pièce qui doit passer devant le héros. <b>Blocage</b> : la forme fine qui l'arrête, au pixel. <b>Peinture</b> : des couleurs, directement sur le dessin. Dans les trois cas on clique un bâtiment pour le prendre en main, puis on peint ; <b>clic droit</b> efface, et le <b>glissé trace un trait</b>.",
-      "collision": "Le pinceau de <b>silhouette</b> : il dessine au pixel la forme d'un bâtiment. ⚠ Il <b>n'arrête plus le héros</b> — depuis le 19/12, seules les cases bloquées de la carte le font (outil <b>Blocage</b>, touche 3). Cette forme sert de <b>modèle</b> : c'est elle que le bouton « Détourer un décor » pose en cases, d'un seul geste. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. Elle est enregistrée <b>pour ce modèle</b>, donc elle vaut pour toutes ses poses.",
+      "collision": "Le <b>blocage fin</b> : il dessine au pixel la forme qui arrête le héros sur un bâtiment — un comptoir, un pilier — en laissant passer le reste. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. ⚠ Il est enregistré <b>pour le modèle</b>, donc il vaut pour toutes ses poses dans tous les quartiers : c'est sa raison d'être, et ce qui le distingue de l'outil <b>Blocage</b> (touche 3), qui peint des cases appartenant à UNE carte. Les deux bloquent et s'additionnent. ⚠ Pour que le jeu le voie, il faut coller la ligne du panneau dans <code>COLLISIONS_RETOUCHEES</code> (<code>jeu/data/collisions.js</code>) : le navigateur ne peut pas écrire dans le dépôt.",
       "pnj": "Pose un habitant sur une case, <b>clic droit</b> pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la profondeur : si un auvent doit lui passer devant, ça se voit ici. Les <b>flèches</b> tournent celui qu'on vient de poser.<br>⚠ On ne peint <b>pas</b> son blocage : le jeu le calcule à partir de sa position ; le peindre ici ferait une seconde vérité.",
       "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ — et un clic sur l'étape <b>D</b> referme la boucle d'un geste.",
       "aucun": "Lâche l'outil en cours : la souris ne pose plus rien. <b>Échap</b> fait la même chose, en défaisant d'abord ce qui est en cours (un rectangle entamé, une sélection, une tournée)."
@@ -590,13 +590,15 @@
 
   // Les trois modes du Pinceau, dans l'ordre de la colonne de gauche.
   const MODES_PINCEAU = ["decoupe", "collision", "peinture"];
-  // ⚠ LE PINCEAU FIN NE S'APPELLE PLUS « Blocage » (19/12/2026). Il y avait
-  // deux outils de ce nom — celui-ci, qui dessine au pixel sur un bâtiment, et
-  // l'outil Blocage, qui peint des cases sur la carte — et depuis que le jeu
-  // n'arrête plus le héros qu'aux cases, celui-ci ne bloque plus RIEN : il ne
-  // sert qu'à dessiner la SILHOUETTE que le bouton « Détourer un décor »
-  // propose. Deux choses différentes ne peuvent pas porter le même nom.
-  const NOM_MODE = { decoupe: "Découpe", collision: "Silhouette", peinture: "Peinture" };
+  // ⚠ « BLOCAGE FIN », ET PAS « Blocage » TOUT COURT (19/12/2026). Il y a deux
+  // blocages dans l'éditeur et ils bloquent TOUS LES DEUX pour de vrai — ils
+  // ne font simplement pas le même métier : l'outil Blocage (touche 3) peint
+  // des CASES, qui appartiennent à la carte ; ce pinceau-ci dessine au PIXEL
+  // la forme d'un bâtiment, qui lui reste attachée et vaut partout où on le
+  // repose. Deux choses différentes ne peuvent pas porter le même nom — et la
+  // couleur les sépare aussi : rouge hachuré pour la carte, magenta pour le
+  // bâtiment.
+  const NOM_MODE = { decoupe: "Découpe", collision: "Blocage fin", peinture: "Peinture" };
 
   const OUTILS = [
     // LA SÉLECTION EN PREMIER : c'est l'outil qu'on prend quand on ne veut
@@ -2597,10 +2599,12 @@
     document.getElementById("aide-pinceau").innerHTML = {
       decoupe: "La pièce qui doit passer <b>devant</b> le héros quand il est "
              + "derrière elle — un tonneau, un pilier, une rambarde.",
-      collision: "La forme du décor, au pixel. ⚠ Elle <b>n'arrête plus le "
-             + "héros</b> : depuis le 19/12, seules les cases bloquées de la "
-             + "carte le font (outil <b>Blocage</b>, touche 3). Elle sert de "
-             + "modèle au bouton « Détourer un décor », qui la pose en cases.",
+      collision: "La forme qui <b>arrête</b> le héros, au pixel. Elle est "
+             + "attachée au <b>bâtiment</b> : réglée une fois, elle vaut "
+             + "partout où on le repose. C'est elle qui permet de bloquer "
+             + "précisément une partie d'un dessin. ⚠ À ne pas confondre avec "
+             + "l'outil <b>Blocage</b> (touche 3), qui peint des cases "
+             + "appartenant à la carte — les deux bloquent, et s'ajoutent.",
       peinture: "Des <b>couleurs</b>, directement sur le dessin. Pour corriger "
              + "ce qui cloche sans repasser par le générateur.",
     }[S.outil];

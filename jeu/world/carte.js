@@ -69,27 +69,33 @@ function grilleDe(cases, largeur, hauteur, valeur = false) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// CE QUI ARRÊTE LE HÉROS : LE PLAN, ET RIEN D'AUTRE (19/12/2026)
+// CE QUI ARRÊTE LE HÉROS : DEUX BLOCAGES, DEUX MÉTIERS (19/12/2026)
 //
-// Décision de Brioche : « les carrés de base, on les enlève tous. Que par
-// défaut il soit marchand partout. » Un bâtiment ne bloque donc plus rien par
-// lui-même — ni l'empreinte que l'éditeur peignait d'office, ni le contour fin
-// de `data/collisions.js`. Seules les cases bloquées DANS LE PLAN arrêtent le
-// héros, et c'est Brioche qui les peint, carte par carte.
+// Décision de Brioche, après trois bugs de blocage en trois jours : « les
+// carrés de base, on les enlève tous. Que par défaut il soit marchand
+// partout. » Ce qui a disparu, c'est l'AUTOMATISME — l'empreinte de cases que
+// l'éditeur peignait tout seul à la pose d'un décor, puis recalculait au
+// moindre déplacement en écrasant le travail fait à la main. Elle n'existe
+// plus, et plus rien ne recalcule quoi que ce soit.
 //
-// Ce qu'on y perd : la finesse. Entre le 16 et le 19/12, un bâtiment portait sa
-// vraie forme au pixel, et les cases de son plan étaient donc neutralisées pour
-// ne pas la recouvrir (fonction `neutraliseDe`, supprimée ici). On revient à des
-// obstacles à la case de 32 px : en longeant une façade, le héros peut s'arrêter
-// jusqu'à une demi-case trop tôt.
+// Restent deux blocages, tous les deux voulus, qui s'ADDITIONNENT :
 //
-// Ce qu'on y gagne : un seul endroit de vérité, qu'on voit à l'écran (touche B
-// dans l'éditeur) et que rien ne recalcule derrière le dos. Les trois bugs de
-// blocage de la semaine venaient tous du mélange des deux systèmes, et les
-// cours fermées des bâtiments à cour venaient du contour déduit du dessin.
+//   · LES CASES DU PLAN (ici). Peintes à la main dans l'éditeur, en rouge
+//     hachuré, elles appartiennent à la CARTE. Du gros œuvre : fermer une
+//     ruelle, murer un fond de place. Grain de 32 px.
 //
-// `data/collisions.js` et `outils/calculer_collisions.py` RESTENT : l'éditeur
-// s'en sert pour proposer la silhouette d'un décor au premier coup de pinceau.
+//   · LA FORME FINE D'UN BÂTIMENT (`obstaclesDesBatiments`, dans
+//     `world/batiments.js`). Peinte au pinceau, en magenta, elle appartient au
+//     BÂTIMENT : réglée une fois, elle vaut pour toutes ses poses dans tous
+//     les quartiers. Grain du pixel. C'est elle qui permet de bloquer
+//     précisément une partie d'un dessin et de laisser passer le reste.
+//
+// ⚠ ON NE NEUTRALISE PLUS LES CASES SOUS UN BÂTIMENT. Entre le 16 et le
+// 19/12, une case `B` était ignorée là où un bâtiment portait sa forme, pour
+// que la forme fine décide seule (fonction `neutraliseDe`, supprimée). C'était
+// juste tant que les cases étaient peintes automatiquement, donc
+// approximatives ; maintenant qu'elles sont peintes à la main, elles disent
+// exactement ce que Brioche veut, et les ignorer serait défaire son travail.
 
 // Découvre les cases dans un rayon (en cases) autour d'un point — appelé au fil
 // des pas du héros. Sans brouillard (`vu` null), ne fait rien.
