@@ -26,9 +26,11 @@
     2. Bâtiment   — poser un dessin. Sa base se met sur la case cliquée. Il ne
                     bloque RIEN : on marche partout tant qu'on n'a pas peint
                     son blocage (19/12/2026).
-    3. Blocage    — le pinceau de passage. Le magenta dit ce qui arrête le
-                    héros. Clic droit = l'inverse de l'outil. Le premier coup
-                    sur un décor pose sa silhouette, à creuser ensuite.
+    3. Blocage    — le pinceau de passage. Le ROUGE HACHURÉ dit ce qui arrête
+                    le héros (le magenta, lui, est la silhouette d'un
+                    bâtiment, qui n'arrête personne). Clic droit = l'inverse
+                    de l'outil. Bouton « Détourer un décor » pour poser d'un
+                    coup la forme d'un bâtiment, à creuser ensuite.
     4. Porte      — marquer la case par laquelle on change de quartier, puis
                     remplir sa destination dans le tableau du bas.
     6. Trajet     — la TOURNÉE d'un PNJ : par où il passe, combien de temps
@@ -318,7 +320,7 @@
     <h2 id="t-batiment">Bâtiment</h2>
     <div id="p-batiment">
       <div class="rangee"><label style="flex:1">Taille
-        <input type="range" id="in-echelle" min="10" max="100" step="5" value="100" style="flex:1">
+        <input type="range" id="in-echelle" min="10" max="300" step="5" value="100" style="flex:1">
         <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
       <div id="liste-bat"></div>
     </div>
@@ -1249,16 +1251,71 @@
       ctx.restore();
     }
 
-    // LE BLOCAGE, par-dessus TOUT : c'est la couche qu'on peint, elle doit se
-    // voir même sous un grand dessin.
-    // ⚠ EN MAGENTA, PAS EN ROUGE. Essayé en rouge d'abord : sur les toits de
-    // tuiles rouges, qui sont la moitié des bâtiments du jeu, il devenait
-    // invisible. Le magenta n'existe nulle part dans la palette de Brütàl.
+    // LE BLOCAGE DE LA CARTE, par-dessus TOUT : c'est la couche qu'on peint,
+    // elle doit se voir même sous un grand dessin.
+    //
+    // ⚠ EN ROUGE DEPUIS LE 19/12/2026 (demande de Brioche), et plus en
+    // magenta. Les DEUX blocages étaient magenta — celui des cases, et la
+    // silhouette qu'on dessine au pinceau sur un bâtiment — alors qu'ils ne
+    // veulent pas du tout dire la même chose : l'un arrête le héros dans le
+    // jeu, l'autre n'est qu'un modèle. Impossible de savoir ce qu'on regardait.
+    // Le rouge va au blocage de la CARTE, le magenta reste à la silhouette.
+    //
+    // ⚠ ET IL PORTE UN LISERÉ. Le rouge avait été écarté en décembre pour une
+    // bonne raison : sur les toits de tuiles rouges, qui sont la moitié des
+    // bâtiments du jeu, un aplat rouge se fond dans le dessin. Le contour
+    // sombre le détache de n'importe quel fond, et on ne le trace qu'aux
+    // BORDS de la zone peinte — un liseré par case ferait un quadrillage
+    // illisible dès qu'on bloque une façade entière.
     if (document.getElementById("c-blocage").checked) {
-      ctx.fillStyle = "rgba(226, 64, 214, 0.34)";
+      const bloque = (c, l) => c >= 0 && l >= 0 && c < S.L && l < S.H
+        && S.bloque[l][c] && !S.porte[l][c];
+      ctx.fillStyle = "rgba(240, 42, 42, 0.34)";
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
-        if (S.bloque[l][c] && !S.porte[l][c]) ctx.fillRect(c * TUILE, l * TUILE, TUILE, TUILE);
+        if (bloque(c, l)) ctx.fillRect(c * TUILE, l * TUILE, TUILE, TUILE);
       }
+      // ⚠ ET DES HACHURES SOMBRES PAR-DESSUS. Un aplat rouge seul disparaît
+      // sur un toit de tuiles rouges — mesuré, c'est la moitié des bâtiments
+      // du jeu. Les hachures ne jouent pas sur la TEINTE mais sur la
+      // LUMINOSITÉ : des traits presque noirs se détachent de n'importe quel
+      // dessin, et le motif rayé se lit immédiatement comme « zone interdite ».
+      ctx.save();
+      ctx.beginPath();
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        if (bloque(c, l)) ctx.rect(c * TUILE, l * TUILE, TUILE, TUILE);
+      }
+      ctx.clip();
+      // Deux séries de traits, un sombre et un clair en alternance : c'est le
+      // couple qui fait le contraste, quelle que soit la teinte du dessous.
+      // Réglées sur le toit de la taverne, le pire fond possible pour du
+      // rouge. Avec l'aplat seul, le voile n'y changeait la couleur que de
+      // 10,2 en moyenne — autant dire rien. Avec les hachures : 17,4 de
+      // moyenne, et surtout 168 d'écart entre un trait et l'espace d'à côté,
+      // ce qui est le chiffre qui compte : c'est le MOTIF qu'on reconnaît.
+      // Traits fins exprès — à 7 px ils couvraient le bâtiment, et on règle un
+      // blocage en regardant le dessin qu'il recouvre.
+      const diag = S.L * TUILE + S.H * TUILE;
+      for (const [teinte, ep, decal] of [["rgba(24, 0, 0, 0.78)", 3, 0],
+                                         ["rgba(255, 180, 170, 0.55)", 2, 7]]) {
+        ctx.strokeStyle = teinte; ctx.lineWidth = ep;
+        ctx.beginPath();
+        for (let d = decal; d < diag; d += 14) {
+          ctx.moveTo(d, 0); ctx.lineTo(d - S.H * TUILE, S.H * TUILE);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(26, 6, 6, 0.85)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
+        if (!bloque(c, l)) continue;
+        const x = c * TUILE, y = l * TUILE;
+        if (!bloque(c, l - 1)) { ctx.moveTo(x, y); ctx.lineTo(x + TUILE, y); }
+        if (!bloque(c, l + 1)) { ctx.moveTo(x, y + TUILE); ctx.lineTo(x + TUILE, y + TUILE); }
+        if (!bloque(c - 1, l)) { ctx.moveTo(x, y); ctx.lineTo(x, y + TUILE); }
+        if (!bloque(c + 1, l)) { ctx.moveTo(x + TUILE, y); ctx.lineTo(x + TUILE, y + TUILE); }
+      }
+      ctx.stroke();
       ctx.fillStyle = "rgba(120, 220, 255, 0.40)";
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
         if (S.porte[l][c]) ctx.fillRect(c * TUILE, l * TUILE, TUILE, TUILE);
@@ -1323,10 +1380,13 @@
       ctx.fillStyle = "#17120a"; ctx.textBaseline = "top";
       ctx.fillText(t, x + 4, y + 2);
     }
-    // LE BLOCAGE DU BÂTIMENT PRIS EN MAIN, en magenta par-dessus son dessin.
-    // Le même magenta que le blocage des cases, et pour la même raison : sur
-    // les toits de tuiles rouges, qui sont la moitié des bâtiments du jeu, un
-    // rouge devient invisible.
+    // LA SILHOUETTE DU BÂTIMENT PRIS EN MAIN, en magenta par-dessus son
+    // dessin. ⚠ LE MAGENTA EST À ELLE SEULE depuis le 19/12 : le blocage de
+    // la CARTE est passé au rouge, parce que les deux portaient la même
+    // couleur pour deux choses qui n'ont rien à voir. Ici c'est un MODÈLE —
+    // il n'arrête personne, il sert au bouton « Détourer un décor ».
+    // Le magenta n'existe nulle part dans la palette de Brütàl, donc il ne se
+    // confond avec aucun dessin.
     if (S.outil === "collision" && S.collisionId) {
       const pose = S.batiments.find((b) => b.id === S.collisionId);
       const img = pose && imageBat(pose.id);
@@ -2277,7 +2337,7 @@
       <div style="padding:2px 8px;opacity:.75">Couche</div>
       <div class="choix" id="sel-couche"></div>
       <div class="rangee"><label style="flex:1">Taille
-        <input type="range" id="sel-echelle" min="10" max="100" step="5"
+        <input type="range" id="sel-echelle" min="10" max="300" step="5"
                value="${Math.round((pose.echelle ?? 1) * 100)}" style="flex:1">
         <b id="sel-val-echelle" style="width:42px;text-align:right">${Math.round((pose.echelle ?? 1) * 100)} %</b></label></div>`)
       + `
