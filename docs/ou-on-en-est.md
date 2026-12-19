@@ -35,6 +35,9 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
   est hachuré parce qu'un aplat rouge disparaît sur un toit de tuiles rouges.
 - **On peut AGRANDIR un décor** : le curseur Taille va de 10 à 300 %, il
   s'arrêtait à 100.
+- **Taille et couche sont épinglées** en haut de la colonne de gauche : plus
+  besoin de remonter deux cents vignettes pour changer un réglage. Et les
+  **couches vont de -5 a +5**, en boutons courts.
 - **Le pinceau fin s'appelle « Silhouette »**, plus « Blocage » : deux outils
   du même nom pour deux choses différentes, c'était la moitié de la confusion.
   Lui ne bloque plus rien ; il dessine la forme que le bouton pose en cases.

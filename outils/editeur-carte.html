@@ -91,6 +91,12 @@
   #corps { display: grid; grid-template-columns: 250px 1fr 330px; overflow: hidden; }
   .colonne { overflow-y: auto; background: var(--panneau); }
   #gauche { border-right: 1px solid var(--bord); }
+  /* Le bandeau épinglé : il doit être OPAQUE (la liste défile dessous) et
+     passer au-dessus d'elle. */
+  #epingle { position: sticky; top: 0; z-index: 3;
+             background: var(--panneau); border-bottom: 1px solid var(--bord); }
+  #epingle h2 { margin-top: 6px; }
+  #aide-couche { padding: 0 8px 6px; opacity: .6; font-size: 11px; }
   #droite { border-left: 1px solid var(--bord); }
   #scene { overflow: auto; background: #0d0b08; position: relative; }
 
@@ -255,8 +261,23 @@
     <h2 id="t-pinceau">Pinceau</h2>
     <div class="choix" id="tailles"></div>
 
-    <h2 id="t-couche">Couche (le héros est en 0)</h2>
-    <div class="choix" id="couches"></div>
+    <!-- ⚠ CE BANDEAU RESTE EN HAUT QUAND LA COLONNE DÉFILE (19/12/2026,
+         demande de Brioche). La liste des décors fait deux cent trente
+         vignettes : descendre jusqu'à « Caserne de biais » faisait sortir la
+         taille et la couche de l'écran, et il fallait remonter tout en haut
+         pour changer un réglage entre deux poses. Ils sont maintenant
+         épinglés (`position: sticky`), donc toujours sous la main. -->
+    <div id="epingle">
+      <h2 id="t-taille">Taille</h2>
+      <div id="p-taille">
+        <div class="rangee"><label style="flex:1">
+          <input type="range" id="in-echelle" min="10" max="300" step="5" value="100" style="flex:1">
+          <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
+      </div>
+      <h2 id="t-couche">Couche</h2>
+      <div class="choix" id="couches"></div>
+      <div id="aide-couche">0 = héros · − derrière · + devant</div>
+    </div>
 
     <h2 id="t-selection" hidden>Sélection</h2>
     <div id="p-selection" hidden></div>
@@ -319,9 +340,6 @@
 
     <h2 id="t-batiment">Bâtiment</h2>
     <div id="p-batiment">
-      <div class="rangee"><label style="flex:1">Taille
-        <input type="range" id="in-echelle" min="10" max="300" step="5" value="100" style="flex:1">
-        <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
       <div id="liste-bat"></div>
     </div>
 
@@ -645,7 +663,17 @@
   // la profondeur comme le reste. C'est fait pour des éléments PLATS :
   // feuillage, voiles, parapets, fond de paroi. Sur un bâtiment, ça supprime
   // justement ce qui lui donne du volume, d'où le rappel dans l'aide.
-  const COUCHES = [-2, -1, 0, 1, 2];
+  // ⚠ DE −5 À +5 (19/12/2026, demande de Brioche), et plus de −2 à +2. Cinq
+  // crans de chaque côté laissent de quoi empiler plusieurs plans de décor
+  // plats — un feuillage devant un parapet devant une voile — sans avoir à
+  // ruser avec les lignes de base. Le moteur n'a rien à changer : il trie par
+  // la VALEUR de la couche, n'importe quel entier marche déjà.
+  //
+  // ⚠ ÉTIQUETTES COURTES. Onze boutons « −2 · derrière » remplissaient la
+  // colonne à eux seuls ; on n'écrit donc que le chiffre, et le sens est dit
+  // une fois sous la rangée.
+  const COUCHES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+  const NOM_COUCHE = (n) => (n > 0 ? `+${n}` : `${n}`);
 
   // ───────────────────────────────────────────────────────── L'ÉTAT COURANT
   const S = {
@@ -2382,8 +2410,7 @@
     } else {
       const k = d.querySelector("#sel-couche");
       for (const n of COUCHES) {
-        const lib = n === 0 ? "0 · héros" : (n > 0 ? `+${n} · devant` : `${n} · derrière`);
-        bouton(k, lib, (pose.couche ?? 0) === n, () => {
+        bouton(k, NOM_COUCHE(n), (pose.couche ?? 0) === n, () => {
           if (n === 0) delete pose.couche; else pose.couche = n;
           applique();
         });
@@ -2735,7 +2762,8 @@
     // (majSelection, majCollision, majTrajet, majDecoupe), eux aussi d'après
     // `S.outil`. La table ne gère que les palettes partagées.
     const BLOCS = ["t-sol", "sols", "t-pinceau", "tailles",
-                   "t-couche", "couches", "t-batiment", "p-batiment",
+                   "t-taille", "p-taille", "t-couche", "couches", "aide-couche",
+                   "t-batiment", "p-batiment",
                    "t-pinceau-mode", "p-pinceau-mode", "t-blocage", "p-blocage"];
     const PALETTE = {
       // `#sols` sert DEUX palettes : les matières de sol et les habitants (son
@@ -2747,7 +2775,11 @@
       porte:     ["t-pinceau", "tailles"],
       // Le seul outil qui POSE un décor : la liste des décors, et la couche
       // sur laquelle il va atterrir.
-      batiment:  ["t-couche", "couches", "t-batiment", "p-batiment"],
+      // Le seul outil qui POSE un décor. La taille et la couche sont dans le
+      // bandeau épinglé : elles restent visibles quand on descend dans la
+      // liste des décors, qui en compte plus de deux cents.
+      batiment:  ["t-taille", "p-taille", "t-couche", "couches", "aide-couche",
+                  "t-batiment", "p-batiment"],
       pnj:       ["t-sol", "sols"],
       // Les trois modes du PINCEAU partagent le choix du mode ; le reste de
       // leur panneau est monté par majDecoupe / majCollision / majPeinture.
@@ -2762,13 +2794,16 @@
       const e = document.getElementById(id); if (e) e.hidden = !oui;
     };
     for (const id of BLOCS) montrer(id, PALETTE.includes(id));
+    // Le bandeau épinglé ne doit pas laisser une barre vide quand il ne
+    // contient rien : il se referme avec son dernier bloc.
+    document.getElementById("epingle").hidden =
+      !["t-taille", "t-couche"].some((id) => PALETTE.includes(id));
 
     const t = document.getElementById("tailles"); t.innerHTML = "";
     for (const n of [1, 3, 5, 7]) bouton(t, `${n}×${n}`, S.pinceau === n, () => { S.pinceau = n; });
     const k = document.getElementById("couches"); k.innerHTML = "";
     for (const n of COUCHES) {
-      const nom = n === 0 ? "0 · héros" : (n > 0 ? `+${n} · devant` : `${n} · derrière`);
-      bouton(k, nom, S.coucheActive === n, () => { S.coucheActive = n; });
+      bouton(k, NOM_COUCHE(n), S.coucheActive === n, () => { S.coucheActive = n; });
     }
     for (const b of document.querySelectorAll("#liste-bat .groupe-bat button"))
       b.classList.toggle("actif", b.dataset.id === S.batActif);

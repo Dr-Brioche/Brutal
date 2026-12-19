@@ -399,14 +399,25 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   aussi après coup dans le panneau de sélection. ⚠ Au-delà de 100 %, on étire
   un dessin déjà réduit : les pixels grossissent. C'est net (le monde est rendu
   sans lissage) mais plus grossier que l'original.
-- **Couche** (le héros est en 0) : un élément en **−1** passe toujours derrière
-  lui, en **+1** toujours devant, au lieu d'être trié à la profondeur. Pour des
-  éléments **plats** (feuillage, voiles, parapets, fond de paroi) — sur un
-  bâtiment, ça supprime justement ce qui lui donne du volume.
-- **Taille (10 à 100 %)** : pour essayer vite et pour les décors secondaires.
-  ⚠ Pour une taille qu'on **garde**, réimporter depuis la source avec
-  `outils/importer_batiment.py` : réduire à l'affichage rééchantillonne un
-  dessin déjà réduit une fois, et les pixels s'adoucissent.
+- **Couche**, de **−5 à +5** (19/12 : c'était −2 à +2). Le héros est en 0 : un
+  élément en négatif passe toujours derrière lui, en positif toujours devant,
+  au lieu d'être trié à la profondeur. Pour des éléments **plats** (feuillage,
+  voiles, parapets, fond de paroi) — sur un bâtiment, ça supprime justement ce
+  qui lui donne du volume. Les boutons ne portent que le chiffre : onze
+  libellés « −2 · derrière » remplissaient la colonne à eux seuls, et le sens
+  est rappelé une fois sous la rangée. Le moteur n'a rien demandé : il trie par
+  la valeur de la couche, n'importe quel entier marchait déjà.
+- ⚠ **TAILLE ET COUCHE SONT ÉPINGLÉES EN HAUT DE LA COLONNE** (19/12, demande
+  de Brioche). La liste des décors fait plus de deux cents vignettes :
+  descendre jusqu'à « Caserne de biais » faisait sortir les deux réglages de
+  l'écran, et il fallait remonter tout en haut entre deux poses. Elles sont
+  dans un bandeau `position: sticky` (`#epingle`), qui se referme avec les
+  outils qui ne s'en servent pas. Pour vérifier : outil Bâtiment, défiler la
+  colonne jusqu'en bas, contrôler que `#p-taille` et `#couches` sont toujours
+  dans le cadre de `#gauche`.
+  ⚠ Pour une taille qu'on **garde**, mieux vaut réimporter depuis la source
+  avec `outils/importer_batiment.py` : changer l'échelle à l'affichage
+  rééchantillonne un dessin déjà réduit une fois.
 - L'outil **Régler** applique couche et taille à un élément déjà posé.
 - L'outil **Découpe** répond à : « sur ce dessin on marche, mais ce tonneau
   devrait passer DEVANT moi quand je suis derrière ». On clique le bâtiment, on
