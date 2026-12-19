@@ -281,9 +281,13 @@ jours : tant que l'éditeur peignait une empreinte tout seul et la recalculait �
 chaque déplacement de décor, le travail fait à la main se faisait écraser. Le
 détail du pourquoi est en tête de `jeu/world/carte.js`.
 
-**On ne peint pas tout case par case pour autant** : le PREMIER coup de pinceau
-de blocage sur un décor pose d'un coup sa **silhouette**, qu'on retouche
-ensuite. Cette silhouette vient de `jeu/data/collisions.js` — la forme fine
+**On ne peint pas tout case par case pour autant**, mais rien ne se déclenche
+tout seul : le bouton **« Détourer un décor »** (colonne de gauche, outil
+Blocage) pose d'un coup la **silhouette** du décor qu'on lui désigne, et le
+mode se désarme aussitôt. Une première version le faisait automatiquement au
+premier coup de pinceau : à l'usage, un trait qui traverse une rue faisait
+tomber les silhouettes de tous les décors touchés, par-dessus le travail qu'on
+venait de nettoyer. Plus aucun automatisme. Cette silhouette vient de `jeu/data/collisions.js` — la forme fine
 calculée depuis le dessin par `outils/calculer_collisions.py`, et retouchable
 au pinceau fin de l'éditeur. Elle n'est plus qu'une **proposition** : le jeu ne
 la lit plus.
