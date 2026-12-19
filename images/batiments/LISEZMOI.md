@@ -287,10 +287,31 @@ Blocage) pose d'un coup la **silhouette** du décor qu'on lui désigne, et le
 mode se désarme aussitôt. Une première version le faisait automatiquement au
 premier coup de pinceau : à l'usage, un trait qui traverse une rue faisait
 tomber les silhouettes de tous les décors touchés, par-dessus le travail qu'on
-venait de nettoyer. Plus aucun automatisme. Cette silhouette vient de `jeu/data/collisions.js` — la forme fine
-calculée depuis le dessin par `outils/calculer_collisions.py`, et retouchable
-au pinceau fin de l'éditeur. Elle n'est plus qu'une **proposition** : le jeu ne
-la lit plus.
+venait de nettoyer. Plus aucun automatisme. Cette silhouette vient de
+`jeu/data/collisions.js` — la forme fine calculée depuis le dessin par
+`outils/calculer_collisions.py`, et retouchable au pinceau.
+
+## L'AUTRE BLOCAGE : la forme fine du bâtiment
+
+⚠ **Il y a DEUX blocages, et les deux arrêtent le héros.** Ils ne font pas le
+même métier :
+
+| | l'outil **Blocage** (touche 3) | le pinceau **Blocage fin** |
+|---|---|---|
+| couleur | rouge hachuré | magenta |
+| grain | la case (32 px) | le pixel |
+| appartient à | la **carte** | le **bâtiment** |
+| portée | ce quartier | toutes ses poses, partout |
+
+Le premier ferme une ruelle ou mure un fond de place. Le second dit quelle
+partie d'un dessin arrête le héros — un comptoir, un pilier, le socle d'une
+statue — et laisse passer le reste. Les deux s'additionnent.
+
+⚠ **Le blocage fin ne rejoint le jeu que collé à la main.** Le panneau du
+pinceau donne la ligne toute prête pour `COLLISIONS_RETOUCHEES`
+(`jeu/data/collisions.js`) : c'est là qu'il devient définitif, et le recalcul
+automatique n'y touche plus. Tant qu'elle n'est pas collée, la retouche ne vit
+que dans le navigateur.
 
 Ce qu'il faut creuser soi-même, et que l'ancienne empreinte faisait d'office :
 
