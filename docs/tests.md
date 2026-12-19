@@ -281,14 +281,25 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   blocage est une couche de la CARTE, peinte à l'outil **Blocage** (touche 3,
   affichage touche **B**), et **rien ne la recalcule jamais** : c'est ce
   recalcul, et lui seul, qui écrasait le travail fait à la main.
-  Le **premier coup de pinceau sur un décor pose sa silhouette** (tirée de
-  `jeu/data/collisions.js`, qui n'est plus qu'une proposition) ; un drapeau
-  `pose.detoure` fait que ça n'arrive qu'une fois. Déplacer le décor réarme ce
-  drapeau mais **ne déplace pas son blocage** — il appartient à la carte.
+  ⚠ **AUCUN AUTOMATISME, MÊME PAS UN SEUL** (deuxième passe du 19/12). La
+  première version posait la silhouette du décor **au premier coup de pinceau
+  dessus**. Sur le papier c'était un gain de temps ; à l'usage, intenable — un
+  trait de pinceau qui traverse une rue touche plusieurs décors, et toutes
+  leurs silhouettes tombaient d'un coup par-dessus un travail qu'on venait de
+  nettoyer. Brioche : « je viens de passer mon temps à détourer au pinceau et
+  nettoyer, puis bam le blocage de tuile se remet sur tout ». Le pinceau ne
+  peint plus QUE la case visée.
+  La silhouette se **demande** : bouton **« Détourer un décor »** dans la
+  colonne de gauche (il s'allume), puis on clique le décor ; le mode se
+  désarme aussitôt. Un Ctrl+Z la défait comme un trait.
+  ⚠ **Le pinceau fin s'appelle maintenant « Silhouette », plus « Blocage ».**
+  Il y avait deux outils du même nom pour deux choses différentes, et celui-ci
+  n'arrête plus personne : il dessine la forme que le bouton pose en cases.
   Pour vérifier, quatre mesures (script type : poser, compter `S.bloque`) :
   1. poser un bâtiment → **0** case bloquée ;
-  2. un clic de l'outil Blocage dessus → la silhouette (≈ 175 cases pour la
-     taverne) et la barre d'état qui dit « silhouette de « … » posée » ;
+  2. un trait de pinceau qui traverse plusieurs décors → **autant de cases que
+     le trait**, pas une de plus ; puis bouton « Détourer un décor » + clic sur
+     la taverne → ses 174 cases d'un coup ;
   3. tout libérer, puis **ajouter** un autre décor → toujours **0** (c'était LE
      bug : l'ajout faisait revenir les carrés) ;
   4. **déplacer** ce décor → toujours **0**, et le blocage peint survit au

@@ -21,10 +21,18 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
 - **Un bâtiment ne bloque plus RIEN par lui-même**, ni dans l'éditeur ni dans
   le jeu. Ce qui arrête le héros, ce sont les cases bloquées **du plan**,
   peintes à la main (outil Blocage, touche 3 ; affichage touche B).
-- **Le premier coup de pinceau sur un décor pose sa silhouette**, qu'on creuse
-  ensuite (le passage derrière la maison, les cours). Elle vient de
-  `jeu/data/collisions.js`, qui n'est plus qu'une **proposition** : le jeu ne
-  le lit plus. Le script `calculer_collisions.py` reste utile pour ça.
+- **Rien ne se bloque tout seul, même pas une fois.** La première version du
+  19/12 posait la silhouette d'un décor au premier coup de pinceau dessus :
+  Brioche l'a essayée une journée et c'était pire (« ça revient à chaque fois
+  qu'on met un blocage dessus »). Un trait qui traverse une rue touche
+  plusieurs décors, et leurs silhouettes tombaient toutes à la fois.
+  La silhouette se **demande** : bouton **« Détourer un décor »**, puis on
+  clique le décor. Elle vient de `jeu/data/collisions.js`, qui n'est plus
+  qu'une **proposition** — le jeu ne le lit plus, mais
+  `calculer_collisions.py` reste utile pour la fabriquer.
+- **Le pinceau fin s'appelle « Silhouette »**, plus « Blocage » : deux outils
+  du même nom pour deux choses différentes, c'était la moitié de la confusion.
+  Lui ne bloque plus rien ; il dessine la forme que le bouton pose en cases.
 - **Rien ne recalcule plus ce blocage** — c'était la cause des trois bugs. Il
   appartient à la carte, pas au bâtiment : déplacer un décor ne déplace pas son
   blocage (ça réarme seulement son détourage).

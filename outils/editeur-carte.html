@@ -116,6 +116,9 @@
   [hidden] { display: none !important; }
   .choix button { flex: 1 1 auto; text-align: left; }
   .choix button.actif { background: #6b5426; border-color: var(--or); color: #fff; }
+  /* Le bouton « Détourer un décor » quand il attend qu'on lui montre lequel :
+     il faut voir d'un coup d'œil que le prochain clic ne peindra pas. */
+  #b-detourer.actif { background: #6b5426; border-color: var(--or); color: #fff; }
   .pastille { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
               margin-right: 5px; vertical-align: -1px; border: 1px solid #0006; }
   .choix button img.vignette { image-rendering: pixelated; width: 46px; height: 56px;
@@ -261,6 +264,10 @@
       <div class="choix" id="sens-blocage"></div>
       <div style="padding:4px 8px;opacity:.72">Le <b>clic droit</b> fait toujours
         l'inverse. Le blocage ne change <b>pas</b> la texture du sol.</div>
+      <div class="rangee"><button id="b-detourer" style="flex:1">Détourer un décor</button></div>
+      <div style="padding:4px 8px;opacity:.72">Rien ne se bloque tout seul : le
+        pinceau ne peint que la case visée. Ce bouton pose <b>en une fois</b> la
+        silhouette du décor que tu désignes ensuite — à creuser après.</div>
     </div>
 
     <h2 id="t-pinceau-mode" hidden>Pinceau — que peint-on ?</h2>
@@ -538,11 +545,11 @@
       "selection": "Attrape ce qui est <b>déjà posé</b> — bâtiment ou habitant — et le déplace où l'on veut. Clic sur l'élément, puis glisser, ou les <b>flèches</b> (1 px pour un décor, 1 case pour un habitant ; ×8 avec Maj). <b>Suppr</b> l'enlève. Le panneau de gauche montre alors ses réglages : sa <b>couche</b>, sa <b>taille</b>, son <b>sens</b>.",
       "sol": "Peint la texture choisie à gauche. <b>Glisser</b> trace un trait continu, <b>Maj + glisser</b> remplit un rectangle, <b>clic droit</b> revient au sol par défaut. Les raccords (bords, coins) se calculent tout seuls.",
       "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. ⚠ Un décor posé <b>ne bloque rien</b> : on marche partout tant qu'on n'a pas peint le blocage (outil <b>Blocage</b>, touche 3).",
-      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.<br>⚠ <b>Le premier coup sur un décor pose sa silhouette</b> d'un seul geste : on part de sa forme, puis on creuse les passages. Ce blocage appartient à la <b>carte</b>, pas au bâtiment : il ne bouge pas avec lui, et <b>rien ne le recalcule jamais</b>.",
+      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.<br>⚠ <b>Rien ne se bloque tout seul.</b> Le pinceau ne peint que la case visée, et ce blocage appartient à la <b>carte</b> : il ne bouge pas avec le décor, et <b>rien ne le recalcule jamais</b>. Pour partir de la forme d'un décor au lieu de la peindre case par case : bouton <b>« Détourer un décor »</b>, puis on clique le décor.",
       "porte": "Marque la case par où l'on <b>change de quartier</b>. Son arrivée (quelle carte, quelle case) se relie dans la vue <b>Plateau</b> : un point sur la porte, un point sur la case d'arrivée de l'autre carte.",
       "regler": "Décale un décor <b>au pixel près</b>. Clic dessus, puis les <b>flèches</b> (1 px, ou 8 px avec Maj) pour le caler contre son voisin. Un bâtiment qu'on vient de poser est déjà pris en main.",
       "pinceau": "Trois pinceaux en un, qu'on choisit à gauche. <b>Découpe</b> : la pièce qui doit passer devant le héros. <b>Blocage</b> : la forme fine qui l'arrête, au pixel. <b>Peinture</b> : des couleurs, directement sur le dessin. Dans les trois cas on clique un bâtiment pour le prendre en main, puis on peint ; <b>clic droit</b> efface, et le <b>glissé trace un trait</b>.",
-      "collision": "Le <b>pinceau de blocage fin</b> : il dessine au pixel la forme du bâtiment. ⚠ Depuis le 19/12, <b>le jeu ne s'en sert plus</b> pour arrêter le héros — c'est le blocage à la case (touche 3) qui décide. Ce dessin sert maintenant de <b>silhouette proposée</b> : c'est lui que le premier coup de pinceau de blocage pose sur la carte. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. La retouche est enregistrée <b>pour ce modèle</b>.",
+      "collision": "Le pinceau de <b>silhouette</b> : il dessine au pixel la forme d'un bâtiment. ⚠ Il <b>n'arrête plus le héros</b> — depuis le 19/12, seules les cases bloquées de la carte le font (outil <b>Blocage</b>, touche 3). Cette forme sert de <b>modèle</b> : c'est elle que le bouton « Détourer un décor » pose en cases, d'un seul geste. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. Elle est enregistrée <b>pour ce modèle</b>, donc elle vaut pour toutes ses poses.",
       "pnj": "Pose un habitant sur une case, <b>clic droit</b> pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la profondeur : si un auvent doit lui passer devant, ça se voit ici. Les <b>flèches</b> tournent celui qu'on vient de poser.<br>⚠ On ne peint <b>pas</b> son blocage : le jeu le calcule à partir de sa position ; le peindre ici ferait une seconde vérité.",
       "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ — et un clic sur l'étape <b>D</b> referme la boucle d'un geste.",
       "aucun": "Lâche l'outil en cours : la souris ne pose plus rien. <b>Échap</b> fait la même chose, en défaisant d'abord ce qui est en cours (un rectangle entamé, une sélection, une tournée)."
@@ -550,7 +557,13 @@
 
   // Les trois modes du Pinceau, dans l'ordre de la colonne de gauche.
   const MODES_PINCEAU = ["decoupe", "collision", "peinture"];
-  const NOM_MODE = { decoupe: "Découpe", collision: "Blocage", peinture: "Peinture" };
+  // ⚠ LE PINCEAU FIN NE S'APPELLE PLUS « Blocage » (19/12/2026). Il y avait
+  // deux outils de ce nom — celui-ci, qui dessine au pixel sur un bâtiment, et
+  // l'outil Blocage, qui peint des cases sur la carte — et depuis que le jeu
+  // n'arrête plus le héros qu'aux cases, celui-ci ne bloque plus RIEN : il ne
+  // sert qu'à dessiner la SILHOUETTE que le bouton « Détourer un décor »
+  // propose. Deux choses différentes ne peuvent pas porter le même nom.
+  const NOM_MODE = { decoupe: "Découpe", collision: "Silhouette", peinture: "Peinture" };
 
   const OUTILS = [
     // LA SÉLECTION EN PREMIER : c'est l'outil qu'on prend quand on ne veut
@@ -661,6 +674,7 @@
     // pour que le bouton de la barre y revienne.
     modePinceau: "decoupe", couleur: "#c08457", brossePeinture: 6,
     modeBlocage: "bloquer",   // ce que fait le clic gauche ; le droit fait l'inverse
+    detourer: false,          // le bouton « Détourer un décor » est-il armé ?
     gommePeinture: false, pipette: false,
   };
   let annulations = [], refaits = [];
@@ -937,23 +951,41 @@
     return cases;
   }
 
-  // LE PREMIER COUP DE PINCEAU DÉTOURE LE DÉCOR. On ne peint pas sa silhouette
-  // case par case : on la reçoit d'un coup, puis on l'adapte. Ça n'arrive
-  // qu'UNE FOIS par pose (`pose.detoure`), sinon chaque retouche la
-  // reconstruirait sous les doigts — et Ctrl+Z la défait comme un trait.
+  // DÉTOURER UN DÉCOR : LA SILHOUETTE SE DEMANDE, elle ne s'invite pas
+  // (19/12/2026, deuxième passe, après Brioche : « ça revient à chaque fois
+  // qu'on met un blocage dessus, c'est incompréhensible à utiliser »).
+  //
+  // Première version : le premier coup de pinceau sur un décor posait sa
+  // silhouette. Intenable — un trait qui traverse une rue touche plusieurs
+  // décors, et toutes leurs silhouettes tombaient d'un coup sur un travail
+  // qu'on venait de nettoyer. Le geste est donc EXPLICITE : on arme le bouton,
+  // on désigne le décor, la silhouette tombe, et le mode se désarme aussitôt.
+  // Un Ctrl+Z la défait comme n'importe quel trait.
+  function armerDetourage() {
+    S.detourer = !S.detourer;
+    etat.textContent = S.detourer
+      ? "clique le décor à détourer" : "détourage annulé";
+    majBlocage();
+  }
+
+  // Pose la silhouette du décor sous cette case. Rend true si quelque chose a
+  // été posé — c'est ce qui désarme le bouton.
   function detourerSousCase(c, l) {
     const i = batimentSous(c * TUILE + TUILE / 2, l * TUILE + TUILE / 2);
-    if (i < 0) return;
+    if (i < 0) { etat.textContent = "aucun décor ici"; return false; }
     const pose = S.batiments[i];
-    if (pose.detoure) return;
-    // Une dalle de sol ornée est posée POUR qu'on marche dessus : on ne lui
-    // colle pas une silhouette, on bloque juste la case visée si on y tient.
-    if (defBat(pose.id)?.sansCollision) { pose.detoure = true; return; }
+    // Une dalle de sol ornée est posée POUR qu'on marche dessus : elle n'a pas
+    // de silhouette à donner.
+    if (defBat(pose.id)?.sansCollision) {
+      etat.textContent = `« ${nomBat(pose.id)} » est un décor plat : rien à détourer`;
+      return false;
+    }
     const cases = silhouette(pose);
-    if (!cases.length) return;
-    pose.detoure = true;
+    if (!cases.length) { etat.textContent = "dessin pas encore chargé"; return false; }
     for (const [cc, ll] of cases) { S.bloque[ll][cc] = true; S.manuel[ll][cc] = 1; }
-    etat.textContent = `silhouette de « ${nomBat(pose.id)} » posée — à retoucher`;
+    etat.textContent = `silhouette de « ${nomBat(pose.id)} » posée `
+      + `(${cases.length} cases) — à creuser`;
+    return true;
   }
 
   // Le blocage que l'éditeur calcule encore : les SOLS qui sont des murs, et
@@ -1817,10 +1849,16 @@
       // Les deux couches sont séparées, elles doivent le rester — et rien
       // n'interdit un sol de roche qu'on traverse, c'est même comment on fait
       // une entrée de grotte.
-      // LE PREMIER COUP SUR UN DÉCOR POSE SA SILHOUETTE, qu'on retouche
-      // ensuite. Sans ça il faudrait détourer chaque maison case par case ;
-      // avec, on part de sa forme et on creuse les passages qu'on veut.
-      if ((S.modeBlocage === "bloquer") !== Boolean(effacer)) detourerSousCase(c, l);
+      // ⚠ RIEN D'AUTOMATIQUE ICI, PLUS JAMAIS (19/12/2026, deuxième passe).
+      // Le premier coup de pinceau sur un décor posait sa silhouette entière.
+      // Sur le papier ça faisait gagner du temps ; à l'usage c'était
+      // intenable — un trait de pinceau qui traverse une rue touche cinq
+      // décors, et les cinq silhouettes tombaient d'un coup par-dessus le
+      // travail qu'on venait de faire. « Je viens de passer mon temps à
+      // détourer au pinceau et nettoyer, puis bam le blocage de tuile se
+      // remet sur tout. » Le pinceau ne peint plus QUE la case visée.
+      // La silhouette existe toujours, mais elle se DEMANDE : bouton
+      // « Détourer un décor » dans la colonne de gauche (cf. `armerDetourage`).
       S.bloque[l][c] = (S.modeBlocage === "bloquer") !== Boolean(effacer);
       // ON RETIENT LA DÉCISION, pas seulement son effet : le blocage des murs
       // de sol se recalcule, `manuel` non — et c'est lui qui gagne.
@@ -1866,6 +1904,14 @@
     // reculer le Ctrl+Z dans le vide.
     if (!S.outil) return;
     memoriser();
+    // LE BOUTON « DÉTOURER UN DÉCOR » EST ARMÉ : ce clic-ci désigne le décor,
+    // il ne peint pas. Le mode se désarme tout de suite — on ne veut pas d'un
+    // outil qui reste collé aux doigts.
+    if (S.detourer && S.outil === "bloque") {
+      detourerSousCase(souris.c, souris.l);
+      S.detourer = false; majBlocage(); majSortie(); sauver(); rafraichir();
+      return;
+    }
     if (S.outil === "selection") {
       // ON ATTRAPE L'HABITANT D'ABORD, le décor ensuite : un bonhomme est
       // petit et se tient toujours DEVANT un bâtiment. En cherchant le décor
@@ -1998,8 +2044,8 @@
         S.batiments.push(pose);
         S.selection = { type: "batiment", i: S.batiments.length - 1 };  // ajustable aussitôt
         // ⚠ ON NE PEINT AUCUN BLOCAGE ICI (19/12/2026). Un décor posé se
-        // traverse ; c'est le pinceau de blocage qui décide, et son premier
-        // coup pose la silhouette (cf. `detourerSousCase`).
+        // traverse ; c'est le pinceau de blocage qui décide, et il ne peint
+        // que la case qu'on lui montre.
       }
     } else if (S.outil === "regler") {
       // On clique un élément déjà posé pour lui appliquer la couche ET la
@@ -2015,7 +2061,6 @@
         else S.batiments[i].couche = S.coucheActive;
         if (S.echelle === 1) delete S.batiments[i].echelle;
         else S.batiments[i].echelle = S.echelle;
-        delete S.batiments[i].detoure;   // sa silhouette est à refaire
       }
     } else if (e.shiftKey) {
       rect0 = { c: souris.c, l: souris.l };
@@ -2054,9 +2099,8 @@
         if (c !== pose.colonne || l !== pose.ligne) {
           pose.colonne = c; pose.ligne = l;
           // ⚠ SON BLOCAGE NE LE SUIT PAS : il appartient à la carte (cf. le
-          // pavé « LE BLOCAGE APPARTIENT À LA CARTE »). On réarme juste le
-          // détourage, pour qu'un coup de pinceau le repose à la bonne place.
-          if (S.selection.type === "batiment") delete pose.detoure;
+          // pavé « LE BLOCAGE APPARTIENT À LA CARTE »). On le repeint, ou on
+          // redemande la silhouette du décor à sa nouvelle place.
           majSortie(); majSelection(); sauver(); rafraichir();
         }
       }
@@ -2264,7 +2308,6 @@
       ech.oninput = () => {
         const e = Number(ech.value) / 100;
         if (e === 1) delete pose.echelle; else pose.echelle = e;
-        delete pose.detoure;        // la taille change, donc la silhouette
         val.textContent = `${ech.value} %`;
         rafraichir();
       };
@@ -2422,6 +2465,9 @@
     const d = document.getElementById("sens-blocage"); d.innerHTML = "";
     for (const [m, nom] of [["bloquer", "bloque"], ["liberer", "libère"]])
       bouton(d, nom, S.modeBlocage === m, () => { S.modeBlocage = m; });
+    const b = document.getElementById("b-detourer");
+    b.textContent = S.detourer ? "Clique le décor…" : "Détourer un décor";
+    b.classList.toggle("actif", S.detourer);
   }
 
   // LE CHOIX DU MODE, commun aux trois pinceaux.
@@ -2436,8 +2482,10 @@
     document.getElementById("aide-pinceau").innerHTML = {
       decoupe: "La pièce qui doit passer <b>devant</b> le héros quand il est "
              + "derrière elle — un tonneau, un pilier, une rambarde.",
-      collision: "La forme fine qui <b>arrête</b> le héros. Il se déplace au "
-             + "pixel ; sans ça, il bute une demi-case trop tôt.",
+      collision: "La forme du décor, au pixel. ⚠ Elle <b>n'arrête plus le "
+             + "héros</b> : depuis le 19/12, seules les cases bloquées de la "
+             + "carte le font (outil <b>Blocage</b>, touche 3). Elle sert de "
+             + "modèle au bouton « Détourer un décor », qui la pose en cases.",
       peinture: "Des <b>couleurs</b>, directement sur le dessin. Pour corriger "
              + "ce qui cloche sans repasser par le générateur.",
     }[S.outil];
@@ -3281,7 +3329,6 @@ ${pn}
           // Un décalage nul ne s'écrit pas : le plan reste lisible, et on voit
           // d'un coup d'œil quels bâtiments ont été repris à la main.
           if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
-          delete pose.detoure;
         }
       } else {
         const pose = S.pnjs[S.selection.i];
@@ -3372,6 +3419,7 @@ ${pn}
     S.brossePeinture = Number(brosseP.value);
     document.getElementById("val-brosse-p").textContent = brosseP.value;
   };
+  document.getElementById("b-detourer").onclick = armerDetourage;
   document.getElementById("b-peinture-vider").onclick = () => {
     const pose = S.batiments[S.decoupeId]; if (!pose) return;
     const c = peintureDe(pose.id);
