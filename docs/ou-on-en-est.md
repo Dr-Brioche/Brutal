@@ -60,6 +60,11 @@ sans erreur, on circule dans les cinq quartiers, la roche bloque toujours.
   et pour la paroi rocheuse `paroi-h-bas` et `paroi-v-droite` (même défaut,
   pire conséquence : ce dessin n'est pas périodique, donc répéter le même pan
   tout autour d'un enclos se voit).
+- **Les dalles ornées sont passées dans le SOL.** Elles étaient des décors en
+  couche −2, donc elles recouvraient la bordure. Elles vivent maintenant dans
+  `jeu/data/dalles.js` et se posent avec l'outil Sol ; l'ordre de dessin est
+  **pavage → dalles → bordure**. Les cartes qui les portent encore comme
+  décors sont migrées au chargement de l'éditeur.
 - **La bordure de pierre est devenue un CALQUE.** Elle était une tuile du
   plan, donc elle prenait la case et la remplissait d'une des deux matières
   qu'elle était censée séparer. Elle vit maintenant à part

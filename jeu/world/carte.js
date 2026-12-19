@@ -4,8 +4,9 @@
 // catalogue jeu/data/tuiles.js (ce moteur ne fait que l'appliquer).
 
 import { TUILES, tuileDef, estSolide, estPorte, porteAvecRepere, memeGroupe } from "../data/tuiles.js";
+import { DALLES } from "../data/dalles.js";
 import {
-  plancheDe, prechargerTuiles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
+  plancheDe, prechargerTuiles, prechargerDalles, dessinerAutotuile, dessinerRoute, dessinerMurHaut, debordMur, dessinerTextureSol,
   V_N, V_E, V_S, V_O, V_NE, V_SE, V_SO, V_NO,
 } from "./tileset.js";
 import { cheminArrondi } from "../core/style.js";
@@ -15,6 +16,7 @@ import { pulsation } from "../core/lueur.js";
 // Tant qu'une planche n'est pas arrivée (ou n'existe pas), la case est peinte
 // au code comme avant — rien ne clignote, rien ne manque.
 prechargerTuiles(TUILES);
+prechargerDalles(DALLES);
 
 export const TUILE = 32; // taille d'une tuile en pixels
 
@@ -47,17 +49,21 @@ export function creerCarte(zone) {
     // qu'elle devait border. Ils vivent donc à part, dans `zone.bordures`, et
     // se peignent après tous les sols (cf. `dessinerCalques`).
     bordures: grilleDe(zone.bordures, largeur, hauteur),
+    // LES DALLES ORNÉES, posées entre le pavage et la bordure : la grille
+    // garde l'ID de chacune, pas un simple oui/non.
+    dalles: grilleDe(zone.dalles, largeur, hauteur, true),
   };
 }
 
-// Une liste de cases [[colonne, ligne], …] → une grille de booléens, pour
-// qu'on puisse demander « y a-t-il une bordure ici ? » sans parcourir la liste
-// à chaque case dessinée (et il y en a des milliers par image).
-function grilleDe(cases, largeur, hauteur) {
+// Une liste de cases [[colonne, ligne], …] → une grille, pour qu'on puisse
+// demander « y a-t-il quelque chose ici ? » sans parcourir la liste à chaque
+// case dessinée (et il y en a des milliers par image). Avec `valeur`, chaque
+// entrée porte en plus ce qu'elle pose — [colonne, ligne, "dalle-03"].
+function grilleDe(cases, largeur, hauteur, valeur = false) {
   if (!cases?.length) return null;
-  const g = Array.from({ length: hauteur }, () => Array(largeur).fill(false));
-  for (const [c, l] of cases) {
-    if (c >= 0 && l >= 0 && c < largeur && l < hauteur) g[l][c] = true;
+  const g = Array.from({ length: hauteur }, () => Array(largeur).fill(valeur ? null : false));
+  for (const [c, l, v] of cases) {
+    if (c >= 0 && l >= 0 && c < largeur && l < hauteur) g[l][c] = valeur ? v : true;
   }
   return g;
 }
@@ -185,6 +191,21 @@ export function dessinerCarte(ctx, carte, camera, largeurVue, hauteurVue) {
 const CALQUE = Object.values(TUILES).find((d) => d.calque) ?? null;
 
 function dessinerCalques(ctx, carte, c0, l0, c1, l1) {
+  // ⚠ LES DALLES D'ABORD, LA BORDURE ENSUITE (19/12/2026, demande de
+  // Brioche : « faire en sorte que les bordures passent aussi par-dessus
+  // elles »). L'ordre est tout l'intérêt de cette couche : le pavage dessous,
+  // la dalle ornée par-dessus, et l'ourlet de pierre par-dessus les deux.
+  if (carte.dalles) {
+    for (let l = l0; l <= l1; l++) {
+      for (let c = c0; c <= c1; c++) {
+        const id = carte.dalles[l]?.[c];
+        const def = id && DALLES[id];
+        if (!def) continue;
+        const img = plancheDe(def.fichier);
+        if (img) ctx.drawImage(img, c * TUILE, l * TUILE, TUILE, TUILE);
+      }
+    }
+  }
   if (!carte.bordures || !CALQUE) return;
   const img = plancheDe(CALQUE.route);
   if (!img) return;
