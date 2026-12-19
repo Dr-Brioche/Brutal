@@ -347,6 +347,7 @@
   import { ZONES } from "./jeu/data/zones.js";
   import { BATIMENTS, famillesRangees } from "./jeu/data/batiments.js";
   import { TUILES } from "./jeu/data/tuiles.js";
+  import { DALLES } from "./jeu/data/dalles.js";
   import { MINES, MINE_DEFAUT, numeroMine } from "./jeu/data/mines.js";
   import { PNJ_TOUS, PNJ_PAR_ID } from "./jeu/data/pnj.js";
   import { COLLISIONS } from "./jeu/data/collisions.js";
@@ -400,7 +401,19 @@
       // tuile, et à défaut l'empreinte `B`.
       bloque: d.solide === true ? car : (d.bloquant ?? "B"),
     }));
-  const SOL_PAR_CAR = Object.fromEntries(SOLS.map((s) => [s.car, s]));
+  // ⚠ LES DALLES ORNÉES SONT DANS LA PALETTE DE SOLS (19/12/2026, demande de
+  // Brioche : « tu peux les mettre dans les trucs de sol ? »). Elles étaient
+  // rangées parmi les décors, alors qu'une dalle de sol est du sol — et qu'un
+  // décor se dessine APRÈS la carte, donc par-dessus la bordure de pierre.
+  // Elles ne sont pas des MATIÈRES pour autant : elles ne s'autotuilent pas et
+  // n'ont pas de caractère de plan. Comme la bordure, elles se posent en
+  // calque, dans leur propre couche (`S.dalle`), entre le pavage et l'ourlet.
+  for (const [id, def] of Object.entries(DALLES)) {
+    SOLS.push({ id, car: null, nom: id, mur: false, bloque: "B",
+                calque: false, dalle: true, image: def.fichier });
+  }
+  const SOL_PAR_CAR = Object.fromEntries(
+    SOLS.filter((s) => s.car).map((s) => [s.car, s]));
   const SOL_PAR_ID = Object.fromEntries(SOLS.map((s) => [s.id, s]));
   // ⚠ LES DEUX DÉFAUTS SE NOMMENT, ILS NE SE DEVINENT PAS. Tant que la liste
   // était écrite à la main, « le premier sol » était le dallage ; depuis
@@ -649,6 +662,7 @@
     // border la jonction de deux pavages sans en effacer un (cf. le pavé en
     // tête de la tuile « o » dans jeu/data/tuiles.js).
     calque: [],       // [ligne][colonne] → booléen
+    dalle: [],        // [ligne][colonne] → id de dalle ornée, ou null
     porte: [],        // [ligne][colonne] → "P" | "p" | null
     batiments: [],    // { id, colonne, ligne }
     pnjs: [],         // { modele, colonne, ligne, regard?, sortie?, errance?, trajet? }
@@ -683,7 +697,7 @@
   function neuf(L, H) {
     S.L = L; S.H = H;
     S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
-    S.porte = vide(null); S.calque = vide(false);
+    S.porte = vide(null); S.calque = vide(false); S.dalle = vide(null);
     S.batiments = []; S.pnjs = []; S.cibles = {}; S.origine = null;
     // ⚠ PLUS DE MUR AUTOMATIQUE AUTOUR (17/12/2026, demande de Brioche). Une
     // carte neuve naissait ceinte d'un mur de pierre noir qu'il fallait
@@ -701,6 +715,7 @@
 
   const instantane = () => JSON.stringify({ sol: S.sol, bloque: S.bloque, manuel: S.manuel,
                                             porte: S.porte, calque: S.calque,
+                                            dalle: S.dalle,
                                             batiments: S.batiments, cibles: S.cibles });
   // ── ANNULER / REFAIRE (Ctrl+Z, Ctrl+Y) ─────────────────────────────────
   //
@@ -802,6 +817,13 @@
       for (let c = 0; c < S.L; c++) if (S.calque[l][c]) out.push([c, l]);
     return out;
   }
+  // Les dalles ornées : même principe, mais chacune dit LAQUELLE elle est.
+  function dalles() {
+    const out = [];
+    for (let l = 0; l < S.H; l++)
+      for (let c = 0; c < S.L; c++) if (S.dalle[l][c]) out.push([c, l, S.dalle[l][c]]);
+    return out;
+  }
   function plan() {
     const lignes = [];
     for (let l = 0; l < S.H; l++) {
@@ -820,7 +842,7 @@
     const batiments = S.batiments.map(
       (b) => (estVariante(b.id) ? { ...b, id: baseDe(b.id) } : b));
     return { nom: S.nom, ville: true, depart: { colonne: S.dc, ligne: S.dl },
-             plan: plan(), batiments, bordures: bordures() };
+             plan: plan(), batiments, bordures: bordures(), dalles: dalles() };
   }
 
   // ─────────────────────────────────────────────────── POSER UN BÂTIMENT
@@ -1839,6 +1861,12 @@
       // UN CALQUE SE POSE PAR-DESSUS : il ne touche ni au sol, ni au blocage,
       // ni aux portes. Le clic droit (`effacer`) l'enlève.
       if (SOL_PAR_ID[S.solActif]?.calque) { S.calque[l][c] = !effacer; return; }
+      // Une DALLE ORNÉE se pose dans sa couche, sans toucher au pavage : il
+      // continue sous elle, et l'ourlet de pierre passe par-dessus.
+      if (sol.dalle) { S.dalle[l][c] = effacer ? null : sol.id; return; }
+      // Peindre une matière efface la dalle qui était là : on vient de
+      // recouvrir sa case, la garder dessous n'aurait aucun sens.
+      if (!effacer || S.dalle[l][c]) S.dalle[l][c] = null;
       S.sol[l][c] = sol.id; S.porte[l][c] = null;
       if (sol.mur) S.bloque[l][c] = true;
       else if (effacer) S.bloque[l][c] = false;
@@ -2620,8 +2648,11 @@
       for (const sol of SOLS) {
         const b = bouton(s, sol.nom, S.solActif === sol.id,
           () => { S.solActif = sol.id; S.outil = "sol"; });
+        // Une dalle est son propre aperçu : son dessin FAIT une case, il n'y a
+        // pas d'autotuilage à montrer.
         b.prepend(Object.assign(document.createElement("img"),
-          { src: vignette(sol.car), className: "vignette", alt: "" }));
+          { src: sol.dalle ? sol.image : vignette(sol.car),
+            className: "vignette", alt: "" }));
       }
     }
     // ── LA COLONNE DE GAUCHE SUIT L'OUTIL (17/12/2026, demande de Brioche).
@@ -2876,6 +2907,15 @@
       + [...parLigne.entries()].map(([l, cs]) =>
           `    ${cs.map((c) => `[${c}, ${l}]`).join(", ")},`).join("\n")
       + `\n  ],\n`;
+    // LES DALLES ORNÉES, une ligne par rangée elles aussi.
+    const dl = dalles();
+    const dParLigne = new Map();
+    for (const [c, l, id] of dl)
+      (dParLigne.get(l) ?? dParLigne.set(l, []).get(l)).push([c, id]);
+    const da = !dl.length ? "" : `  dalles: [\n`
+      + [...dParLigne.entries()].map(([l, cs]) =>
+          `    ${cs.map(([c, id]) => `[${c}, ${l}, "${id}"]`).join(", ")},`).join("\n")
+      + `\n  ],\n`;
     const idZone = idZoneCourante(), CONST = constanteDe(idZone);
     majIntegration(idZone, CONST);
     document.getElementById("sortie").value =
@@ -2887,7 +2927,7 @@
   plan: [
 ${p}
   ],
-${bo}  portails: [
+${bo}${da}  portails: [
 ${po.join("\n")}
   ],
   batiments: [
@@ -3027,7 +3067,10 @@ ${pn}
       S.L = z.plan[0].length; S.H = z.plan.length;
       S.dc = z.depart?.colonne ?? 1; S.dl = z.depart?.ligne ?? 1;
       S.sol = vide(SOL_DEFAUT); S.bloque = vide(false); S.manuel = vide(0);
-      S.porte = vide(null); S.calque = vide(false);
+      S.porte = vide(null); S.calque = vide(false); S.dalle = vide(null);
+      for (const [c, l, id] of z.dalles ?? []) {
+        if (c >= 0 && l >= 0 && c < S.L && l < S.H) S.dalle[l][c] = id;
+      }
       // Les calques ne sont pas dans le plan : la zone les porte à part.
       for (const [c, l] of z.bordures ?? []) {
         if (c >= 0 && l >= 0 && c < S.L && l < S.H) S.calque[l][c] = true;
@@ -3108,7 +3151,7 @@ ${pn}
     // l'impression que le bouton « supprime tout sauf le sol ». Il
     // redimensionne, point.
     const sol = S.sol, bloque = S.bloque, manuel = S.manuel, porte = S.porte;
-    const calque = S.calque;
+    const calque = S.calque, dalle = S.dalle;
     const anciens = { L: S.L, H: S.H };
     const bats = S.batiments, pnjs = S.pnjs, cibles = S.cibles, origine = S.origine;
     neuf(L, H);
@@ -3117,6 +3160,7 @@ ${pn}
         S.sol[l][c] = sol[l][c]; S.bloque[l][c] = bloque[l][c];
         S.manuel[l][c] = manuel?.[l]?.[c] ?? 0; S.porte[l][c] = porte[l][c];
         S.calque[l][c] = Boolean(calque?.[l]?.[c]);
+        S.dalle[l][c] = dalle?.[l]?.[c] ?? null;
       }
     // Les décors gardent leur case telle quelle, même si elle tombe hors de la
     // nouvelle taille : on peut poser à cheval sur le bord, et rétrécir puis
@@ -3206,7 +3250,7 @@ ${pn}
     return { nom: S.nom, L: S.L, H: S.H, dc: S.dc, dl: S.dl,
              sol: S.sol.map((r) => r.map((id) => SOL_PAR_ID[id]?.car ?? ".")),
              bloque: S.bloque, manuel: S.manuel, porte: S.porte,
-             calque: S.calque,
+             calque: S.calque, dalle: S.dalle,
              batiments: S.batiments, pnjs: S.pnjs, cibles: S.cibles,
              origine: S.origine ?? null };
   }
@@ -3219,12 +3263,22 @@ ${pn}
     // retouche, ce qui est exactement leur état d'alors.
     S.manuel = d.manuel ?? vide(0);
     S.porte = d.porte ?? vide(null);
-    // Absent des cartes enregistrées avant le 19/12.
+    // Absents des cartes enregistrées avant le 19/12.
     S.calque = d.calque ?? vide(false);
-    // ⚠ MIGRATION DES CARTES D'AVANT (19/12/2026). La bordure était un SOL :
-    // une carte enregistrée alors porte des cases « bordure » dans `sol`, qui
-    // n'ont plus de sens maintenant qu'elle est un calque. On les transforme —
-    // la bordure reste où elle était, et la case retrouve un pavage.
+    S.dalle = d.dalle ?? vide(null);
+    S.batiments = d.batiments ?? [];
+    S.pnjs = d.pnjs ?? [];
+    S.cibles = d.cibles ?? {};
+    S.origine = d.origine ?? null;
+    // ══════════════════════════════════════════════════════════════════
+    // MIGRER LES CARTES D'AVANT LE 19/12/2026
+    //
+    // Deux choses ont changé de couche ce jour-là, et une carte enregistrée
+    // avant les porte encore à leur ancienne place. On les remonte ici, une
+    // fois pour toutes : le dessin ne bouge pas, seul son rangement change.
+    //
+    // ⚠ LA BORDURE ÉTAIT UN SOL. Une case « bordure » dans `sol` n'a plus de
+    // sens : la case retrouve un pavage, et gagne la bordure en calque.
     const cal = SOLS.find((x) => x.calque);
     if (cal) {
       for (let l = 0; l < S.H; l++) for (let c = 0; c < S.L; c++) {
@@ -3232,10 +3286,15 @@ ${pn}
         S.sol[l][c] = SOL_DEFAUT; S.calque[l][c] = true;
       }
     }
-    S.batiments = d.batiments ?? [];
-    S.pnjs = d.pnjs ?? [];
-    S.cibles = d.cibles ?? {};
-    S.origine = d.origine ?? null;
+    // ⚠ LES DALLES ORNÉES ÉTAIENT DES DÉCORS. Le moteur ne les connaît plus
+    // comme bâtiments — laissées là, elles crieraient « bâtiment inconnu » à
+    // chaque image. Elles rejoignent leur couche, à la case où elles étaient.
+    S.batiments = S.batiments.filter((b) => {
+      if (!DALLES[b.id]) return true;
+      const c = b.colonne, l = b.ligne;
+      if (c >= 0 && l >= 0 && c < S.L && l < S.H) S.dalle[l][c] = b.id;
+      return false;
+    });
     // Un sol qui est un MUR bloque, toujours, même si la carte a été
     // enregistrée autrement (une vieille sauvegarde, un import à la main). Le
     // reste du blocage est celui de la carte, tel qu'elle l'a enregistré :

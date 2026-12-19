@@ -109,7 +109,11 @@ export function chargerPlanche(chemin, format = "autotuile") {
   img.onload = () => {
     // Garde-fou : une planche mal découpée dessinerait n'importe quoi. Mieux
     // vaut la refuser (retour au rendu peint) que d'afficher de la bouillie.
-    const ok = format === "texture"
+    const ok = format === "case"
+      // Une seule case carrée : c'est le format des dalles ornées, qu'on pose
+      // à l'unité et qu'on ne découpe pas.
+      ? img.width === img.height && img.width > 0
+      : format === "texture"
       ? img.width === img.height && img.width % 32 === 0
       : format === "mur"
       ? img.width % 17 === 0
@@ -118,6 +122,9 @@ export function chargerPlanche(chemin, format = "autotuile") {
       : img.width % 4 === 0 && img.height % 6 === 0 && img.width / 4 === img.height / 6;
     if (ok) {
       e.pret = true;
+    } else if (format === "case") {
+      console.warn(`[tuiles] ${chemin} : une dalle doit être une case carrée `
+        + `(ici ${img.width}×${img.height}). Ignorée.`);
     } else if (format === "texture") {
       console.warn(`[tuiles] ${chemin} : une texture continue doit être un carré `
         + `multiple de 32 (ici ${img.width}×${img.height}). Ignorée.`);
@@ -153,6 +160,11 @@ export function plancheDe(chemin) {
 // Lance le chargement de toutes les planches déclarées dans le catalogue.
 // Appelé au démarrage (principal.js) pour qu'aucune case n'apparaisse « peinte »
 // puis « en image » sous les yeux du joueur.
+// Les dalles ornées : une image d'une case chacune, posées en calque.
+export function prechargerDalles(dalles) {
+  for (const def of Object.values(dalles)) chargerPlanche(def.fichier, "case");
+}
+
 export function prechargerTuiles(tuiles) {
   for (const def of Object.values(tuiles)) {
     if (def.planche) chargerPlanche(def.planche);

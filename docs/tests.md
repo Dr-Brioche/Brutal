@@ -101,10 +101,13 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   pour se répéter sans couture, pavés en prenant la sous-case
   (colonne % 4, rangée % 4) — c'est le champ `texture`, celui du sol des mines.
   Aucune bordure à raccorder, donc aucune planche de 6 cases à produire.
-- **Les DALLES ORNÉES** se posent à l'unité (palette de décors, famille
-  « Dalles ornées »), pas au pinceau : elles sont plates (`coucheDefaut: -2`,
-  toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
-  coupe le calcul de contour et le détourage au pinceau). Cf.
+- **Les DALLES ORNÉES sont un CALQUE DE SOL** (19/12/2026, demande de
+  Brioche), plus un décor. Elles se posent à l'unité avec l'**outil Sol**, en
+  bas de la palette, et vivent dans `jeu/data/dalles.js` ; une zone les porte
+  en liste (`dalles: [[c, l, "dalle-03"], …]`). L'ordre de dessin est le
+  point : **pavage → dalles → bordure**, donc l'ourlet de pierre passe par-
+  dessus une dalle, ce qu'un décor en couche −2 interdisait. Une carte qui les
+  porte encore comme décors est migrée au chargement. Cf.
   `images/dalles/LISEZMOI.md`.
 - **LA BORDURE DE PIERRE EST UN CALQUE, pas un sol** (19/12/2026, signalé par
   Brioche). Elle se peint depuis la palette de sols, mais elle écrit dans sa
