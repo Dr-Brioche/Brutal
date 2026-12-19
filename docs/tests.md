@@ -133,6 +133,26 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   sur la colonne de jonction, et contrôler que `S.sol` de la case n'a pas
   changé. Une carte d'avant (bordure écrite comme sol) est migrée au
   chargement.
+- **UNE PORTE NE CHANGE PLUS LA TEXTURE DU SOL** (19/12/2026, signalé par
+  Brioche). Elle la changeait : sa tuile portait `dessous: "."`, donc une
+  porte posée dans une paroi de roche y collait une tache de dallage de ville.
+  Une porte occupe forcément une case du plan — c'est son caractère qui
+  déclenche le passage, elle ne peut pas être un simple calque comme la
+  bordure — mais rien ne l'oblige à imposer SA matière : elle prend maintenant
+  celle de son voisinage (`dessous: "auto"`, fonction `solDessous` dans
+  `jeu/world/carte.js`, qui compte les huit voisins et garde le plus
+  fréquent).
+  ⚠ Pour le vérifier dans l'éditeur, **décocher « Blocage »** d'abord : les
+  portes y sont voilées de cyan, et une mesure de couleur prise avec le voile
+  conclut à un bug qui n'existe pas (écart 85 avec, 22 sans).
+- **LES CINQ QUARTIERS DU JEU DANS LE PLAN D'ENSEMBLE**, et pourquoi ils ne se
+  modifient pas : ils vivent dans le CODE (`jeu/data/zones.js`), pas dans le
+  navigateur — c'est le jeu tel qu'il est en ligne. Pour en retoucher un, il
+  faut d'abord le copier dans la bibliothèque (bouton **« Reprendre les cartes
+  du jeu »**) ; la copie remplace alors l'original sur le plan, sinon on
+  voyait les deux reliés aux mêmes portes sans savoir lequel on déplaçait.
+  Une case **« Cartes du jeu »** (19/12, demande de Brioche) les enlève
+  complètement du plan quand on refait la ville de zéro. Le choix est retenu.
 - **DES CASES DE PORTE COLLÉES = UNE SEULE PORTE** (19/12/2026, demande de
   Brioche). Une arche, un pont-levis, une brèche font trois ou quatre cases :
   l'éditeur les regroupe (voisines haut/bas/gauche/droite, même type) et n'en

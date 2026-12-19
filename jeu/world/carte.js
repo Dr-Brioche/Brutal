@@ -603,6 +603,41 @@ function masqueRoute(carte, c, l, chemin) {
     | (routeIci(carte, c - 1, l, chemin) ? 8 : 0);
 }
 
+// LE SOL SOUS UNE CASE QUI N'EN EST PAS UNE — une porte, un chemin. Il est
+// normalement écrit dans la tuile (`dessous`) : la rue pavée se pose sur le
+// dallage de la ville, point.
+//
+// ⚠ MAIS UNE PORTE N'IMPOSE PAS SA MATIÈRE (19/12/2026, signalé par Brioche :
+// « les portes changent la texture du sol ? »). Elle le faisait : son
+// `dessous` valait « le dallage de ville », donc une porte posée dans une
+// paroi de roche y collait une tache de dallage. Une porte occupe forcément
+// une case du plan — c'est son caractère qui déclenche le passage — mais elle
+// peut prendre le sol de SON VOISINAGE au lieu d'en imposer un.
+//
+// `dessous: "auto"` compte les huit voisins qui ne sont pas de la même espèce
+// et garde la matière la plus fréquente. Huit et pas quatre : une porte au
+// coin d'un bâtiment n'a que deux voisins libres de côté, et doit trancher
+// comme le reste du mur. À égalité, l'ordre de lecture décide — arbitraire
+// mais stable, donc deux cases voisines ne clignoteront jamais l'une contre
+// l'autre.
+function solDessous(carte, c, l, def) {
+  if (def.dessous !== "auto") return [TUILES[def.dessous], def.dessous];
+  const comptes = new Map();
+  for (let dl = -1; dl <= 1; dl++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dc && !dl) continue;
+      const car = tuile(carte, c + dc, l + dl);
+      const d = tuileDef(car);
+      if (!d || d.porte || d.route === def.route || d.solide) continue;
+      comptes.set(car, (comptes.get(car) ?? 0) + 1);
+    }
+  }
+  let meilleur = null, n = 0;
+  for (const [car, k] of comptes) if (k > n) { meilleur = car; n = k; }
+  const car = meilleur ?? ".";
+  return [TUILES[car], car];
+}
+
 // Au MILIEU d'une place (les 8 voisins sont du chemin), la croisée garderait ses
 // quatre coins de pierre : on pose la case entièrement pavée à la place.
 function routeEntouree(carte, c, l, chemin) {
@@ -625,8 +660,8 @@ function dessinerTuile(ctx, carte, c, l) {
   // chemin appartient à son groupe, il passe dessous sans la moindre couture.
   if (def.route) {
     const chemin = def.route;
-    const sous = TUILES[def.dessous];
-    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, def.dessous);
+    const [sous, carSous] = solDessous(carte, c, l, def);
+    if (sous) dessinerMatiere(ctx, carte, c, l, sous, x, y, carSous);
     const img = plancheDe(chemin);
     if (img) {
       // ⚠ SUR LA JONCTION, PAS AU MILIEU DE LA CASE. Une rue pavée occupe sa
@@ -713,8 +748,9 @@ function dessinerMatiere(ctx, carte, c, l, def, x, y, carMasque = null) {
   // maintenant recouverte d'un grand dessin de corps de garde, et un tapis
   // peint ici disparaîtrait dessous.
   if (def.style === "porte") {
-    const sous = def.dessous ?? ".";
-    dessinerMatiere(ctx, carte, c, l, tuileDef(sous), x, y, sous);
+    // Le sol de son VOISINAGE, pas un dallage imposé (cf. `solDessous`).
+    const [sousDef, sous] = solDessous(carte, c, l, def);
+    dessinerMatiere(ctx, carte, c, l, sousDef ?? tuileDef("."), x, y, sous);
     return;
   }
 
