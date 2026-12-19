@@ -23,12 +23,12 @@
   LES OUTILS, dans l'ordre où on s'en sert :
     1. Sol        — peindre le dallage et les rues (c'est ce qui donne sa forme
                     à un quartier : une ville, ça se lit à ses rues).
-    2. Bâtiment   — poser un dessin. Sa base se met sur la case cliquée. Avec
-                    « empreinte auto », son socle est bloqué tout seul et deux
-                    rangées restent praticables au-dessus : c'est ce qui permet
-                    de passer DERRIÈRE un bâtiment.
-    3. Ôter le blocage / 4. Bloquer — le pinceau de passage. Le magenta dit
-                    ce qui arrête le héros. Clic droit = l'inverse de l'outil.
+    2. Bâtiment   — poser un dessin. Sa base se met sur la case cliquée. Il ne
+                    bloque RIEN : on marche partout tant qu'on n'a pas peint
+                    son blocage (19/12/2026).
+    3. Blocage    — le pinceau de passage. Le magenta dit ce qui arrête le
+                    héros. Clic droit = l'inverse de l'outil. Le premier coup
+                    sur un décor pose sa silhouette, à creuser ensuite.
     4. Porte      — marquer la case par laquelle on change de quartier, puis
                     remplir sa destination dans le tableau du bas.
     6. Trajet     — la TOURNÉE d'un PNJ : par où il passe, combien de temps
@@ -310,7 +310,6 @@
 
     <h2 id="t-batiment">Bâtiment</h2>
     <div id="p-batiment">
-      <div class="rangee"><label><input type="checkbox" id="c-empreinte" checked> Empreinte auto</label></div>
       <div class="rangee"><label style="flex:1">Taille
         <input type="range" id="in-echelle" min="10" max="100" step="5" value="100" style="flex:1">
         <b id="val-echelle" style="width:42px;text-align:right">100 %</b></label></div>
@@ -533,12 +532,12 @@
   const AIDES = {
       "selection": "Attrape ce qui est <b>déjà posé</b> — bâtiment ou habitant — et le déplace où l'on veut. Clic sur l'élément, puis glisser, ou les <b>flèches</b> (1 px pour un décor, 1 case pour un habitant ; ×8 avec Maj). <b>Suppr</b> l'enlève. Le panneau de gauche montre alors ses réglages : sa <b>couche</b>, sa <b>taille</b>, son <b>sens</b>.",
       "sol": "Peint la texture choisie à gauche. <b>Glisser</b> trace un trait continu, <b>Maj + glisser</b> remplit un rectangle, <b>clic droit</b> revient au sol par défaut. Les raccords (bords, coins) se calculent tout seuls.",
-      "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. Le blocage au sol est calculé d'office : socle bloqué, <b>deux rangées praticables</b> au-dessus pour pouvoir passer derrière.",
-      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.",
+      "batiment": "Pose le décor choisi à gauche. Les dessins ne tombent pas sur la grille — une maison de 374 px fait 11,69 cases — alors ils sont <b>centrés</b> sur les cases qu'ils occupent au lieu de porter tout l'écart d'un seul côté. ⚠ Un décor posé <b>ne bloque rien</b> : on marche partout tant qu'on n'a pas peint le blocage (outil <b>Blocage</b>, touche 3).",
+      "bloque": "Dit où le héros ne passe pas — un mur, un rebord, un trou. Ça ne dessine RIEN : c'est la carte des obstacles, qu'on voit en appuyant sur <b>B</b>, et elle est indépendante de la texture du sol. Le sens du clic gauche se choisit à gauche, le <b>clic droit</b> fait l'inverse. <b>Maj + glisser</b> pour un rectangle.<br>⚠ <b>Le premier coup sur un décor pose sa silhouette</b> d'un seul geste : on part de sa forme, puis on creuse les passages. Ce blocage appartient à la <b>carte</b>, pas au bâtiment : il ne bouge pas avec lui, et <b>rien ne le recalcule jamais</b>.",
       "porte": "Marque la case par où l'on <b>change de quartier</b>. Son arrivée (quelle carte, quelle case) se relie dans la vue <b>Plateau</b> : un point sur la porte, un point sur la case d'arrivée de l'autre carte.",
       "regler": "Décale un décor <b>au pixel près</b>. Clic dessus, puis les <b>flèches</b> (1 px, ou 8 px avec Maj) pour le caler contre son voisin. Un bâtiment qu'on vient de poser est déjà pris en main.",
       "pinceau": "Trois pinceaux en un, qu'on choisit à gauche. <b>Découpe</b> : la pièce qui doit passer devant le héros. <b>Blocage</b> : la forme fine qui l'arrête, au pixel. <b>Peinture</b> : des couleurs, directement sur le dessin. Dans les trois cas on clique un bâtiment pour le prendre en main, puis on peint ; <b>clic droit</b> efface, et le <b>glissé trace un trait</b>.",
-      "collision": "Le <b>pinceau de blocage</b> : il rogne au pixel la zone infranchissable d'un bâtiment, quand l'empreinte automatique est trop large (un toit qui déborde) ou trop étroite. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. ⚠ La retouche est enregistrée <b>pour ce modèle</b> : elle s'appliquera partout où on le reposera.",
+      "collision": "Le <b>pinceau de blocage fin</b> : il dessine au pixel la forme du bâtiment. ⚠ Depuis le 19/12, <b>le jeu ne s'en sert plus</b> pour arrêter le héros — c'est le blocage à la case (touche 3) qui décide. Ce dessin sert maintenant de <b>silhouette proposée</b> : c'est lui que le premier coup de pinceau de blocage pose sur la carte. Clic sur le bâtiment, puis on peint ; <b>clic droit</b> efface. La retouche est enregistrée <b>pour ce modèle</b>.",
       "pnj": "Pose un habitant sur une case, <b>clic droit</b> pour l'ôter. Il est dessiné par le <b>vrai code du jeu</b> et trié à la profondeur : si un auvent doit lui passer devant, ça se voit ici. Les <b>flèches</b> tournent celui qu'on vient de poser.<br>⚠ On ne peint <b>pas</b> son blocage : le jeu le calcule à partir de sa position ; le peindre ici ferait une seconde vérité.",
       "trajet": "Donne une <b>tournée</b> à un habitant : clic sur le bonhomme (il s'allume), puis les cases où il doit passer. Sa case de départ est l'étape <b>D</b>. Le tableau règle par étape la <b>pause</b> (en secondes, ou <code>3-6</code> pour un hasard) et l'<b>animation</b> à y jouer. <b>Aller-retour</b> rebrousse chemin au bout, <b>boucle</b> revient au départ — et un clic sur l'étape <b>D</b> referme la boucle d'un geste.",
       "aucun": "Lâche l'outil en cours : la souris ne pose plus rien. <b>Échap</b> fait la même chose, en défaisant d'abord ce qui est en cours (un rectangle entamé, une sélection, une tournée)."
@@ -857,55 +856,92 @@
     return { c0: Math.floor(g), c1: Math.ceil(g + lC) - 1,
              l0: Math.ceil(ligne + 1 - hC), l1: ligne };
   }
-  // L'EMPREINTE AUTOMATIQUE. Toute la boîte bloque, SAUF deux rangées juste
-  // au-dessus du socle : c'est par là qu'on passe derrière le bâtiment, et
-  // c'est ce qui donne de la profondeur à une ville. Les bâtiments bas (moins
-  // de 9 rangées) n'ont pas la place : ils bloquent d'un seul tenant.
-  const SOCLE = 5, BANDE = 2;
-  function empreinte(id, colonne, ligne, echelle = 1) {
-    // ⚠ UN DÉCOR PLAT NE BLOQUE RIEN. Une dalle de sol ornée est posée POUR
-    // qu'on marche dessus : lui donner une empreinte murerait la case qu'elle
-    // décore, et on se serait demandé longtemps pourquoi la place est fermée.
-    if (defBat(id)?.sansCollision) return;
-    const b = boite(id, colonne, ligne, echelle); if (!b) return;
-    for (let l = Math.max(0, b.l0); l <= Math.min(S.H - 1, b.l1); l++) {
-      for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = true;
+  // ══════════════════════════════════════════════════════════════════════
+  // LE BLOCAGE APPARTIENT À LA CARTE, PLUS AU BÂTIMENT (19/12/2026)
+  //
+  // Décision de Brioche, après trois tentatives de rustine : « les carrés de
+  // base, on les enlève tous. Que par défaut il soit marchand partout. »
+  //
+  // Avant, poser un décor peignait tout seul une EMPREINTE de cases
+  // infranchissables, déduite de la taille de son dessin, et le moindre
+  // déplacement d'un décor voisin la recalculait de zéro. On a essayé de faire
+  // survivre les retouches par-dessus ce recalcul (`S.manuel`) : un nettoyage
+  // complet a quand même été effacé par l'ajout d'un autre bâtiment. On ne
+  // cherche plus le trou dans la passoire — on enlève la passoire.
+  //
+  // Désormais : **un bâtiment ne bloque RIEN par lui-même.** On marche partout.
+  // Le blocage est une couche de la CARTE (le `B` du plan, visible à la touche
+  // B), peinte à la main, et plus rien ne la recalcule — donc plus rien ne
+  // peut l'écraser. Pour ne pas tout peindre case par case, le premier coup de
+  // pinceau de blocage sur un décor pose d'un coup sa SILHOUETTE, qu'on
+  // retouche ensuite librement (cf. `detourerSousCase`).
+  //
+  // ⚠ Le jeu suit la même règle : `jeu/world/batiments.js` ne pose plus les
+  // contours fins de `data/collisions.js`. Ce fichier reste — c'est lui qui
+  // donne la silhouette proposée ici.
+
+  // Quelle part d'une case un rectangle doit-il couvrir pour la bloquer. Trop
+  // bas, le bord d'un toit mure la rangée d'à côté ; trop haut, un mur fin ne
+  // bloque plus rien. Un tiers se tient.
+  const PART_CASE = 0.33;
+
+  // La silhouette d'une pose, en cases : sa forme fine (celle que le pinceau de
+  // blocage a réglée, sinon celle calculée depuis le dessin) posée à l'endroit
+  // où le décor se trouve. À défaut de forme fine, la boîte entière du dessin.
+  function silhouette(pose) {
+    const img = imageBat(pose.id);
+    if (!img.naturalWidth) return [];
+    const rects = BIB.collisions?.[pose.id] ?? COLLISIONS[baseDe(pose.id)] ?? [];
+    const cases = [];
+    if (!rects.length) {
+      const b = boiteDe(pose); if (!b) return [];
+      for (let l = Math.max(0, b.l0); l <= Math.min(S.H - 1, b.l1); l++)
+        for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) cases.push([c, l]);
+      return cases;
     }
-    if (b.l1 - b.l0 + 1 >= 9) {
-      for (let l = b.l1 - SOCLE - BANDE + 1; l <= b.l1 - SOCLE; l++) {
-        if (l < 0 || l >= S.H) continue;
-        for (let c = Math.max(0, b.c0); c <= Math.min(S.L - 1, b.c1); c++) S.bloque[l][c] = false;
+    const e = pose.echelle ?? 1, { x, bas } = posePx(pose);
+    const haut = bas - img.naturalHeight * e;
+    const pris = new Set();
+    for (const [rx, ry, rw, rh] of rects) {
+      const x0 = x + rx * e, y0 = haut + ry * e, x1 = x0 + rw * e, y1 = y0 + rh * e;
+      for (let l = Math.floor(y0 / TUILE); l <= Math.floor((y1 - 1) / TUILE); l++) {
+        for (let c = Math.floor(x0 / TUILE); c <= Math.floor((x1 - 1) / TUILE); c++) {
+          if (c < 0 || l < 0 || c >= S.L || l >= S.H || pris.has(`${c},${l}`)) continue;
+          // La part de la case que ce rectangle recouvre vraiment.
+          const dx = Math.min(x1, (c + 1) * TUILE) - Math.max(x0, c * TUILE);
+          const dy = Math.min(y1, (l + 1) * TUILE) - Math.max(y0, l * TUILE);
+          if (dx * dy < PART_CASE * TUILE * TUILE) continue;
+          pris.add(`${c},${l}`); cases.push([c, l]);
+        }
       }
     }
+    return cases;
   }
-  // DÉPLACER UN DÉCOR DÉPLACE SON BLOCAGE (17/12/2026, signalé par Brioche).
-  //
-  // L'empreinte n'était peinte qu'À LA POSE. Déplacé ou supprimé, le bâtiment
-  // laissait donc derrière lui un bloc de cases infranchissables au milieu de
-  // la rue — invisible tant qu'on n'appuie pas sur B, et qu'on ne découvre
-  // qu'en jouant, en butant sur un mur qui n'est plus là.
-  //
-  // ⚠ ON EFFACE L'ANCIENNE BOÎTE, PUIS ON REPEINT TOUT. Effacer seulement
-  // suffirait si les bâtiments ne se touchaient jamais ; mais deux décors
-  // voisins se chevauchent souvent d'une case, et effacer l'un troue l'autre.
-  // On refait donc, dans l'ordre : les murs du sol, puis l'empreinte de CHAQUE
-  // bâtiment encore posé.
-  //
-  // ⚠ ET CE QU'ON A RÉGLÉ À LA MAIN SURVIT (18/12/2026, signalé par Brioche).
-  // La première version perdait tout : on creusait un passage sous un auvent,
-  // on déplaçait le décor d'une case, et l'empreinte automatique rebouchait
-  // tout le travail. C'était noté ici comme « le prix d'une seule carte de
-  // blocage » — mauvaise excuse, le vrai manque était une MÉMOIRE de ce que
-  // l'utilisateur avait décidé. `S.manuel` la tient, et on la réapplique en
-  // DERNIER : le calcul propose, la main dispose.
-  function refaireEmpreintes(ancienne) {
-    if (ancienne) {
-      for (let l = Math.max(0, ancienne.l0); l <= Math.min(S.H - 1, ancienne.l1); l++)
-        for (let c = Math.max(0, ancienne.c0); c <= Math.min(S.L - 1, ancienne.c1); c++)
-          S.bloque[l][c] = false;
-    }
+
+  // LE PREMIER COUP DE PINCEAU DÉTOURE LE DÉCOR. On ne peint pas sa silhouette
+  // case par case : on la reçoit d'un coup, puis on l'adapte. Ça n'arrive
+  // qu'UNE FOIS par pose (`pose.detoure`), sinon chaque retouche la
+  // reconstruirait sous les doigts — et Ctrl+Z la défait comme un trait.
+  function detourerSousCase(c, l) {
+    const i = batimentSous(c * TUILE + TUILE / 2, l * TUILE + TUILE / 2);
+    if (i < 0) return;
+    const pose = S.batiments[i];
+    if (pose.detoure) return;
+    // Une dalle de sol ornée est posée POUR qu'on marche dessus : on ne lui
+    // colle pas une silhouette, on bloque juste la case visée si on y tient.
+    if (defBat(pose.id)?.sansCollision) { pose.detoure = true; return; }
+    const cases = silhouette(pose);
+    if (!cases.length) return;
+    pose.detoure = true;
+    for (const [cc, ll] of cases) { S.bloque[ll][cc] = true; S.manuel[ll][cc] = 1; }
+    etat.textContent = `silhouette de « ${nomBat(pose.id)} » posée — à retoucher`;
+  }
+
+  // Le blocage que l'éditeur calcule encore : les SOLS qui sont des murs, et
+  // rien d'autre. Appelé quand le sol change de taille ou qu'on recharge une
+  // carte ; les retouches à la main repassent en dernier et gagnent toujours.
+  function refaireBlocage() {
     majBlocageMurs();
-    for (const p of S.batiments) empreinte(p.id, p.colonne, p.ligne, p.echelle ?? 1);
     appliquerManuel();
   }
   // Les retouches de passage, repassées par-dessus le calcul.
@@ -1759,9 +1795,13 @@
       // Les deux couches sont séparées, elles doivent le rester — et rien
       // n'interdit un sol de roche qu'on traverse, c'est même comment on fait
       // une entrée de grotte.
+      // LE PREMIER COUP SUR UN DÉCOR POSE SA SILHOUETTE, qu'on retouche
+      // ensuite. Sans ça il faudrait détourer chaque maison case par case ;
+      // avec, on part de sa forme et on creuse les passages qu'on veut.
+      if ((S.modeBlocage === "bloquer") !== Boolean(effacer)) detourerSousCase(c, l);
       S.bloque[l][c] = (S.modeBlocage === "bloquer") !== Boolean(effacer);
-      // ON RETIENT LA DÉCISION, pas seulement son effet : `bloque` sera
-      // recalculé au prochain déplacement de décor, `manuel` non.
+      // ON RETIENT LA DÉCISION, pas seulement son effet : le blocage des murs
+      // de sol se recalcule, `manuel` non — et c'est lui qui gagne.
       S.manuel[l][c] = S.bloque[l][c] ? 1 : 2;
     } else if (S.outil === "porte") {
       if (effacer) { S.porte[l][c] = null; delete S.cibles[`${c},${l}`]; }
@@ -1921,7 +1961,7 @@
     } else if (S.outil === "batiment") {
       if (effacer) {
         const i = batimentSous(souris.px, souris.py);
-        if (i >= 0) { const avant = boiteDe(S.batiments[i]); S.batiments.splice(i, 1); refaireEmpreintes(avant); }
+        if (i >= 0) S.batiments.splice(i, 1);
       } else if (S.batActif) {
         const pose = { id: S.batActif, colonne: souris.c, ligne: souris.l };
         // La COUCHE PAR DÉFAUT du catalogue (`coucheDefaut`) : une dalle de sol
@@ -1935,10 +1975,9 @@
         if (S.echelle !== 1) pose.echelle = S.echelle;
         S.batiments.push(pose);
         S.selection = { type: "batiment", i: S.batiments.length - 1 };  // ajustable aussitôt
-        if (document.getElementById("c-empreinte").checked) {
-          empreinte(S.batActif, souris.c, souris.l, S.echelle);
-          appliquerManuel();   // une case réglée à la main le reste
-        }
+        // ⚠ ON NE PEINT AUCUN BLOCAGE ICI (19/12/2026). Un décor posé se
+        // traverse ; c'est le pinceau de blocage qui décide, et son premier
+        // coup pose la silhouette (cf. `detourerSousCase`).
       }
     } else if (S.outil === "regler") {
       // On clique un élément déjà posé pour lui appliquer la couche ET la
@@ -1949,13 +1988,12 @@
       // centrage automatique — un dessin dont le mur ne tombe pas pile sur la
       // grille se rattrape de deux ou trois pixels, à l'œil.
       S.selection = i >= 0 ? { type: "batiment", i } : null;
-      const avantRegle = i >= 0 ? boiteDe(S.batiments[i]) : null;
       if (i >= 0) {
         if (S.coucheActive === 0) delete S.batiments[i].couche;
         else S.batiments[i].couche = S.coucheActive;
         if (S.echelle === 1) delete S.batiments[i].echelle;
         else S.batiments[i].echelle = S.echelle;
-        refaireEmpreintes(avantRegle);
+        delete S.batiments[i].detoure;   // sa silhouette est à refaire
       }
     } else if (e.shiftKey) {
       rect0 = { c: souris.c, l: souris.l };
@@ -1992,9 +2030,11 @@
         const l = borne ? Math.min(S.H - 1, Math.max(0, souris.l - S.prise.l))
                         : souris.l - S.prise.l;
         if (c !== pose.colonne || l !== pose.ligne) {
-          const avant = S.selection.type === "pnj" ? null : boiteDe(pose);
           pose.colonne = c; pose.ligne = l;
-          if (avant) refaireEmpreintes(avant);
+          // ⚠ SON BLOCAGE NE LE SUIT PAS : il appartient à la carte (cf. le
+          // pavé « LE BLOCAGE APPARTIENT À LA CARTE »). On réarme juste le
+          // détourage, pour qu'un coup de pinceau le repose à la bonne place.
+          if (S.selection.type === "batiment") delete pose.detoure;
           majSortie(); majSelection(); sauver(); rafraichir();
         }
       }
@@ -2201,9 +2241,8 @@
       const val = d.querySelector("#sel-val-echelle");
       ech.oninput = () => {
         const e = Number(ech.value) / 100;
-        const avant = boiteDe(pose);
         if (e === 1) delete pose.echelle; else pose.echelle = e;
-        refaireEmpreintes(avant);   // la taille change, donc la boîte aussi
+        delete pose.detoure;        // la taille change, donc la silhouette
         val.textContent = `${ech.value} %`;
         rafraichir();
       };
@@ -2213,7 +2252,7 @@
     d.querySelector("#sel-oter").onclick = () => {
       memoriser();
       if (estPnj) S.pnjs.splice(sel.i, 1);
-      else { const avant = boiteDe(pose); S.batiments.splice(sel.i, 1); refaireEmpreintes(avant); }
+      else S.batiments.splice(sel.i, 1);
       S.selection = null; majSelection(); majSortie(); sauver(); rafraichir();
     };
     d.querySelector("#sel-recentrer")?.addEventListener("click", () => {
@@ -3098,6 +3137,11 @@ ${pn}
     S.pnjs = d.pnjs ?? [];
     S.cibles = d.cibles ?? {};
     S.origine = d.origine ?? null;
+    // Un sol qui est un MUR bloque, toujours, même si la carte a été
+    // enregistrée autrement (une vieille sauvegarde, un import à la main). Le
+    // reste du blocage est celui de la carte, tel qu'elle l'a enregistré :
+    // rien ici ne le recalcule — c'est tout l'objet du changement du 19/12.
+    refaireBlocage();
   }
 
   function sauver() {
@@ -3178,7 +3222,6 @@ ${pn}
       if (S.selection.type === "batiment") {
         const pose = S.batiments[S.selection.i];
         if (pose) {
-          const avant = boiteDe(pose);
           // Un décor se cale AU PIXEL : son dessin ne tombe jamais pile sur la
           // grille, c'est tout l'objet de ce réglage fin.
           const pas = e.shiftKey ? 8 : 1;
@@ -3187,7 +3230,7 @@ ${pn}
           // Un décalage nul ne s'écrit pas : le plan reste lisible, et on voit
           // d'un coup d'œil quels bâtiments ont été repris à la main.
           if (d.x === 0 && d.y === 0) delete pose.decalage; else pose.decalage = d;
-          refaireEmpreintes(avant);
+          delete pose.detoure;
         }
       } else {
         const pose = S.pnjs[S.selection.i];
@@ -3217,11 +3260,8 @@ ${pn}
     if ((e.key === "Delete" || e.key === "Backspace") && S.selection) {
       e.preventDefault();
       memoriser();
-      if (S.selection.type === "batiment") {
-        const avant = boiteDe(S.batiments[S.selection.i]);
-        S.batiments.splice(S.selection.i, 1);
-        refaireEmpreintes(avant);
-      } else S.pnjs.splice(S.selection.i, 1);
+      if (S.selection.type === "batiment") S.batiments.splice(S.selection.i, 1);
+      else S.pnjs.splice(S.selection.i, 1);
       S.selection = null;
       majSortie(); sauver(); rafraichir();
       return;
@@ -3769,7 +3809,7 @@ ${pn}
   // (cf. docs/tests.md). On expose l'état et les deux fonctions qui le
   // recalculent ; rien n'est ÉCRIT ici, les pages de test s'en chargent.
   window.__S = S;
-  window.__refaireEmpreintes = refaireEmpreintes;
+  window.__refaireBlocage = refaireBlocage;
   window.__rafraichir = rafraichir;
 
   let avant = performance.now();

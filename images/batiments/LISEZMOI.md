@@ -269,20 +269,38 @@ incohérent.
 
 ---
 
-## L'EMPREINTE : seul le SOCLE bloque
+## LE BLOCAGE : plus rien d'automatique (19/12/2026)
 
-Un bâtiment ne bloque PAS toute la boîte de son dessin. Seul son **socle** est
-solide — le bas, là où les murs touchent le sol. **Deux rangées au-dessus
-restent praticables** : on passe derrière le bâtiment, il nous cache, et c'est
-ça qui donne de la profondeur à une ville vue de dessus (décision Brioche,
-14/12). Au-dessus encore, on remet du solide : sinon on se promènerait
-invisible dans dix rangées de toiture, ce qui n'est plus de la profondeur mais
-un trou dans le décor.
+**Un bâtiment ne bloque RIEN par lui-même.** Posé dans l'éditeur, il se
+traverse ; posé dans le jeu, il se traverse. Ce qui arrête le héros, ce sont
+les cases bloquées **du plan de la carte** (le `B`), peintes à la main avec
+l'outil **Blocage** de l'éditeur (touche 3, affichage à la touche B).
 
-En pratique, dans le générateur de plan : on tamponne la boîte entière en `B`,
-puis on **creuse** une bande de 2 rangées juste au-dessus du socle (4 à 5
-rangées selon le bâtiment). Les deux bouts de la bande doivent déboucher sur
-une rue, sinon elle n'est accessible par personne.
+C'est une décision de Brioche, prise après trois bugs de blocage en trois
+jours : tant que l'éditeur peignait une empreinte tout seul et la recalculait à
+chaque déplacement de décor, le travail fait à la main se faisait écraser. Le
+détail du pourquoi est en tête de `jeu/world/carte.js`.
+
+**On ne peint pas tout case par case pour autant** : le PREMIER coup de pinceau
+de blocage sur un décor pose d'un coup sa **silhouette**, qu'on retouche
+ensuite. Cette silhouette vient de `jeu/data/collisions.js` — la forme fine
+calculée depuis le dessin par `outils/calculer_collisions.py`, et retouchable
+au pinceau fin de l'éditeur. Elle n'est plus qu'une **proposition** : le jeu ne
+la lit plus.
+
+Ce qu'il faut creuser soi-même, et que l'ancienne empreinte faisait d'office :
+
+- **le passage DERRIÈRE le bâtiment** — deux rangées au-dessus du socle, là où
+  les murs touchent le sol. C'est ce qui donne de la profondeur à une ville vue
+  de dessus (décision Brioche, 14/12) ; les deux bouts de la bande doivent
+  déboucher sur une rue, sinon personne n'y entre ;
+- **les COURS** des bâtiments à cour : leur dallage est opaque, donc la
+  silhouette le bloque. Une cour se libère au pinceau, en laissant les meubles
+  (enclume, pupitre, arbre) solides.
+
+⚠ Ce blocage appartient à la **carte**, pas au bâtiment : déplacer un décor ne
+déplace pas son blocage. L'éditeur réarme simplement son détourage, pour qu'un
+coup de pinceau le repose à la nouvelle place.
 
 ## Où poser une PORTE
 

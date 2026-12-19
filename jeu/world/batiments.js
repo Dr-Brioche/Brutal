@@ -42,7 +42,6 @@
 // un auvent ou derrière un pilier sans retoucher l'image.
 
 import { batimentDef } from "../data/batiments.js";
-import { COLLISIONS } from "../data/collisions.js";
 import { tempsLueurs } from "../core/lueur.js";
 
 const TUILE = 32;
@@ -617,56 +616,16 @@ function bornerALaCarte(ctx, carte) {
 // ville à un pixel près de ce qu'on verrait en y jouant.
 // LES OBSTACLES D'UNE ZONE, en pixels du monde (16/12/2026).
 //
-// Le héros se déplace AU PIXEL, mais le blocage d'un bâtiment était peint en
-// cases de 32 px (le `B` du plan) : frôler une façade l'arrêtait jusqu'à une
-// demi-case trop tôt, contre un mur invisible — d'autant plus voyant que le
-// dessin, lui, est centré sur ses cases et ne s'aligne pas sur la grille.
+// ⚠ LE BLOCAGE DES BÂTIMENTS EST PARTI D'ICI (19/12/2026, décision de Brioche).
 //
-// Chaque bâtiment porte donc sa vraie forme (data/collisions.js, calculée
-// depuis son dessin par outils/calculer_collisions.py, retouchable au pinceau
-// dans l'éditeur). On la pose ici à l'endroit du bâtiment, dans le même repère
-// que la fontaine, le coffre et les PNJ — `obstaclesVille` les met bout à bout
-// et `mettreAJourHeros` teste le tout de la même façon.
+// Deux fonctions vivaient là — `boiteBatiment` et `obstaclesDesBatiments` —
+// qui posaient le contour fin de `data/collisions.js` devant le héros. Elles
+// sont supprimées : un bâtiment ne bloque plus rien par son dessin, seules les
+// cases bloquées du plan arrêtent le héros. Le pourquoi est en tête de
+// `world/carte.js`, avec ce qu'on y perd et ce qu'on y gagne.
 //
-// ⚠ La forme est en pixels de l'IMAGE : elle suit donc l'échelle de la pose et
-// son décalage, comme le dessin. Une maison posée à 50 % bloque à 50 %.
-// La boîte d'un bâtiment EN CASES, ou null si son dessin n'est pas encore
-// chargé (on ne connaît alors pas sa taille) ou s'il n'a pas de forme fine —
-// dans ce cas le `B` du plan reste la seule vérité, comme avant.
-export function boiteBatiment(pose) {
-  const def = batimentDef(pose?.id);
-  if (!def || !COLLISIONS[pose.id]?.length) return null;
-  const img = imageDe(def.fichier);
-  if (!img.pret) return null;
-  const e = pose.echelle ?? 1;
-  const L = img.img.naturalWidth * e, H = img.img.naturalHeight * e;
-  const x0 = pose.colonne * TUILE + centrageX(L) + (pose.decalage?.x ?? 0);
-  const bas = (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0);
-  return {
-    c0: Math.floor(x0 / TUILE), c1: Math.ceil((x0 + L) / TUILE) - 1,
-    l0: Math.floor((bas - H) / TUILE), l1: Math.ceil(bas / TUILE) - 1,
-  };
-}
-
-export function obstaclesDesBatiments(zone) {
-  const out = [];
-  for (const pose of zone?.batiments ?? []) {
-    const def = batimentDef(pose.id);
-    if (!def) continue;
-    const rects = COLLISIONS[pose.id];
-    if (!rects?.length) continue;
-    const img = imageDe(def.fichier);
-    if (!img.pret) continue;          // pas encore chargée : rien à bloquer
-    const e = pose.echelle ?? 1;
-    const x0 = pose.colonne * TUILE + centrageX(img.img.naturalWidth * e)
-             + (pose.decalage?.x ?? 0);
-    const haut = (pose.ligne + 1) * TUILE + (pose.decalage?.y ?? 0)
-               - img.img.naturalHeight * e;
-    for (const [rx, ry, rw, rh] of rects)
-      out.push({ x: x0 + rx * e, y: haut + ry * e, w: rw * e, h: rh * e });
-  }
-  return out;
-}
+// `data/collisions.js` reste : c'est l'éditeur qui le lit maintenant, pour
+// proposer la silhouette d'un décor au premier coup de pinceau de blocage.
 
 export function centrageX(largeur) {
   const reste = ((largeur % TUILE) + TUILE) % TUILE;
