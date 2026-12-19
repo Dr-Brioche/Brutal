@@ -32,7 +32,12 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
   **rouge hachuré**, la silhouette d'un bâtiment reste en magenta. Le rouge
   est hachuré parce qu'un aplat rouge disparaît sur un toit de tuiles rouges.
 - **On peut AGRANDIR un décor** : le curseur Taille va de 10 à 300 %, il
-  s'arrêtait à 100.
+  s'arrêtait à 100. Et le **zoom de la vue monte à 500 %**, ce qu'il fallait
+  pour peindre le blocage fin au pixel.
+- **Des cases de porte collées sont UNE seule porte** : une ligne dans le
+  tableau, une destination pour tout le groupe, et une case ajoutée contre une
+  porte hérite de sa destination. L'export reste par case (le moteur teste la
+  case sous les pieds), avec la même destination partout.
 - **Taille et couche sont épinglées** en haut de la colonne de gauche : plus
   besoin de remonter deux cents vignettes pour changer un réglage. Et les
   **couches vont de -5 a +5**, en boutons courts.

@@ -133,6 +133,20 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   sur la colonne de jonction, et contrôler que `S.sol` de la case n'a pas
   changé. Une carte d'avant (bordure écrite comme sol) est migrée au
   chargement.
+- **DES CASES DE PORTE COLLÉES = UNE SEULE PORTE** (19/12/2026, demande de
+  Brioche). Une arche, un pont-levis, une brèche font trois ou quatre cases :
+  l'éditeur les regroupe (voisines haut/bas/gauche/droite, même type) et n'en
+  montre **qu'une ligne** dans le tableau, nommée « 12 / 7 +3 ». Ce qu'on y
+  règle s'écrit sur **toutes** les cases du groupe, et une case posée contre
+  une porte existante **hérite** de sa destination — donc on élargit un
+  passage sans rien re-régler, et le nom d'une mine n'est demandé qu'une fois.
+  ⚠ **L'export reste par case**, et c'est voulu : le moteur teste la case sous
+  les pieds du héros. Comme elles portent toutes la même destination, c'est
+  une porte unique pour le joueur, simplement plus large — rien à changer dans
+  le jeu. Vérifié sur les cinq quartiers déjà écrits : ils ont **déjà** des
+  portes de plusieurs cases (7 cases → 3 portes à la cité), et aucune n'a de
+  destinations mélangées. Le regroupement dit donc exactement ce qui était
+  écrit à la main.
 - **L'ENTRÉE DE MINE SE POSE AVEC L'OUTIL « PORTE »**, pas avec la palette de
   sols (18/12/2026). C'est un PASSAGE : il a une destination, et c'est elle
   qu'il faut nommer. Poser une entrée demande quelle mine elle ouvre (champ
