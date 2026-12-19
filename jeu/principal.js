@@ -9,7 +9,7 @@ import { creerCamera, mettreAJourCamera } from "./core/camera.js";
 import { creerHeros, mettreAJourHeros, dessinerHeros,
          construireSequenceMinage, dessinerHerosMinage } from "./entities/heros.js";
 import { creerCarte, dessinerCarte, dessinerSeuils, piedsLibres, rectangleLibre, tuileSousLesPieds, revelerAutour, estVu, peindreMasqueBrouillard, TUILE } from "./world/carte.js";
-import { prechargerBatiments, acteursBatiments, obstaclesDesBatiments } from "./world/batiments.js";
+import { prechargerBatiments, acteursBatiments } from "./world/batiments.js";
 import { genererMine } from "./world/mine.js";
 import { mineDef } from "./data/mines.js";
 import { dessinerVeine } from "./world/veines.js";
@@ -360,18 +360,15 @@ export async function demarrerJeu(donneesInitiales = null) {
     // traverse pas. Il suit son quartier, pas celui d'arrivée.
     const poteaux = panneauxIci().map((p) => (
       { x: p.cx - 12, y: p.solY - 8, w: 24, h: 10 }));
-    // LES BÂTIMENTS, au pixel près (cf. obstaclesDesBatiments). Avant, ils ne
-    // bloquaient que par le `B` du plan — une grille de 32 px, alors que le
-    // héros se déplace au pixel : on butait contre un mur invisible en longeant
-    // une façade. Ils sont recalculés à chaque appel comme le reste ; rien
-    // n'est gardé en cache, et on change de quartier trop rarement pour que ça
-    // compte.
-    const murs = obstaclesDesBatiments(zoneCourante);
-    if (zoneActuelle !== "city") return [...boites, ...poteaux, ...murs];
+    // ⚠ LES BÂTIMENTS NE SONT PAS LÀ, et c'est voulu (19/12/2026, décision de
+    // Brioche). Ils ne bloquent plus par leur dessin : ce qui arrête le héros,
+    // ce sont les cases bloquées du plan, peintes à la main dans l'éditeur
+    // (cf. le pavé en tête de `world/carte.js`). Ici ne restent que les
+    // obstacles qui n'ont pas de case à eux : habitants, mobilier, panneaux.
+    if (zoneActuelle !== "city") return [...boites, ...poteaux];
     return [
       ...boites,
       ...poteaux,
-      ...murs,
       { x: fontaine.cx - 20, y: fontaine.solY - 16, w: 40, h: 22 },
       // Le coffre : caisse solide au sol, on ne la traverse pas.
       { x: coffreObjet.cx - 18, y: coffreObjet.solY - 18, w: 36, h: 20 },

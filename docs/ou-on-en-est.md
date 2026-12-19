@@ -13,13 +13,46 @@
 
 ---
 
-## LE CHANTIER EN COURS (18/12) : L'ÉDITEUR DE CARTE
+## LE CHANTIER EN COURS (19/12) : PLUS AUCUN BLOCAGE AUTOMATIQUE
 
-Brioche refait la ville lui-même ; la journée est donc passée à lui donner de
-quoi travailler. Tout est détaillé dans `docs/tests.md` (section éditeur) :
+**Décision de Brioche**, après trois bugs de blocage en trois jours : « les
+carrés de base, on les enlève tous. Que par défaut il soit marchand partout. »
 
-- **Deux bugs de blocage corrigés** : déplacer un décor ne jetait plus ses
-  retouches de blocage (couche `S.manuel`, 0 = automatique / 1 = forcé
+- **Un bâtiment ne bloque plus RIEN par lui-même**, ni dans l'éditeur ni dans
+  le jeu. Ce qui arrête le héros, ce sont les cases bloquées **du plan**,
+  peintes à la main (outil Blocage, touche 3 ; affichage touche B).
+- **Le premier coup de pinceau sur un décor pose sa silhouette**, qu'on creuse
+  ensuite (le passage derrière la maison, les cours). Elle vient de
+  `jeu/data/collisions.js`, qui n'est plus qu'une **proposition** : le jeu ne
+  le lit plus. Le script `calculer_collisions.py` reste utile pour ça.
+- **Rien ne recalcule plus ce blocage** — c'était la cause des trois bugs. Il
+  appartient à la carte, pas au bâtiment : déplacer un décor ne déplace pas son
+  blocage (ça réarme seulement son détourage).
+- Supprimés côté jeu : `obstaclesDesBatiments` et `boiteBatiment`
+  (`world/batiments.js`), le masque `neutralise` (`world/carte.js`).
+- ⚠ **Ce qu'on y perd** : la finesse au pixel gagnée le 16/12. On revient au
+  blocage à la case de 32 px — longer une façade peut arrêter une demi-case
+  trop tôt. Si ça gêne à l'œil, c'est réversible (git garde les deux
+  fonctions), mais ça ramènerait le mélange de deux systèmes.
+- Les cartes déjà écrites gardent leurs `B` : elles ne deviennent pas des
+  passoires. En revanche **les cours restent fermées** tant que Brioche ne les
+  a pas repeintes — ce qu'il peut enfin faire pour de bon.
+
+Vérifié : poser un décor → 0 case bloquée ; un coup de pinceau → sa silhouette
+(175 cases pour la taverne) ; tout libérer puis ajouter ou déplacer un autre
+décor → toujours 0 ; le blocage peint survit au rechargement. Le jeu tourne
+sans erreur, on circule dans les cinq quartiers, la roche bloque toujours.
+
+---
+
+## FINI (18/12) : L'ÉDITEUR DE CARTE
+
+Brioche refait la ville lui-même ; la journée est passée à lui donner de quoi
+travailler. Tout est détaillé dans `docs/tests.md` (section éditeur) :
+
+- **Deux bugs de blocage corrigés** (dépassés depuis : le 19/12 a supprimé le
+  blocage automatique tout entier) : déplacer un décor ne jetait plus ses
+  retouches (couche `S.manuel`, 0 = automatique / 1 = forcé
   bloquant / 2 = forcé libre), et bloquer une case de sol ne change plus sa
   texture (chaque tuile a un **jumeau bloquant**, cf. `jeu/data/tuiles.js`).
 - **Un bouton « Reprendre les cartes du jeu »** : les cinq quartiers entrent
@@ -35,11 +68,6 @@ quoi travailler. Tout est détaillé dans `docs/tests.md` (section éditeur) :
   dépôt) ; les lignes concernées sortent marquées `// ⚠ variante « … »` et le
   panneau d'intégration explique comment la rendre réelle
   (`images/batiments/LISEZMOI.md`, section « LES VARIANTES PEINTES »).
-
-> ⚠ **Ce qui reste du chantier d'avant** : les cours infranchissables (voir
-> « CE QUI ATTEND DERRIÈRE »). Brioche a dit qu'il les corrigerait lui-même au
-> pinceau de blocage ; il faudra reporter son `.json` dans
-> `COLLISIONS_RETOUCHEES` (`jeu/data/collisions.js`).
 
 ---
 
@@ -171,17 +199,14 @@ Brioche dessinera un nouveau set.
 
 ## CE QUI ATTEND DERRIÈRE
 
-- ⚠⚠ **LES COURS SONT INFRANCHISSABLES — bug trouvé le 18/12, PAS CORRIGÉ.**
-  Le contour d'un bâtiment se déduit de l'alpha de son dessin : le dallage
-  d'une cour est opaque, donc il bloque. **59 % de la forge, 73 % de la place
-  de l'Arbre**, et un héros posé au milieu de la cour de la forge ne bouge pas
-  d'un pixel. Les cinq bâtiments à cour sont concernés (forge, scierie,
-  tannerie, hôtel des ventes, place de l'Arbre). Les PNJ n'étant pas soumis à
-  ce contour, rien ne se voyait — Ferran est à sa place.
-  → **Correction connue** : déclarer le rectangle de cour, l'effacer du
-  contour, puis y remettre le blocage des COUCHES de meubles (enclume,
-  pupitre, arbre), dont on connaît exactement les rectangles. Une heure de
-  travail, et sans elle ces bâtiments ne sont que du décor qu'on longe.
+- **LES COURS SE REPEIGNENT À LA MAIN** (le bug du 18/12 n'en est plus un
+  depuis le 19). Le contour déduit du dessin bloquait les cours — le dallage
+  d'une cour est opaque : **59 % de la forge, 73 % de la place de l'Arbre**.
+  Ce contour ne sert plus en jeu, mais **les cartes déjà écrites gardent leurs
+  `B`**, donc les cours y sont toujours fermées. Elles s'ouvrent maintenant en
+  deux coups de pinceau dans l'éditeur, et **ça ne reviendra pas**. Les cinq
+  bâtiments à cour sont concernés (forge, scierie, tannerie, hôtel des ventes,
+  place de l'Arbre) ; Brioche s'en charge en refaisant ses cartes.
 
 - **LES MINES ONT UN CATALOGUE (18/12) : `jeu/data/mines.js`.** Une entrée `M`
   nomme la mine qu'elle ouvre, et chaque mine porte un `profil` fusionné

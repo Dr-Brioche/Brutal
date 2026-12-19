@@ -104,7 +104,7 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 - **Les DALLES ORNÉES** se posent à l'unité (palette de décors, famille
   « Dalles ornées »), pas au pinceau : elles sont plates (`coucheDefaut: -2`,
   toujours derrière le héros) et **ne bloquent rien** (`sansCollision`, qui
-  coupe aussi l'empreinte auto et le calcul de contour). Cf.
+  coupe le calcul de contour et le détourage au pinceau). Cf.
   `images/dalles/LISEZMOI.md`.
 - **L'ENTRÉE DE MINE SE POSE AVEC L'OUTIL « PORTE »**, pas avec la palette de
   sols (18/12/2026). C'est un PASSAGE : il a une destination, et c'est elle
@@ -264,14 +264,32 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   réelle (télécharger le .png, le ranger dans `images/batiments/`, l'ajouter au
   catalogue, remettre le vrai id). Tant que ce n'est pas fait, la carte se joue
   **avec le modèle propre**.
-- **L'EMPREINTE DE BLOCAGE SUIT LE BÂTIMENT** (17/12/2026). Elle n'était peinte
-  qu'à la POSE : déplacé ou supprimé, un décor laissait derrière lui un bloc de
-  cases infranchissables au milieu de la rue — invisible tant qu'on n'appuie
-  pas sur **B**, et qu'on ne découvrait qu'en jouant, en butant sur un mur qui
-  n'est plus là. Pour vérifier : poser un bâtiment, appuyer sur **B**, le
-  déplacer, regarder si du magenta reste à l'ancienne place.
-  ⚠ Ce qui se perd au passage : un blocage peint **à la main** sous l'ancienne
-  boîte. On ne sait pas le distinguer de celui du bâtiment.
+- **PLUS AUCUN BLOCAGE AUTOMATIQUE** (19/12/2026, décision de Brioche après
+  trois bugs en trois jours : « les carrés de base, on les enlève tous »).
+  Un décor posé **ne bloque rien** — ni dans l'éditeur, ni dans le jeu. Le
+  blocage est une couche de la CARTE, peinte à l'outil **Blocage** (touche 3,
+  affichage touche **B**), et **rien ne la recalcule jamais** : c'est ce
+  recalcul, et lui seul, qui écrasait le travail fait à la main.
+  Le **premier coup de pinceau sur un décor pose sa silhouette** (tirée de
+  `jeu/data/collisions.js`, qui n'est plus qu'une proposition) ; un drapeau
+  `pose.detoure` fait que ça n'arrive qu'une fois. Déplacer le décor réarme ce
+  drapeau mais **ne déplace pas son blocage** — il appartient à la carte.
+  Pour vérifier, quatre mesures (script type : poser, compter `S.bloque`) :
+  1. poser un bâtiment → **0** case bloquée ;
+  2. un clic de l'outil Blocage dessus → la silhouette (≈ 175 cases pour la
+     taverne) et la barre d'état qui dit « silhouette de « … » posée » ;
+  3. tout libérer, puis **ajouter** un autre décor → toujours **0** (c'était LE
+     bug : l'ajout faisait revenir les carrés) ;
+  4. **déplacer** ce décor → toujours **0**, et le blocage peint survit au
+     rechargement de la page.
+  ⚠ **La touche de l'outil Blocage est 3, pas 7** (7 = Habitants). Une version
+  de ce test a mesuré « 0 case bloquée » et conclu à un bug alors qu'elle
+  n'avait simplement pas pris le bon outil.
+  ⚠ Côté jeu, les deux fonctions qui posaient les contours fins
+  (`obstaclesDesBatiments`, `boiteBatiment`) ont été **supprimées** de
+  `jeu/world/batiments.js`, et le masque `neutralise` de `jeu/world/carte.js`
+  avec. Les cartes déjà écrites gardent leurs `B` : elles ne deviennent pas des
+  passoires, elles reviennent juste au blocage à la case.
 - **L'AIDE DE L'ÉDITEUR EST DANS LES BULLES, pas dans la colonne** (17/12/2026).
   Le pavé de texte qui tenait le bas de la colonne de gauche a disparu : son
   contenu est redécoupé en explications **par outil**, qui apparaissent sous la
@@ -334,10 +352,10 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   ⚠ Le calcul vit dans **`centrageX` (`jeu/world/batiments.js`)** et l'éditeur
   l'IMPORTE au lieu de le recopier : deux formules finiraient par diverger d'un
   pixel, et on dessinerait une ville différente de celle qu'on joue.
-- **Empreinte auto** : poser un bâtiment bloque son socle et laisse **deux
-  rangées praticables** au-dessus — c'est ce qui permet de passer derrière lui.
-  À rogner au pinceau si le toit déborde. ⚠ Une muraille n'arrête personne
-  toute seule : c'est cette empreinte qui ferme le passage.
+- **Blocage** : un bâtiment posé **ne bloque rien** (19/12). C'est le pinceau
+  de blocage qui décide, et son premier coup pose la silhouette du décor — à
+  creuser ensuite (le passage derrière lui, les cours). ⚠ Une muraille
+  n'arrête donc personne tant qu'on ne l'a pas détourée.
 - **Couche** (le héros est en 0) : un élément en **−1** passe toujours derrière
   lui, en **+1** toujours devant, au lieu d'être trié à la profondeur. Pour des
   éléments **plats** (feuillage, voiles, parapets, fond de paroi) — sur un
