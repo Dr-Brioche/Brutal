@@ -30,6 +30,11 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
   clique le décor. Elle vient de `jeu/data/collisions.js`, qui n'est plus
   qu'une **proposition** — le jeu ne le lit plus, mais
   `calculer_collisions.py` reste utile pour la fabriquer.
+- **Les deux blocages ont deux couleurs** : le blocage de la CARTE est en
+  **rouge hachuré**, la silhouette d'un bâtiment reste en magenta. Le rouge
+  est hachuré parce qu'un aplat rouge disparaît sur un toit de tuiles rouges.
+- **On peut AGRANDIR un décor** : le curseur Taille va de 10 à 300 %, il
+  s'arrêtait à 100.
 - **Le pinceau fin s'appelle « Silhouette »**, plus « Blocage » : deux outils
   du même nom pour deux choses différentes, c'était la moitié de la confusion.
   Lui ne bloque plus rien ; il dessine la forme que le bouton pose en cases.

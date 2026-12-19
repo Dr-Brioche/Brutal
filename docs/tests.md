@@ -83,8 +83,21 @@ Son principe (décision de Brioche, 16/12) : **on travaille en visuel, et UN
 PINCEAU dit ce qui bloque.** Les deux choses sont séparées exprès, parce que
 dans ce jeu elles ne coïncident jamais — un toit déborde, on marche sous un
 auvent, derrière un pilier, dans une cour. Chaque case porte donc deux couches :
-le **sol** (ce qu'on voit) et le **blocage** (ce qui arrête le héros, peint en
-magenta par-dessus tout). Le caractère du plan (`.`, `B`, `#`, `H`, `=`…) est
+le **sol** (ce qu'on voit) et le **blocage** (ce qui arrête le héros, peint
+en **rouge hachuré** par-dessus tout).
+
+⚠ **DEUX BLOCAGES, DEUX COULEURS** (19/12/2026, demande de Brioche). Le
+**rouge hachuré** est le blocage de la CARTE — celui qui arrête vraiment le
+héros. Le **magenta** est la SILHOUETTE d'un bâtiment, qu'on dessine au
+pinceau fin : elle n'arrête personne, elle sert de modèle au bouton
+« Détourer un décor ». Les deux étaient magenta, et on ne savait plus ce qu'on
+regardait.
+Le rouge porte des **hachures sombres** et un liseré : un aplat rouge
+disparaît sur un toit de tuiles rouges, qui est la moitié des bâtiments du jeu
+(mesuré : 10,2 de changement de couleur avec l'aplat seul, 17,4 avec les
+hachures, et surtout 168 d'écart entre un trait et l'espace d'à côté — c'est
+le motif qu'on reconnaît, pas la teinte). Traits fins exprès : à 7 px ils
+couvraient le bâtiment, or on règle un blocage en regardant le dessin. Le caractère du plan (`.`, `B`, `#`, `H`, `=`…) est
 recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
 
 - **Partir de** : une carte vierge, ou n'importe quelle zone existante.
@@ -381,6 +394,11 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   de blocage qui décide, et son premier coup pose la silhouette du décor — à
   creuser ensuite (le passage derrière lui, les cours). ⚠ Une muraille
   n'arrête donc personne tant qu'on ne l'a pas détourée.
+- **Taille** : de **10 à 300 %** (19/12 : le curseur s'arrêtait à 100, on ne
+  savait que rétrécir). Elle s'applique à la pose, pas au modèle, et se règle
+  aussi après coup dans le panneau de sélection. ⚠ Au-delà de 100 %, on étire
+  un dessin déjà réduit : les pixels grossissent. C'est net (le monde est rendu
+  sans lissage) mais plus grossier que l'original.
 - **Couche** (le héros est en 0) : un élément en **−1** passe toujours derrière
   lui, en **+1** toujours devant, au lieu d'être trié à la profondeur. Pour des
   éléments **plats** (feuillage, voiles, parapets, fond de paroi) — sur un
@@ -418,8 +436,8 @@ recalculé à partir des deux au moment d'exporter — on ne le manipule jamais.
   Pour un **garde**, on dit vers quel bord mène la porte qu'il surveille
   (`sortie`) et il lui tourne le dos tout seul.
   ⚠ **On ne peint PAS le blocage d'un PNJ.** Il est solide, mais le jeu calcule
-  son obstacle à partir de sa position (`obstaclesVille`) : le peindre en
-  magenta ferait une seconde source de vérité, qui mentirait dès qu'on le
+  son obstacle à partir de sa position (`obstaclesVille`) : le peindre à la
+  main ferait une seconde source de vérité, qui mentirait dès qu'on le
   déplace d'une case.
   ⚠ Le **rectangle de flânerie** (`errance`) se règle encore à la main dans
   `jeu/data/zones.js`. Il n'est **pas perdu** par un aller-retour (vérifié), mais
