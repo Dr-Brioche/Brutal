@@ -36,10 +36,14 @@ carrés de base, on les enlève tous. Que par défaut il soit marchand partout. 
   pour peindre le blocage fin au pixel.
 - **Une porte ne change plus la texture du sol** : elle imposait le dallage de
   ville, elle prend maintenant la matière de son voisinage.
-- **Le plan d'ensemble peut masquer les cinq quartiers du jeu** (case « Cartes
-  du jeu »). Ils ne s'y modifient pas parce qu'ils vivent dans le code ; pour
-  en retoucher un, « Reprendre les cartes du jeu » en fait une copie, et la
-  copie remplace alors l'original sur le plan.
+- **Les cinq quartiers du jeu se reprennent tout seuls dès qu'on y touche**
+  (ouvrir, dupliquer, relier une porte) : la copie garde son `origine` et
+  masque l'original sur le plan. C'était bloquant — un quartier neuf n'est
+  joignable que si une porte d'un quartier existant pointe vers lui, et ils
+  étaient intouchables. Une case « Cartes du jeu » les enlève toutes du plan.
+  ⚠ Une carte reprise porte DEUX noms (id de bibliothèque et id de zone) :
+  l'export traduit, sinon la porte pointe vers une zone que le jeu ne connaît
+  pas.
 - **Des cases de porte collées sont UNE seule porte** : une ligne dans le
   tableau, une destination pour tout le groupe, et une case ajoutée contre une
   porte hérite de sa destination. L'export reste par case (le moteur teste la
