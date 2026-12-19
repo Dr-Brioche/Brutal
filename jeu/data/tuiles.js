@@ -150,24 +150,31 @@ export const TUILES = {
   // Un ourlet posé À PLAT sur le sol : on le suit le long d'une allée, ou on
   // le tend à la jonction de deux textures pour que la couture cesse d'être
   // une ligne nue. Ce n'est ni un mur (on marche dessus) ni un muret (celui-là
-  // se voit de face). C'est un CHEMIN au sens du moteur : il se découpe selon
-  // ses quatre voisins, et la case garde son sol dessous.
-  // Sa bande de 16 cases est montée par `outils/importer_bordures.py`.
+  // se voit de face). Sa bande de 16 cases est montée par
+  // `outils/importer_bordures.py`.
+  //
+  // ⚠ CE N'EST PAS UN SOL : C'EST UN CALQUE (19/12/2026, signalé par Brioche).
+  // Elle était une tuile du plan comme les autres, donc elle PRENAIT la case —
+  // et comme une case doit bien montrer quelque chose, on lui peignait dessous
+  // la matière la plus fréquente de son voisinage. Résultat exactement
+  // contraire à son but : posée entre deux pavages, elle recouvrait la case
+  // d'UN des deux et effaçait la limite qu'elle devait souligner. « Ça sert à
+  // rien pour faire des délimitations entre deux textures de pavé », et c'est
+  // juste.
+  // Elle ne vit donc plus dans le plan. Une zone porte la liste de ses
+  // bordures (`bordures: [[colonne, ligne], …]`), que le moteur pose APRÈS
+  // tous les sols : les deux pavages restent intacts dessous, chacun chez lui,
+  // et le ruban passe sur la couture. `calque: true` dit au moteur et à
+  // l'éditeur qu'on est dans ce cas. Le dessin ne change pas : même planche,
+  // même découpe selon les quatre voisins, même décalage d'une demi-case.
   "o": {
     id: "bordure", nom: "Stone kerb", solide: false,
     route: "images/tuiles/bordure-pierre.png",
-    // ⚠ `dessous: "auto"` — elle prend le sol de son VOISINAGE au lieu d'en
-    // imposer un. Contrairement au circuit, qui pose toujours son dallage, on
-    // veut pouvoir l'ourler aussi bien sur la roche que sur les pavés : avec
-    // un sol fixe, chaque jonction de textures gagnerait une bande de dallage
-    // étrangère là où on voulait justement une couture propre. Le détail est
-    // dans `solSousChemin()` (jeu/world/carte.js).
-    dessous: "auto",
+    calque: true,
     // ⚠ Elle marque la LIMITE entre deux cases, pas la case elle-même : le
     // ruban est peint une demi-case plus haut et plus à gauche, donc pile sur
-    // le coin. Cf. `dessinerTuile()` (jeu/world/carte.js).
+    // le coin. Cf. `dessinerCalques()` (jeu/world/carte.js).
     surJonction: true,
-    groupe: "sol-ville",
     style: "sol", couleurs: { damier: ["#211c18", "#1d1916"] },
   },
 
